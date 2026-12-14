@@ -55,7 +55,7 @@ export class ExecutionService {
       tests: options.testCases.map((test) => ({
         input: test.stdin,
         expectedOutput: test.expectedOutput,
-        hidden: false
+        hidden: test.hidden
       }))
     });
 

@@ -76,6 +76,16 @@ export function createSubmissionRouter(prisma: PrismaClient, env: Environment) {
       return;
     }
 
+    // --- Lifecycle validation BEFORE execution (Bug 2 fix) ---
+    if (interviewQuestion.interview.status !== "ACTIVE") {
+      res.status(409).json({ error: { code: "INTERVIEW_NOT_ACTIVE", message: "Start the interview before submitting code" } });
+      return;
+    }
+    if (interviewQuestion.interview.expiresAt && interviewQuestion.interview.expiresAt <= new Date()) {
+      res.status(409).json({ error: { code: "INTERVIEW_EXPIRED", message: "The interview timer has expired" } });
+      return;
+    }
+
     if (parsed.data.idempotencyKey) {
       const existing = await prisma.codeSubmission.findFirst({
         where: { interviewQuestionId: interviewQuestion.id, idempotencyKey: parsed.data.idempotencyKey }
@@ -90,8 +100,9 @@ export function createSubmissionRouter(prisma: PrismaClient, env: Environment) {
       python: "PYTHON", javascript: "JAVASCRIPT", c: "C", cpp: "CPP", java: "JAVA"
     };
 
+    let pending;
     try {
-      const pending = await prisma.codeSubmission.create({
+      pending = await prisma.codeSubmission.create({
         data: {
           id: randomUUID(), interviewQuestionId: interviewQuestion.id, kind: parsed.data.kind as any,
           idempotencyKey: parsed.data.idempotencyKey ?? randomUUID(), language: languageMap[parsed.data.language] as any,
@@ -99,18 +110,23 @@ export function createSubmissionRouter(prisma: PrismaClient, env: Environment) {
           passedTests: 0, totalTests: 0
         }
       });
+    } catch {
+      res.status(409).json({ error: { code: "DUPLICATE_SUBMISSION", message: "A submission is already in progress" } });
+      return;
+    }
 
-      let verdict = "INTERNAL_ERROR";
-      let passedTests = 0;
-      let totalTests = 0;
-      let stdout: string | null = null;
-      let stderr: string | null = null;
-      let compileOutput: string | null = null;
-      let runtimeMs: number | null = null;
-      let memoryKb: number | null = null;
-      let diagnostics: any = null;
-      let providerStatus = "success";
+    let verdict = "INTERNAL_ERROR";
+    let passedTests = 0;
+    let totalTests = 0;
+    let stdout: string | null = null;
+    let stderr: string | null = null;
+    let compileOutput: string | null = null;
+    let runtimeMs: number | null = null;
+    let memoryKb: number | null = null;
+    let diagnostics: any = null;
+    let providerStatus = "success";
 
+    try {
       if (parsed.data.kind === "RUN") {
         const raw = await executions.runVisible({ language: parsed.data.language as any, sourceCode: parsed.data.sourceCode, stdin: parsed.data.stdin });
         const result = raw[0];
@@ -124,7 +140,8 @@ export function createSubmissionRouter(prisma: PrismaClient, env: Environment) {
         const tests = (questionRecord?.testCases ?? []).map((test: any, index: number) => ({
           position: test.position ?? index + 1,
           stdin: stdinForTest(test.args ?? test.stdin ?? test.input ?? ""),
-          expectedOutput: test.expected == null ? "" : typeof test.expected === "string" ? test.expected : String(test.expected)
+          expectedOutput: test.expected == null ? "" : typeof test.expected === "string" ? test.expected : String(test.expected),
+          hidden: test.isHidden !== false
         })).slice(0, env.ONLINECOMPILER_MAX_TEST_CASES);
         const evaluated = await executions.evaluateHidden({ language: parsed.data.language as any, sourceCode: parsed.data.sourceCode, testCases: tests });
         passedTests = evaluated.passed; totalTests = evaluated.total;
@@ -132,47 +149,53 @@ export function createSubmissionRouter(prisma: PrismaClient, env: Environment) {
         const first = evaluated.results[0];
         stdout = first?.stdout || null; stderr = first?.stderr || null; compileOutput = first?.exception ?? null;
         runtimeMs = first?.executionTime ?? null; memoryKb = first?.memoryUsed ?? null; providerStatus = first?.providerStatus ?? "success";
-        diagnostics = { results: evaluated.results.map((result, index) => ({ position: tests[index]?.position, verdict: result.verdict, passed: result.passed })) };
+        diagnostics = { results: evaluated.results.map((result, index) => {
+          const isHidden = tests[index]?.hidden !== false;
+          return { position: tests[index]?.position, verdict: result.verdict, passed: result.passed, ...(isHidden ? {} : { stdout: result.stdout, stderr: result.stderr }) };
+        }) };
       }
-
-      const completed = await prisma.codeSubmission.update({
-        where: { id: pending.id },
-        data: {
-          status: verdict === "INTERNAL_ERROR" ? "FAILED" : "COMPLETED", verdict: verdict as any,
-          passedTests, totalTests, stdout, stderr, compileOutput, runtimeMs, memoryKb,
-          diagnostics, providerStatus, executionTime: runtimeMs, memoryUsed: memoryKb, evaluatedAt: new Date()
-        }
-      });
-
-      await prisma.interviewQuestion.update({
-        where: { id: interviewQuestion.id },
-        data: {
-          attempts: { increment: 1 },
-          status: verdict === "ACCEPTED" ? "SOLVED" : "IN_PROGRESS",
-          submittedAt: new Date(), finalVerdict: verdict
-        }
-      });
-
-      if (parsed.data.kind === "SUBMIT") {
-        if (interviewQuestion.interview.status !== "ACTIVE") {
-          res.status(409).json({ error: { code: "INTERVIEW_NOT_ACTIVE", message: "Start the interview before submitting code" } });
-          return;
-        }
-        if (interviewQuestion.interview.expiresAt && interviewQuestion.interview.expiresAt <= new Date()) {
-          res.status(409).json({ error: { code: "INTERVIEW_EXPIRED", message: "The interview timer has expired" } });
-          return;
-        }
-        await ratingService.handleSubmissionCompleted(completed);
-      }
-
-      res.json({ data: completed });
     } catch (error) {
+      // Failure recovery: mark RUNNING submission as FAILED so it doesn't stay stuck
+      await prisma.codeSubmission.update({ where: { id: pending.id }, data: { status: "FAILED", verdict: "INTERNAL_ERROR" as any, evaluatedAt: new Date() } }).catch(() => {});
       if (error instanceof OnlineCompilerProviderError) {
         res.status(error.statusCode).json({ error: { code: error.code, message: error.message } });
         return;
       }
       res.status(502).json({ error: { code: "SUBMISSION_EXECUTION_FAILED", message: "Submission execution failed" } });
+      return;
     }
+
+    // Revalidate interview state before persisting results
+    const freshInterview = await prisma.interview.findUnique({ where: { id: interviewQuestion.interview.id } });
+    if (!freshInterview || freshInterview.status !== "ACTIVE" || (freshInterview.expiresAt && freshInterview.expiresAt <= new Date())) {
+      await prisma.codeSubmission.update({ where: { id: pending.id }, data: { status: "FAILED", verdict: "INTERNAL_ERROR" as any, evaluatedAt: new Date() } }).catch(() => {});
+      res.status(409).json({ error: { code: "INTERVIEW_STATE_CHANGED", message: "Interview is no longer active" } });
+      return;
+    }
+
+    const completed = await prisma.codeSubmission.update({
+      where: { id: pending.id },
+      data: {
+        status: verdict === "INTERNAL_ERROR" ? "FAILED" : "COMPLETED", verdict: verdict as any,
+        passedTests, totalTests, stdout, stderr, compileOutput, runtimeMs, memoryKb,
+        diagnostics, providerStatus, executionTime: runtimeMs, memoryUsed: memoryKb, evaluatedAt: new Date()
+      }
+    });
+
+    await prisma.interviewQuestion.update({
+      where: { id: interviewQuestion.id },
+      data: {
+        attempts: { increment: 1 },
+        status: verdict === "ACCEPTED" ? "SOLVED" : "IN_PROGRESS",
+        submittedAt: new Date(), finalVerdict: verdict
+      }
+    });
+
+    if (parsed.data.kind === "SUBMIT") {
+      await ratingService.handleSubmissionCompleted(completed);
+    }
+
+    res.json({ data: completed });
   });
 
   router.get("/", requireAuth(prisma, env), async (req, res) => {

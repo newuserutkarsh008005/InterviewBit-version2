@@ -76,4 +76,5 @@ export type TestCase = {
   position: number;
   stdin: string;
   expectedOutput: string;
+  hidden: boolean;
 };
