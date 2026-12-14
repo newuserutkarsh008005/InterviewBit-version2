@@ -19,8 +19,9 @@
     "db:up": "docker compose up -d postgres",
     "db:generate": "npm run db:generate -w backend",
     "db:migrate": "npm run db:migrate -w backend",
-    "onecompiler:live": "npm run onecompiler:live -w backend",
-    "env:check": "npm run env:check -w backend"
+    "onlinecompiler:live": "npm run onlinecompiler:live -w backend",
+    "env:check": "npm run env:check -w backend",
+    "questions:import": "npm run questions:import -w backend"
   },
   "devDependencies": {
     "concurrently": "10.1.0"

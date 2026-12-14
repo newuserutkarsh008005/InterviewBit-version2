@@ -1,4 +1,11 @@
 import { defineConfig } from "prisma/config";
+import { resolve } from "node:path";
+
+try {
+  process.loadEnvFile(resolve(import.meta.dirname, "../.env"));
+} catch (error) {
+  if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+}
 
 export default defineConfig({
   schema: "prisma/schema.prisma",

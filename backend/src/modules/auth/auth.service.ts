@@ -2,6 +2,7 @@ import type { PrismaClient } from "../../generated/prisma/client.js";
 import type { GoogleProfileClaims } from "./providers/google.js";
 import { hashToken, randomSecret } from "./crypto.js";
 import { signAccessToken } from "./tokens.js";
+import { randomUUID } from "node:crypto";
 
 export type AuthEnvironment = {
   JWT_ACCESS_SECRET?: string;
@@ -18,52 +19,90 @@ export class AuthService {
   async synchronizeGoogle(claims: GoogleProfileClaims) {
     if (!claims.sub) throw new Error("Google subject identifier is missing");
 
-    return this.prisma.$transaction(async (tx) => {
-      const existing = await tx.identity.findUnique({
+    const existing = await this.prisma.identity.findUnique({
+      where: { provider_providerSubject: { provider: "GOOGLE", providerSubject: claims.sub } },
+      include: { user: true }
+    });
+
+    if (existing) {
+      await this.prisma.identity.update({
+        where: { id: existing.id },
+        data: {
+          ...(claims.email ? { email: claims.email } : {}),
+          emailVerified: claims.emailVerified ?? false,
+          profileRaw: (claims.profileRaw as object) ?? {},
+          updatedAt: new Date()
+        }
+      });
+      return this.prisma.user.update({
+        where: { id: existing.userId },
+        data: {
+          ...(claims.email ? { email: claims.email } : {}),
+          ...(claims.name ? { name: claims.name } : {}),
+          ...(claims.avatarUrl ? { avatarUrl: claims.avatarUrl } : {}),
+          lastLoginAt: new Date()
+        }
+      });
+    }
+
+    const existingUser = await this.prisma.user.findUnique({ where: { authSubject: claims.sub } });
+    if (existingUser) {
+      await this.prisma.identity.create({
+        data: {
+          id: randomUUID(),
+          userId: existingUser.id,
+          provider: "GOOGLE",
+          providerSubject: claims.sub,
+          ...(claims.email ? { email: claims.email } : {}),
+          emailVerified: claims.emailVerified ?? false,
+          profileRaw: (claims.profileRaw as object) ?? {},
+          updatedAt: new Date()
+        }
+      });
+      return this.prisma.user.update({
+        where: { id: existingUser.id },
+        data: {
+          ...(claims.email ? { email: claims.email } : {}),
+          ...(claims.name ? { name: claims.name } : {}),
+          ...(claims.avatarUrl ? { avatarUrl: claims.avatarUrl } : {}),
+          lastLoginAt: new Date()
+        }
+      });
+    }
+
+    const user = await this.prisma.user.create({
+      data: {
+        id: randomUUID(),
+        authSubject: claims.sub,
+        ...(claims.email ? { email: claims.email } : {}),
+        ...(claims.name ? { name: claims.name } : {}),
+        ...(claims.avatarUrl ? { avatarUrl: claims.avatarUrl } : {}),
+        lastLoginAt: new Date()
+      }
+    });
+
+    try {
+      await this.prisma.identity.create({
+        data: {
+          id: randomUUID(),
+          userId: user.id,
+          provider: "GOOGLE",
+          providerSubject: claims.sub,
+          ...(claims.email ? { email: claims.email } : {}),
+          emailVerified: claims.emailVerified ?? false,
+          profileRaw: (claims.profileRaw as object) ?? {},
+          updatedAt: new Date()
+        }
+      });
+      return user;
+    } catch (error) {
+      const concurrent = await this.prisma.identity.findUnique({
         where: { provider_providerSubject: { provider: "GOOGLE", providerSubject: claims.sub } },
         include: { user: true }
       });
-
-      if (existing) {
-        await tx.identity.update({
-          where: { id: existing.id },
-          data: {
-            email: claims.email,
-            emailVerified: claims.emailVerified ?? false,
-            profileRaw: claims.profileRaw as object
-          }
-        });
-        const user = await tx.user.update({
-          where: { id: existing.userId },
-          data: {
-            email: claims.email,
-            name: claims.name,
-            avatarUrl: claims.avatarUrl,
-            lastLoginAt: new Date()
-          }
-        });
-        return user;
-      }
-
-      return tx.user.create({
-        data: {
-          authSubject: claims.sub,
-          email: claims.email,
-          name: claims.name,
-          avatarUrl: claims.avatarUrl,
-          lastLoginAt: new Date(),
-          identities: {
-            create: {
-              provider: "GOOGLE",
-              providerSubject: claims.sub,
-              email: claims.email,
-              emailVerified: claims.emailVerified ?? false,
-              profileRaw: claims.profileRaw as object
-            }
-          }
-        }
-      });
-    });
+      if (concurrent) return concurrent.user;
+      throw error;
+    }
   }
 
   async createSession(user: { id: string; role: "CANDIDATE" | "ADMIN" | "INSTITUTION" | "EMPLOYER" }, metadata: { ipAddress?: string; userAgent?: string }) {

@@ -1,10 +1,319 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+model User {
+  id                  String                @id @default(uuid()) @db.Uuid
+  authSubject         String                @unique
+  email               String?
+  name                String?               @map("displayName")
+  rating              Int                   @default(1200)
+  createdAt           DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime              @updatedAt @db.Timestamptz(3)
+  avatarUrl           String?
+  role                UserRole              @default(CANDIDATE)
+  status              String                @default("ACTIVE")
+  lastLoginAt         DateTime?
+  identities          Identity[]
+  Interview           Interview?
+  refreshSessions     RefreshSession[]
+  revokedTokens       RevokedToken[]
+  UserPatternMastery  UserPatternMastery[]
+  UserRatingHistory   UserRatingHistory[]
+  UserSubtopicMastery UserSubtopicMastery[]
+  UserTopicMastery    UserTopicMastery[]
+
+  @@index([email])
+  @@index([role, status])
+}
+
+model Identity {
+  id              String           @id @default(uuid()) @db.Uuid
+  userId          String           @db.Uuid
+  provider        IdentityProvider
+  providerSubject String
+  email           String?
+  emailVerified   Boolean          @default(false)
+  profileRaw      Json?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @db.Timestamptz(3)
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerSubject])
+  @@index([userId])
+}
+
+model RefreshSession {
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @db.Uuid
+  familyId     String
+  tokenHash    String    @unique
+  ipAddress    String?
+  userAgent    String?
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  replacedById String?   @db.Uuid
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([familyId, revokedAt])
+  @@index([expiresAt])
+}
+
+model RevokedToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  tokenHash String   @unique
+  expiresAt DateTime
+  reason    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+}
+
+model Topic {
+  id               String             @id @default(uuid()) @db.Uuid
+  slug             String             @unique
+  name             String
+  Pattern          Pattern[]
+  questions        Question[]
+  subtopics        Subtopic[]
+  UserTopicMastery UserTopicMastery[]
+}
+
+model Subtopic {
+  id                  String                @id @default(uuid()) @db.Uuid
+  topicId             String                @db.Uuid
+  slug                String                @unique
+  name                String
+  Question            Question[]
+  topic               Topic                 @relation(fields: [topicId], references: [id])
+  UserSubtopicMastery UserSubtopicMastery[]
+
+  @@unique([id, topicId])
+  @@index([topicId])
+}
+
+model Pattern {
+  id                 String               @id @default(uuid()) @db.Uuid
+  topicId            String               @db.Uuid
+  slug               String               @unique
+  name               String
+  Topic              Topic                @relation(fields: [topicId], references: [id])
+  Question           Question[]
+  UserPatternMastery UserPatternMastery[]
+
+  @@unique([id, topicId])
+  @@index([topicId])
+}
+
+model Question {
+  id                      String              @id @default(uuid()) @db.Uuid
+  slug                    String              @unique
+  title                   String
+  statement               String
+  constraints             String
+  difficulty              Difficulty
+  rating                  Int
+  rarity                  Rarity              @default(COMMON)
+  adaptiveWeight          Float               @default(1)
+  status                  QuestionStatus      @default(DRAFT)
+  topicId                 String              @db.Uuid
+  subtopicId              String              @db.Uuid
+  patternId               String              @db.Uuid
+  functionName            String
+  signature               Json
+  starterCode             Json
+  expectedTimeComplexity  String
+  expectedSpaceComplexity String
+  acceptableApproaches    String[]
+  concepts                String[]
+  prerequisites           String[]
+  commonMistakes          String[]
+  edgeCaseConcepts        String[]
+  interviewerIntent       String
+  skillsEvaluated         String[]
+  failureModes            String[]
+  difficultyDimensions    Json
+  createdAt               DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt               DateTime            @updatedAt @db.Timestamptz(3)
+  sourceUrl               String?
+  subPattern              Json?
+  resources               Json?
+  referenceSolution       Json?
+  interviewQuestions      InterviewQuestion[]
+  Pattern                 Pattern             @relation(fields: [patternId, topicId], references: [id, topicId])
+  Subtopic                Subtopic            @relation(fields: [subtopicId, topicId], references: [id, topicId])
+  topic                   Topic               @relation(fields: [topicId], references: [id])
+  testCases               QuestionTestCase[]
+
+  @@index([status, rating])
+  @@index([topicId])
+}
+
+model QuestionTestCase {
+  id         String       @id @default(uuid()) @db.Uuid
+  questionId String       @db.Uuid
+  position   Int
+  category   TestCategory
+  isHidden   Boolean      @default(true)
+  args       Json
+  expected   Json
+  question   Question     @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, position])
+}
+
+model Interview {
+  id            String              @id @default(uuid()) @db.Uuid
+  userId        String              @unique(map: "Interview_one_open_per_user", where: raw("(status = ANY (ARRAY['CREATED'::\"InterviewStatus\", 'ACTIVE'::\"InterviewStatus\", 'PAUSED'::\"InterviewStatus\"]))")) @db.Uuid
+  status        InterviewStatus     @default(CREATED)
+  createdAt     DateTime            @default(now()) @db.Timestamptz(3)
+  startedAt     DateTime?           @db.Timestamptz(3)
+  expiresAt     DateTime?           @db.Timestamptz(3)
+  completedAt   DateTime?           @db.Timestamptz(3)
+  mode          String              @default("ADAPTIVE")
+  durationSec   Int?
+  abandonedAt   DateTime?
+  configuration Json?
+  updatedAt     DateTime            @default(now()) @updatedAt
+  User          User                @relation(fields: [userId], references: [id])
+  questions     InterviewQuestion[]
+  reports       Report?
+
+  @@index([userId, createdAt])
+  @@index([userId, status, createdAt], map: "Interview_user_status_created_idx")
+}
+
+model InterviewQuestion {
+  id                        String                  @id @default(uuid()) @db.Uuid
+  interviewId               String                  @db.Uuid
+  questionId                String                  @db.Uuid
+  position                  Int
+  status                    InterviewQuestionStatus @default(PENDING)
+  selectionReason           Json
+  questionRatingAtSelection Int
+  startedAt                 DateTime?               @db.Timestamptz(3)
+  finishedAt                DateTime?               @db.Timestamptz(3)
+  submittedAt               DateTime?
+  finalVerdict              String?
+  timeSpentSec              Int                     @default(0)
+  attempts                  Int                     @default(0)
+  submissions               CodeSubmission[]
+  interview                 Interview               @relation(fields: [interviewId], references: [id])
+  question                  Question                @relation(fields: [questionId], references: [id])
+  UserRatingHistory         UserRatingHistory?
+
+  @@unique([interviewId, position])
+  @@unique([interviewId, questionId])
+}
+
+model CodeSubmission {
+  id                  String            @id @default(uuid()) @db.Uuid
+  interviewQuestionId String            @db.Uuid
+  kind                SubmissionKind
+  idempotencyKey      String
+  language            Language
+  sourceCode          String
+  status              SubmissionStatus  @default(PENDING)
+  verdict             Verdict?
+  passedTests         Int?
+  totalTests          Int?
+  runtimeMs           Int?
+  memoryKb            Int?
+  compileOutput       String?
+  stderr              String?
+  stdout              String?
+  diagnostics         Json?
+  createdAt           DateTime          @default(now()) @db.Timestamptz(3)
+  evaluatedAt         DateTime?         @db.Timestamptz(3)
+  userId              String?           @db.Uuid
+  executionTime       Int?
+  memoryUsed          Int?
+  providerStatus      String?
+  interviewQuestion   InterviewQuestion @relation(fields: [interviewQuestionId], references: [id])
+
+  @@unique([interviewQuestionId, idempotencyKey])
+  @@index([userId, createdAt], map: "CodeSubmission_user_created_idx")
+}
+
+model UserTopicMastery {
+  userId           String   @db.Uuid
+  topicId          String   @db.Uuid
+  attempts         Int      @default(0)
+  solved           Int      @default(0)
+  totalSubmissions Int      @default(0)
+  totalTimeSeconds Int      @default(0)
+  score            Float    @default(0)
+  updatedAt        DateTime @updatedAt @db.Timestamptz(3)
+  Topic            Topic    @relation(fields: [topicId], references: [id])
+  User             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, topicId])
+}
+
+model UserSubtopicMastery {
+  userId           String   @db.Uuid
+  subtopicId       String   @db.Uuid
+  attempts         Int      @default(0)
+  solved           Int      @default(0)
+  totalSubmissions Int      @default(0)
+  totalTimeSeconds Int      @default(0)
+  score            Float    @default(0)
+  updatedAt        DateTime @updatedAt @db.Timestamptz(3)
+  Subtopic         Subtopic @relation(fields: [subtopicId], references: [id])
+  User             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, subtopicId])
+}
+
+model UserPatternMastery {
+  userId           String   @db.Uuid
+  patternId        String   @db.Uuid
+  attempts         Int      @default(0)
+  solved           Int      @default(0)
+  totalSubmissions Int      @default(0)
+  totalTimeSeconds Int      @default(0)
+  score            Float    @default(0)
+  updatedAt        DateTime @updatedAt @db.Timestamptz(3)
+  Pattern          Pattern  @relation(fields: [patternId], references: [id])
+  User             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, patternId])
+}
+
+model UserRatingHistory {
+  id                  String            @id @default(uuid()) @db.Uuid
+  userId              String            @db.Uuid
+  interviewQuestionId String            @unique @db.Uuid
+  ratingBefore        Int
+  ratingAfter         Int
+  delta               Int
+  policyVersion       String
+  reasons             Json
+  createdAt           DateTime          @default(now()) @db.Timestamptz(3)
+  InterviewQuestion   InterviewQuestion @relation(fields: [interviewQuestionId], references: [id])
+  User                User              @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt])
+}
+
+model Report {
+  id            String    @id @default(uuid()) @db.Uuid
+  interviewId   String    @unique @db.Uuid
+  policyVersion String
+  summary       Json
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  interview     Interview @relation(fields: [interviewId], references: [id])
 }
 
 enum UserRole {
@@ -18,345 +327,76 @@ enum IdentityProvider {
   GOOGLE
 }
 
-model User {
-  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  authSubject String    @unique
-  email       String?
-  name        String?   @map("displayName")
-  avatarUrl   String?
-  rating      Int       @default(1200)
-  role        UserRole  @default(CANDIDATE)
-  status      String    @default("ACTIVE")
-  lastLoginAt DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-
-  identities     Identity[]
-  refreshSessions RefreshSession[]
-  revokedTokens   RevokedToken[]
-
-  @@index([email])
-  @@index([role, status])
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
 }
 
-model Identity {
-  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId          String           @db.Uuid
-  provider       IdentityProvider
-  providerSubject String
-  email          String?
-  emailVerified  Boolean          @default(false)
-  profileRaw     Json?
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime         @updatedAt
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([provider, providerSubject])
-  @@index([userId])
+enum InterviewQuestionStatus {
+  PENDING
+  IN_PROGRESS
+  SOLVED
+  FAILED
+  SKIPPED
 }
 
-model RefreshSession {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId    String   @db.Uuid
-  familyId  String
-  tokenHash String   @unique
-  ipAddress String?
-  userAgent String?
-  expiresAt DateTime
-  revokedAt DateTime?
-  replacedById String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId, revokedAt])
-  @@index([familyId, revokedAt])
-  @@index([expiresAt])
+enum InterviewStatus {
+  CREATED
+  ACTIVE
+  PAUSED
+  COMPLETED
+  ABANDONED
+  EXPIRED
 }
 
-model RevokedToken {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId    String   @db.Uuid
-  tokenHash String   @unique
-  expiresAt DateTime
-  reason    String
-  createdAt DateTime @default(now())
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([expiresAt])
+enum Language {
+  PYTHON
+  JAVASCRIPT
+  C
+  CPP
+  JAVA
 }
 
-model Topic {
-  id        String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  slug      String     @unique
-  name      String
-  rarity    String     @default("COMMON")
-  subtopics Subtopic[]
-  questions Question[]
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+enum QuestionStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
 }
 
-model Subtopic {
-  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  topicId   String    @db.Uuid
-  slug      String
-  name      String
-  patterns  Pattern[]
-  questions Question[]
-  topic     Topic     @relation(fields: [topicId], references: [id], onDelete: Cascade)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  @@unique([topicId, slug])
+enum Rarity {
+  COMMON
+  UNCOMMON
+  RARE
 }
 
-model Pattern {
-  id         String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  subtopicId String     @db.Uuid
-  slug       String
-  name       String
-  subtopic   Subtopic   @relation(fields: [subtopicId], references: [id], onDelete: Cascade)
-  questions  Question[]
-  createdAt  DateTime   @default(now())
-  updatedAt  DateTime   @updatedAt
-  @@unique([subtopicId, slug])
+enum SubmissionKind {
+  RUN
+  SUBMIT
 }
 
-model Question {
-  id                   String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  slug                 String              @unique
-  title                String
-  statement            String
-  constraints          Json?
-  difficulty           String
-  rating               Int                 @default(1200)
-  rarity               String              @default("COMMON")
-  adaptiveWeight       Float               @default(1)
-  status               String              @default("DRAFT")
-  sourceUrl            String?
-  functionName         String?
-  signature            Json?
-  starterCode          Json?
-  referenceSolution    Json?
-  expectedTimeComplexity String?
-  expectedSpaceComplexity String?
-  acceptableApproaches Json?
-  concepts             Json?
-  prerequisites        Json?
-  commonMistakes       Json?
-  edgeCaseConcepts     Json?
-  interviewerIntent    String?
-  skillsEvaluated      Json?
-  failureModes         Json?
-  difficultyDimensions Json?
-  topicId              String              @db.Uuid
-  subtopicId           String              @db.Uuid
-  patternId            String              @db.Uuid
-  topic                Topic               @relation(fields: [topicId], references: [id])
-  subtopic             Subtopic            @relation(fields: [subtopicId], references: [id])
-  pattern              Pattern             @relation(fields: [patternId], references: [id])
-  testCases            QuestionTestCase[]
-  companies            CompanyQuestion[]
-  interviewQuestions   InterviewQuestion[]
-  submissions          CodeSubmission[]
-  analytics            QuestionAnalytics?
-  createdAt            DateTime            @default(now())
-  updatedAt            DateTime            @updatedAt
-  @@index([status, difficulty, rating])
-  @@index([topicId, subtopicId, patternId])
+enum SubmissionStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
 }
 
-model QuestionTestCase {
-  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  questionId  String   @db.Uuid
-  position    Int
-  category    String
-  stdin       String
-  expectedOut String
-  isHidden    Boolean  @default(false)
-  weight      Float    @default(1)
-  question    Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
-  @@unique([questionId, position])
-  @@index([questionId, isHidden])
+enum TestCategory {
+  NORMAL
+  EDGE
+  BOUNDARY
+  CORNER
+  STRESS
+  RANDOM
 }
 
-model Company {
-  id          String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  slug        String                 @unique
-  name        String
-  description String?
-  questions   CompanyQuestion[]
-  readiness   CompanyReadiness[]
-  createdAt   DateTime               @default(now())
-  updatedAt   DateTime               @updatedAt
-}
-
-model CompanyQuestion {
-  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  companyId  String   @db.Uuid
-  questionId String   @db.Uuid
-  frequency  Float    @default(0)
-  source     String?
-  freshness  DateTime @default(now())
-  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
-  @@unique([companyId, questionId])
-}
-
-model Interview {
-  id          String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId      String              @db.Uuid
-  mode        String
-  status      String              @default("CREATED")
-  durationSec Int?
-  startedAt   DateTime?
-  expiresAt   DateTime?
-  completedAt DateTime?
-  abandonedAt DateTime?
-  configuration Json?
-  questions   InterviewQuestion[]
-  reports     Report[]
-  behaviorEvents BehaviorEvent[]
-  createdAt   DateTime            @default(now())
-  updatedAt   DateTime            @updatedAt
-  @@index([userId, status, createdAt])
-}
-
-model InterviewQuestion {
-  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  interviewId    String   @db.Uuid
-  questionId     String   @db.Uuid
-  position       Int
-  status         String   @default("PENDING")
-  startedAt      DateTime?
-  submittedAt    DateTime?
-  finalVerdict   String?
-  timeSpentSec   Int      @default(0)
-  attempts       Int      @default(0)
-  selectionReason Json?
-  interview      Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
-  question       Question  @relation(fields: [questionId], references: [id])
-  submissions    CodeSubmission[]
-  @@unique([interviewId, position])
-  @@unique([interviewId, questionId])
-}
-
-model CodeSubmission {
-  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId         String   @db.Uuid
-  questionId     String   @db.Uuid
-  interviewQuestionId String? @db.Uuid
-  language       String
-  sourceCode     String
-  kind           String   @default("SUBMIT")
-  idempotencyKey String?
-  verdict        String?
-  stdout         String?
-  stderr         String?
-  executionTime  Int?
-  memoryUsed     Int?
-  passedTests    Int      @default(0)
-  totalTests     Int      @default(0)
-  diagnostics    Json?
-  providerStatus String?
-  createdAt      DateTime @default(now())
-  question       Question @relation(fields: [questionId], references: [id])
-  interviewQuestion InterviewQuestion? @relation(fields: [interviewQuestionId], references: [id])
-  @@unique([userId, idempotencyKey])
-  @@index([userId, questionId, createdAt])
-}
-
-model UserTopicMastery {
-  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId String @db.Uuid
-  topicId String @db.Uuid
-  attempts Int @default(0)
-  solves Int @default(0)
-  masteryScore Float @default(0)
-  updatedAt DateTime @updatedAt
-  @@unique([userId, topicId])
-}
-
-model UserSubtopicMastery {
-  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId String @db.Uuid
-  subtopicId String @db.Uuid
-  attempts Int @default(0)
-  solves Int @default(0)
-  masteryScore Float @default(0)
-  updatedAt DateTime @updatedAt
-  @@unique([userId, subtopicId])
-}
-
-model UserPatternMastery {
-  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId String @db.Uuid
-  patternId String @db.Uuid
-  attempts Int @default(0)
-  solves Int @default(0)
-  masteryScore Float @default(0)
-  updatedAt DateTime @updatedAt
-  @@unique([userId, patternId])
-}
-
-model UserRatingHistory {
-  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId String @db.Uuid
-  ratingBefore Int
-  ratingAfter Int
-  delta Int
-  policyVersion String
-  reason Json
-  submissionId String? @db.Uuid
-  createdAt DateTime @default(now())
-  @@index([userId, createdAt])
-}
-
-model CompanyReadiness {
-  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId String @db.Uuid
-  companyId String @db.Uuid
-  score Float
-  evidence Json
-  freshness DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  @@unique([userId, companyId])
-}
-
-model BehaviorEvent {
-  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId String @db.Uuid
-  interviewId String? @db.Uuid
-  type String
-  consented Boolean @default(false)
-  payload Json?
-  occurredAt DateTime @default(now())
-  interview Interview? @relation(fields: [interviewId], references: [id], onDelete: Cascade)
-  @@index([userId, interviewId, occurredAt])
-}
-
-model Report {
-  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId String @db.Uuid
-  interviewId String? @db.Uuid
-  kind String
-  summary Json
-  createdAt DateTime @default(now())
-  interview Interview? @relation(fields: [interviewId], references: [id], onDelete: Cascade)
-  @@index([userId, createdAt])
-}
-
-model QuestionAnalytics {
-  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  questionId String @unique @db.Uuid
-  attempts Int @default(0)
-  solves Int @default(0)
-  averageTime Int @default(0)
-  empiricalDifficulty Float @default(0)
-  updatedAt DateTime @updatedAt
-  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+enum Verdict {
+  ACCEPTED
+  WRONG_ANSWER
+  COMPILATION_ERROR
+  RUNTIME_ERROR
+  TIME_LIMIT_EXCEEDED
+  MEMORY_LIMIT_EXCEEDED
+  INTERNAL_ERROR
 }

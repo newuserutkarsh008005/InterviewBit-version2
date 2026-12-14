@@ -33,8 +33,9 @@ if (!parsed.success) {
     ? true
     : jwtSecretSet && csrfSecretSet;
 
-  const oneCompilerEnabled = env.EXECUTION_PROVIDER === "onecompiler";
-  const oneCompilerValid = !oneCompilerEnabled || (isSet(env.ONECOMPILER_BASE_URL) && isSet(env.ONECOMPILER_API_KEY));
+  const onlineCompilerEnabled = env.EXECUTION_PROVIDER === "onlinecompiler";
+  const onlineCompilerKey = env.ONLINECOMPILER_API_KEY;
+  const onlineCompilerValid = !onlineCompilerEnabled || (isSet(env.ONLINECOMPILER_BASE_URL) && isSet(onlineCompilerKey));
 
   const aiEnabled = env.AI_PROVIDER !== "disabled";
   const aiValid = !aiEnabled || (isSet(env.AI_API_KEY) && isSet(env.AI_MODEL));
@@ -67,13 +68,13 @@ if (!parsed.success) {
   console.log(`Database configuration: ${databaseValid ? "VALID" : "MISSING"}`);
   console.log(`Google OAuth configuration: ${googlePresent ? (googleValid ? "VALID" : "INCOMPLETE") : "MISSING"}`);
   console.log(`JWT configuration: ${jwtValid ? "VALID" : "MISSING"}`);
-  console.log(`OneCompiler configuration: ${oneCompilerEnabled ? (oneCompilerValid ? "VALID" : "INCOMPLETE") : "DISABLED"}`);
+  console.log(`OnlineCompiler configuration: ${onlineCompilerEnabled ? (onlineCompilerValid ? "VALID" : "INCOMPLETE") : "DISABLED"}`);
   console.log(`AI configuration: ${aiEnabled ? (aiValid ? "VALID" : "INCOMPLETE") : "DISABLED"}`);
   console.log(`Email configuration: ${emailEnabled ? (emailValid ? "VALID" : "INCOMPLETE") : "DISABLED"}`);
   console.log(`Voice configuration: ${voiceEnabled ? (voiceValid ? "VALID" : "INCOMPLETE") : "DISABLED"}`);
 
   if (!databaseValid || !directValid || (googlePresent && !googleValid) || !jwtValid
-      || (oneCompilerEnabled && !oneCompilerValid) || (aiEnabled && !aiValid)
+      || (onlineCompilerEnabled && !onlineCompilerValid) || (aiEnabled && !aiValid)
       || (emailEnabled && !emailValid) || (voiceEnabled && !voiceValid)
       || !corsValid) {
     process.exitCode = 1;

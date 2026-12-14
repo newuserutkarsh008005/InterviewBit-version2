@@ -13,32 +13,36 @@ Copy `.env.example` to `.env`. Never commit `.env` or real API keys.
 | `CSRF_SECRET` | OAuth state and CSRF signing secret | `openssl rand -hex 48` |
 | `DATABASE_URL` | PostgreSQL connection | Local Docker or PostgreSQL provider |
 
-## OneCompiler code execution
+## OnlineCompiler code execution
 
-Set `EXECUTION_PROVIDER=onecompiler` only after verifying account availability and API credits.
+Set `EXECUTION_PROVIDER=onlinecompiler` after checking available free usage.
 
 | Variable | Required | Default | Sensitive | Purpose |
 |---|---|---|---|---|
-| `EXECUTION_PROVIDER` | No | `disabled` | No | Select `disabled` or `onecompiler` |
-| `ONECOMPILER_BASE_URL` | When enabled | `https://api.onecompiler.com` | No | Official API base URL |
-| `ONECOMPILER_API_KEY` | When enabled | Empty | Yes | `X-API-Key` credential |
-| `ONECOMPILER_REQUEST_TIMEOUT` | No | `10000` ms | No | HTTP timeout |
-| `ONECOMPILER_MAX_SOURCE_BYTES` | No | `200000` | No | Maximum submitted source size |
-| `ONECOMPILER_MAX_STDIN_LENGTH` | No | `1000000` | No | Maximum stdin length |
-| `ONECOMPILER_MAX_TEST_CASES` | No | `100` | No | Maximum hidden-test batch size |
+| `EXECUTION_PROVIDER` | No | `disabled` | No | Select `disabled` or `onlinecompiler` |
+| `ONLINECOMPILER_BASE_URL` | When enabled | `https://api.onlinecompiler.io` | No | Official REST API base URL |
+| `ONLINECOMPILER_API_KEY` | When enabled | Empty | Yes | Bare API key in `Authorization` header |
+| `ONLINECOMPILER_REQUEST_TIMEOUT` | No | `10000` ms | No | HTTP timeout |
+| `ONLINECOMPILER_MAX_SOURCE_BYTES` | No | `100000` | No | Maximum source code size |
+| `ONLINECOMPILER_MAX_STDIN_LENGTH` | No | `5242880` | No | Maximum stdin length |
+| `ONLINECOMPILER_MAX_TEST_CASES` | No | `100` | No | Maximum hidden-test batch size |
 
-Get the API key from the OneCompiler API Console. New accounts have 100 free credits. Check the API Console usage/credits page before testing. Never enable paid top-ups or automatic billing. Development must use one small live test and no large batches.
+Official REST contract:
 
-Official contract:
+- `POST https://api.onlinecompiler.io/api/run-code-sync/`
+- Header `Authorization: <API_KEY>`; no `Bearer` prefix
+- JSON fields `compiler`, `code`, `input`, optional `time_limit` and `memory_limit`
+- Response fields include `output`, `error`, `status`, `exit_code`, `signal`, `truncated`, `time`, `total`, `memory`, `time_limit`, and `memory_limit`
 
-- `POST /v1/run`
-- Header `X-API-Key`
-- JSON `language`, `files`, and `stdin`
-- Supported initial identifiers: `c`, `cpp`, `java`, `python`, `javascript`
-- `/api/v1/languages` is available for official language verification
-- `stdin` may be a string or array for batch execution
+Officially documented compiler IDs used by the implementation:
 
-API `status: success` means the API request succeeded. It does not prove that submitted code compiled or produced the expected output. `status: failed` may indicate invalid keys or quota exhaustion. `exception: E001` indicates timeout.
+- C: `gcc-15`
+- C++: `g++-15-cpp20`
+- Java: `openjdk-25`
+- Python: `python-3.14`
+- JavaScript: `nodejs-24`
+
+Only Python 3.14 is live-execution-verified. C, C++, Java and JavaScript are not live-verified and must not be used for live checks until explicitly tested.
 
 ## Refresh and security variables
 
@@ -65,7 +69,7 @@ npm run env:check
 ```
 
 ```text
-npm run onecompiler:live
+npm run onlinecompiler:live
 ```
 
-The live command consumes only one small Python execution and runs only when `ONECOMPILER_LIVE_TEST=true` and `ONECOMPILER_API_KEY` is configured.
+The live command consumes one small Python 3.14 execution and runs only when `ONLINECOMPILER_LIVE_TEST=true` and `ONLINECOMPILER_API_KEY` is configured. Do not treat other compiler IDs as live-verified.

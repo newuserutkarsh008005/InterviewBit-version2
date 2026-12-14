@@ -10,6 +10,8 @@ import { createAuthRouter } from "./modules/auth/auth.routes.js";
 import { createExecutionRouter } from "./modules/execution/execution.routes.js";
 import { createQuestionRouter } from "./modules/questions/question.routes.js";
 import { createAiRouter } from "./modules/ai/ai.routes.js";
+import { createInterviewRouter } from "./modules/interviews/interview.routes.js";
+import { createSubmissionRouter } from "./modules/submissions/submission.routes.js";
 
 export function createApp(prisma: PrismaClient, env: Environment) {
   const app = express();
@@ -61,6 +63,8 @@ export function createApp(prisma: PrismaClient, env: Environment) {
   app.use("/api/v1/execution", executionLimiter, createExecutionRouter(prisma, env));
   app.use("/api/v1/questions", createQuestionRouter(env));
   app.use("/api/v1/ai", authLimiter, createAiRouter(prisma, env));
+  app.use("/api/v1/interviews", authLimiter, createInterviewRouter(prisma, env));
+  app.use("/api/v1/submissions", executionLimiter, createSubmissionRouter(prisma, env));
 
   app.use((_req, res) => {
     res.status(404).json({ error: { code: "NOT_FOUND", message: "Route not found" } });

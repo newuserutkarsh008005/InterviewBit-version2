@@ -128,3 +128,137 @@ Read this log and `IMPLEMENTATION_PLAN.md`. The authentication foundation is com
 2. Implement database-backed interview, submission, rating, mastery and selection services.
 3. Implement remaining frontend interview/report workflows and API state.
 4. Add remaining provider adapters and module tests.
+
+---
+
+## 2026-12-14 — Final verification batch
+
+- Enabled existing local OneCompiler runtime configuration in `.env`; credentials were not printed or modified.
+- `npm run env:check` passed with:
+  - Application: VALID
+  - Database: VALID
+  - Google OAuth: VALID
+  - JWT: VALID
+  - OneCompiler: VALID
+  - AI: VALID
+  - Email: DISABLED
+  - Voice: VALID
+- `npm run build` passed for backend and frontend.
+- Backend tests pass: 8; live OneCompiler test remains skipped.
+- Neon migration deploy applied `202612140001_init_auth` successfully.
+- Gemini model discovery and OneCompiler language verification both returned HTTP 200.
+
+---
+
+## 2026-12-14 — Question import deferred; interview implementation started
+
+- The new Neon project migrations `202612140001_init_auth` and `202612140002_interview_workflow` were applied successfully.
+- The question-bank import was cancelled before completion and is paused so it cannot block core implementation.
+- Existing question JSON remains preserved under `question/`.
+- Migration state is confirmed against the new database.
+- Next batch: implement database-backed interview creation, lifecycle, sequencing, pause/resume/complete/abandon, history, and ownership.
+
+---
+
+## 2026-12-14 — Core interview and submission implementation
+
+- Applied migration `202612140003_execution_languages` to add C, C++, and Java submission languages.
+- Implemented database-backed interview creation and lifecycle routes:
+  - create, history, detail, start, pause, resume, complete, abandon
+- Added Adaptive, Company, and Stress selection configuration and question sequencing.
+- Added active-interview conflict protection and ownership checks.
+- Implemented submission persistence with idempotency and server-side ownership verification.
+- Added OneCompiler RUN and SUBMIT execution paths with hidden-test result aggregation.
+- Added three interview policy unit tests.
+- Deferred question-bank import to avoid blocking core implementation.
+
+## Verification
+
+- Backend and frontend workspace typechecks pass.
+- Migration deploy for C/C++/Java language support passed.
+- Interview and submission routes compile under strict TypeScript.
+
+---
+
+## 2026-12-14 — Core implementation batch completed
+
+- New Neon project migration state is up to date: 3 migrations found and applied.
+- Added database-backed interview lifecycle creation, start, pause, resume, complete, abandon, history, and ownership.
+- Added Adaptive, Company, and Stress selection configuration.
+- Added submission persistence and idempotency through `CodeSubmission`.
+- Added C, C++, Java, Python, and JavaScript language persistence support.
+- Added versioned deterministic rating and topic/subtopic/pattern mastery updates.
+- Connected dashboard to authenticated profile/interview history when available.
+- Added real Google sign-in link and real interview/report React workflows.
+- Question-bank database import remains deferred.
+
+## Verification
+
+- `npm run env:check`: all configured providers valid; email disabled.
+- `npm run typecheck`: backend and frontend pass.
+- `npm test`: 11 backend tests pass, 1 live OneCompiler test skipped, frontend has no test files and passes with no tests.
+- `npm run build`: backend and frontend builds pass.
+- Prisma migration status: database schema up to date.
+
+---
+
+## 2026-12-14 — Google OAuth access diagnosis
+
+- Verified `npm run env:check` reports Google OAuth configuration as VALID.
+- Verified `GET /api/v1/auth/google` returns HTTP 302 to Google Accounts.
+- Found duplicate/stale Vite servers on ports 5173 and 5174.
+- Stopped stale frontend processes and restarted the current frontend on port 5173.
+- Found the current frontend Google control was a button without an OAuth `href` and has been replaced with a real link to `/api/v1/auth/google`.
+- Replaced the dashboard's nonexistent `/api/v1/user` call with `/api/v1/auth/me` and persisted `/api/v1/interviews` history calls.
+- Frontend and backend typechecks pass after the fix.
+
+## Current OAuth browser check
+
+- Google route: reachable.
+- Callback: `http://localhost:4000/api/v1/auth/google/callback`.
+- Register this exact callback URI as an authorized redirect in the Google OAuth credential if Google reports redirect URI mismatch.
+
+## 2026-12-14 — Google OAuth Neon transaction fix
+
+- A callback failed with `Unable to start a transaction in the given time` during Google user synchronization.
+- The failure came from an unnecessary Prisma interactive `$transaction` around user/identity synchronization.
+- Replaced synchronization with sequential, idempotent Neon operations.
+- Existing Google identities are updated by provider + stable `sub`.
+- Existing users are recovered by `authSubject` if identity synchronization is retried.
+- Backend and frontend typechecks pass after the fix.
+- `/health` returns HTTP 200 and `/api/v1/auth/google` returns HTTP 302 to Google Accounts.
+
+---
+
+## 2026-12-14 — Submission troubleshooting batch
+
+- Confirmed active question API returns 20 active records and backend health is HTTP 200.
+- The browser was signed out; protected interview/submission requests return 401 until Google OAuth completes.
+- Added OAuth `/auth/callback` handling in the React router.
+- Hardened submit operations to require an ACTIVE, unexpired interview.
+- Disabled the frontend Submit button until an interview is started.
+- Improved OneCompiler hidden-test stdin and expected-output normalization.
+
+---
+
+## 2026-12-14 — Reverse Linked List execution test
+
+- Fixed frontend API header merging so POST requests preserve `Content-Type: application/json` alongside CSRF headers.
+- Signed in through Google and confirmed the dashboard returns an authenticated CANDIDATE profile.
+- Browser-tested `/api/v1/execution/run` with Python and confirmed request parsing/authentication succeed.
+- OneCompiler returned `E003: invalid access_token` (HTTP 502), so the execution provider currently cannot run code with the configured key.
+- No further live OneCompiler calls should be made until `ONECOMPILER_API_KEY` is verified and updated in `.env`.
+
+---
+
+## 2026-12-14 — OnlineCompiler provider cleanup
+
+- Retired the legacy OneCompiler and Judge0 provider modules, scripts, tests, and duplicate environment schema.
+- Kept `environment.ts` as the active environment schema and standardized execution on `EXECUTION_PROVIDER=onlinecompiler` with `ONLINECOMPILER_*` settings.
+- Consolidated OnlineCompiler result and verdict types; unit tests cover success, wrong answer, compilation/runtime errors, timeout, invalid key, and outage.
+- Changed Prisma UUID IDs to `uuid()` defaults so Prisma Client can generate fixture IDs without callers supplying them.
+- Renamed the opt-in live test command to `onlinecompiler:live`.
+- Live verification is restricted to one tiny Python 3.14 run. C, C++, Java, and JavaScript remain unverified.
+- `npm run env:check`, `npm run typecheck`, `npm test`, and `npm run build` all pass; tests report 20 backend and 3 frontend passes, with the opt-in live case excluded from the standard suite.
+- `npm run onlinecompiler:live` passed one Python 3.14 execution.
+- Read-only Prisma migration status found five migration files and two unapplied migrations: `20261214000000_init` and `20261214010000_question_source_fields`. No migrations were applied during this verification.

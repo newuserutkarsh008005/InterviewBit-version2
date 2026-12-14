@@ -124,7 +124,7 @@ redesign it. Never silently break this rule.**
 4.  Start the timer.
 5.  Read the prompt and code in Monaco Editor.
 6.  Run visible/custom tests or submit for evaluation.
-7.  Backend sends code to OneCompiler.
+7.  Backend sends code to OnlineCompiler.
 8.  Normalize the execution result into a consistent verdict.
 9.  Evaluate performance and update rating/mastery transactionally.
 10. Select the next question using the updated candidate state.
@@ -175,7 +175,7 @@ redesign it. Never silently break this rule.**
 -   [ ] Choose a manageable initial set of programming languages.
 -   [ ] Add language selection, starter code, custom input, Run, and
     Submit.
--   [ ] Integrate OneCompiler through the backend.
+-   [x] Integrate OnlineCompiler through the backend.
 -   [ ] Add execution orchestration, polling/queueing, retries, and
     timeout handling.
 -   [ ] Normalize verdicts: Accepted, Wrong Answer, Compilation Error,
@@ -369,13 +369,13 @@ validated facts):
   Database         PostgreSQL
   ORM              Prisma
   Authentication   Passport.js + Google OAuth 2.0 / OIDC
-  Code execution   OneCompiler
+  Code execution   OnlineCompiler
   Deployment       Free-tier services only
   Queue/cache      Defer until required; free option only
   Monitoring       Free-tier or self-hosted only
 
-Provider selection is deliberately not fixed. Verify current free plans,
-quotas, and terms before adoption.
+OnlineCompiler is the current execution provider. Verify current quotas
+and terms before enabling execution in a deployed environment.
 
 ### Initial architecture
 
@@ -394,7 +394,7 @@ Node.js + Express API
         |
         +---- Execution orchestration
                     |
-                  Judge0
+              OnlineCompiler
                     |
               Execution result
                     |
@@ -564,7 +564,7 @@ honestly.
 -   Unit-test rating calculations, selection rules, taxonomy validation,
     and verdict mapping.
 -   Integration-test auth, database transactions, interview lifecycle,
-    and OneCompiler orchestration.
+    and OnlineCompiler orchestration.
 -   Test hidden-test isolation and authorization boundaries.
 -   Test timeouts, memory limits, malformed code, duplicate submissions,
     retries, and provider failures.
@@ -594,7 +594,7 @@ honestly.
   M1          Scope, repository, local setup, architecture, free-tier policy
   M2          Auth, PostgreSQL, Prisma, validated core schema
   M3          Taxonomy, question metadata, tests, seed pipeline
-  M4          Monaco workspace and OneCompiler execution
+  M4          Monaco workspace and OnlineCompiler execution
   M5          Interview lifecycle and question sequencing
   M6          Rating, rating history, mastery
   M7          Adaptive Mode
@@ -647,7 +647,7 @@ all phases at once.
   ORM                    Prisma
   Authentication         Passport.js + Google OAuth 2.0 / OIDC
   Editor                 Monaco
-  Execution              OneCompiler
+  Execution              OnlineCompiler
   Initial modes          Adaptive, Company, Stress
   Mastery hierarchy      Topic → Subtopic → Pattern
   Rating                 Updated after each evaluated question

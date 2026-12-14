@@ -10,11 +10,12 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --exclude 'test/**/*.db.test.ts'",
     "test:db": "vitest run test/schema.db.test.ts",
-    "db:generate": "node --env-file-if-exists=../.env node_modules/prisma/build/index.js generate",
+    "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
-    "onecompiler:live": "ONECOMPILER_LIVE_TEST=true node --env-file-if-exists=../.env --import tsx vitest run test/onecompiler.live.test.ts",
-    "env:check": "node --env-file-if-exists=.env --env-file-if-exists=../.env --import tsx src/config/env.check.ts"
+    "onlinecompiler:live": "ONLINECOMPILER_LIVE_TEST=true node --env-file-if-exists=../.env ../node_modules/vitest/vitest.mjs run test/onlinecompiler.live.test.ts",
+    "env:check": "node --env-file-if-exists=.env --env-file-if-exists=../.env --import tsx src/config/env.check.ts",
+    "questions:import": "node --env-file-if-exists=../.env --import tsx src/modules/questions/import.cli.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
