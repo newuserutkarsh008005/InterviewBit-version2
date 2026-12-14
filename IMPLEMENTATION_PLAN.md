@@ -30,7 +30,7 @@
 | Module | Required functionality | APIs | Models | Services / logic | Dependencies | Tests | Status |
 |---|---|---|---|---|---|---|---|
 | Interviews | lifecycle, modes, sequencing, timing, reports | /api/v1/interviews/* | Interview, InterviewQuestion | lifecycle state machine, ownership, selection | auth, questions | unit tests added; Neon integration pending | IMPLEMENTED |
-| Submissions | save, run, submit, history, idempotency | /api/v1/submissions/* | CodeSubmission | attempt/results aggregation, hidden-test evaluation | OnlineCompiler | unit/integration pending | IMPLEMENTED |
+| Submissions | save, run, submit, history, idempotency | /api/v1/submissions/* | CodeSubmission | attempt/results aggregation, hidden-test evaluation | OnlineCompiler | 6 route-level integration tests | TESTED |
 | OnlineCompiler execution | sync run API, run-tests API, compiler IDs, verdict normalization, key/quota/timeout handling | /api/v1/execution/run, /api/v1/execution/languages | execution lifecycle fields | provider adapter and hidden-test evaluator | OnlineCompiler REST API | mocked tests; Python 3.14 live check only | IN_PROGRESS |
 
 ## Phase 4 — Rating and Selection

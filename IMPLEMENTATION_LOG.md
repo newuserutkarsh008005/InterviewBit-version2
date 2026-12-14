@@ -262,3 +262,26 @@ Read this log and `IMPLEMENTATION_PLAN.md`. The authentication foundation is com
 - `npm run env:check`, `npm run typecheck`, `npm test`, and `npm run build` all pass; tests report 20 backend and 3 frontend passes, with the opt-in live case excluded from the standard suite.
 - `npm run onlinecompiler:live` passed one Python 3.14 execution.
 - Read-only Prisma migration status found five migration files and two unapplied migrations: `20261214000000_init` and `20261214010000_question_source_fields`. No migrations were applied during this verification.
+
+---
+
+## 2026-12-14 — P0 security fixes and verification
+
+- Commit `752053d`: Protected hidden tests from candidate-facing APIs, validated submission lifecycle (interview status, expiry, ownership) before execution, added concurrency guard via `@@unique([interviewQuestionId, idempotencyKey])` on `CodeSubmission` and `@unique` on `UserRatingHistory.interviewQuestionId`.
+- Added 6 route-level integration tests in `backend/test/submission.routes.test.ts`:
+  1. RUN rejected for expired interviews (HTTP 400)
+  2. SUBMIT rejected for completed interviews (HTTP 400)
+  3. Hidden test data never in candidate responses
+  4. Provider failure changes RUNNING to FAILED (status code forwarded)
+  5. Concurrent duplicate submissions prevented
+  6. Execution provider disabled returns HTTP 503
+
+## Verification
+
+- Backend TypeScript typecheck (`npx tsc --noEmit`): **PASS**
+- Backend tests (`npx vitest run`): **27 passed, 1 skipped** (schema.db.test requires TEST_DATABASE_URL — expected)
+- Frontend TypeScript typecheck (`npx tsc --noEmit`): **PASS**
+- Frontend tests (`npx vitest run`): **3 passed**
+- Backend production build (`npm run build`): **PASS**
+- Frontend production build (`npm run build`): **PASS** (381 modules, 283.81 kB JS → 89.25 kB gzipped)
+- No migrations applied. No database modified. No secrets committed.
