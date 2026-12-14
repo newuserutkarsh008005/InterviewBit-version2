@@ -1,0 +1,5018 @@
+[
+  {
+    "slug": "maximum-subarray-sum",
+    "title": "Maximum Subarray",
+    "sourceUrl": "https://leetcode.com/problems/maximum-subarray/",
+    "statement": "Given an integer array nums, return the largest sum of any non-empty contiguous subarray. A subarray contains consecutive elements.\n\nExample 1: nums = [-2,1,-3,4,-1,2,1,-5,4] -> 6. The subarray [4,-1,2,1] sums to 6.\nExample 2: nums = [5,4,-1,7,8] -> 23.",
+    "constraints": [
+      "1 <= nums.length <= 100000",
+      "-10000 <= nums[i] <= 10000",
+      "The chosen subarray must be non-empty."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1300,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "arrays",
+      "name": "Arrays"
+    },
+    "subtopic": {
+      "slug": "contiguous-subarrays",
+      "name": "Contiguous Subarrays"
+    },
+    "pattern": {
+      "slug": "kadanes-algorithm",
+      "name": "Kadane's Algorithm"
+    },
+    "subPattern": {
+      "slug": "running-maximum-ending-here",
+      "name": "Running Maximum Ending Here"
+    },
+    "functionName": "maxSubArray",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def maxSubArray(nums):\n    pass",
+      "javascript": "function maxSubArray(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def maxSubArray(nums):\n    current = best = nums[0]\n    for x in nums[1:]:\n        current = max(x, current + x)\n        best = max(best, current)\n    return best",
+      "javascript": "function maxSubArray(nums) {\n    let current = nums[0], best = nums[0];\n    for (let i = 1; i < nums.length; i++) {\n        current = Math.max(nums[i], current + nums[i]);\n        best = Math.max(best, current);\n    }\n    return best;\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Kadane's Algorithm",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "description": "Track the best sum ending at each index and the global best."
+      }
+    ],
+    "concepts": [
+      "Contiguous subarrays",
+      "Greedy recurrence",
+      "Kadane's algorithm"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Subarray definition"
+    ],
+    "commonMistakes": [
+      "Initializing the answer to zero fails for all-negative arrays.",
+      "Allowing an empty subarray.",
+      "Sorting the input."
+    ],
+    "edgeCaseConcepts": [
+      "Single element",
+      "All negative values",
+      "All zeros",
+      "Best subarray at either boundary"
+    ],
+    "interviewerIntent": "Checks linear optimization of a contiguous-subarray problem and correct handling of negative values.",
+    "skillsEvaluated": [
+      "Greedy reasoning",
+      "State maintenance",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Returns zero for all-negative input.",
+      "Chooses non-contiguous elements."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            -2,
+            1,
+            -3,
+            4,
+            -1,
+            2,
+            1,
+            -5,
+            4
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            5,
+            4,
+            -1,
+            7,
+            8
+          ]
+        ],
+        "expected": 23
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            -8
+          ]
+        ],
+        "expected": -8
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            -5,
+            -2,
+            -9,
+            -1
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            -1,
+            1,
+            -1,
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            10000,
+            -1,
+            10000,
+            -1,
+            10000
+          ]
+        ],
+        "expected": 29998
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            -4,
+            3,
+            -2,
+            5,
+            -1,
+            2,
+            -6,
+            4
+          ]
+        ],
+        "expected": 7
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "best-time-to-buy-and-sell-stock",
+    "title": "Best Time to Buy and Sell Stock",
+    "sourceUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
+    "statement": "Given prices[i], the stock price on day i, choose one day to buy and a later day to sell. Return the maximum profit, or 0 if no positive profit is possible.\n\nExample 1: [7,1,5,3,6,4] -> 5 (buy at 1, sell at 6).\nExample 2: [7,6,4,3,1] -> 0.",
+    "constraints": [
+      "1 <= prices.length <= 100000",
+      "0 <= prices[i] <= 10000"
+    ],
+    "difficulty": "EASY",
+    "rating": 1100,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "arrays",
+      "name": "Arrays"
+    },
+    "subtopic": {
+      "slug": "array-optimization",
+      "name": "Array Optimization"
+    },
+    "pattern": {
+      "slug": "running-minimum",
+      "name": "Running Minimum"
+    },
+    "subPattern": {
+      "slug": "minimum-so-far-and-maximum-difference",
+      "name": "Minimum So Far and Maximum Difference"
+    },
+    "functionName": "maxProfit",
+    "signature": {
+      "params": [
+        {
+          "name": "prices",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def maxProfit(prices):\n    pass",
+      "javascript": "function maxProfit(prices) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def maxProfit(prices):\n    low = prices[0]\n    best = 0\n    for p in prices[1:]:\n        best = max(best, p - low)\n        low = min(low, p)\n    return best",
+      "javascript": "function maxProfit(prices) {\n    let low = prices[0], best = 0;\n    for (let i = 1; i < prices.length; i++) {\n        best = Math.max(best, prices[i] - low);\n        low = Math.min(low, prices[i]);\n    }\n    return best;\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "One-pass minimum tracking",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "description": "Track the lowest earlier price and the best profit achievable by selling today."
+      }
+    ],
+    "concepts": [
+      "Greedy algorithm",
+      "Running minimum",
+      "Maximum difference"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Min/max operations"
+    ],
+    "commonMistakes": [
+      "Selling before buying.",
+      "Updating the minimum before evaluating today's sale.",
+      "Returning a negative profit."
+    ],
+    "edgeCaseConcepts": [
+      "One day",
+      "Strictly decreasing prices",
+      "Equal prices",
+      "Strictly increasing prices"
+    ],
+    "interviewerIntent": "Tests chronological reasoning and one-pass optimization.",
+    "skillsEvaluated": [
+      "Greedy reasoning",
+      "Single-pass traversal",
+      "State maintenance"
+    ],
+    "failureModes": [
+      "Uses a future price as the buy price.",
+      "Returns negative profit."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            7,
+            1,
+            5,
+            3,
+            6,
+            4
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            7,
+            6,
+            4,
+            3,
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            5
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 5,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            5,
+            5,
+            5
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            3,
+            2,
+            6,
+            1,
+            4
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            10000,
+            0,
+            10000,
+            1,
+            10000
+          ]
+        ],
+        "expected": 10000
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            8,
+            3,
+            6,
+            2,
+            7,
+            1,
+            9
+          ]
+        ],
+        "expected": 8
+      }
+    ],
+    "resources": {
+      "solutionVideos": [
+        {
+          "creator": "Hello World",
+          "title": "Best Time to Buy and Sell Stock LeetCode Solution (Hindi)",
+          "url": "https://www.youtube.com/watch?v=Eyh-Ypmtub8",
+          "language": "Hindi"
+        },
+        {
+          "creator": "DSA Sutra",
+          "title": "Best Time to Buy and Sell Stock | LeetCode 121 | JavaScript",
+          "url": "https://www.youtube.com/watch?v=40oEBV1um68",
+          "language": "Hindi"
+        }
+      ],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "move-zeroes-to-end",
+    "title": "Move Zeroes",
+    "sourceUrl": "https://leetcode.com/problems/move-zeroes/",
+    "statement": "Move every zero in nums to the end while preserving the relative order of non-zero values. Modify the input array in-place and return it for this platform interface.\n\nExample 1: [0,1,0,3,12] -> [1,3,12,0,0].\nExample 2: [0,0,1] -> [1,0,0].",
+    "constraints": [
+      "1 <= nums.length <= 100000",
+      "-2^31 <= nums[i] <= 2^31 - 1"
+    ],
+    "difficulty": "EASY",
+    "rating": 1000,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "arrays",
+      "name": "Arrays"
+    },
+    "subtopic": {
+      "slug": "array-rearrangement",
+      "name": "Array Rearrangement"
+    },
+    "pattern": {
+      "slug": "read-write-pointers",
+      "name": "Read-Write Pointers"
+    },
+    "subPattern": {
+      "slug": "stable-nonzero-compaction",
+      "name": "Stable Non-Zero Compaction"
+    },
+    "functionName": "moveZeroes",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def moveZeroes(nums):\n    pass",
+      "javascript": "function moveZeroes(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def moveZeroes(nums):\n    write = 0\n    for x in nums:\n        if x != 0:\n            nums[write] = x\n            write += 1\n    while write < len(nums):\n        nums[write] = 0\n        write += 1\n    return nums",
+      "javascript": "function moveZeroes(nums) {\n    let write = 0;\n    for (const x of nums) if (x !== 0) nums[write++] = x;\n    while (write < nums.length) nums[write++] = 0;\n    return nums;\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Read-write compaction",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "description": "Compact non-zero values in order, then fill the suffix with zeros."
+      }
+    ],
+    "concepts": [
+      "Two pointers",
+      "Stable compaction",
+      "In-place updates"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Index manipulation"
+    ],
+    "commonMistakes": [
+      "Changing non-zero relative order.",
+      "Leaving zeros between non-zero values.",
+      "Allocating another result array."
+    ],
+    "edgeCaseConcepts": [
+      "No zeros",
+      "All zeros",
+      "Single element",
+      "Negative non-zero values"
+    ],
+    "interviewerIntent": "Tests stable in-place compaction and constant auxiliary space.",
+    "skillsEvaluated": [
+      "Two-pointer technique",
+      "In-place modification",
+      "Stable ordering"
+    ],
+    "failureModes": [
+      "Non-zero order changes.",
+      "Trailing positions are not zeroed."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            0,
+            1,
+            0,
+            3,
+            12
+          ]
+        ],
+        "expected": [
+          1,
+          3,
+          12,
+          0,
+          0
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "expected": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": [
+          1
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            -1,
+            0,
+            2,
+            -3
+          ]
+        ],
+        "expected": [
+          -1,
+          2,
+          -3,
+          0,
+          0
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            1,
+            0,
+            2,
+            0,
+            3,
+            0,
+            4,
+            0,
+            5
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            4,
+            0,
+            5,
+            0,
+            0,
+            2,
+            7
+          ]
+        ],
+        "expected": [
+          4,
+          5,
+          2,
+          7,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "resources": {
+      "solutionVideos": [
+        {
+          "creator": "Saurabh Mishra (dsaa2z)",
+          "title": "Move Zeros to End | Striver A2Z DSA Course",
+          "url": "https://www.youtube.com/watch?v=rqdrCxRdZmw",
+          "language": "Hindi"
+        }
+      ],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "rotate-array-right",
+    "title": "Rotate Array",
+    "sourceUrl": "https://leetcode.com/problems/rotate-array/",
+    "statement": "Rotate nums to the right by k positions. Elements shifted past the end wrap to the beginning. Modify the array in-place and return it for this platform interface.\n\nExample 1: nums=[1,2,3,4,5,6,7], k=3 -> [5,6,7,1,2,3,4].\nExample 2: nums=[-1,-100,3,99], k=2 -> [3,99,-1,-100].",
+    "constraints": [
+      "1 <= nums.length <= 100000",
+      "-2^31 <= nums[i] <= 2^31 - 1",
+      "0 <= k <= 100000"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1250,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "arrays",
+      "name": "Arrays"
+    },
+    "subtopic": {
+      "slug": "array-rearrangement",
+      "name": "Array Rearrangement"
+    },
+    "pattern": {
+      "slug": "reversal-algorithm",
+      "name": "Reversal Algorithm"
+    },
+    "subPattern": {
+      "slug": "three-step-array-reversal",
+      "name": "Three-Step Array Reversal"
+    },
+    "functionName": "rotate",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "k",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def rotate(nums, k):\n    pass",
+      "javascript": "function rotate(nums, k) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def rotate(nums, k):\n    n = len(nums)\n    k %= n\n    def rev(l, r):\n        while l < r:\n            nums[l], nums[r] = nums[r], nums[l]\n            l += 1\n            r -= 1\n    rev(0, n - 1)\n    rev(0, k - 1)\n    rev(k, n - 1)\n    return nums",
+      "javascript": "function rotate(nums, k) {\n    const n = nums.length; k %= n;\n    function rev(l, r) {\n        while (l < r) { [nums[l], nums[r]] = [nums[r], nums[l]]; l++; r--; }\n    }\n    rev(0, n - 1); rev(0, k - 1); rev(k, n - 1);\n    return nums;\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Three reversals",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "description": "Reverse the whole array, then reverse the first k and remaining n-k elements."
+      }
+    ],
+    "concepts": [
+      "Array rotation",
+      "Modulo arithmetic",
+      "In-place reversal"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Reversing an array",
+      "Modulo operator"
+    ],
+    "commonMistakes": [
+      "Forgetting k modulo n.",
+      "Rotating left instead of right.",
+      "Reversing incorrect segments."
+    ],
+    "edgeCaseConcepts": [
+      "k=0",
+      "k multiple of n",
+      "Single element",
+      "k greater than n"
+    ],
+    "interviewerIntent": "Tests index reasoning, modulo arithmetic, and in-place transformation.",
+    "skillsEvaluated": [
+      "Array manipulation",
+      "Reversal technique",
+      "Modulo arithmetic"
+    ],
+    "failureModes": [
+      "Wrong rotation direction.",
+      "Fails for k greater than n."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          3
+        ],
+        "expected": [
+          5,
+          6,
+          7,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            -1,
+            -100,
+            3,
+            99
+          ],
+          2
+        ],
+        "expected": [
+          3,
+          99,
+          -1,
+          -100
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ],
+          5
+        ],
+        "expected": [
+          1
+        ]
+      },
+      {
+        "position": 4,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          0
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "position": 5,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          4
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          7
+        ],
+        "expected": [
+          4,
+          5,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          23
+        ],
+        "expected": [
+          8,
+          9,
+          10,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            10,
+            20,
+            30,
+            40,
+            50,
+            60
+          ],
+          4
+        ],
+        "expected": [
+          30,
+          40,
+          50,
+          60,
+          10,
+          20
+        ]
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "majority-element",
+    "title": "Majority Element",
+    "sourceUrl": "https://leetcode.com/problems/majority-element/",
+    "statement": "Return the element that occurs strictly more than floor(n/2) times. A majority element is guaranteed to exist.\n\nExample 1: [3,2,3] -> 3.\nExample 2: [2,2,1,1,1,2,2] -> 2.",
+    "constraints": [
+      "1 <= nums.length <= 50000",
+      "-10^9 <= nums[i] <= 10^9",
+      "A majority element is guaranteed."
+    ],
+    "difficulty": "EASY",
+    "rating": 1150,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "arrays",
+      "name": "Arrays"
+    },
+    "subtopic": {
+      "slug": "frequency-analysis",
+      "name": "Frequency Analysis"
+    },
+    "pattern": {
+      "slug": "boyer-moore-voting",
+      "name": "Boyer-Moore Voting"
+    },
+    "subPattern": {
+      "slug": "candidate-and-vote-cancellation",
+      "name": "Candidate and Vote Cancellation"
+    },
+    "functionName": "majorityElement",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def majorityElement(nums):\n    pass",
+      "javascript": "function majorityElement(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def majorityElement(nums):\n    candidate = None\n    count = 0\n    for x in nums:\n        if count == 0: candidate = x\n        count += 1 if x == candidate else -1\n    return candidate",
+      "javascript": "function majorityElement(nums) {\n    let candidate = null, count = 0;\n    for (const x of nums) {\n        if (count === 0) candidate = x;\n        count += x === candidate ? 1 : -1;\n    }\n    return candidate;\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Boyer-Moore Voting",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "description": "Cancel votes between different values; the guaranteed majority remains the candidate."
+      },
+      {
+        "name": "Hash map",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "description": "Count frequencies and return the value exceeding n/2."
+      }
+    ],
+    "concepts": [
+      "Frequency counting",
+      "Vote cancellation",
+      "Majority threshold"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Counting frequencies"
+    ],
+    "commonMistakes": [
+      "Incorrectly resetting candidate.",
+      "Using an incorrect count update.",
+      "Assuming this algorithm works without a majority guarantee."
+    ],
+    "edgeCaseConcepts": [
+      "Single element",
+      "All equal",
+      "Negative values",
+      "Majority appears exactly floor(n/2)+1 times"
+    ],
+    "interviewerIntent": "Tests cancellation reasoning and constant-space frequency inference.",
+    "skillsEvaluated": [
+      "Greedy reasoning",
+      "Invariant maintenance",
+      "Space optimization"
+    ],
+    "failureModes": [
+      "Incorrect candidate update.",
+      "Fails when candidate changes."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            3,
+            2,
+            3
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            2,
+            2,
+            1,
+            1,
+            1,
+            2,
+            2
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            7
+          ]
+        ],
+        "expected": 7
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            4,
+            4,
+            4,
+            4
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            1,
+            2,
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            -1,
+            -1,
+            -1,
+            2,
+            3
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            9,
+            1,
+            9,
+            2,
+            9,
+            3,
+            9,
+            9,
+            4,
+            9,
+            9
+          ]
+        ],
+        "expected": 9
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            5,
+            2,
+            5,
+            3,
+            5,
+            5
+          ]
+        ],
+        "expected": 5
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "product-of-array-except-self",
+    "title": "Product of Array Except Self",
+    "sourceUrl": "https://leetcode.com/problems/product-of-array-except-self/",
+    "statement": "Return an output array where output[i] is the product of every nums element except nums[i]. Do not use division and target O(n) time.\n\nExample 1: [1,2,3,4] -> [24,12,8,6].\nExample 2: [-1,1,0,-3,3] -> [0,0,9,0,0].",
+    "constraints": [
+      "2 <= nums.length <= 100000",
+      "-30 <= nums[i] <= 30",
+      "Products fit in a 32-bit integer."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1400,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "arrays",
+      "name": "Arrays"
+    },
+    "subtopic": {
+      "slug": "prefix-suffix-techniques",
+      "name": "Prefix and Suffix Techniques"
+    },
+    "pattern": {
+      "slug": "prefix-suffix-products",
+      "name": "Prefix-Suffix Products"
+    },
+    "subPattern": {
+      "slug": "left-right-product-accumulation",
+      "name": "Left-Right Product Accumulation"
+    },
+    "functionName": "productExceptSelf",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def productExceptSelf(nums):\n    pass",
+      "javascript": "function productExceptSelf(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def productExceptSelf(nums):\n    out = [1] * len(nums)\n    p = 1\n    for i, x in enumerate(nums):\n        out[i] = p\n        p *= x\n    s = 1\n    for i in range(len(nums)-1, -1, -1):\n        out[i] *= s\n        s *= nums[i]\n    return out",
+      "javascript": "function productExceptSelf(nums) {\n    const out = Array(nums.length).fill(1);\n    let p = 1;\n    for (let i = 0; i < nums.length; i++) { out[i] = p; p *= nums[i]; }\n    let s = 1;\n    for (let i = nums.length - 1; i >= 0; i--) { out[i] *= s; s *= nums[i]; }\n    return out;\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1) auxiliary space excluding output array",
+    "acceptableApproaches": [
+      {
+        "name": "Prefix and suffix products",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1) auxiliary excluding output",
+        "description": "Store prefix products in the output, then multiply by a running suffix product."
+      }
+    ],
+    "concepts": [
+      "Prefix products",
+      "Suffix products",
+      "No-division constraint"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Multiplication"
+    ],
+    "commonMistakes": [
+      "Using division, which fails with zeros and violates the requirement.",
+      "Including nums[i] in its own product.",
+      "Using an unnecessary second prefix/suffix array."
+    ],
+    "edgeCaseConcepts": [
+      "One zero",
+      "Two or more zeros",
+      "Negative values",
+      "No zero values"
+    ],
+    "interviewerIntent": "Tests prefix/suffix accumulation and handling of zero without division.",
+    "skillsEvaluated": [
+      "Prefix/suffix reasoning",
+      "Array traversal",
+      "Constraint-driven design"
+    ],
+    "failureModes": [
+      "Incorrect zero handling.",
+      "Uses division.",
+      "Off-by-one in suffix pass."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": [
+          24,
+          12,
+          8,
+          6
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            -1,
+            1,
+            0,
+            -3,
+            3
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          9,
+          0,
+          0
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            3
+          ]
+        ],
+        "expected": [
+          3,
+          2
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            2,
+            3
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            -2,
+            4,
+            -1
+          ]
+        ],
+        "expected": [
+          -4,
+          2,
+          -8
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        ],
+        "expected": [
+          40320,
+          20160,
+          13440,
+          10080,
+          8064,
+          6720,
+          5760,
+          5040
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            3,
+            0,
+            5
+          ]
+        ],
+        "expected": [
+          0,
+          15,
+          0
+        ]
+      }
+    ],
+    "resources": {
+      "solutionVideos": [
+        {
+          "creator": "Mandavi",
+          "title": "Product of Array Except Self (LeetCode #238) Without Division in Hindi",
+          "url": "https://www.youtube.com/watch?v=O6i-trNQ9Qo",
+          "language": "Hindi"
+        }
+      ],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "contains-duplicate",
+    "title": "Contains Duplicate",
+    "sourceUrl": "https://leetcode.com/problems/contains-duplicate/",
+    "statement": "Return true if any integer appears at least twice in nums; otherwise return false.\n\nExample 1: [1,2,3,1] -> true.\nExample 2: [1,2,3,4] -> false.",
+    "constraints": [
+      "1 <= nums.length <= 100000",
+      "-10^9 <= nums[i] <= 10^9"
+    ],
+    "difficulty": "EASY",
+    "rating": 900,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "arrays",
+      "name": "Arrays"
+    },
+    "subtopic": {
+      "slug": "frequency-analysis",
+      "name": "Frequency Analysis"
+    },
+    "pattern": {
+      "slug": "hash-set-lookup",
+      "name": "Hash Set Lookup"
+    },
+    "subPattern": {
+      "slug": "duplicate-detection",
+      "name": "Duplicate Detection"
+    },
+    "functionName": "containsDuplicate",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "boolean"
+    },
+    "starterCode": {
+      "python": "def containsDuplicate(nums):\n    pass",
+      "javascript": "function containsDuplicate(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def containsDuplicate(nums):\n    seen = set()\n    for x in nums:\n        if x in seen: return True\n        seen.add(x)\n    return False",
+      "javascript": "function containsDuplicate(nums) {\n    const seen = new Set();\n    for (const x of nums) { if (seen.has(x)) return true; seen.add(x); }\n    return false;\n}"
+    },
+    "expectedTimeComplexity": "O(n) average",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Hash set",
+        "timeComplexity": "O(n) average",
+        "spaceComplexity": "O(n)",
+        "description": "Track values already seen and stop when a value repeats."
+      },
+      {
+        "name": "Sorting",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "Depends on sorting implementation",
+        "description": "Sort and compare adjacent values."
+      }
+    ],
+    "concepts": [
+      "Hash set",
+      "Membership lookup",
+      "Duplicate detection"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Set operations"
+    ],
+    "commonMistakes": [
+      "Comparing only neighboring elements without sorting.",
+      "Returning false immediately after inserting the first element.",
+      "Using a nested loop for large input."
+    ],
+    "edgeCaseConcepts": [
+      "Single element",
+      "All distinct",
+      "All equal",
+      "Duplicate at final index"
+    ],
+    "interviewerIntent": "Tests efficient membership lookup and early detection.",
+    "skillsEvaluated": [
+      "Hashing",
+      "Early termination",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Misses non-adjacent duplicate.",
+      "Incorrectly returns true for distinct values."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            1
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            2
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            -1,
+            1000000000
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            -5,
+            3,
+            8,
+            -5
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            4,
+            7,
+            2,
+            9,
+            7
+          ]
+        ],
+        "expected": true
+      }
+    ],
+    "resources": {
+      "solutionVideos": [
+        {
+          "creator": "DSA Simplified - By Pratham",
+          "title": "Contains Duplicate | LeetCode 217 | Hindi",
+          "url": "https://www.youtube.com/watch?v=Q-1MHWKCXjg",
+          "language": "Hindi"
+        },
+        {
+          "creator": "Ashish Saluja - IT Guru",
+          "title": "Contains Duplicate LeetCode 217 | JavaScript",
+          "url": "https://www.youtube.com/watch?v=T3CrUJg7jlo",
+          "language": "Hindi"
+        }
+      ],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "missing-number",
+    "title": "Missing Number",
+    "sourceUrl": "https://leetcode.com/problems/missing-number/",
+    "statement": "nums contains n distinct numbers from the range [0,n]. Return the one number in that range that is missing.\n\nExample 1: [3,0,1] -> 2.\nExample 2: [0,1] -> 2.",
+    "constraints": [
+      "n == nums.length",
+      "1 <= n <= 10000",
+      "0 <= nums[i] <= n",
+      "All values are distinct."
+    ],
+    "difficulty": "EASY",
+    "rating": 1000,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "arrays",
+      "name": "Arrays"
+    },
+    "subtopic": {
+      "slug": "array-mathematics",
+      "name": "Array Mathematics"
+    },
+    "pattern": {
+      "slug": "mathematical-invariants",
+      "name": "Mathematical Invariants"
+    },
+    "subPattern": {
+      "slug": "expected-sum-minus-actual-sum",
+      "name": "Expected Sum Minus Actual Sum"
+    },
+    "functionName": "missingNumber",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def missingNumber(nums):\n    pass",
+      "javascript": "function missingNumber(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def missingNumber(nums):\n    n = len(nums)\n    return n * (n + 1) // 2 - sum(nums)",
+      "javascript": "function missingNumber(nums) {\n    const n = nums.length;\n    return n * (n + 1) / 2 - nums.reduce((a, b) => a + b, 0);\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Arithmetic sum",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "description": "Subtract the actual array sum from n(n+1)/2."
+      },
+      {
+        "name": "XOR",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "description": "XOR all indices and values; equal values cancel."
+      }
+    ],
+    "concepts": [
+      "Arithmetic series",
+      "XOR cancellation",
+      "Distinct values"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Summation"
+    ],
+    "commonMistakes": [
+      "Using n-1 instead of n as the range maximum.",
+      "Sorting unnecessarily.",
+      "Incorrect integer arithmetic."
+    ],
+    "edgeCaseConcepts": [
+      "Missing zero",
+      "Missing n",
+      "Two-element input",
+      "Unordered input"
+    ],
+    "interviewerIntent": "Tests mathematical invariants as an alternative to searching or sorting.",
+    "skillsEvaluated": [
+      "Mathematical reasoning",
+      "Array traversal",
+      "XOR reasoning"
+    ],
+    "failureModes": [
+      "Incorrect expected range.",
+      "Fails when zero or n is missing."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            3,
+            0,
+            1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            0,
+            1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            0
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            0
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            9,
+            6,
+            4,
+            2,
+            3,
+            5,
+            7,
+            0,
+            1
+          ]
+        ],
+        "expected": 8
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ]
+        ],
+        "expected": 10
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            4,
+            2,
+            1,
+            0
+          ]
+        ],
+        "expected": 3
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "sort-colors",
+    "title": "Sort Colors",
+    "sourceUrl": "https://leetcode.com/problems/sort-colors/",
+    "statement": "Sort nums in-place so that all 0s come first, followed by 1s, then 2s. Do not use a built-in sorting function.\n\nExample 1: [2,0,2,1,1,0] -> [0,0,1,1,2,2].\nExample 2: [2,0,1] -> [0,1,2].",
+    "constraints": [
+      "1 <= nums.length <= 300",
+      "nums[i] is 0, 1, or 2"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1350,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "arrays",
+      "name": "Arrays"
+    },
+    "subtopic": {
+      "slug": "array-rearrangement",
+      "name": "Array Rearrangement"
+    },
+    "pattern": {
+      "slug": "three-way-partitioning",
+      "name": "Three-Way Partitioning"
+    },
+    "subPattern": {
+      "slug": "dutch-national-flag",
+      "name": "Dutch National Flag"
+    },
+    "functionName": "sortColors",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def sortColors(nums):\n    pass",
+      "javascript": "function sortColors(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def sortColors(nums):\n    low = mid = 0\n    high = len(nums) - 1\n    while mid <= high:\n        if nums[mid] == 0:\n            nums[low], nums[mid] = nums[mid], nums[low]\n            low += 1; mid += 1\n        elif nums[mid] == 1:\n            mid += 1\n        else:\n            nums[mid], nums[high] = nums[high], nums[mid]\n            high -= 1\n    return nums",
+      "javascript": "function sortColors(nums) {\n    let low = 0, mid = 0, high = nums.length - 1;\n    while (mid <= high) {\n        if (nums[mid] === 0) { [nums[low], nums[mid]] = [nums[mid], nums[low]]; low++; mid++; }\n        else if (nums[mid] === 1) mid++;\n        else { [nums[mid], nums[high]] = [nums[high], nums[mid]]; high--; }\n    }\n    return nums;\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Dutch National Flag",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "description": "Partition the array into regions for 0, 1, and 2 using three pointers."
+      },
+      {
+        "name": "Counting",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "description": "Count each value and overwrite the array in sorted order."
+      }
+    ],
+    "concepts": [
+      "Three-way partitioning",
+      "Dutch National Flag",
+      "In-place swaps"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Swapping"
+    ],
+    "commonMistakes": [
+      "Incrementing mid after swapping with high.",
+      "Using a comparison that misses 2.",
+      "Calling built-in sort despite the constraint."
+    ],
+    "edgeCaseConcepts": [
+      "All zeroes",
+      "All twos",
+      "Already sorted",
+      "Reverse sorted"
+    ],
+    "interviewerIntent": "Tests partition invariants and careful pointer movement.",
+    "skillsEvaluated": [
+      "Three-pointer technique",
+      "In-place sorting",
+      "Invariant maintenance"
+    ],
+    "failureModes": [
+      "Skips an unexamined swapped value.",
+      "Leaves colors out of order."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            2,
+            0,
+            2,
+            1,
+            1,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            2,
+            0,
+            1
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            0
+          ]
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            2,
+            2
+          ]
+        ],
+        "expected": [
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            0,
+            1,
+            2,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            1,
+            0,
+            2,
+            1,
+            0,
+            2,
+            1,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            0,
+            2,
+            0,
+            1
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          1,
+          1,
+          2
+        ]
+      }
+    ],
+    "resources": {
+      "solutionVideos": [
+        {
+          "creator": "Mahesh Ahirwar",
+          "title": "Sort Colors | LeetCode 75 | Dutch National Flag",
+          "url": "https://www.youtube.com/watch?v=VKeqDp2hKAg",
+          "language": "Hindi and English"
+        }
+      ],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "running-sum-of-array",
+    "title": "Running Sum of 1D Array",
+    "sourceUrl": "https://leetcode.com/problems/running-sum-of-1d-array/",
+    "statement": "Return an array where result[i] is the sum of nums[0] through nums[i], inclusive.\n\nExample 1: [1,2,3,4] -> [1,3,6,10].\nExample 2: [1,1,1,1,1] -> [1,2,3,4,5].",
+    "constraints": [
+      "1 <= nums.length <= 1000",
+      "-10^6 <= nums[i] <= 10^6"
+    ],
+    "difficulty": "EASY",
+    "rating": 850,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "arrays",
+      "name": "Arrays"
+    },
+    "subtopic": {
+      "slug": "prefix-suffix-techniques",
+      "name": "Prefix and Suffix Techniques"
+    },
+    "pattern": {
+      "slug": "prefix-sum",
+      "name": "Prefix Sum"
+    },
+    "subPattern": {
+      "slug": "cumulative-running-total",
+      "name": "Cumulative Running Total"
+    },
+    "functionName": "runningSum",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def runningSum(nums):\n    pass",
+      "javascript": "function runningSum(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def runningSum(nums):\n    total = 0\n    result = []\n    for x in nums:\n        total += x\n        result.append(total)\n    return result",
+      "javascript": "function runningSum(nums) {\n    let total = 0;\n    return nums.map(x => (total += x));\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(n) for returned output",
+    "acceptableApproaches": [
+      {
+        "name": "Cumulative scan",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n) output",
+        "description": "Maintain a running total and append it for each position."
+      },
+      {
+        "name": "In-place prefix sum",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1) auxiliary",
+        "description": "Overwrite each element with its prefix sum if input mutation is allowed."
+      }
+    ],
+    "concepts": [
+      "Prefix sum",
+      "Cumulative total"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Addition"
+    ],
+    "commonMistakes": [
+      "Resetting the running total at each index.",
+      "Starting from index one and missing the first value.",
+      "Confusing inclusive and exclusive prefix sums."
+    ],
+    "edgeCaseConcepts": [
+      "Single element",
+      "Negative values",
+      "Zeros",
+      "Mixed positive and negative values"
+    ],
+    "interviewerIntent": "Tests basic prefix-sum construction and inclusive indexing.",
+    "skillsEvaluated": [
+      "Prefix-sum reasoning",
+      "Array traversal",
+      "Cumulative computation"
+    ],
+    "failureModes": [
+      "Off-by-one errors.",
+      "Incorrectly resets cumulative total."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": [
+          1,
+          3,
+          6,
+          10
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            5
+          ]
+        ],
+        "expected": [
+          5
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            -1,
+            -2,
+            -3
+          ]
+        ],
+        "expected": [
+          -1,
+          -3,
+          -6
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            3,
+            -1,
+            2
+          ]
+        ],
+        "expected": [
+          3,
+          2,
+          4
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        ],
+        "expected": [
+          1,
+          3,
+          6,
+          10,
+          15,
+          21,
+          28,
+          36,
+          45,
+          55
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            4,
+            0,
+            -2,
+            5
+          ]
+        ],
+        "expected": [
+          4,
+          4,
+          2,
+          7
+        ]
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "two-sum",
+    "title": "Two Sum",
+    "sourceUrl": "https://leetcode.com/problems/two-sum/",
+    "statement": "Return the indices of two distinct elements whose values sum to target. Exactly one solution exists; return the indices in either order.\n\nExample 1: nums=[2,7,11,15], target=9 -> [0,1].\nExample 2: nums=[3,2,4], target=6 -> [1,2].",
+    "constraints": [
+      "2 <= nums.length <= 10000",
+      "-10^9 <= nums[i], target <= 10^9",
+      "Exactly one solution exists."
+    ],
+    "difficulty": "EASY",
+    "rating": 1200,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "arrays",
+      "name": "Arrays"
+    },
+    "subtopic": {
+      "slug": "frequency-analysis",
+      "name": "Frequency Analysis"
+    },
+    "pattern": {
+      "slug": "hash-map-lookup",
+      "name": "Hash Map Lookup"
+    },
+    "subPattern": {
+      "slug": "complement-index-search",
+      "name": "Complement Index Search"
+    },
+    "functionName": "twoSum",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "target",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def twoSum(nums, target):\n    pass",
+      "javascript": "function twoSum(nums, target) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def twoSum(nums, target):\n    seen = {}\n    for i, x in enumerate(nums):\n        need = target - x\n        if need in seen: return [seen[need], i]\n        seen[x] = i",
+      "javascript": "function twoSum(nums, target) {\n    const seen = new Map();\n    for (let i = 0; i < nums.length; i++) {\n        const need = target - nums[i];\n        if (seen.has(need)) return [seen.get(need), i];\n        seen.set(nums[i], i);\n    }\n}"
+    },
+    "expectedTimeComplexity": "O(n) average",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Hash map complement lookup",
+        "timeComplexity": "O(n) average",
+        "spaceComplexity": "O(n)",
+        "description": "For each value, check whether its complement has already been seen."
+      },
+      {
+        "name": "Brute force",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(1)",
+        "description": "Check every pair of distinct indices."
+      }
+    ],
+    "concepts": [
+      "Hash map",
+      "Complement",
+      "Index tracking"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Hash maps"
+    ],
+    "commonMistakes": [
+      "Using the same element twice.",
+      "Storing current value before checking its complement when duplicate values are needed.",
+      "Returning values instead of indices."
+    ],
+    "edgeCaseConcepts": [
+      "Two equal values",
+      "Negative values",
+      "Solution at end",
+      "Large magnitude values"
+    ],
+    "interviewerIntent": "Tests hash-based pair search and correct index handling.",
+    "skillsEvaluated": [
+      "Hashing",
+      "Complement reasoning",
+      "Index management"
+    ],
+    "failureModes": [
+      "Returns value pair instead of indices.",
+      "Uses same index twice."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            2,
+            7,
+            11,
+            15
+          ],
+          9
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            3,
+            2,
+            4
+          ],
+          6
+        ],
+        "expected": [
+          1,
+          2
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            3,
+            3
+          ],
+          6
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            -3,
+            4,
+            3,
+            90
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          2
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            4,
+            3,
+            0
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          3
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            -1,
+            -2,
+            -3,
+            -4,
+            -5
+          ],
+          -8
+        ],
+        "expected": [
+          2,
+          4
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            5,
+            3,
+            7,
+            9,
+            2
+          ],
+          11
+        ],
+        "expected": [
+          4,
+          5
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            10,
+            20,
+            30,
+            40
+          ],
+          70
+        ],
+        "expected": [
+          2,
+          3
+        ]
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "remove-duplicates-from-sorted-array",
+    "title": "Remove Duplicates from Sorted Array",
+    "sourceUrl": "https://leetcode.com/problems/remove-duplicates-from-sorted-array/",
+    "statement": "Given a sorted array nums, remove duplicates in-place so each distinct value appears once. Return k, the number of distinct values; the first k positions must contain the unique values in sorted order. The remaining suffix is ignored.\n\nExample 1: [1,1,2] -> k=2, prefix [1,2].\nExample 2: [0,0,1,1,1,2,2,3,3,4] -> k=5, prefix [0,1,2,3,4].",
+    "constraints": [
+      "1 <= nums.length <= 30000",
+      "-100 <= nums[i] <= 100",
+      "nums is sorted in non-decreasing order."
+    ],
+    "difficulty": "EASY",
+    "rating": 1050,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "arrays",
+      "name": "Arrays"
+    },
+    "subtopic": {
+      "slug": "array-rearrangement",
+      "name": "Array Rearrangement"
+    },
+    "pattern": {
+      "slug": "read-write-pointers",
+      "name": "Read-Write Pointers"
+    },
+    "subPattern": {
+      "slug": "unique-prefix-compaction",
+      "name": "Unique Prefix Compaction"
+    },
+    "functionName": "removeDuplicates",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def removeDuplicates(nums):\n    pass",
+      "javascript": "function removeDuplicates(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def removeDuplicates(nums):\n    if not nums: return 0\n    write = 1\n    for read in range(1, len(nums)):\n        if nums[read] != nums[write - 1]:\n            nums[write] = nums[read]\n            write += 1\n    return write",
+      "javascript": "function removeDuplicates(nums) {\n    if (nums.length === 0) return 0;\n    let write = 1;\n    for (let read = 1; read < nums.length; read++) {\n        if (nums[read] !== nums[write - 1]) nums[write++] = nums[read];\n    }\n    return write;\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Two-pointer compaction",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "description": "Keep a write pointer for the unique prefix and scan the sorted input."
+      }
+    ],
+    "concepts": [
+      "Sorted arrays",
+      "Two pointers",
+      "In-place compaction"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Sorted order"
+    ],
+    "commonMistakes": [
+      "Comparing against the previous read value incorrectly after overwriting.",
+      "Returning the modified array instead of k.",
+      "Assuming the array length changes."
+    ],
+    "edgeCaseConcepts": [
+      "All unique",
+      "All equal",
+      "Single element",
+      "Negative values"
+    ],
+    "interviewerIntent": "Tests in-place stable deduplication on sorted input.",
+    "skillsEvaluated": [
+      "Two-pointer technique",
+      "In-place updates",
+      "Sorted-array reasoning"
+    ],
+    "failureModes": [
+      "Duplicate values remain in unique prefix.",
+      "Returns incorrect unique count."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            1,
+            2
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            4
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            2,
+            2,
+            2
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            -3,
+            -3,
+            -1,
+            0,
+            0,
+            2
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            3,
+            4,
+            4
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            -2,
+            -2,
+            -2,
+            5,
+            5,
+            9
+          ]
+        ],
+        "expected": 3
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "find-pivot-index",
+    "title": "Find Pivot Index",
+    "sourceUrl": "https://leetcode.com/problems/find-pivot-index/",
+    "statement": "Return the leftmost index where the sum of all elements strictly to its left equals the sum strictly to its right. Return -1 if no such index exists.\n\nExample 1: [1,7,3,6,5,6] -> 3.\nExample 2: [1,2,3] -> -1.",
+    "constraints": [
+      "1 <= nums.length <= 10000",
+      "-1000 <= nums[i] <= 1000"
+    ],
+    "difficulty": "EASY",
+    "rating": 1100,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "arrays",
+      "name": "Arrays"
+    },
+    "subtopic": {
+      "slug": "prefix-suffix-techniques",
+      "name": "Prefix and Suffix Techniques"
+    },
+    "pattern": {
+      "slug": "prefix-sum",
+      "name": "Prefix Sum"
+    },
+    "subPattern": {
+      "slug": "left-right-sum-balance",
+      "name": "Left-Right Sum Balance"
+    },
+    "functionName": "pivotIndex",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def pivotIndex(nums):\n    pass",
+      "javascript": "function pivotIndex(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def pivotIndex(nums):\n    total = sum(nums)\n    left = 0\n    for i, x in enumerate(nums):\n        if left == total - left - x: return i\n        left += x\n    return -1",
+      "javascript": "function pivotIndex(nums) {\n    const total = nums.reduce((a,b) => a+b, 0);\n    let left = 0;\n    for (let i = 0; i < nums.length; i++) {\n        if (left === total - left - nums[i]) return i;\n        left += nums[i];\n    }\n    return -1;\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Total and running left sum",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "description": "Compare left sum with total minus left sum and current value."
+      }
+    ],
+    "concepts": [
+      "Prefix sum",
+      "Running left sum",
+      "Balance point"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Summation"
+    ],
+    "commonMistakes": [
+      "Including pivot element in either side.",
+      "Returning the rightmost instead of leftmost pivot.",
+      "Recomputing both sides for every index."
+    ],
+    "edgeCaseConcepts": [
+      "Pivot at first index",
+      "Pivot at last index",
+      "No pivot",
+      "Negative values"
+    ],
+    "interviewerIntent": "Tests prefix-sum balance and leftmost-index behavior.",
+    "skillsEvaluated": [
+      "Prefix sums",
+      "Index reasoning",
+      "Optimization"
+    ],
+    "failureModes": [
+      "Off-by-one sum calculation.",
+      "Returns wrong pivot when multiple exist."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            7,
+            3,
+            6,
+            5,
+            6
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            1,
+            -1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            -1,
+            -1,
+            -1,
+            0,
+            1,
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            6
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            1,
+            -1,
+            0
+          ]
+        ],
+        "expected": 0
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "plus-one",
+    "title": "Plus One",
+    "sourceUrl": "https://leetcode.com/problems/plus-one/",
+    "statement": "digits represents a non-negative integer with the most significant digit first and no leading zeroes. Add one and return the resulting digit array.\n\nExample 1: [1,2,3] -> [1,2,4].\nExample 2: [9,9,9] -> [1,0,0,0].",
+    "constraints": [
+      "1 <= digits.length <= 100",
+      "0 <= digits[i] <= 9",
+      "No leading zeroes."
+    ],
+    "difficulty": "EASY",
+    "rating": 900,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "arrays",
+      "name": "Arrays"
+    },
+    "subtopic": {
+      "slug": "array-mathematics",
+      "name": "Array Mathematics"
+    },
+    "pattern": {
+      "slug": "carry-propagation",
+      "name": "Carry Propagation"
+    },
+    "subPattern": {
+      "slug": "right-to-left-digit-carry",
+      "name": "Right-to-Left Digit Carry"
+    },
+    "functionName": "plusOne",
+    "signature": {
+      "params": [
+        {
+          "name": "digits",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def plusOne(digits):\n    pass",
+      "javascript": "function plusOne(digits) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def plusOne(digits):\n    for i in range(len(digits)-1, -1, -1):\n        if digits[i] < 9:\n            digits[i] += 1\n            return digits\n        digits[i] = 0\n    return [1] + digits",
+      "javascript": "function plusOne(digits) {\n    for (let i = digits.length - 1; i >= 0; i--) {\n        if (digits[i] < 9) { digits[i]++; return digits; }\n        digits[i] = 0;\n    }\n    return [1, ...digits];\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(n) worst case for returned expanded array",
+    "acceptableApproaches": [
+      {
+        "name": "Right-to-left carry",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n) worst case output",
+        "description": "Increment from the least significant digit and propagate carry through trailing nines."
+      }
+    ],
+    "concepts": [
+      "Digit arrays",
+      "Carry propagation",
+      "Place value"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Modulo and carry basics"
+    ],
+    "commonMistakes": [
+      "Converting to a machine integer can overflow.",
+      "Not propagating carry across multiple nines.",
+      "Forgetting to add a leading one."
+    ],
+    "edgeCaseConcepts": [
+      "Last digit below 9",
+      "One trailing 9",
+      "All digits 9",
+      "Single digit 9"
+    ],
+    "interviewerIntent": "Tests digit-wise arithmetic without converting the whole number to an integer.",
+    "skillsEvaluated": [
+      "Carry handling",
+      "Array mutation",
+      "Boundary reasoning"
+    ],
+    "failureModes": [
+      "Incorrect carry propagation.",
+      "Fails when result gains a digit."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          4
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            4,
+            3,
+            2,
+            1
+          ]
+        ],
+        "expected": [
+          4,
+          3,
+          2,
+          2
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            0
+          ]
+        ],
+        "expected": [
+          1
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            9
+          ]
+        ],
+        "expected": [
+          1,
+          0
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            9
+          ]
+        ],
+        "expected": [
+          2,
+          0
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            9,
+            9,
+            9,
+            9
+          ]
+        ],
+        "expected": [
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            8,
+            9,
+            9,
+            9,
+            9
+          ]
+        ],
+        "expected": [
+          9,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            0,
+            9,
+            9
+          ]
+        ],
+        "expected": [
+          2,
+          1,
+          0,
+          0
+        ]
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "third-maximum-number",
+    "title": "Third Maximum Number",
+    "sourceUrl": "https://leetcode.com/problems/third-maximum-number/",
+    "statement": "Return the third distinct maximum value in nums. If fewer than three distinct values exist, return the maximum value.\n\nExample 1: [3,2,1] -> 1.\nExample 2: [1,2] -> 2.",
+    "constraints": [
+      "1 <= nums.length <= 10000",
+      "-2^31 <= nums[i] <= 2^31 - 1"
+    ],
+    "difficulty": "EASY",
+    "rating": 1150,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "arrays",
+      "name": "Arrays"
+    },
+    "subtopic": {
+      "slug": "array-optimization",
+      "name": "Array Optimization"
+    },
+    "pattern": {
+      "slug": "top-k-tracking",
+      "name": "Top-K Tracking"
+    },
+    "subPattern": {
+      "slug": "three-distinct-maximums",
+      "name": "Three Distinct Maximums"
+    },
+    "functionName": "thirdMax",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def thirdMax(nums):\n    pass",
+      "javascript": "function thirdMax(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def thirdMax(nums):\n    top = []\n    for x in nums:\n        if x not in top:\n            top.append(x)\n            top.sort(reverse=True)\n            if len(top) > 3: top.pop()\n    return top[2] if len(top) == 3 else top[0]",
+      "javascript": "function thirdMax(nums) {\n    const top = [];\n    for (const x of nums) {\n        if (!top.includes(x)) {\n            top.push(x); top.sort((a,b) => b-a);\n            if (top.length > 3) top.pop();\n        }\n    }\n    return top.length === 3 ? top[2] : top[0];\n}"
+    },
+    "expectedTimeComplexity": "O(n) with fixed-size tracking",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Track three distinct maxima",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "description": "Maintain up to three distinct largest values without confusing duplicates."
+      },
+      {
+        "name": "Sort distinct values",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(n)",
+        "description": "Sort a set of distinct values and select the third if present."
+      }
+    ],
+    "concepts": [
+      "Distinct maxima",
+      "Top-k tracking",
+      "Duplicate handling"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Comparisons"
+    ],
+    "commonMistakes": [
+      "Counting duplicate maxima multiple times.",
+      "Using a numeric sentinel that may collide with valid input.",
+      "Returning the third element when fewer than three distinct values exist."
+    ],
+    "edgeCaseConcepts": [
+      "One distinct value",
+      "Two distinct values",
+      "Negative values",
+      "Integer extremes"
+    ],
+    "interviewerIntent": "Tests distinct-order statistics and duplicate handling.",
+    "skillsEvaluated": [
+      "Comparison logic",
+      "Distinct-value tracking",
+      "Edge-case handling"
+    ],
+    "failureModes": [
+      "Duplicates counted as separate ranks.",
+      "Wrong fallback when fewer than three distinct values."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            2,
+            3,
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            5,
+            5,
+            5
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            -1,
+            -2,
+            -3,
+            -4
+          ]
+        ],
+        "expected": -3
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            2,
+            5,
+            3,
+            5,
+            4
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            -2147483648,
+            0,
+            2147483647
+          ]
+        ],
+        "expected": -2147483648
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "maximum-product-subarray",
+    "title": "Maximum Product Subarray",
+    "sourceUrl": "https://leetcode.com/problems/maximum-product-subarray/",
+    "statement": "Find a non-empty contiguous subarray with the largest product and return that product.\n\nExample 1: [2,3,-2,4] -> 6.\nExample 2: [-2,0,-1] -> 0.",
+    "constraints": [
+      "1 <= nums.length <= 20000",
+      "-10 <= nums[i] <= 10",
+      "Every subarray product fits in a 32-bit integer."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1500,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "arrays",
+      "name": "Arrays"
+    },
+    "subtopic": {
+      "slug": "contiguous-subarrays",
+      "name": "Contiguous Subarrays"
+    },
+    "pattern": {
+      "slug": "dynamic-extrema",
+      "name": "Dynamic Extrema"
+    },
+    "subPattern": {
+      "slug": "maximum-and-minimum-ending-products",
+      "name": "Maximum and Minimum Ending Products"
+    },
+    "functionName": "maxProduct",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def maxProduct(nums):\n    pass",
+      "javascript": "function maxProduct(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def maxProduct(nums):\n    hi = lo = ans = nums[0]\n    for x in nums[1:]:\n        if x < 0: hi, lo = lo, hi\n        hi = max(x, hi * x)\n        lo = min(x, lo * x)\n        ans = max(ans, hi)\n    return ans",
+      "javascript": "function maxProduct(nums) {\n    let hi = nums[0], lo = nums[0], ans = nums[0];\n    for (let i = 1; i < nums.length; i++) {\n        const x = nums[i];\n        if (x < 0) [hi, lo] = [lo, hi];\n        hi = Math.max(x, hi * x); lo = Math.min(x, lo * x);\n        ans = Math.max(ans, hi);\n    }\n    return ans;\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Track maximum and minimum products",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "description": "Keep both extrema because multiplying by a negative swaps their roles."
+      }
+    ],
+    "concepts": [
+      "Contiguous subarrays",
+      "Negative product sign changes",
+      "Zero resets"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Min/max operations",
+      "Multiplication"
+    ],
+    "commonMistakes": [
+      "Tracking only maximum product.",
+      "Not swapping extrema for a negative number.",
+      "Ignoring zero as a possible maximum."
+    ],
+    "edgeCaseConcepts": [
+      "Single negative",
+      "All negatives",
+      "Contains zero",
+      "Two negatives make positive"
+    ],
+    "interviewerIntent": "Tests dynamic tracking of both product extrema.",
+    "skillsEvaluated": [
+      "Dynamic programming",
+      "Sign reasoning",
+      "State transitions"
+    ],
+    "failureModes": [
+      "Misses positive product from two negatives.",
+      "Fails around zero."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            2,
+            3,
+            -2,
+            4
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            -2,
+            0,
+            -1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            -2
+          ]
+        ],
+        "expected": -2
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            -2,
+            -3,
+            -4
+          ]
+        ],
+        "expected": 12
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            -5,
+            -2,
+            -4,
+            3
+          ]
+        ],
+        "expected": 24
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        ],
+        "expected": 720
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            -1,
+            2,
+            -3,
+            4
+          ]
+        ],
+        "expected": 24
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "subarray-sum-equals-k",
+    "title": "Subarray Sum Equals K",
+    "sourceUrl": "https://leetcode.com/problems/subarray-sum-equals-k/",
+    "statement": "Return the number of non-empty contiguous subarrays whose sum equals k.\n\nExample 1: nums=[1,1,1], k=2 -> 2.\nExample 2: nums=[1,2,3], k=3 -> 2.",
+    "constraints": [
+      "1 <= nums.length <= 20000",
+      "-1000 <= nums[i] <= 1000",
+      "-10^7 <= k <= 10^7"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1550,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "arrays",
+      "name": "Arrays"
+    },
+    "subtopic": {
+      "slug": "prefix-suffix-techniques",
+      "name": "Prefix and Suffix Techniques"
+    },
+    "pattern": {
+      "slug": "prefix-sum-hash-map",
+      "name": "Prefix Sum with Hash Map"
+    },
+    "subPattern": {
+      "slug": "prefix-frequency-complement",
+      "name": "Prefix Frequency Complement"
+    },
+    "functionName": "subarraySum",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "k",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def subarraySum(nums, k):\n    pass",
+      "javascript": "function subarraySum(nums, k) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def subarraySum(nums, k):\n    freq = {0: 1}\n    total = answer = 0\n    for x in nums:\n        total += x\n        answer += freq.get(total - k, 0)\n        freq[total] = freq.get(total, 0) + 1\n    return answer",
+      "javascript": "function subarraySum(nums, k) {\n    const freq = new Map([[0, 1]]);\n    let total = 0, answer = 0;\n    for (const x of nums) {\n        total += x;\n        answer += freq.get(total - k) || 0;\n        freq.set(total, (freq.get(total) || 0) + 1);\n    }\n    return answer;\n}"
+    },
+    "expectedTimeComplexity": "O(n) average",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Prefix sum frequency map",
+        "timeComplexity": "O(n) average",
+        "spaceComplexity": "O(n)",
+        "description": "For each prefix sum, count earlier prefixes equal to currentSum-k."
+      }
+    ],
+    "concepts": [
+      "Prefix sums",
+      "Frequency map",
+      "Subarray counting"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Hash maps",
+      "Contiguous subarrays"
+    ],
+    "commonMistakes": [
+      "Using sliding window with negative values.",
+      "Forgetting initial prefix frequency {0:1}.",
+      "Adding current prefix before querying."
+    ],
+    "edgeCaseConcepts": [
+      "Negative values",
+      "k equals zero",
+      "Overlapping matches",
+      "No matching subarray"
+    ],
+    "interviewerIntent": "Tests prefix-frequency counting, including negative values and overlapping ranges.",
+    "skillsEvaluated": [
+      "Prefix-sum reasoning",
+      "Hashing",
+      "Counting"
+    ],
+    "failureModes": [
+      "Misses subarrays beginning at index zero.",
+      "Sliding window fails on negatives."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            1,
+            1
+          ],
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          3
+        ],
+        "expected": 2
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            -1,
+            0
+          ],
+          0
+        ],
+        "expected": 3
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            0
+          ],
+          0
+        ],
+        "expected": 6
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            -1,
+            -1,
+            1
+          ],
+          0
+        ],
+        "expected": 1
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          5
+        ],
+        "expected": 6
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            3,
+            4,
+            -7,
+            1,
+            3,
+            3,
+            1,
+            -4
+          ],
+          7
+        ],
+        "expected": 4
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "intersection-of-two-arrays",
+    "title": "Intersection of Two Arrays",
+    "sourceUrl": "https://leetcode.com/problems/intersection-of-two-arrays/",
+    "statement": "Return the unique values present in both nums1 and nums2. The result may be in any order.\n\nExample 1: nums1=[1,2,2,1], nums2=[2,2] -> [2].\nExample 2: nums1=[4,9,5], nums2=[9,4,9,8,4] -> [4,9] or [9,4].",
+    "constraints": [
+      "1 <= nums1.length, nums2.length <= 1000",
+      "0 <= nums1[i], nums2[i] <= 1000"
+    ],
+    "difficulty": "EASY",
+    "rating": 1000,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "arrays",
+      "name": "Arrays"
+    },
+    "subtopic": {
+      "slug": "frequency-analysis",
+      "name": "Frequency Analysis"
+    },
+    "pattern": {
+      "slug": "hash-set-intersection",
+      "name": "Hash Set Intersection"
+    },
+    "subPattern": {
+      "slug": "unique-membership-intersection",
+      "name": "Unique Membership Intersection"
+    },
+    "functionName": "intersection",
+    "signature": {
+      "params": [
+        {
+          "name": "nums1",
+          "type": "integer[]"
+        },
+        {
+          "name": "nums2",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def intersection(nums1, nums2):\n    pass",
+      "javascript": "function intersection(nums1, nums2) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def intersection(nums1, nums2):\n    return sorted(set(nums1) & set(nums2))",
+      "javascript": "function intersection(nums1, nums2) {\n    const a = new Set(nums1);\n    return [...new Set(nums2.filter(x => a.has(x)))].sort((x, y) => x - y);\n}"
+    },
+    "expectedTimeComplexity": "O(n+m) average",
+    "expectedSpaceComplexity": "O(n+m)",
+    "acceptableApproaches": [
+      {
+        "name": "Hash set intersection",
+        "timeComplexity": "O(n+m) average",
+        "spaceComplexity": "O(n+m)",
+        "description": "Build a set from one array and collect unique values found in the other."
+      }
+    ],
+    "concepts": [
+      "Set intersection",
+      "Membership testing",
+      "Uniqueness"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Set operations"
+    ],
+    "commonMistakes": [
+      "Returning duplicates more than once.",
+      "Assuming output order is fixed.",
+      "Failing to deduplicate the result."
+    ],
+    "edgeCaseConcepts": [
+      "No common values",
+      "All values common",
+      "Repeated values",
+      "Single-element arrays"
+    ],
+    "interviewerIntent": "Tests set membership and unique-result construction.",
+    "skillsEvaluated": [
+      "Hashing",
+      "Set operations",
+      "Deduplication"
+    ],
+    "failureModes": [
+      "Duplicate result values.",
+      "Misses a common value."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "expected": [
+          2
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            4,
+            9,
+            5
+          ],
+          [
+            9,
+            4,
+            9,
+            8,
+            4
+          ]
+        ],
+        "expected": [
+          4,
+          9
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        "expected": [
+          1
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0
+          ]
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          [
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29
+          ]
+        ],
+        "expected": [
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            7,
+            7,
+            8
+          ],
+          [
+            7,
+            8,
+            8,
+            9
+          ]
+        ],
+        "expected": [
+          7,
+          8
+        ]
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "search-insert-position",
+    "title": "Search Insert Position",
+    "sourceUrl": "https://leetcode.com/problems/search-insert-position/",
+    "statement": "Given a sorted array of distinct integers and a target, return its index if found. Otherwise return the index where it would be inserted to keep the array sorted.\n\nExample 1: nums=[1,3,5,6], target=5 -> 2.\nExample 2: nums=[1,3,5,6], target=2 -> 1.",
+    "constraints": [
+      "1 <= nums.length <= 10000",
+      "-10000 <= nums[i], target <= 10000",
+      "nums is sorted and contains distinct values."
+    ],
+    "difficulty": "EASY",
+    "rating": 1050,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "arrays",
+      "name": "Arrays"
+    },
+    "subtopic": {
+      "slug": "searching-in-arrays",
+      "name": "Searching in Arrays"
+    },
+    "pattern": {
+      "slug": "binary-search",
+      "name": "Binary Search"
+    },
+    "subPattern": {
+      "slug": "lower-bound-search",
+      "name": "Lower Bound Search"
+    },
+    "functionName": "searchInsert",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "target",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def searchInsert(nums, target):\n    pass",
+      "javascript": "function searchInsert(nums, target) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def searchInsert(nums, target):\n    left, right = 0, len(nums)\n    while left < right:\n        mid = (left + right) // 2\n        if nums[mid] < target: left = mid + 1\n        else: right = mid\n    return left",
+      "javascript": "function searchInsert(nums, target) {\n    let left = 0, right = nums.length;\n    while (left < right) {\n        const mid = Math.floor((left + right) / 2);\n        if (nums[mid] < target) left = mid + 1;\n        else right = mid;\n    }\n    return left;\n}"
+    },
+    "expectedTimeComplexity": "O(log n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Lower-bound binary search",
+        "timeComplexity": "O(log n)",
+        "spaceComplexity": "O(1)",
+        "description": "Find the first index whose value is greater than or equal to target."
+      }
+    ],
+    "concepts": [
+      "Binary search",
+      "Lower bound",
+      "Sorted arrays"
+    ],
+    "prerequisites": [
+      "Array indexing",
+      "Comparison operators"
+    ],
+    "commonMistakes": [
+      "Using incompatible loop bounds.",
+      "Returning an arbitrary midpoint.",
+      "Using linear search unnecessarily."
+    ],
+    "edgeCaseConcepts": [
+      "Target smaller than all",
+      "Target greater than all",
+      "Target at first or last position",
+      "Single element"
+    ],
+    "interviewerIntent": "Tests boundary-safe binary search and insertion-point semantics.",
+    "skillsEvaluated": [
+      "Binary search",
+      "Boundary handling",
+      "Loop invariants"
+    ],
+    "failureModes": [
+      "Infinite loop.",
+      "Wrong insertion position at array boundaries."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            3,
+            5,
+            6
+          ],
+          5
+        ],
+        "expected": 2
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            3,
+            5,
+            6
+          ],
+          2
+        ],
+        "expected": 1
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ],
+          2
+        ],
+        "expected": 1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            3,
+            5,
+            6
+          ],
+          7
+        ],
+        "expected": 4
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            3,
+            5,
+            6
+          ],
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16
+          ],
+          11
+        ],
+        "expected": 5
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            -5,
+            -2,
+            0,
+            4
+          ],
+          -3
+        ],
+        "expected": 1
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "merge-sorted-array",
+    "title": "Merge Sorted Array",
+    "sourceUrl": "https://leetcode.com/problems/merge-sorted-array/",
+    "statement": "nums1 has m valid sorted elements followed by n spare slots, and nums2 has n sorted elements. Merge nums2 into nums1 in non-decreasing order in-place. Return nums1 for this platform interface.\n\nExample 1: nums1=[1,2,3,0,0,0], m=3, nums2=[2,5,6], n=3 -> [1,2,2,3,5,6].\nExample 2: nums1=[1], m=1, nums2=[], n=0 -> [1].",
+    "constraints": [
+      "nums1.length == m+n",
+      "nums2.length == n",
+      "0 <= m,n <= 200",
+      "Both valid prefixes are sorted."
+    ],
+    "difficulty": "EASY",
+    "rating": 1200,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "arrays",
+      "name": "Arrays"
+    },
+    "subtopic": {
+      "slug": "array-rearrangement",
+      "name": "Array Rearrangement"
+    },
+    "pattern": {
+      "slug": "three-pointer-merge",
+      "name": "Three-Pointer Merge"
+    },
+    "subPattern": {
+      "slug": "backward-in-place-merge",
+      "name": "Backward In-Place Merge"
+    },
+    "functionName": "merge",
+    "signature": {
+      "params": [
+        {
+          "name": "nums1",
+          "type": "integer[]"
+        },
+        {
+          "name": "m",
+          "type": "integer"
+        },
+        {
+          "name": "nums2",
+          "type": "integer[]"
+        },
+        {
+          "name": "n",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def merge(nums1, m, nums2, n):\n    pass",
+      "javascript": "function merge(nums1, m, nums2, n) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def merge(nums1, m, nums2, n):\n    i, j, write = m - 1, n - 1, m + n - 1\n    while j >= 0:\n        if i >= 0 and nums1[i] > nums2[j]:\n            nums1[write] = nums1[i]; i -= 1\n        else:\n            nums1[write] = nums2[j]; j -= 1\n        write -= 1\n    return nums1",
+      "javascript": "function merge(nums1, m, nums2, n) {\n    let i = m - 1, j = n - 1, write = m + n - 1;\n    while (j >= 0) {\n        if (i >= 0 && nums1[i] > nums2[j]) nums1[write--] = nums1[i--];\n        else nums1[write--] = nums2[j--];\n    }\n    return nums1;\n}"
+    },
+    "expectedTimeComplexity": "O(m+n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Backward three-pointer merge",
+        "timeComplexity": "O(m+n)",
+        "spaceComplexity": "O(1)",
+        "description": "Fill from the last index so valid nums1 elements are not overwritten before use."
+      }
+    ],
+    "concepts": [
+      "Merging sorted arrays",
+      "Three pointers",
+      "In-place overwrite safety"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Sorted order",
+      "Index arithmetic"
+    ],
+    "commonMistakes": [
+      "Merging from the front and overwriting unread nums1 values.",
+      "Ignoring m and n boundaries.",
+      "Failing when nums2 is empty."
+    ],
+    "edgeCaseConcepts": [
+      "nums2 empty",
+      "nums1 valid prefix empty",
+      "All nums1 values smaller",
+      "All nums2 values smaller"
+    ],
+    "interviewerIntent": "Tests in-place merging and overwrite-safe pointer direction.",
+    "skillsEvaluated": [
+      "Two-pointer merge",
+      "In-place algorithms",
+      "Boundary management"
+    ],
+    "failureModes": [
+      "Overwrites unread elements.",
+      "Leaves nums2 elements unmerged."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            0,
+            0,
+            0
+          ],
+          3,
+          [
+            2,
+            5,
+            6
+          ],
+          3
+        ],
+        "expected": [
+          1,
+          2,
+          2,
+          3,
+          5,
+          6
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1
+          ],
+          1,
+          [],
+          0
+        ],
+        "expected": [
+          1
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            0
+          ],
+          0,
+          [
+            1
+          ],
+          1
+        ],
+        "expected": [
+          1
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0
+          ],
+          0,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        "expected": [
+          1,
+          2
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            0
+          ],
+          1,
+          [
+            1
+          ],
+          1
+        ],
+        "expected": [
+          1,
+          2
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            4,
+            5,
+            6,
+            0,
+            0,
+            0
+          ],
+          3,
+          [
+            1,
+            2,
+            3
+          ],
+          3
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            3,
+            5,
+            7,
+            0,
+            0,
+            0,
+            0
+          ],
+          4,
+          [
+            2,
+            4,
+            6,
+            8
+          ],
+          4
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            6,
+            0,
+            0
+          ],
+          2,
+          [
+            1,
+            7
+          ],
+          2
+        ],
+        "expected": [
+          1,
+          5,
+          6,
+          7
+        ]
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  }
+]
+

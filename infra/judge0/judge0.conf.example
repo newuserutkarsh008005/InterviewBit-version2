@@ -1,0 +1,37 @@
+# Copy to judge0.conf (git-ignored) and fill in the blank values.
+# Generate each one with: openssl rand -hex 32
+
+# Required. AUTHN_TOKEN must equal JUDGE0_AUTH_TOKEN in the root .env.
+AUTHN_HEADER=X-Auth-Token
+AUTHN_TOKEN=
+REDIS_PASSWORD=
+POSTGRES_PASSWORD=
+SECRET_KEY_BASE=
+
+# Service names from docker-compose.yml.
+REDIS_HOST=judge0-redis
+REDIS_PORT=6379
+POSTGRES_HOST=judge0-db
+POSTGRES_PORT=5432
+POSTGRES_DB=judge0
+POSTGRES_USER=judge0
+
+JUDGE0_TELEMETRY_ENABLE=false
+
+# Candidate code gets no network, and callers cannot turn it on.
+ENABLE_NETWORK=false
+ALLOW_ENABLE_NETWORK=false
+ENABLE_CALLBACKS=false
+ENABLE_COMPILER_OPTIONS=false
+ENABLE_COMMAND_LINE_ARGUMENTS=false
+ENABLE_ADDITIONAL_FILES=false
+
+# Hard ceilings. The API asks for lower limits per submission.
+CPU_TIME_LIMIT=5
+MAX_CPU_TIME_LIMIT=10
+WALL_TIME_LIMIT=10
+MAX_WALL_TIME_LIMIT=20
+MEMORY_LIMIT=256000
+MAX_MEMORY_LIMIT=512000
+MAX_PROCESSES_AND_OR_THREADS=64
+MAX_QUEUE_SIZE=50

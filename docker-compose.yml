@@ -1,0 +1,27 @@
+# Default: docker compose up -d postgres
+name: adaptive-interview
+
+x-logging: &logging
+  logging:
+    options:
+      max-size: 50m
+
+services:
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env first}
+      POSTGRES_DB: adaptive_interview
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["app-postgres:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d adaptive_interview"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+    <<: *logging
+
+volumes:
+  app-postgres:

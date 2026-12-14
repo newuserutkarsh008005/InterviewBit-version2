@@ -1,0 +1,4526 @@
+[
+  {
+    "slug": "binary-search",
+    "title": "Binary Search",
+    "sourceUrl": "https://leetcode.com/problems/binary-search/",
+    "statement": "Return the index of target in a sorted array of distinct integers, or -1 if it is absent.\n\nExample 1: nums=[1, 3, 5, 7, 9], target=5 -> 2.\nExample 2: nums=[-4, -1, 2, 8], target=3 -> -1.",
+    "constraints": [
+      "Inputs satisfy the standard constraints for the named problem.",
+      "For search and partition tasks, the required sorted-order properties are guaranteed as described."
+    ],
+    "difficulty": "EASY",
+    "rating": 1100,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "binary-search",
+      "name": "Binary Search"
+    },
+    "subtopic": {
+      "slug": "search-space-reduction",
+      "name": "Search Space Reduction"
+    },
+    "pattern": {
+      "slug": "exact-match-search",
+      "name": "Exact Match Search"
+    },
+    "subPattern": {
+      "slug": "exact-match-search",
+      "name": "Exact Match Search"
+    },
+    "functionName": "search",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "target",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def search(nums, target):\n    pass",
+      "javascript": "function search(nums, target) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def search(nums, target):\n    l=0;r=len(nums)-1\n    while l<=r:\n     m=(l+r)//2\n     if nums[m]==target:return m\n     if nums[m]<target:l=m+1\n     else:r=m-1\n    return -1",
+      "javascript": "function search(nums, target) {\n  let l=0,r=nums.length-1;while(l<=r){let m=(l+r)>>1;if(nums[m]===target)return m;if(nums[m]<target)l=m+1;else r=m-1;}return -1;\n}"
+    },
+    "expectedTimeComplexity": "O(log n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Binary search",
+        "timeComplexity": "O(log n)",
+        "spaceComplexity": "O(1)",
+        "description": "Use a monotonic ordering, boundary invariant, or feasibility predicate to discard half of the remaining search space."
+      }
+    ],
+    "concepts": [
+      "Binary search",
+      "Search interval invariants",
+      "Boundary conditions",
+      "Monotonicity"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Sorted arrays",
+      "Loop invariants"
+    ],
+    "commonMistakes": [
+      "Using an incorrect inclusive or exclusive interval.",
+      "Updating the wrong boundary after checking the midpoint.",
+      "Failing to prove the feasibility predicate is monotonic."
+    ],
+    "edgeCaseConcepts": [
+      "Single-element input",
+      "Target outside the search range",
+      "Minimum and maximum valid answers",
+      "Empty arrays where permitted"
+    ],
+    "interviewerIntent": "Evaluates search-space reduction, invariant maintenance, and the ability to recognize monotonic feasibility.",
+    "skillsEvaluated": [
+      "Binary-search implementation",
+      "Boundary reasoning",
+      "Monotonic predicate design",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Linear scan instead of logarithmic search where required.",
+      "Off-by-one errors at boundaries.",
+      "Incorrect feasibility checks or midpoint updates."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 2
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            3,
+            5,
+            7,
+            9
+          ],
+          5
+        ],
+        "expected": 2
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            -4,
+            -1,
+            2,
+            8
+          ],
+          3
+        ],
+        "expected": -1
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [],
+          0
+        ],
+        "expected": -1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            2
+          ],
+          2
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          4
+        ],
+        "expected": 3
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            -10,
+            0,
+            10
+          ],
+          0
+        ],
+        "expected": 1
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "search-insert-position",
+    "title": "Search Insert Position",
+    "sourceUrl": "https://leetcode.com/problems/search-insert-position/",
+    "statement": "Return target's index in a sorted array, or the index where it belongs to preserve sorted order.\n\nExample 1: nums=[1, 3, 5, 6], target=5 -> 2.\nExample 2: nums=[1, 3, 5, 6], target=2 -> 1.",
+    "constraints": [
+      "Inputs satisfy the standard constraints for the named problem.",
+      "For search and partition tasks, the required sorted-order properties are guaranteed as described."
+    ],
+    "difficulty": "EASY",
+    "rating": 1100,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "binary-search",
+      "name": "Binary Search"
+    },
+    "subtopic": {
+      "slug": "search-space-reduction",
+      "name": "Search Space Reduction"
+    },
+    "pattern": {
+      "slug": "lower-bound",
+      "name": "Lower Bound"
+    },
+    "subPattern": {
+      "slug": "lower-bound",
+      "name": "Lower Bound"
+    },
+    "functionName": "searchInsert",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "target",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def searchInsert(nums, target):\n    pass",
+      "javascript": "function searchInsert(nums, target) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def searchInsert(nums, target):\n    l=0;r=len(nums)\n    while l<r:\n     m=(l+r)//2\n     if nums[m]<target:l=m+1\n     else:r=m\n    return l",
+      "javascript": "function searchInsert(nums, target) {\n  let l=0,r=nums.length;while(l<r){let m=(l+r)>>1;if(nums[m]<target)l=m+1;else r=m;}return l;\n}"
+    },
+    "expectedTimeComplexity": "O(log n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Binary search",
+        "timeComplexity": "O(log n)",
+        "spaceComplexity": "O(1)",
+        "description": "Use a monotonic ordering, boundary invariant, or feasibility predicate to discard half of the remaining search space."
+      }
+    ],
+    "concepts": [
+      "Binary search",
+      "Search interval invariants",
+      "Boundary conditions",
+      "Monotonicity"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Sorted arrays",
+      "Loop invariants"
+    ],
+    "commonMistakes": [
+      "Using an incorrect inclusive or exclusive interval.",
+      "Updating the wrong boundary after checking the midpoint.",
+      "Failing to prove the feasibility predicate is monotonic."
+    ],
+    "edgeCaseConcepts": [
+      "Single-element input",
+      "Target outside the search range",
+      "Minimum and maximum valid answers",
+      "Empty arrays where permitted"
+    ],
+    "interviewerIntent": "Evaluates search-space reduction, invariant maintenance, and the ability to recognize monotonic feasibility.",
+    "skillsEvaluated": [
+      "Binary-search implementation",
+      "Boundary reasoning",
+      "Monotonic predicate design",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Linear scan instead of logarithmic search where required.",
+      "Off-by-one errors at boundaries.",
+      "Incorrect feasibility checks or midpoint updates."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 2
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            3,
+            5,
+            6
+          ],
+          5
+        ],
+        "expected": 2
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            3,
+            5,
+            6
+          ],
+          2
+        ],
+        "expected": 1
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            3,
+            5,
+            6
+          ],
+          7
+        ],
+        "expected": 4
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            3,
+            5,
+            6
+          ],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ],
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ],
+          2
+        ],
+        "expected": 1
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [],
+          4
+        ],
+        "expected": 0
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            -5,
+            -2,
+            0,
+            3
+          ],
+          -3
+        ],
+        "expected": 1
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "find-first-and-last-position-of-element-in-sorted-array",
+    "title": "Find First and Last Position",
+    "sourceUrl": "https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/",
+    "statement": "Return the first and last indices of target in a sorted array with duplicates, or [-1, -1].\n\nExample 1: nums=[5, 7, 7, 8, 8, 10], target=8 -> null.\nExample 2: nums=[5, 7, 7, 8, 8, 10], target=6 -> null.",
+    "constraints": [
+      "Inputs satisfy the standard constraints for the named problem.",
+      "For search and partition tasks, the required sorted-order properties are guaranteed as described."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "binary-search",
+      "name": "Binary Search"
+    },
+    "subtopic": {
+      "slug": "search-space-reduction",
+      "name": "Search Space Reduction"
+    },
+    "pattern": {
+      "slug": "lower-and-upper-bound",
+      "name": "Lower And Upper Bound"
+    },
+    "subPattern": {
+      "slug": "lower-and-upper-bound",
+      "name": "Lower And Upper Bound"
+    },
+    "functionName": "searchRange",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "target",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def searchRange(nums, target):\n    pass",
+      "javascript": "function searchRange(nums, target) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def searchRange(nums, target):\n    def b(upper):\n     l=0;r=len(nums)\n     while l<r:\n      m=(l+r)//2\n      if nums[m]<target or (upper and nums[m]==target):l=m+1\n      else:r=m\n     return l\n     a=b(False)\n     return [-1,-1] if a==len(nums) or nums[a]!=target else [a,b(True)-1]",
+      "javascript": "function searchRange(nums, target) {\n  function b(u){let l=0,r=nums.length;while(l<r){let m=(l+r)>>1;if(nums[m]<target||(u&&nums[m]===target))l=m+1;else r=m;}return l;}let a=b(false);return a===nums.length||nums[a]!==target?[-1,-1]:[a,b(true)-1];\n}"
+    },
+    "expectedTimeComplexity": "O(log n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Binary search",
+        "timeComplexity": "O(log n)",
+        "spaceComplexity": "O(1)",
+        "description": "Use a monotonic ordering, boundary invariant, or feasibility predicate to discard half of the remaining search space."
+      }
+    ],
+    "concepts": [
+      "Binary search",
+      "Search interval invariants",
+      "Boundary conditions",
+      "Monotonicity"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Sorted arrays",
+      "Loop invariants"
+    ],
+    "commonMistakes": [
+      "Using an incorrect inclusive or exclusive interval.",
+      "Updating the wrong boundary after checking the midpoint.",
+      "Failing to prove the feasibility predicate is monotonic."
+    ],
+    "edgeCaseConcepts": [
+      "Single-element input",
+      "Target outside the search range",
+      "Minimum and maximum valid answers",
+      "Empty arrays where permitted"
+    ],
+    "interviewerIntent": "Evaluates search-space reduction, invariant maintenance, and the ability to recognize monotonic feasibility.",
+    "skillsEvaluated": [
+      "Binary-search implementation",
+      "Boundary reasoning",
+      "Monotonic predicate design",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Linear scan instead of logarithmic search where required.",
+      "Off-by-one errors at boundaries.",
+      "Incorrect feasibility checks or midpoint updates."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            5,
+            7,
+            7,
+            8,
+            8,
+            10
+          ],
+          8
+        ],
+        "expected": null
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            5,
+            7,
+            7,
+            8,
+            8,
+            10
+          ],
+          6
+        ],
+        "expected": null
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [],
+          0
+        ],
+        "expected": null
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ],
+          1
+        ],
+        "expected": null
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            2,
+            2
+          ],
+          2
+        ],
+        "expected": null
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            3,
+            3
+          ],
+          3
+        ],
+        "expected": null
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            2
+          ],
+          1
+        ],
+        "expected": null
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          4
+        ],
+        "expected": null
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "search-in-rotated-sorted-array",
+    "title": "Search in Rotated Sorted Array",
+    "sourceUrl": "https://leetcode.com/problems/search-in-rotated-sorted-array/",
+    "statement": "Search for target in a rotated strictly increasing array and return its index, or -1.\n\nExample 1: nums=[4, 5, 6, 7, 0, 1, 2], target=0 -> 4.\nExample 2: nums=[4, 5, 6, 7, 0, 1, 2], target=3 -> -1.",
+    "constraints": [
+      "Inputs satisfy the standard constraints for the named problem.",
+      "For search and partition tasks, the required sorted-order properties are guaranteed as described."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "binary-search",
+      "name": "Binary Search"
+    },
+    "subtopic": {
+      "slug": "search-space-reduction",
+      "name": "Search Space Reduction"
+    },
+    "pattern": {
+      "slug": "identify-sorted-half",
+      "name": "Identify Sorted Half"
+    },
+    "subPattern": {
+      "slug": "identify-sorted-half",
+      "name": "Identify Sorted Half"
+    },
+    "functionName": "search",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "target",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def search(nums, target):\n    pass",
+      "javascript": "function search(nums, target) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def search(nums, target):\n    l=0;r=len(nums)-1\n    while l<=r:\n     m=(l+r)//2\n     if nums[m]==target:return m\n     if nums[l]<=nums[m]:\n      if nums[l]<=target<nums[m]:r=m-1\n      else:l=m+1\n     else:\n      if nums[m]<target<=nums[r]:l=m+1\n      else:r=m-1\n    return -1",
+      "javascript": "function search(nums, target) {\n  let l=0,r=nums.length-1;while(l<=r){let m=(l+r)>>1;if(nums[m]===target)return m;if(nums[l]<=nums[m]){if(nums[l]<=target&&target<nums[m])r=m-1;else l=m+1;}else{if(nums[m]<target&&target<=nums[r])l=m+1;else r=m-1;}}return -1;\n}"
+    },
+    "expectedTimeComplexity": "O(log n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Binary search",
+        "timeComplexity": "O(log n)",
+        "spaceComplexity": "O(1)",
+        "description": "Use a monotonic ordering, boundary invariant, or feasibility predicate to discard half of the remaining search space."
+      }
+    ],
+    "concepts": [
+      "Binary search",
+      "Search interval invariants",
+      "Boundary conditions",
+      "Monotonicity"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Sorted arrays",
+      "Loop invariants"
+    ],
+    "commonMistakes": [
+      "Using an incorrect inclusive or exclusive interval.",
+      "Updating the wrong boundary after checking the midpoint.",
+      "Failing to prove the feasibility predicate is monotonic."
+    ],
+    "edgeCaseConcepts": [
+      "Single-element input",
+      "Target outside the search range",
+      "Minimum and maximum valid answers",
+      "Empty arrays where permitted"
+    ],
+    "interviewerIntent": "Evaluates search-space reduction, invariant maintenance, and the ability to recognize monotonic feasibility.",
+    "skillsEvaluated": [
+      "Binary-search implementation",
+      "Boundary reasoning",
+      "Monotonic predicate design",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Linear scan instead of logarithmic search where required.",
+      "Off-by-one errors at boundaries.",
+      "Incorrect feasibility checks or midpoint updates."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            4,
+            5,
+            6,
+            7,
+            0,
+            1,
+            2
+          ],
+          0
+        ],
+        "expected": 4
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            4,
+            5,
+            6,
+            7,
+            0,
+            1,
+            2
+          ],
+          3
+        ],
+        "expected": -1
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ],
+          0
+        ],
+        "expected": -1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ],
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            6,
+            7,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          6
+        ],
+        "expected": 0
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            3,
+            1
+          ],
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            1,
+            3
+          ],
+          5
+        ],
+        "expected": 0
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            8,
+            9,
+            2,
+            3,
+            4
+          ],
+          4
+        ],
+        "expected": 4
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "find-minimum-in-rotated-sorted-array",
+    "title": "Find Minimum in Rotated Sorted Array",
+    "sourceUrl": "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/",
+    "statement": "Return the minimum value in a strictly increasing array rotated at an unknown pivot.\n\nExample 1: nums=[3, 4, 5, 1, 2] -> 1.\nExample 2: nums=[4, 5, 6, 7, 0, 1, 2] -> 0.",
+    "constraints": [
+      "Inputs satisfy the standard constraints for the named problem.",
+      "For search and partition tasks, the required sorted-order properties are guaranteed as described."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "binary-search",
+      "name": "Binary Search"
+    },
+    "subtopic": {
+      "slug": "search-space-reduction",
+      "name": "Search Space Reduction"
+    },
+    "pattern": {
+      "slug": "minimum-pivot",
+      "name": "Minimum Pivot"
+    },
+    "subPattern": {
+      "slug": "minimum-pivot",
+      "name": "Minimum Pivot"
+    },
+    "functionName": "findMin",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def findMin(nums):\n    pass",
+      "javascript": "function findMin(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def findMin(nums):\n    l=0;r=len(nums)-1\n    while l<r:\n     m=(l+r)//2\n     if nums[m]>nums[r]:l=m+1\n     else:r=m\n    return nums[l]",
+      "javascript": "function findMin(nums) {\n  let l=0,r=nums.length-1;while(l<r){let m=(l+r)>>1;if(nums[m]>nums[r])l=m+1;else r=m;}return nums[l];\n}"
+    },
+    "expectedTimeComplexity": "O(log n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Binary search",
+        "timeComplexity": "O(log n)",
+        "spaceComplexity": "O(1)",
+        "description": "Use a monotonic ordering, boundary invariant, or feasibility predicate to discard half of the remaining search space."
+      }
+    ],
+    "concepts": [
+      "Binary search",
+      "Search interval invariants",
+      "Boundary conditions",
+      "Monotonicity"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Sorted arrays",
+      "Loop invariants"
+    ],
+    "commonMistakes": [
+      "Using an incorrect inclusive or exclusive interval.",
+      "Updating the wrong boundary after checking the midpoint.",
+      "Failing to prove the feasibility predicate is monotonic."
+    ],
+    "edgeCaseConcepts": [
+      "Single-element input",
+      "Target outside the search range",
+      "Minimum and maximum valid answers",
+      "Empty arrays where permitted"
+    ],
+    "interviewerIntent": "Evaluates search-space reduction, invariant maintenance, and the ability to recognize monotonic feasibility.",
+    "skillsEvaluated": [
+      "Binary-search implementation",
+      "Boundary reasoning",
+      "Monotonic predicate design",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Linear scan instead of logarithmic search where required.",
+      "Off-by-one errors at boundaries.",
+      "Incorrect feasibility checks or midpoint updates."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            3,
+            4,
+            5,
+            1,
+            2
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            4,
+            5,
+            6,
+            7,
+            0,
+            1,
+            2
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            11,
+            13,
+            15,
+            17
+          ]
+        ],
+        "expected": 11
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            3,
+            4,
+            5,
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            10,
+            20,
+            30,
+            5
+          ]
+        ],
+        "expected": 5
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "find-peak-element",
+    "title": "Find Peak Element",
+    "sourceUrl": "https://leetcode.com/problems/find-peak-element/",
+    "statement": "Return the index of any peak element, which is greater than its adjacent values. Adjacent values are distinct.\n\nExample 1: nums=[1, 2, 3, 1] -> 2.\nExample 2: nums=[1, 2, 1, 3, 5, 6, 4] -> 5.",
+    "constraints": [
+      "Inputs satisfy the standard constraints for the named problem.",
+      "For search and partition tasks, the required sorted-order properties are guaranteed as described."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "binary-search",
+      "name": "Binary Search"
+    },
+    "subtopic": {
+      "slug": "search-space-reduction",
+      "name": "Search Space Reduction"
+    },
+    "pattern": {
+      "slug": "binary-search-on-slope",
+      "name": "Binary Search On Slope"
+    },
+    "subPattern": {
+      "slug": "binary-search-on-slope",
+      "name": "Binary Search On Slope"
+    },
+    "functionName": "findPeakElement",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def findPeakElement(nums):\n    pass",
+      "javascript": "function findPeakElement(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def findPeakElement(nums):\n    l=0;r=len(nums)-1\n    while l<r:\n     m=(l+r)//2\n     if nums[m]>nums[m+1]:r=m\n     else:l=m+1\n    return l",
+      "javascript": "function findPeakElement(nums) {\n  let l=0,r=nums.length-1;while(l<r){let m=(l+r)>>1;if(nums[m]>nums[m+1])r=m;else l=m+1;}return l;\n}"
+    },
+    "expectedTimeComplexity": "O(log n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Binary search",
+        "timeComplexity": "O(log n)",
+        "spaceComplexity": "O(1)",
+        "description": "Use a monotonic ordering, boundary invariant, or feasibility predicate to discard half of the remaining search space."
+      }
+    ],
+    "concepts": [
+      "Binary search",
+      "Search interval invariants",
+      "Boundary conditions",
+      "Monotonicity"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Sorted arrays",
+      "Loop invariants"
+    ],
+    "commonMistakes": [
+      "Using an incorrect inclusive or exclusive interval.",
+      "Updating the wrong boundary after checking the midpoint.",
+      "Failing to prove the feasibility predicate is monotonic."
+    ],
+    "edgeCaseConcepts": [
+      "Single-element input",
+      "Target outside the search range",
+      "Minimum and maximum valid answers",
+      "Empty arrays where permitted"
+    ],
+    "interviewerIntent": "Evaluates search-space reduction, invariant maintenance, and the ability to recognize monotonic feasibility.",
+    "skillsEvaluated": [
+      "Binary-search implementation",
+      "Boundary reasoning",
+      "Monotonic predicate design",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Linear scan instead of logarithmic search where required.",
+      "Off-by-one errors at boundaries.",
+      "Incorrect feasibility checks or midpoint updates."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            1,
+            3,
+            5,
+            6,
+            4
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            3,
+            2,
+            4,
+            1
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "expected": 4
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "sqrtx",
+    "title": "Sqrt(x)",
+    "sourceUrl": "https://leetcode.com/problems/sqrtx/",
+    "statement": "Return floor(sqrt(x)) for a non-negative integer without using a built-in square-root function.\n\nExample 1: x=4 -> 2.\nExample 2: x=8 -> 2.",
+    "constraints": [
+      "Inputs satisfy the standard constraints for the named problem.",
+      "For search and partition tasks, the required sorted-order properties are guaranteed as described."
+    ],
+    "difficulty": "EASY",
+    "rating": 1100,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "binary-search",
+      "name": "Binary Search"
+    },
+    "subtopic": {
+      "slug": "search-space-reduction",
+      "name": "Search Space Reduction"
+    },
+    "pattern": {
+      "slug": "integer-square-root",
+      "name": "Integer Square Root"
+    },
+    "subPattern": {
+      "slug": "integer-square-root",
+      "name": "Integer Square Root"
+    },
+    "functionName": "mySqrt",
+    "signature": {
+      "params": [
+        {
+          "name": "x",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def mySqrt(x):\n    pass",
+      "javascript": "function mySqrt(x) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def mySqrt(x):\n    if x<2:return x\n    l=1;r=x//2;a=0\n    while l<=r:\n     m=(l+r)//2\n     if m*m<=x:a=m;l=m+1\n     else:r=m-1\n    return a",
+      "javascript": "function mySqrt(x) {\n  if(x<2)return x;let l=1,r=Math.floor(x/2),a=0;while(l<=r){let m=Math.floor((l+r)/2);if(m*m<=x){a=m;l=m+1;}else r=m-1;}return a;\n}"
+    },
+    "expectedTimeComplexity": "O(log x)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Binary search",
+        "timeComplexity": "O(log x)",
+        "spaceComplexity": "O(1)",
+        "description": "Use a monotonic ordering, boundary invariant, or feasibility predicate to discard half of the remaining search space."
+      }
+    ],
+    "concepts": [
+      "Binary search",
+      "Search interval invariants",
+      "Boundary conditions",
+      "Monotonicity"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Sorted arrays",
+      "Loop invariants"
+    ],
+    "commonMistakes": [
+      "Using an incorrect inclusive or exclusive interval.",
+      "Updating the wrong boundary after checking the midpoint.",
+      "Failing to prove the feasibility predicate is monotonic."
+    ],
+    "edgeCaseConcepts": [
+      "Single-element input",
+      "Target outside the search range",
+      "Minimum and maximum valid answers",
+      "Empty arrays where permitted"
+    ],
+    "interviewerIntent": "Evaluates search-space reduction, invariant maintenance, and the ability to recognize monotonic feasibility.",
+    "skillsEvaluated": [
+      "Binary-search implementation",
+      "Boundary reasoning",
+      "Monotonic predicate design",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Linear scan instead of logarithmic search where required.",
+      "Off-by-one errors at boundaries.",
+      "Incorrect feasibility checks or midpoint updates."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 2
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          4
+        ],
+        "expected": 2
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          8
+        ],
+        "expected": 2
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          2
+        ],
+        "expected": 1
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          15
+        ],
+        "expected": 3
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          16
+        ],
+        "expected": 4
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          2147395600
+        ],
+        "expected": 46340
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "valid-perfect-square",
+    "title": "Valid Perfect Square",
+    "sourceUrl": "https://leetcode.com/problems/valid-perfect-square/",
+    "statement": "Return whether num is a perfect square, without using a built-in square-root function.\n\nExample 1: num=16 -> true.\nExample 2: num=14 -> false.",
+    "constraints": [
+      "Inputs satisfy the standard constraints for the named problem.",
+      "For search and partition tasks, the required sorted-order properties are guaranteed as described."
+    ],
+    "difficulty": "EASY",
+    "rating": 1100,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "binary-search",
+      "name": "Binary Search"
+    },
+    "subtopic": {
+      "slug": "search-space-reduction",
+      "name": "Search Space Reduction"
+    },
+    "pattern": {
+      "slug": "square-candidate-search",
+      "name": "Square Candidate Search"
+    },
+    "subPattern": {
+      "slug": "square-candidate-search",
+      "name": "Square Candidate Search"
+    },
+    "functionName": "isPerfectSquare",
+    "signature": {
+      "params": [
+        {
+          "name": "num",
+          "type": "integer"
+        }
+      ],
+      "returns": "boolean"
+    },
+    "starterCode": {
+      "python": "def isPerfectSquare(num):\n    pass",
+      "javascript": "function isPerfectSquare(num) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def isPerfectSquare(num):\n    if num<1:return False\n    l=1;r=num\n    while l<=r:\n     m=(l+r)//2;s=m*m\n     if s==num:return True\n     if s<num:l=m+1\n     else:r=m-1\n    return False",
+      "javascript": "function isPerfectSquare(num) {\n  if(num<1)return false;let l=1,r=num;while(l<=r){let m=Math.floor((l+r)/2),s=m*m;if(s===num)return true;if(s<num)l=m+1;else r=m-1;}return false;\n}"
+    },
+    "expectedTimeComplexity": "O(log n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Binary search",
+        "timeComplexity": "O(log n)",
+        "spaceComplexity": "O(1)",
+        "description": "Use a monotonic ordering, boundary invariant, or feasibility predicate to discard half of the remaining search space."
+      }
+    ],
+    "concepts": [
+      "Binary search",
+      "Search interval invariants",
+      "Boundary conditions",
+      "Monotonicity"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Sorted arrays",
+      "Loop invariants"
+    ],
+    "commonMistakes": [
+      "Using an incorrect inclusive or exclusive interval.",
+      "Updating the wrong boundary after checking the midpoint.",
+      "Failing to prove the feasibility predicate is monotonic."
+    ],
+    "edgeCaseConcepts": [
+      "Single-element input",
+      "Target outside the search range",
+      "Minimum and maximum valid answers",
+      "Empty arrays where permitted"
+    ],
+    "interviewerIntent": "Evaluates search-space reduction, invariant maintenance, and the ability to recognize monotonic feasibility.",
+    "skillsEvaluated": [
+      "Binary-search implementation",
+      "Boundary reasoning",
+      "Monotonic predicate design",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Linear scan instead of logarithmic search where required.",
+      "Off-by-one errors at boundaries.",
+      "Incorrect feasibility checks or midpoint updates."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 2
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          16
+        ],
+        "expected": true
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          14
+        ],
+        "expected": false
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          1
+        ],
+        "expected": true
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          2
+        ],
+        "expected": false
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          0
+        ],
+        "expected": false
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          25
+        ],
+        "expected": true
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          26
+        ],
+        "expected": false
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          100000000
+        ],
+        "expected": true
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "search-a-2d-matrix",
+    "title": "Search a 2D Matrix",
+    "sourceUrl": "https://leetcode.com/problems/search-a-2d-matrix/",
+    "statement": "Search target in a matrix whose rows are sorted and whose first value in each row exceeds the previous row's last value.\n\nExample 1: matrix=[[1, 3, 5], [7, 9, 11], [13, 15, 17]], target=9 -> true.\nExample 2: matrix=[[1, 3, 5], [7, 9, 11]], target=8 -> false.",
+    "constraints": [
+      "Inputs satisfy the standard constraints for the named problem.",
+      "For search and partition tasks, the required sorted-order properties are guaranteed as described."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "binary-search",
+      "name": "Binary Search"
+    },
+    "subtopic": {
+      "slug": "search-space-reduction",
+      "name": "Search Space Reduction"
+    },
+    "pattern": {
+      "slug": "flattened-matrix-search",
+      "name": "Flattened Matrix Search"
+    },
+    "subPattern": {
+      "slug": "flattened-matrix-search",
+      "name": "Flattened Matrix Search"
+    },
+    "functionName": "searchMatrix",
+    "signature": {
+      "params": [
+        {
+          "name": "matrix",
+          "type": "integer[][]"
+        },
+        {
+          "name": "target",
+          "type": "integer"
+        }
+      ],
+      "returns": "boolean"
+    },
+    "starterCode": {
+      "python": "def searchMatrix(matrix, target):\n    pass",
+      "javascript": "function searchMatrix(matrix, target) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def searchMatrix(matrix, target):\n    if not matrix or not matrix[0]:return False\n    c=len(matrix[0]);l=0;r=len(matrix)*c-1\n    while l<=r:\n     m=(l+r)//2;v=matrix[m//c][m%c]\n     if v==target:return True\n     if v<target:l=m+1\n     else:r=m-1\n    return False",
+      "javascript": "function searchMatrix(matrix, target) {\n  if(!matrix.length||!matrix[0].length)return false;let c=matrix[0].length,l=0,r=matrix.length*c-1;while(l<=r){let m=(l+r)>>1,v=matrix[Math.floor(m/c)][m%c];if(v===target)return true;if(v<target)l=m+1;else r=m-1;}return false;\n}"
+    },
+    "expectedTimeComplexity": "O(log(m*n))",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Binary search",
+        "timeComplexity": "O(log(m*n))",
+        "spaceComplexity": "O(1)",
+        "description": "Use a monotonic ordering, boundary invariant, or feasibility predicate to discard half of the remaining search space."
+      }
+    ],
+    "concepts": [
+      "Binary search",
+      "Search interval invariants",
+      "Boundary conditions",
+      "Monotonicity"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Sorted arrays",
+      "Loop invariants"
+    ],
+    "commonMistakes": [
+      "Using an incorrect inclusive or exclusive interval.",
+      "Updating the wrong boundary after checking the midpoint.",
+      "Failing to prove the feasibility predicate is monotonic."
+    ],
+    "edgeCaseConcepts": [
+      "Single-element input",
+      "Target outside the search range",
+      "Minimum and maximum valid answers",
+      "Empty arrays where permitted"
+    ],
+    "interviewerIntent": "Evaluates search-space reduction, invariant maintenance, and the ability to recognize monotonic feasibility.",
+    "skillsEvaluated": [
+      "Binary-search implementation",
+      "Boundary reasoning",
+      "Monotonic predicate design",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Linear scan instead of logarithmic search where required.",
+      "Off-by-one errors at boundaries.",
+      "Incorrect feasibility checks or midpoint updates."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              1,
+              3,
+              5
+            ],
+            [
+              7,
+              9,
+              11
+            ],
+            [
+              13,
+              15,
+              17
+            ]
+          ],
+          9
+        ],
+        "expected": true
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              1,
+              3,
+              5
+            ],
+            [
+              7,
+              9,
+              11
+            ]
+          ],
+          8
+        ],
+        "expected": false
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [],
+          1
+        ],
+        "expected": false
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            []
+          ],
+          1
+        ],
+        "expected": false
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1
+            ]
+          ],
+          1
+        ],
+        "expected": true
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          4
+        ],
+        "expected": true
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          0
+        ],
+        "expected": false
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              4,
+              7
+            ],
+            [
+              10,
+              13,
+              16
+            ]
+          ],
+          10
+        ],
+        "expected": true
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "koko-eating-bananas",
+    "title": "Koko Eating Bananas",
+    "sourceUrl": "https://leetcode.com/problems/koko-eating-bananas/",
+    "statement": "Return the minimum integer eating speed that lets Koko finish all piles within h hours. One pile can be eaten per hour.\n\nExample 1: piles=[3, 6, 7, 11], h=8 -> 4.\nExample 2: piles=[30, 11, 23, 4, 20], h=5 -> 30.",
+    "constraints": [
+      "Inputs satisfy the standard constraints for the named problem.",
+      "For search and partition tasks, the required sorted-order properties are guaranteed as described."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "binary-search",
+      "name": "Binary Search"
+    },
+    "subtopic": {
+      "slug": "search-space-reduction",
+      "name": "Search Space Reduction"
+    },
+    "pattern": {
+      "slug": "minimum-feasible-speed",
+      "name": "Minimum Feasible Speed"
+    },
+    "subPattern": {
+      "slug": "minimum-feasible-speed",
+      "name": "Minimum Feasible Speed"
+    },
+    "functionName": "minEatingSpeed",
+    "signature": {
+      "params": [
+        {
+          "name": "piles",
+          "type": "integer[]"
+        },
+        {
+          "name": "h",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def minEatingSpeed(piles, h):\n    pass",
+      "javascript": "function minEatingSpeed(piles, h) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def minEatingSpeed(piles, h):\n    l=1;r=max(piles)\n    while l<r:\n     m=(l+r)//2\n     if sum((p+m-1)//m for p in piles)<=h:r=m\n     else:l=m+1\n    return l",
+      "javascript": "function minEatingSpeed(piles, h) {\n  let l=1,r=Math.max(...piles);while(l<r){let m=Math.floor((l+r)/2),hrs=0;for(let p of piles)hrs+=Math.ceil(p/m);if(hrs<=h)r=m;else l=m+1;}return l;\n}"
+    },
+    "expectedTimeComplexity": "O(n log(maxPile))",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Binary search",
+        "timeComplexity": "O(n log(maxPile))",
+        "spaceComplexity": "O(1)",
+        "description": "Use a monotonic ordering, boundary invariant, or feasibility predicate to discard half of the remaining search space."
+      }
+    ],
+    "concepts": [
+      "Binary search",
+      "Search interval invariants",
+      "Boundary conditions",
+      "Monotonicity"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Sorted arrays",
+      "Loop invariants"
+    ],
+    "commonMistakes": [
+      "Using an incorrect inclusive or exclusive interval.",
+      "Updating the wrong boundary after checking the midpoint.",
+      "Failing to prove the feasibility predicate is monotonic."
+    ],
+    "edgeCaseConcepts": [
+      "Single-element input",
+      "Target outside the search range",
+      "Minimum and maximum valid answers",
+      "Empty arrays where permitted"
+    ],
+    "interviewerIntent": "Evaluates search-space reduction, invariant maintenance, and the ability to recognize monotonic feasibility.",
+    "skillsEvaluated": [
+      "Binary-search implementation",
+      "Boundary reasoning",
+      "Monotonic predicate design",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Linear scan instead of logarithmic search where required.",
+      "Off-by-one errors at boundaries.",
+      "Incorrect feasibility checks or midpoint updates."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            3,
+            6,
+            7,
+            11
+          ],
+          8
+        ],
+        "expected": 4
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            30,
+            11,
+            23,
+            4,
+            20
+          ],
+          5
+        ],
+        "expected": 30
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            30,
+            11,
+            23,
+            4,
+            20
+          ],
+          6
+        ],
+        "expected": 23
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1
+          ],
+          3
+        ],
+        "expected": 1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            9
+          ],
+          2
+        ],
+        "expected": 5
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            100,
+            200,
+            300
+          ],
+          3
+        ],
+        "expected": 300
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            5,
+            5,
+            5
+          ],
+          8
+        ],
+        "expected": 3
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            8,
+            4
+          ],
+          5
+        ],
+        "expected": 4
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "capacity-to-ship-packages-within-d-days",
+    "title": "Capacity To Ship Packages Within D Days",
+    "sourceUrl": "https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/",
+    "statement": "Return the minimum ship capacity needed to ship packages in their given order within the specified number of days.\n\nExample 1: weights=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10], days=5 -> 15.\nExample 2: weights=[3, 2, 2, 4, 1, 4], days=3 -> 6.",
+    "constraints": [
+      "Inputs satisfy the standard constraints for the named problem.",
+      "For search and partition tasks, the required sorted-order properties are guaranteed as described."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "binary-search",
+      "name": "Binary Search"
+    },
+    "subtopic": {
+      "slug": "search-space-reduction",
+      "name": "Search Space Reduction"
+    },
+    "pattern": {
+      "slug": "minimum-feasible-capacity",
+      "name": "Minimum Feasible Capacity"
+    },
+    "subPattern": {
+      "slug": "minimum-feasible-capacity",
+      "name": "Minimum Feasible Capacity"
+    },
+    "functionName": "shipWithinDays",
+    "signature": {
+      "params": [
+        {
+          "name": "weights",
+          "type": "integer[]"
+        },
+        {
+          "name": "days",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def shipWithinDays(weights, days):\n    pass",
+      "javascript": "function shipWithinDays(weights, days) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def shipWithinDays(weights, days):\n    def need(cap):\n     d=1;s=0\n     for w in weights:\n      if s+w>cap:d+=1;s=0\n      s+=w\n     return d\n    l=max(weights);r=sum(weights)\n    while l<r:\n     m=(l+r)//2\n     if need(m)<=days:r=m\n     else:l=m+1\n    return l",
+      "javascript": "function shipWithinDays(weights, days) {\n  function need(cap){let d=1,s=0;for(let w of weights){if(s+w>cap){d++;s=0;}s+=w;}return d;}let l=Math.max(...weights),r=weights.reduce((a,b)=>a+b,0);while(l<r){let m=Math.floor((l+r)/2);if(need(m)<=days)r=m;else l=m+1;}return l;\n}"
+    },
+    "expectedTimeComplexity": "O(n log(sum(weights)))",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Binary search",
+        "timeComplexity": "O(n log(sum(weights)))",
+        "spaceComplexity": "O(1)",
+        "description": "Use a monotonic ordering, boundary invariant, or feasibility predicate to discard half of the remaining search space."
+      }
+    ],
+    "concepts": [
+      "Binary search",
+      "Search interval invariants",
+      "Boundary conditions",
+      "Monotonicity"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Sorted arrays",
+      "Loop invariants"
+    ],
+    "commonMistakes": [
+      "Using an incorrect inclusive or exclusive interval.",
+      "Updating the wrong boundary after checking the midpoint.",
+      "Failing to prove the feasibility predicate is monotonic."
+    ],
+    "edgeCaseConcepts": [
+      "Single-element input",
+      "Target outside the search range",
+      "Minimum and maximum valid answers",
+      "Empty arrays where permitted"
+    ],
+    "interviewerIntent": "Evaluates search-space reduction, invariant maintenance, and the ability to recognize monotonic feasibility.",
+    "skillsEvaluated": [
+      "Binary-search implementation",
+      "Boundary reasoning",
+      "Monotonic predicate design",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Linear scan instead of logarithmic search where required.",
+      "Off-by-one errors at boundaries.",
+      "Incorrect feasibility checks or midpoint updates."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          5
+        ],
+        "expected": 15
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            3,
+            2,
+            2,
+            4,
+            1,
+            4
+          ],
+          3
+        ],
+        "expected": 6
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            1,
+            1
+          ],
+          4
+        ],
+        "expected": 3
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            5
+          ],
+          1
+        ],
+        "expected": 5
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          4
+        ],
+        "expected": 1
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            10,
+            20,
+            30
+          ],
+          1
+        ],
+        "expected": 60
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            7,
+            2,
+            5,
+            10,
+            8
+          ],
+          2
+        ],
+        "expected": 18
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            3,
+            4,
+            5
+          ],
+          4
+        ],
+        "expected": 5
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "split-array-largest-sum",
+    "title": "Split Array Largest Sum",
+    "sourceUrl": "https://leetcode.com/problems/split-array-largest-sum/",
+    "statement": "Split nums into exactly k non-empty contiguous parts. Return the smallest possible value of the largest part sum.\n\nExample 1: nums=[7, 2, 5, 10, 8], k=2 -> 18.\nExample 2: nums=[1, 2, 3, 4, 5], k=2 -> 9.",
+    "constraints": [
+      "Inputs satisfy the standard constraints for the named problem.",
+      "For search and partition tasks, the required sorted-order properties are guaranteed as described."
+    ],
+    "difficulty": "HARD",
+    "rating": 2200,
+    "rarity": "UNCOMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "binary-search",
+      "name": "Binary Search"
+    },
+    "subtopic": {
+      "slug": "search-space-reduction",
+      "name": "Search Space Reduction"
+    },
+    "pattern": {
+      "slug": "minimize-maximum-part-sum",
+      "name": "Minimize Maximum Part Sum"
+    },
+    "subPattern": {
+      "slug": "minimize-maximum-part-sum",
+      "name": "Minimize Maximum Part Sum"
+    },
+    "functionName": "splitArray",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "k",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def splitArray(nums, k):\n    pass",
+      "javascript": "function splitArray(nums, k) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def splitArray(nums, k):\n    def groups(cap):\n     c=1;s=0\n     for x in nums:\n      if s+x>cap:c+=1;s=0\n      s+=x\n     return c\n    l=max(nums);r=sum(nums)\n    while l<r:\n     m=(l+r)//2\n     if groups(m)<=k:r=m\n     else:l=m+1\n    return l",
+      "javascript": "function splitArray(nums, k) {\n  function groups(cap){let c=1,s=0;for(let x of nums){if(s+x>cap){c++;s=0;}s+=x;}return c;}let l=Math.max(...nums),r=nums.reduce((a,b)=>a+b,0);while(l<r){let m=Math.floor((l+r)/2);if(groups(m)<=k)r=m;else l=m+1;}return l;\n}"
+    },
+    "expectedTimeComplexity": "O(n log(sum(nums)))",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Binary search",
+        "timeComplexity": "O(n log(sum(nums)))",
+        "spaceComplexity": "O(1)",
+        "description": "Use a monotonic ordering, boundary invariant, or feasibility predicate to discard half of the remaining search space."
+      }
+    ],
+    "concepts": [
+      "Binary search",
+      "Search interval invariants",
+      "Boundary conditions",
+      "Monotonicity"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Sorted arrays",
+      "Loop invariants"
+    ],
+    "commonMistakes": [
+      "Using an incorrect inclusive or exclusive interval.",
+      "Updating the wrong boundary after checking the midpoint.",
+      "Failing to prove the feasibility predicate is monotonic."
+    ],
+    "edgeCaseConcepts": [
+      "Single-element input",
+      "Target outside the search range",
+      "Minimum and maximum valid answers",
+      "Empty arrays where permitted"
+    ],
+    "interviewerIntent": "Evaluates search-space reduction, invariant maintenance, and the ability to recognize monotonic feasibility.",
+    "skillsEvaluated": [
+      "Binary-search implementation",
+      "Boundary reasoning",
+      "Monotonic predicate design",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Linear scan instead of logarithmic search where required.",
+      "Off-by-one errors at boundaries.",
+      "Incorrect feasibility checks or midpoint updates."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            7,
+            2,
+            5,
+            10,
+            8
+          ],
+          2
+        ],
+        "expected": 18
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          2
+        ],
+        "expected": 9
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            4,
+            4
+          ],
+          3
+        ],
+        "expected": 4
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            10
+          ],
+          1
+        ],
+        "expected": 10
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            3,
+            1,
+            2,
+            4,
+            3
+          ],
+          3
+        ],
+        "expected": 6
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            5,
+            5,
+            5
+          ],
+          2
+        ],
+        "expected": 10
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          3
+        ],
+        "expected": 9
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "find-the-smallest-divisor-given-a-threshold",
+    "title": "Find the Smallest Divisor Given a Threshold",
+    "sourceUrl": "https://leetcode.com/problems/find-the-smallest-divisor-given-a-threshold/",
+    "statement": "Return the smallest positive divisor for which the sum of rounded-up quotients is no greater than threshold.\n\nExample 1: nums=[1, 2, 5, 9], threshold=6 -> 5.\nExample 2: nums=[44, 22, 33, 11, 1], threshold=5 -> 44.",
+    "constraints": [
+      "Inputs satisfy the standard constraints for the named problem.",
+      "For search and partition tasks, the required sorted-order properties are guaranteed as described."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "binary-search",
+      "name": "Binary Search"
+    },
+    "subtopic": {
+      "slug": "search-space-reduction",
+      "name": "Search Space Reduction"
+    },
+    "pattern": {
+      "slug": "minimum-feasible-divisor",
+      "name": "Minimum Feasible Divisor"
+    },
+    "subPattern": {
+      "slug": "minimum-feasible-divisor",
+      "name": "Minimum Feasible Divisor"
+    },
+    "functionName": "smallestDivisor",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "threshold",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def smallestDivisor(nums, threshold):\n    pass",
+      "javascript": "function smallestDivisor(nums, threshold) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def smallestDivisor(nums, threshold):\n    l=1;r=max(nums)\n    while l<r:\n     m=(l+r)//2\n     if sum((x+m-1)//m for x in nums)<=threshold:r=m\n     else:l=m+1\n    return l",
+      "javascript": "function smallestDivisor(nums, threshold) {\n  let l=1,r=Math.max(...nums);while(l<r){let m=Math.floor((l+r)/2),s=0;for(let x of nums)s+=Math.ceil(x/m);if(s<=threshold)r=m;else l=m+1;}return l;\n}"
+    },
+    "expectedTimeComplexity": "O(n log(max(nums)))",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Binary search",
+        "timeComplexity": "O(n log(max(nums)))",
+        "spaceComplexity": "O(1)",
+        "description": "Use a monotonic ordering, boundary invariant, or feasibility predicate to discard half of the remaining search space."
+      }
+    ],
+    "concepts": [
+      "Binary search",
+      "Search interval invariants",
+      "Boundary conditions",
+      "Monotonicity"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Sorted arrays",
+      "Loop invariants"
+    ],
+    "commonMistakes": [
+      "Using an incorrect inclusive or exclusive interval.",
+      "Updating the wrong boundary after checking the midpoint.",
+      "Failing to prove the feasibility predicate is monotonic."
+    ],
+    "edgeCaseConcepts": [
+      "Single-element input",
+      "Target outside the search range",
+      "Minimum and maximum valid answers",
+      "Empty arrays where permitted"
+    ],
+    "interviewerIntent": "Evaluates search-space reduction, invariant maintenance, and the ability to recognize monotonic feasibility.",
+    "skillsEvaluated": [
+      "Binary-search implementation",
+      "Boundary reasoning",
+      "Monotonic predicate design",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Linear scan instead of logarithmic search where required.",
+      "Off-by-one errors at boundaries.",
+      "Incorrect feasibility checks or midpoint updates."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            5,
+            9
+          ],
+          6
+        ],
+        "expected": 5
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            44,
+            22,
+            33,
+            11,
+            1
+          ],
+          5
+        ],
+        "expected": 44
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            212,
+            11,
+            14,
+            17
+          ],
+          10
+        ],
+        "expected": 31
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ],
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            3,
+            5
+          ],
+          10
+        ],
+        "expected": 1
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            10,
+            10,
+            10
+          ],
+          5
+        ],
+        "expected": 10
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            19,
+            23,
+            29
+          ],
+          6
+        ],
+        "expected": 15
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            100,
+            200
+          ],
+          2
+        ],
+        "expected": 200
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "minimum-number-of-days-to-make-m-bouquets",
+    "title": "Minimum Number of Days to Make M Bouquets",
+    "sourceUrl": "https://leetcode.com/problems/minimum-number-of-days-to-make-m-bouquets/",
+    "statement": "Return the earliest day on which m bouquets can be made, using k adjacent flowers per bouquet; return -1 if impossible.\n\nExample 1: bloomDay=[1, 10, 3, 10, 2], m=3, k=1 -> 3.\nExample 2: bloomDay=[1, 10, 3, 10, 2], m=3, k=2 -> -1.",
+    "constraints": [
+      "Inputs satisfy the standard constraints for the named problem.",
+      "For search and partition tasks, the required sorted-order properties are guaranteed as described."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "binary-search",
+      "name": "Binary Search"
+    },
+    "subtopic": {
+      "slug": "search-space-reduction",
+      "name": "Search Space Reduction"
+    },
+    "pattern": {
+      "slug": "minimum-feasible-day",
+      "name": "Minimum Feasible Day"
+    },
+    "subPattern": {
+      "slug": "minimum-feasible-day",
+      "name": "Minimum Feasible Day"
+    },
+    "functionName": "minDays",
+    "signature": {
+      "params": [
+        {
+          "name": "bloomDay",
+          "type": "integer[]"
+        },
+        {
+          "name": "m",
+          "type": "integer"
+        },
+        {
+          "name": "k",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def minDays(bloomDay, m, k):\n    pass",
+      "javascript": "function minDays(bloomDay, m, k) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def minDays(bloomDay, m, k):\n    if m*k>len(bloomDay):return -1\n    l=min(bloomDay);r=max(bloomDay)\n    def ok(d):\n     made=run=0\n     for x in bloomDay:\n      if x<=d:run+=1\n      else:made+=run//k;run=0\n     return made+run//k>=m\n    while l<r:\n     mid=(l+r)//2\n     if ok(mid):r=mid\n     else:l=mid+1\n    return l",
+      "javascript": "function minDays(bloomDay, m, k) {\n  if(m*k>bloomDay.length)return -1;let l=Math.min(...bloomDay),r=Math.max(...bloomDay);function ok(d){let made=0,run=0;for(let x of bloomDay){if(x<=d)run++;else{made+=Math.floor(run/k);run=0;}}return made+Math.floor(run/k)>=m;}while(l<r){let mid=Math.floor((l+r)/2);if(ok(mid))r=mid;else l=mid+1;}return l;\n}"
+    },
+    "expectedTimeComplexity": "O(n log(maxDay))",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Binary search",
+        "timeComplexity": "O(n log(maxDay))",
+        "spaceComplexity": "O(1)",
+        "description": "Use a monotonic ordering, boundary invariant, or feasibility predicate to discard half of the remaining search space."
+      }
+    ],
+    "concepts": [
+      "Binary search",
+      "Search interval invariants",
+      "Boundary conditions",
+      "Monotonicity"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Sorted arrays",
+      "Loop invariants"
+    ],
+    "commonMistakes": [
+      "Using an incorrect inclusive or exclusive interval.",
+      "Updating the wrong boundary after checking the midpoint.",
+      "Failing to prove the feasibility predicate is monotonic."
+    ],
+    "edgeCaseConcepts": [
+      "Single-element input",
+      "Target outside the search range",
+      "Minimum and maximum valid answers",
+      "Empty arrays where permitted"
+    ],
+    "interviewerIntent": "Evaluates search-space reduction, invariant maintenance, and the ability to recognize monotonic feasibility.",
+    "skillsEvaluated": [
+      "Binary-search implementation",
+      "Boundary reasoning",
+      "Monotonic predicate design",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Linear scan instead of logarithmic search where required.",
+      "Off-by-one errors at boundaries.",
+      "Incorrect feasibility checks or midpoint updates."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            10,
+            3,
+            10,
+            2
+          ],
+          3,
+          1
+        ],
+        "expected": 3
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            10,
+            3,
+            10,
+            2
+          ],
+          3,
+          2
+        ],
+        "expected": -1
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            7,
+            7,
+            7,
+            7,
+            12,
+            7,
+            7
+          ],
+          2,
+          3
+        ],
+        "expected": 12
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          1,
+          4
+        ],
+        "expected": 4
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          2,
+          2
+        ],
+        "expected": -1
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            5,
+            5,
+            5
+          ],
+          2,
+          2
+        ],
+        "expected": 5
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            9,
+            2,
+            9,
+            2,
+            9
+          ],
+          2,
+          2
+        ],
+        "expected": 9
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ],
+          1,
+          1
+        ],
+        "expected": 1
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "magnetic-force-between-two-balls",
+    "title": "Magnetic Force Between Two Balls",
+    "sourceUrl": "https://leetcode.com/problems/magnetic-force-between-two-balls/",
+    "statement": "Place m balls at distinct positions to maximize the minimum distance between any two selected positions.\n\nExample 1: position=[1, 2, 3, 4, 7], m=3 -> 3.\nExample 2: position=[5, 4, 3, 2, 1, 1000000000], m=2 -> 999999999.",
+    "constraints": [
+      "Inputs satisfy the standard constraints for the named problem.",
+      "For search and partition tasks, the required sorted-order properties are guaranteed as described."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "binary-search",
+      "name": "Binary Search"
+    },
+    "subtopic": {
+      "slug": "search-space-reduction",
+      "name": "Search Space Reduction"
+    },
+    "pattern": {
+      "slug": "maximize-minimum-distance",
+      "name": "Maximize Minimum Distance"
+    },
+    "subPattern": {
+      "slug": "maximize-minimum-distance",
+      "name": "Maximize Minimum Distance"
+    },
+    "functionName": "maxDistance",
+    "signature": {
+      "params": [
+        {
+          "name": "position",
+          "type": "integer[]"
+        },
+        {
+          "name": "m",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def maxDistance(position, m):\n    pass",
+      "javascript": "function maxDistance(position, m) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def maxDistance(position, m):\n    position.sort()\n    def ok(d):\n     c=1;last=position[0]\n     for x in position[1:]:\n      if x-last>=d:c+=1;last=x\n     return c>=m\n    l=1;r=position[-1]-position[0];a=0\n    while l<=r:\n     mid=(l+r)//2\n     if ok(mid):a=mid;l=mid+1\n     else:r=mid-1\n    return a",
+      "javascript": "function maxDistance(position, m) {\n  position.sort((a,b)=>a-b);function ok(d){let c=1,last=position[0];for(let x of position.slice(1))if(x-last>=d){c++;last=x;}return c>=m;}let l=1,r=position[position.length-1]-position[0],a=0;while(l<=r){let mid=Math.floor((l+r)/2);if(ok(mid)){a=mid;l=mid+1;}else r=mid-1;}return a;\n}"
+    },
+    "expectedTimeComplexity": "O(n log(range))",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Binary search",
+        "timeComplexity": "O(n log(range))",
+        "spaceComplexity": "O(1)",
+        "description": "Use a monotonic ordering, boundary invariant, or feasibility predicate to discard half of the remaining search space."
+      }
+    ],
+    "concepts": [
+      "Binary search",
+      "Search interval invariants",
+      "Boundary conditions",
+      "Monotonicity"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Sorted arrays",
+      "Loop invariants"
+    ],
+    "commonMistakes": [
+      "Using an incorrect inclusive or exclusive interval.",
+      "Updating the wrong boundary after checking the midpoint.",
+      "Failing to prove the feasibility predicate is monotonic."
+    ],
+    "edgeCaseConcepts": [
+      "Single-element input",
+      "Target outside the search range",
+      "Minimum and maximum valid answers",
+      "Empty arrays where permitted"
+    ],
+    "interviewerIntent": "Evaluates search-space reduction, invariant maintenance, and the ability to recognize monotonic feasibility.",
+    "skillsEvaluated": [
+      "Binary-search implementation",
+      "Boundary reasoning",
+      "Monotonic predicate design",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Linear scan instead of logarithmic search where required.",
+      "Off-by-one errors at boundaries.",
+      "Incorrect feasibility checks or midpoint updates."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            7
+          ],
+          3
+        ],
+        "expected": 3
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            5,
+            4,
+            3,
+            2,
+            1,
+            1000000000
+          ],
+          2
+        ],
+        "expected": 999999999
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            10,
+            20,
+            30
+          ],
+          3
+        ],
+        "expected": 10
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            5,
+            10,
+            15,
+            20
+          ],
+          4
+        ],
+        "expected": 5
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          3
+        ],
+        "expected": 2
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            100,
+            200,
+            300,
+            1000
+          ],
+          4
+        ],
+        "expected": 100
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            4,
+            8,
+            9
+          ],
+          3
+        ],
+        "expected": 3
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "kth-missing-positive-number",
+    "title": "Kth Missing Positive Number",
+    "sourceUrl": "https://leetcode.com/problems/kth-missing-positive-number/",
+    "statement": "Return the kth positive integer missing from a strictly increasing array of positive integers.\n\nExample 1: arr=[2, 3, 4, 7, 11], k=5 -> 9.\nExample 2: arr=[1, 2, 3, 4], k=2 -> 6.",
+    "constraints": [
+      "Inputs satisfy the standard constraints for the named problem.",
+      "For search and partition tasks, the required sorted-order properties are guaranteed as described."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "binary-search",
+      "name": "Binary Search"
+    },
+    "subtopic": {
+      "slug": "search-space-reduction",
+      "name": "Search Space Reduction"
+    },
+    "pattern": {
+      "slug": "missing-count-at-index",
+      "name": "Missing Count At Index"
+    },
+    "subPattern": {
+      "slug": "missing-count-at-index",
+      "name": "Missing Count At Index"
+    },
+    "functionName": "findKthPositive",
+    "signature": {
+      "params": [
+        {
+          "name": "arr",
+          "type": "integer[]"
+        },
+        {
+          "name": "k",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def findKthPositive(arr, k):\n    pass",
+      "javascript": "function findKthPositive(arr, k) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def findKthPositive(arr, k):\n    l=0;r=len(arr)\n    while l<r:\n     m=(l+r)//2\n     if arr[m]-(m+1)<k:l=m+1\n     else:r=m\n    return l+k",
+      "javascript": "function findKthPositive(arr, k) {\n  let l=0,r=arr.length;while(l<r){let m=(l+r)>>1;if(arr[m]-(m+1)<k)l=m+1;else r=m;}return l+k;\n}"
+    },
+    "expectedTimeComplexity": "O(log n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Binary search",
+        "timeComplexity": "O(log n)",
+        "spaceComplexity": "O(1)",
+        "description": "Use a monotonic ordering, boundary invariant, or feasibility predicate to discard half of the remaining search space."
+      }
+    ],
+    "concepts": [
+      "Binary search",
+      "Search interval invariants",
+      "Boundary conditions",
+      "Monotonicity"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Sorted arrays",
+      "Loop invariants"
+    ],
+    "commonMistakes": [
+      "Using an incorrect inclusive or exclusive interval.",
+      "Updating the wrong boundary after checking the midpoint.",
+      "Failing to prove the feasibility predicate is monotonic."
+    ],
+    "edgeCaseConcepts": [
+      "Single-element input",
+      "Target outside the search range",
+      "Minimum and maximum valid answers",
+      "Empty arrays where permitted"
+    ],
+    "interviewerIntent": "Evaluates search-space reduction, invariant maintenance, and the ability to recognize monotonic feasibility.",
+    "skillsEvaluated": [
+      "Binary-search implementation",
+      "Boundary reasoning",
+      "Monotonic predicate design",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Linear scan instead of logarithmic search where required.",
+      "Off-by-one errors at boundaries.",
+      "Incorrect feasibility checks or midpoint updates."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            2,
+            3,
+            4,
+            7,
+            11
+          ],
+          5
+        ],
+        "expected": 9
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          2
+        ],
+        "expected": 6
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            2
+          ],
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ],
+          1
+        ],
+        "expected": 2
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            6,
+            7
+          ],
+          3
+        ],
+        "expected": 3
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            4,
+            6,
+            8
+          ],
+          4
+        ],
+        "expected": 7
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            3,
+            5,
+            7
+          ],
+          1
+        ],
+        "expected": 2
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            10,
+            20,
+            30
+          ],
+          10
+        ],
+        "expected": 11
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "single-element-in-a-sorted-array",
+    "title": "Single Element in a Sorted Array",
+    "sourceUrl": "https://leetcode.com/problems/single-element-in-a-sorted-array/",
+    "statement": "Every value in a sorted array occurs twice except one value. Return the single value in logarithmic time.\n\nExample 1: nums=[1, 1, 2, 3, 3, 4, 4, 8, 8] -> 2.\nExample 2: nums=[3, 3, 7, 7, 10, 11, 11] -> 10.",
+    "constraints": [
+      "Inputs satisfy the standard constraints for the named problem.",
+      "For search and partition tasks, the required sorted-order properties are guaranteed as described."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "binary-search",
+      "name": "Binary Search"
+    },
+    "subtopic": {
+      "slug": "search-space-reduction",
+      "name": "Search Space Reduction"
+    },
+    "pattern": {
+      "slug": "pair-alignment-parity",
+      "name": "Pair Alignment Parity"
+    },
+    "subPattern": {
+      "slug": "pair-alignment-parity",
+      "name": "Pair Alignment Parity"
+    },
+    "functionName": "singleNonDuplicate",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def singleNonDuplicate(nums):\n    pass",
+      "javascript": "function singleNonDuplicate(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def singleNonDuplicate(nums):\n    l=0;r=len(nums)-1\n    while l<r:\n     m=(l+r)//2\n     if m%2:m-=1\n     if nums[m]==nums[m+1]:l=m+2\n     else:r=m\n    return nums[l]",
+      "javascript": "function singleNonDuplicate(nums) {\n  let l=0,r=nums.length-1;while(l<r){let m=(l+r)>>1;if(m%2)m--;if(nums[m]===nums[m+1])l=m+2;else r=m;}return nums[l];\n}"
+    },
+    "expectedTimeComplexity": "O(log n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Binary search",
+        "timeComplexity": "O(log n)",
+        "spaceComplexity": "O(1)",
+        "description": "Use a monotonic ordering, boundary invariant, or feasibility predicate to discard half of the remaining search space."
+      }
+    ],
+    "concepts": [
+      "Binary search",
+      "Search interval invariants",
+      "Boundary conditions",
+      "Monotonicity"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Sorted arrays",
+      "Loop invariants"
+    ],
+    "commonMistakes": [
+      "Using an incorrect inclusive or exclusive interval.",
+      "Updating the wrong boundary after checking the midpoint.",
+      "Failing to prove the feasibility predicate is monotonic."
+    ],
+    "edgeCaseConcepts": [
+      "Single-element input",
+      "Target outside the search range",
+      "Minimum and maximum valid answers",
+      "Empty arrays where permitted"
+    ],
+    "interviewerIntent": "Evaluates search-space reduction, invariant maintenance, and the ability to recognize monotonic feasibility.",
+    "skillsEvaluated": [
+      "Binary-search implementation",
+      "Boundary reasoning",
+      "Monotonic predicate design",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Linear scan instead of logarithmic search where required.",
+      "Off-by-one errors at boundaries.",
+      "Incorrect feasibility checks or midpoint updates."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            1,
+            2,
+            3,
+            3,
+            4,
+            4,
+            8,
+            8
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            3,
+            3,
+            7,
+            7,
+            10,
+            11,
+            11
+          ]
+        ],
+        "expected": 10
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            1,
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            2
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            2,
+            2,
+            3
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            5,
+            6,
+            7,
+            7
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            2,
+            2,
+            4,
+            4,
+            9
+          ]
+        ],
+        "expected": 9
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "median-of-two-sorted-arrays",
+    "title": "Median of Two Sorted Arrays",
+    "sourceUrl": "https://leetcode.com/problems/median-of-two-sorted-arrays/",
+    "statement": "Return the median of two sorted arrays in O(log(min(m,n))) time. At least one input array is non-empty.\n\nExample 1: nums1=[1, 3], nums2=[2] -> 2.0.\nExample 2: nums1=[1, 2], nums2=[3, 4] -> 2.5.",
+    "constraints": [
+      "Inputs satisfy the standard constraints for the named problem.",
+      "For search and partition tasks, the required sorted-order properties are guaranteed as described."
+    ],
+    "difficulty": "HARD",
+    "rating": 2200,
+    "rarity": "UNCOMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "binary-search",
+      "name": "Binary Search"
+    },
+    "subtopic": {
+      "slug": "search-space-reduction",
+      "name": "Search Space Reduction"
+    },
+    "pattern": {
+      "slug": "partition-search",
+      "name": "Partition Search"
+    },
+    "subPattern": {
+      "slug": "partition-search",
+      "name": "Partition Search"
+    },
+    "functionName": "findMedianSortedArrays",
+    "signature": {
+      "params": [
+        {
+          "name": "nums1",
+          "type": "integer[]"
+        },
+        {
+          "name": "nums2",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "float"
+    },
+    "starterCode": {
+      "python": "def findMedianSortedArrays(nums1, nums2):\n    pass",
+      "javascript": "function findMedianSortedArrays(nums1, nums2) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def findMedianSortedArrays(nums1, nums2):\n    if len(nums1)>len(nums2):return findMedianSortedArrays(nums2,nums1)\n    m=len(nums1);n=len(nums2);h=(m+n+1)//2;l=0;r=m\n    while l<=r:\n     i=(l+r)//2;j=h-i\n     al=nums1[i-1] if i else float('-inf');ar=nums1[i] if i<m else float('inf')\n     bl=nums2[j-1] if j else float('-inf');br=nums2[j] if j<n else float('inf')\n     if al<=br and bl<=ar:\n      if (m+n)%2:return float(max(al,bl))\n      return (max(al,bl)+min(ar,br))/2\n     if al>br:r=i-1\n     else:l=i+1",
+      "javascript": "function findMedianSortedArrays(nums1, nums2) {\n  if(nums1.length>nums2.length)return findMedianSortedArrays(nums2,nums1);const m=nums1.length,n=nums2.length,h=Math.floor((m+n+1)/2);let l=0,r=m;while(l<=r){let i=Math.floor((l+r)/2),j=h-i,al=i?nums1[i-1]:-Infinity,ar=i<m?nums1[i]:Infinity,bl=j?nums2[j-1]:-Infinity,br=j<n?nums2[j]:Infinity;if(al<=br&&bl<=ar){if((m+n)%2)return Math.max(al,bl);return (Math.max(al,bl)+Math.min(ar,br))/2;}if(al>br)r=i-1;else l=i+1;}\n}"
+    },
+    "expectedTimeComplexity": "O(log(min(m,n)))",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Binary search",
+        "timeComplexity": "O(log(min(m,n)))",
+        "spaceComplexity": "O(1)",
+        "description": "Use a monotonic ordering, boundary invariant, or feasibility predicate to discard half of the remaining search space."
+      }
+    ],
+    "concepts": [
+      "Binary search",
+      "Search interval invariants",
+      "Boundary conditions",
+      "Monotonicity"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Sorted arrays",
+      "Loop invariants"
+    ],
+    "commonMistakes": [
+      "Using an incorrect inclusive or exclusive interval.",
+      "Updating the wrong boundary after checking the midpoint.",
+      "Failing to prove the feasibility predicate is monotonic."
+    ],
+    "edgeCaseConcepts": [
+      "Single-element input",
+      "Target outside the search range",
+      "Minimum and maximum valid answers",
+      "Empty arrays where permitted"
+    ],
+    "interviewerIntent": "Evaluates search-space reduction, invariant maintenance, and the ability to recognize monotonic feasibility.",
+    "skillsEvaluated": [
+      "Binary-search implementation",
+      "Boundary reasoning",
+      "Monotonic predicate design",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Linear scan instead of logarithmic search where required.",
+      "Off-by-one errors at boundaries.",
+      "Incorrect feasibility checks or midpoint updates."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            3
+          ],
+          [
+            2
+          ]
+        ],
+        "expected": 2.0
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "expected": 2.5
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [],
+          [
+            1
+          ]
+        ],
+        "expected": 1.0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            2
+          ],
+          []
+        ],
+        "expected": 2.0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "expected": 0.0
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            3,
+            8,
+            9,
+            15
+          ],
+          [
+            7,
+            11,
+            18,
+            19,
+            21,
+            25
+          ]
+        ],
+        "expected": 11.0
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            -5,
+            -3
+          ],
+          [
+            -2,
+            -1
+          ]
+        ],
+        "expected": -2.5
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            6,
+            7
+          ]
+        ],
+        "expected": 4.0
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "successful-pairs-of-spells-and-potions",
+    "title": "Successful Pairs of Spells and Potions",
+    "sourceUrl": "https://leetcode.com/problems/successful-pairs-of-spells-and-potions/",
+    "statement": "For each spell, count potions whose product with it is at least success. Return one count per spell.\n\nExample 1: spells=[5, 1, 3], potions=[1, 2, 3, 4, 5], success=7 -> [4, 0, 3].\nExample 2: spells=[3, 1, 2], potions=[8, 5, 8], success=16 -> [2, 0, 2].",
+    "constraints": [
+      "Inputs satisfy the standard constraints for the named problem.",
+      "For search and partition tasks, the required sorted-order properties are guaranteed as described."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "binary-search",
+      "name": "Binary Search"
+    },
+    "subtopic": {
+      "slug": "search-space-reduction",
+      "name": "Search Space Reduction"
+    },
+    "pattern": {
+      "slug": "lower-bound-per-query",
+      "name": "Lower Bound Per Query"
+    },
+    "subPattern": {
+      "slug": "lower-bound-per-query",
+      "name": "Lower Bound Per Query"
+    },
+    "functionName": "successfulPairs",
+    "signature": {
+      "params": [
+        {
+          "name": "spells",
+          "type": "integer[]"
+        },
+        {
+          "name": "potions",
+          "type": "integer[]"
+        },
+        {
+          "name": "success",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def successfulPairs(spells, potions, success):\n    pass",
+      "javascript": "function successfulPairs(spells, potions, success) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def successfulPairs(spells, potions, success):\n    potions.sort();n=len(potions);out=[]\n    for s in spells:\n     need=(success+s-1)//s;l=0;r=n\n     while l<r:\n      m=(l+r)//2\n      if potions[m]>=need:r=m\n      else:l=m+1\n     out.append(n-l)\n    return out",
+      "javascript": "function successfulPairs(spells, potions, success) {\n  potions.sort((a,b)=>a-b);const n=potions.length,out=[];for(let s of spells){let need=Math.ceil(success/s),l=0,r=n;while(l<r){let m=(l+r)>>1;if(potions[m]>=need)r=m;else l=m+1;}out.push(n-l);}return out;\n}"
+    },
+    "expectedTimeComplexity": "O((n+m) log m)",
+    "expectedSpaceComplexity": "O(1) auxiliary (excluding output)",
+    "acceptableApproaches": [
+      {
+        "name": "Binary search",
+        "timeComplexity": "O((n+m) log m)",
+        "spaceComplexity": "O(1) auxiliary (excluding output)",
+        "description": "Use a monotonic ordering, boundary invariant, or feasibility predicate to discard half of the remaining search space."
+      }
+    ],
+    "concepts": [
+      "Binary search",
+      "Search interval invariants",
+      "Boundary conditions",
+      "Monotonicity"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Sorted arrays",
+      "Loop invariants"
+    ],
+    "commonMistakes": [
+      "Using an incorrect inclusive or exclusive interval.",
+      "Updating the wrong boundary after checking the midpoint.",
+      "Failing to prove the feasibility predicate is monotonic."
+    ],
+    "edgeCaseConcepts": [
+      "Single-element input",
+      "Target outside the search range",
+      "Minimum and maximum valid answers",
+      "Empty arrays where permitted"
+    ],
+    "interviewerIntent": "Evaluates search-space reduction, invariant maintenance, and the ability to recognize monotonic feasibility.",
+    "skillsEvaluated": [
+      "Binary-search implementation",
+      "Boundary reasoning",
+      "Monotonic predicate design",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Linear scan instead of logarithmic search where required.",
+      "Off-by-one errors at boundaries.",
+      "Incorrect feasibility checks or midpoint updates."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            5,
+            1,
+            3
+          ],
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          7
+        ],
+        "expected": [
+          4,
+          0,
+          3
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            3,
+            1,
+            2
+          ],
+          [
+            8,
+            5,
+            8
+          ],
+          16
+        ],
+        "expected": [
+          2,
+          0,
+          2
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          1
+        ],
+        "expected": [
+          1
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          4
+        ],
+        "expected": [
+          2,
+          2
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            10,
+            20
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          25
+        ],
+        "expected": [
+          1,
+          2
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6,
+            7
+          ],
+          30
+        ],
+        "expected": [
+          0,
+          2
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            10,
+            20,
+            30
+          ],
+          10
+        ],
+        "expected": [
+          3,
+          3,
+          3
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            7,
+            9
+          ],
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          100
+        ],
+        "expected": [
+          0,
+          0
+        ]
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "minimize-the-maximum-difference-of-pairs",
+    "title": "Minimize the Maximum Difference of Pairs",
+    "sourceUrl": "https://leetcode.com/problems/minimize-the-maximum-difference-of-pairs/",
+    "statement": "Choose p disjoint pairs and minimize the largest absolute difference among the chosen pairs.\n\nExample 1: nums=[10, 1, 2, 7, 1, 3], p=2 -> 1.\nExample 2: nums=[4, 2, 1, 2], p=1 -> 0.",
+    "constraints": [
+      "Inputs satisfy the standard constraints for the named problem.",
+      "For search and partition tasks, the required sorted-order properties are guaranteed as described."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "binary-search",
+      "name": "Binary Search"
+    },
+    "subtopic": {
+      "slug": "search-space-reduction",
+      "name": "Search Space Reduction"
+    },
+    "pattern": {
+      "slug": "minimize-maximum-pair-difference",
+      "name": "Minimize Maximum Pair Difference"
+    },
+    "subPattern": {
+      "slug": "minimize-maximum-pair-difference",
+      "name": "Minimize Maximum Pair Difference"
+    },
+    "functionName": "minimizeMax",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "p",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def minimizeMax(nums, p):\n    pass",
+      "javascript": "function minimizeMax(nums, p) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def minimizeMax(nums, p):\n    if p==0:return 0\n    nums.sort()\n    def ok(d):\n     c=0;i=1\n     while i<len(nums):\n      if nums[i]-nums[i-1]<=d:c+=1;i+=2\n      else:i+=1\n     return c>=p\n    l=0;r=nums[-1]-nums[0]\n    while l<r:\n     m=(l+r)//2\n     if ok(m):r=m\n     else:l=m+1\n    return l",
+      "javascript": "function minimizeMax(nums, p) {\n  if(p===0)return 0;nums.sort((a,b)=>a-b);function ok(d){let c=0,i=1;while(i<nums.length){if(nums[i]-nums[i-1]<=d){c++;i+=2;}else i++;}return c>=p;}let l=0,r=nums[nums.length-1]-nums[0];while(l<r){let m=Math.floor((l+r)/2);if(ok(m))r=m;else l=m+1;}return l;\n}"
+    },
+    "expectedTimeComplexity": "O(n log(range))",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Binary search",
+        "timeComplexity": "O(n log(range))",
+        "spaceComplexity": "O(1)",
+        "description": "Use a monotonic ordering, boundary invariant, or feasibility predicate to discard half of the remaining search space."
+      }
+    ],
+    "concepts": [
+      "Binary search",
+      "Search interval invariants",
+      "Boundary conditions",
+      "Monotonicity"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Sorted arrays",
+      "Loop invariants"
+    ],
+    "commonMistakes": [
+      "Using an incorrect inclusive or exclusive interval.",
+      "Updating the wrong boundary after checking the midpoint.",
+      "Failing to prove the feasibility predicate is monotonic."
+    ],
+    "edgeCaseConcepts": [
+      "Single-element input",
+      "Target outside the search range",
+      "Minimum and maximum valid answers",
+      "Empty arrays where permitted"
+    ],
+    "interviewerIntent": "Evaluates search-space reduction, invariant maintenance, and the ability to recognize monotonic feasibility.",
+    "skillsEvaluated": [
+      "Binary-search implementation",
+      "Boundary reasoning",
+      "Monotonic predicate design",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Linear scan instead of logarithmic search where required.",
+      "Off-by-one errors at boundaries.",
+      "Incorrect feasibility checks or midpoint updates."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            10,
+            1,
+            2,
+            7,
+            1,
+            3
+          ],
+          2
+        ],
+        "expected": 1
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            4,
+            2,
+            1,
+            2
+          ],
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            3,
+            6,
+            19,
+            20
+          ],
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          2
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            5,
+            10,
+            15
+          ],
+          1
+        ],
+        "expected": 4
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            8,
+            3,
+            9,
+            4,
+            7
+          ],
+          2
+        ],
+        "expected": 1
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            100
+          ],
+          1
+        ],
+        "expected": 99
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          3
+        ],
+        "expected": 1
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  }
+]

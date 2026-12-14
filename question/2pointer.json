@@ -1,0 +1,5104 @@
+[
+  {
+    "slug": "container-with-most-water",
+    "title": "Container With Most Water",
+    "sourceUrl": "https://leetcode.com/problems/container-with-most-water/",
+    "statement": "Given non-negative vertical line heights, choose two lines that with the x-axis hold the greatest amount of water. Return the maximum area.\n\nExample 1: height=[1,8,6,2,5,4,8,3,7] -> 49.\nExample 2: height=[1,1] -> 1.",
+    "constraints": [
+      "Inputs follow the problem definition and standard platform limits.",
+      "Array and string indexing follows the statement."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1500,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "two-pointers",
+      "name": "Two Pointers"
+    },
+    "subtopic": {
+      "slug": "water-container",
+      "name": "Water Container"
+    },
+    "pattern": {
+      "slug": "opposite-end-greedy",
+      "name": "Opposite-End Greedy"
+    },
+    "subPattern": {
+      "slug": "shrink-limiting-height",
+      "name": "Shrink Limiting Height"
+    },
+    "functionName": "maxArea",
+    "signature": {
+      "params": [
+        {
+          "name": "height",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def maxArea(height):\n    pass",
+      "javascript": "function maxArea(height) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def maxArea(height):\n l=0;r=len(height)-1;ans=0\n while l<r:\n  ans=max(ans,(r-l)*min(height[l],height[r]))\n  if height[l]<height[r]:l+=1\n  else:r-=1\n return ans",
+      "javascript": "function maxArea(h){let l=0,r=h.length-1,a=0;while(l<r){a=Math.max(a,(r-l)*Math.min(h[l],h[r]));if(h[l]<h[r])l++;else r--;}return a;}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Two-pointer scan",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "description": "Maintain pointer positions and move them according to the ordering, matching, or boundary invariant."
+      }
+    ],
+    "concepts": [
+      "Two pointers",
+      "Array traversal",
+      "Boundary conditions"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Index manipulation"
+    ],
+    "commonMistakes": [
+      "Moving the wrong pointer.",
+      "Skipping a valid candidate."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Duplicate values",
+      "Boundary indices"
+    ],
+    "interviewerIntent": "Assesses whether the candidate can maintain a clear pointer invariant while scanning efficiently.",
+    "skillsEvaluated": [
+      "Pointer invariant design",
+      "Efficient traversal",
+      "Duplicate and boundary handling"
+    ],
+    "failureModes": [
+      "Moves a pointer without a correctness argument.",
+      "Misses duplicate or endpoint cases.",
+      "Uses unnecessary nested scanning instead of the intended pointer strategy."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            8,
+            6,
+            2,
+            5,
+            4,
+            8,
+            3,
+            7
+          ]
+        ],
+        "expected": 49
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            4,
+            3,
+            2,
+            1,
+            4
+          ]
+        ],
+        "expected": 16
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            4,
+            3
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            3,
+            10,
+            5,
+            7,
+            8,
+            9
+          ]
+        ],
+        "expected": 36
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1000,
+            1
+          ]
+        ],
+        "expected": 2
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "3sum",
+    "title": "3Sum",
+    "sourceUrl": "https://leetcode.com/problems/3sum/",
+    "statement": "Return all unique triplets whose values sum to zero. Triplet order and result order do not matter.\n\nExample 1: nums=[-1,0,1,2,-1,-4] -> [[-1,-1,2],[-1,0,1]].\nExample 2: nums=[0,1,1] -> [].",
+    "constraints": [
+      "Inputs follow the problem definition and standard platform limits.",
+      "Array and string indexing follows the statement."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1700,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "two-pointers",
+      "name": "Two Pointers"
+    },
+    "subtopic": {
+      "slug": "triplet-sum",
+      "name": "Triplet Sum"
+    },
+    "pattern": {
+      "slug": "sort-and-converge",
+      "name": "Sort and Converge"
+    },
+    "subPattern": {
+      "slug": "fix-one-scan-rest",
+      "name": "Fix One Scan Rest"
+    },
+    "functionName": "threeSum",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer[][]"
+    },
+    "starterCode": {
+      "python": "def threeSum(nums):\n    pass",
+      "javascript": "function threeSum(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def threeSum(nums):\n a=sorted(nums);out=[]\n for i in range(len(a)-2):\n  if i and a[i]==a[i-1]:continue\n  l=i+1;r=len(a)-1\n  while l<r:\n   s=a[i]+a[l]+a[r]\n   if s<0:l+=1\n   elif s>0:r-=1\n   else:\n    out.append([a[i],a[l],a[r]]);l+=1;r-=1\n    while l<r and a[l]==a[l-1]:l+=1\n    while l<r and a[r]==a[r+1]:r-=1\n return out",
+      "javascript": "function threeSum(nums){const a=[...nums].sort((x,y)=>x-y),out=[];for(let i=0;i<a.length-2;i++){if(i&&a[i]===a[i-1])continue;let l=i+1,r=a.length-1;while(l<r){const s=a[i]+a[l]+a[r];if(s<0)l++;else if(s>0)r--;else{out.push([a[i],a[l],a[r]]);l++;r--;while(l<r&&a[l]===a[l-1])l++;while(l<r&&a[r]===a[r+1])r--;}}}return out;}"
+    },
+    "expectedTimeComplexity": "O(n^2)",
+    "expectedSpaceComplexity": "O(n) auxiliary, excluding output",
+    "acceptableApproaches": [
+      {
+        "name": "Two-pointer scan",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(n) auxiliary, excluding output",
+        "description": "Maintain pointer positions and move them according to the ordering, matching, or boundary invariant."
+      }
+    ],
+    "concepts": [
+      "Two pointers",
+      "Array traversal",
+      "Boundary conditions"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Index manipulation"
+    ],
+    "commonMistakes": [
+      "Moving the wrong pointer.",
+      "Skipping a valid candidate."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Duplicate values",
+      "Boundary indices"
+    ],
+    "interviewerIntent": "Assesses whether the candidate can maintain a clear pointer invariant while scanning efficiently.",
+    "skillsEvaluated": [
+      "Pointer invariant design",
+      "Efficient traversal",
+      "Duplicate and boundary handling"
+    ],
+    "failureModes": [
+      "Moves a pointer without a correctness argument.",
+      "Misses duplicate or endpoint cases.",
+      "Uses unnecessary nested scanning instead of the intended pointer strategy."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            -1,
+            0,
+            1,
+            2,
+            -1,
+            -4
+          ]
+        ],
+        "expected": [
+          [
+            -1,
+            -1,
+            2
+          ],
+          [
+            -1,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            0,
+            1,
+            1
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            -2,
+            0,
+            1,
+            1,
+            2
+          ]
+        ],
+        "expected": [
+          [
+            -2,
+            0,
+            2
+          ],
+          [
+            -2,
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            -2,
+            -1
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            -4,
+            -2,
+            -2,
+            -2,
+            0,
+            2,
+            2,
+            2,
+            4,
+            4
+          ]
+        ],
+        "expected": [
+          [
+            -4,
+            0,
+            4
+          ],
+          [
+            -4,
+            2,
+            2
+          ],
+          [
+            -2,
+            -2,
+            4
+          ],
+          [
+            -2,
+            0,
+            2
+          ]
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "3sum-closest",
+    "title": "3Sum Closest",
+    "sourceUrl": "https://leetcode.com/problems/3sum-closest/",
+    "statement": "Find the sum of three values closest to target. Exactly one closest sum exists.\n\nExample 1: nums=[-1,2,1,-4], target=1 -> 2.\nExample 2: nums=[0,0,0], target=1 -> 0.",
+    "constraints": [
+      "Inputs follow the problem definition and standard platform limits.",
+      "Array and string indexing follows the statement."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "two-pointers",
+      "name": "Two Pointers"
+    },
+    "subtopic": {
+      "slug": "closest-sum",
+      "name": "Closest Sum"
+    },
+    "pattern": {
+      "slug": "sort-and-converge",
+      "name": "Sort and Converge"
+    },
+    "subPattern": {
+      "slug": "track-best-distance",
+      "name": "Track Best Distance"
+    },
+    "functionName": "threeSumClosest",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "target",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def threeSumClosest(nums, target):\n    pass",
+      "javascript": "function threeSumClosest(nums, target) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def threeSumClosest(nums,target):\n a=sorted(nums);best=sum(a[:3])\n for i in range(len(a)-2):\n  l=i+1;r=len(a)-1\n  while l<r:\n   s=a[i]+a[l]+a[r]\n   if abs(s-target)<abs(best-target):best=s\n   if s<target:l+=1\n   elif s>target:r-=1\n   else:return s\n return best",
+      "javascript": "function threeSumClosest(nums,target){const a=[...nums].sort((x,y)=>x-y);let best=a[0]+a[1]+a[2];for(let i=0;i<a.length-2;i++){let l=i+1,r=a.length-1;while(l<r){const s=a[i]+a[l]+a[r];if(Math.abs(s-target)<Math.abs(best-target))best=s;if(s<target)l++;else if(s>target)r--;else return s;}}return best;}"
+    },
+    "expectedTimeComplexity": "O(n^2)",
+    "expectedSpaceComplexity": "O(n) auxiliary",
+    "acceptableApproaches": [
+      {
+        "name": "Two-pointer scan",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(n) auxiliary",
+        "description": "Maintain pointer positions and move them according to the ordering, matching, or boundary invariant."
+      }
+    ],
+    "concepts": [
+      "Two pointers",
+      "Array traversal",
+      "Boundary conditions"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Index manipulation"
+    ],
+    "commonMistakes": [
+      "Moving the wrong pointer.",
+      "Skipping a valid candidate."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Duplicate values",
+      "Boundary indices"
+    ],
+    "interviewerIntent": "Assesses whether the candidate can maintain a clear pointer invariant while scanning efficiently.",
+    "skillsEvaluated": [
+      "Pointer invariant design",
+      "Efficient traversal",
+      "Duplicate and boundary handling"
+    ],
+    "failureModes": [
+      "Moves a pointer without a correctness argument.",
+      "Misses duplicate or endpoint cases.",
+      "Uses unnecessary nested scanning instead of the intended pointer strategy."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            -1,
+            2,
+            1,
+            -4
+          ],
+          1
+        ],
+        "expected": 2
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            0,
+            0,
+            0
+          ],
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1,
+            0
+          ],
+          100
+        ],
+        "expected": 3
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            -3,
+            -2,
+            -5,
+            3,
+            -4
+          ],
+          -1
+        ],
+        "expected": -2
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          10
+        ],
+        "expected": 11
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          3
+        ],
+        "expected": 3
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            -10,
+            -2,
+            0,
+            4,
+            8
+          ],
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            3,
+            5,
+            7,
+            11,
+            13
+          ],
+          20
+        ],
+        "expected": 20
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "4sum",
+    "title": "4Sum",
+    "sourceUrl": "https://leetcode.com/problems/4sum/",
+    "statement": "Return all unique quadruplets whose values sum to target. Output order does not matter.\n\nExample 1: nums=[1,0,-1,0,-2,2], target=0 -> [[-2,-1,1,2],[-2,0,0,2],[-1,0,0,1]].\nExample 2: nums=[2,2,2,2,2], target=8 -> [[2,2,2,2]].",
+    "constraints": [
+      "Inputs follow the problem definition and standard platform limits.",
+      "Array and string indexing follows the statement."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1800,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "two-pointers",
+      "name": "Two Pointers"
+    },
+    "subtopic": {
+      "slug": "quadruplet-sum",
+      "name": "Quadruplet Sum"
+    },
+    "pattern": {
+      "slug": "nested-fixed-pointers",
+      "name": "Nested Fixed Pointers"
+    },
+    "subPattern": {
+      "slug": "deduplicate-four-value-tuples",
+      "name": "Deduplicate Four-Value Tuples"
+    },
+    "functionName": "fourSum",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "target",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer[][]"
+    },
+    "starterCode": {
+      "python": "def fourSum(nums, target):\n    pass",
+      "javascript": "function fourSum(nums, target) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def fourSum(nums,target):\n a=sorted(nums);out=[];n=len(a)\n for i in range(n-3):\n  if i and a[i]==a[i-1]:continue\n  for j in range(i+1,n-2):\n   if j>i+1 and a[j]==a[j-1]:continue\n   l=j+1;r=n-1\n   while l<r:\n    s=a[i]+a[j]+a[l]+a[r]\n    if s<target:l+=1\n    elif s>target:r-=1\n    else:\n     out.append([a[i],a[j],a[l],a[r]]);l+=1;r-=1\n     while l<r and a[l]==a[l-1]:l+=1\n     while l<r and a[r]==a[r+1]:r-=1\n return out",
+      "javascript": "function fourSum(nums,target){const a=[...nums].sort((x,y)=>x-y),out=[],n=a.length;for(let i=0;i<n-3;i++){if(i&&a[i]===a[i-1])continue;for(let j=i+1;j<n-2;j++){if(j>i+1&&a[j]===a[j-1])continue;let l=j+1,r=n-1;while(l<r){const s=a[i]+a[j]+a[l]+a[r];if(s<target)l++;else if(s>target)r--;else{out.push([a[i],a[j],a[l],a[r]]);l++;r--;while(l<r&&a[l]===a[l-1])l++;while(l<r&&a[r]===a[r+1])r--;}}}}return out;}"
+    },
+    "expectedTimeComplexity": "O(n^3)",
+    "expectedSpaceComplexity": "O(n) auxiliary, excluding output",
+    "acceptableApproaches": [
+      {
+        "name": "Two-pointer scan",
+        "timeComplexity": "O(n^3)",
+        "spaceComplexity": "O(n) auxiliary, excluding output",
+        "description": "Maintain pointer positions and move them according to the ordering, matching, or boundary invariant."
+      }
+    ],
+    "concepts": [
+      "Two pointers",
+      "Array traversal",
+      "Boundary conditions"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Index manipulation"
+    ],
+    "commonMistakes": [
+      "Moving the wrong pointer.",
+      "Skipping a valid candidate."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Duplicate values",
+      "Boundary indices"
+    ],
+    "interviewerIntent": "Assesses whether the candidate can maintain a clear pointer invariant while scanning efficiently.",
+    "skillsEvaluated": [
+      "Pointer invariant design",
+      "Efficient traversal",
+      "Duplicate and boundary handling"
+    ],
+    "failureModes": [
+      "Moves a pointer without a correctness argument.",
+      "Misses duplicate or endpoint cases.",
+      "Uses unnecessary nested scanning instead of the intended pointer strategy."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            0,
+            -1,
+            0,
+            -2,
+            2
+          ],
+          0
+        ],
+        "expected": [
+          [
+            -2,
+            -1,
+            1,
+            2
+          ],
+          [
+            -2,
+            0,
+            0,
+            2
+          ],
+          [
+            -1,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          8
+        ],
+        "expected": [
+          [
+            2,
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          0
+        ],
+        "expected": [
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          100
+        ],
+        "expected": []
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            -3,
+            -1,
+            0,
+            2,
+            4,
+            5
+          ],
+          2
+        ],
+        "expected": [
+          [
+            -3,
+            -1,
+            2,
+            4
+          ]
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          4
+        ],
+        "expected": [
+          [
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            -2,
+            -1,
+            -1,
+            1,
+            1,
+            2,
+            2
+          ],
+          0
+        ],
+        "expected": [
+          [
+            -2,
+            -1,
+            1,
+            2
+          ],
+          [
+            -1,
+            -1,
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          0
+        ],
+        "expected": [
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "trapping-rain-water",
+    "title": "Trapping Rain Water",
+    "sourceUrl": "https://leetcode.com/problems/trapping-rain-water/",
+    "statement": "Given non-negative bar heights of width one, compute how much rainwater is trapped after raining.\n\nExample 1: height=[0,1,0,2,1,0,1,3,2,1,2,1] -> 6.\nExample 2: height=[4,2,0,3,2,5] -> 9.",
+    "constraints": [
+      "Inputs follow the problem definition and standard platform limits.",
+      "Array and string indexing follows the statement."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1800,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "two-pointers",
+      "name": "Two Pointers"
+    },
+    "subtopic": {
+      "slug": "water-trapping",
+      "name": "Water Trapping"
+    },
+    "pattern": {
+      "slug": "boundary-maxima",
+      "name": "Boundary Maxima"
+    },
+    "subPattern": {
+      "slug": "process-smaller-boundary",
+      "name": "Process Smaller Boundary"
+    },
+    "functionName": "trap",
+    "signature": {
+      "params": [
+        {
+          "name": "height",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def trap(height):\n    pass",
+      "javascript": "function trap(height) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def trap(height):\n l=0;r=len(height)-1;lm=rm=ans=0\n while l<r:\n  if height[l]<height[r]:\n   lm=max(lm,height[l]);ans+=lm-height[l];l+=1\n  else:\n   rm=max(rm,height[r]);ans+=rm-height[r];r-=1\n return ans",
+      "javascript": "function trap(h){let l=0,r=h.length-1,lm=0,rm=0,a=0;while(l<r){if(h[l]<h[r]){lm=Math.max(lm,h[l]);a+=lm-h[l];l++;}else{rm=Math.max(rm,h[r]);a+=rm-h[r];r--;}}return a;}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Two-pointer scan",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "description": "Maintain pointer positions and move them according to the ordering, matching, or boundary invariant."
+      }
+    ],
+    "concepts": [
+      "Two pointers",
+      "Array traversal",
+      "Boundary conditions"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Index manipulation"
+    ],
+    "commonMistakes": [
+      "Moving the wrong pointer.",
+      "Skipping a valid candidate."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Duplicate values",
+      "Boundary indices"
+    ],
+    "interviewerIntent": "Assesses whether the candidate can maintain a clear pointer invariant while scanning efficiently.",
+    "skillsEvaluated": [
+      "Pointer invariant design",
+      "Efficient traversal",
+      "Duplicate and boundary handling"
+    ],
+    "failureModes": [
+      "Moves a pointer without a correctness argument.",
+      "Misses duplicate or endpoint cases.",
+      "Uses unnecessary nested scanning instead of the intended pointer strategy."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            0,
+            1,
+            0,
+            2,
+            1,
+            0,
+            1,
+            3,
+            2,
+            1,
+            2,
+            1
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            4,
+            2,
+            0,
+            3,
+            2,
+            5
+          ]
+        ],
+        "expected": 9
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            0,
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            5
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            1,
+            0,
+            1,
+            2
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            3,
+            0,
+            2,
+            0,
+            4
+          ]
+        ],
+        "expected": 7
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            2,
+            2,
+            2
+          ]
+        ],
+        "expected": 0
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "two-sum-ii-input-array-is-sorted",
+    "title": "Two Sum II - Input Array Is Sorted",
+    "sourceUrl": "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/",
+    "statement": "In a non-decreasing array, find the unique pair summing to target and return its 1-based positions.\n\nExample 1: numbers=[2,7,11,15], target=9 -> [1,2].\nExample 2: numbers=[2,3,4], target=6 -> [1,3].",
+    "constraints": [
+      "Inputs follow the problem definition and standard platform limits.",
+      "Array and string indexing follows the statement."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1200,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "two-pointers",
+      "name": "Two Pointers"
+    },
+    "subtopic": {
+      "slug": "sorted-pair-search",
+      "name": "Sorted Pair Search"
+    },
+    "pattern": {
+      "slug": "opposite-end-search",
+      "name": "Opposite-End Search"
+    },
+    "subPattern": {
+      "slug": "move-pointer-by-sum-order",
+      "name": "Move Pointer by Sum Order"
+    },
+    "functionName": "twoSum",
+    "signature": {
+      "params": [
+        {
+          "name": "numbers",
+          "type": "integer[]"
+        },
+        {
+          "name": "target",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def twoSum(numbers, target):\n    pass",
+      "javascript": "function twoSum(numbers, target) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def twoSum(numbers,target):\n l=0;r=len(numbers)-1\n while l<r:\n  s=numbers[l]+numbers[r]\n  if s==target:return [l+1,r+1]\n  if s<target:l+=1\n  else:r-=1",
+      "javascript": "function twoSum(a,t){let l=0,r=a.length-1;while(l<r){const s=a[l]+a[r];if(s===t)return [l+1,r+1];if(s<t)l++;else r--;}}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Two-pointer scan",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "description": "Maintain pointer positions and move them according to the ordering, matching, or boundary invariant."
+      }
+    ],
+    "concepts": [
+      "Two pointers",
+      "Array traversal",
+      "Boundary conditions"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Index manipulation"
+    ],
+    "commonMistakes": [
+      "Moving the wrong pointer.",
+      "Skipping a valid candidate."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Duplicate values",
+      "Boundary indices"
+    ],
+    "interviewerIntent": "Assesses whether the candidate can maintain a clear pointer invariant while scanning efficiently.",
+    "skillsEvaluated": [
+      "Pointer invariant design",
+      "Efficient traversal",
+      "Duplicate and boundary handling"
+    ],
+    "failureModes": [
+      "Moves a pointer without a correctness argument.",
+      "Misses duplicate or endpoint cases.",
+      "Uses unnecessary nested scanning instead of the intended pointer strategy."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            2,
+            7,
+            11,
+            15
+          ],
+          9
+        ],
+        "expected": [
+          1,
+          2
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            2,
+            3,
+            4
+          ],
+          6
+        ],
+        "expected": [
+          1,
+          3
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            -1,
+            0
+          ],
+          -1
+        ],
+        "expected": [
+          1,
+          2
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            4,
+            9
+          ],
+          8
+        ],
+        "expected": [
+          4,
+          5
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            3,
+            4
+          ],
+          0
+        ],
+        "expected": [
+          1,
+          2
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            -5,
+            -2,
+            0,
+            3,
+            8
+          ],
+          6
+        ],
+        "expected": [
+          2,
+          5
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            5,
+            8,
+            12
+          ],
+          13
+        ],
+        "expected": [
+          1,
+          4
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            -10,
+            -3,
+            1,
+            4,
+            9
+          ],
+          -6
+        ],
+        "expected": [
+          1,
+          4
+        ]
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "remove-element",
+    "title": "Remove Element",
+    "sourceUrl": "https://leetcode.com/problems/remove-element/",
+    "statement": "Modify nums in place so the first k positions contain all values unequal to val. Return k; the remaining suffix is irrelevant.\n\nExample 1: nums=[3,2,2,3], val=3 -> k=2, prefix=[2,2].\nExample 2: nums=[0,1,2,2,3,0,4,2], val=2 -> k=5, prefix=[0,1,3,0,4].",
+    "constraints": [
+      "Inputs follow the problem definition and standard platform limits.",
+      "Array and string indexing follows the statement."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1100,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "two-pointers",
+      "name": "Two Pointers"
+    },
+    "subtopic": {
+      "slug": "in-place-filtering",
+      "name": "In-Place Filtering"
+    },
+    "pattern": {
+      "slug": "read-write-pointers",
+      "name": "Read-Write Pointers"
+    },
+    "subPattern": {
+      "slug": "compact-retained-values",
+      "name": "Compact Retained Values"
+    },
+    "functionName": "removeElement",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "val",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def removeElement(nums, val):\n    pass",
+      "javascript": "function removeElement(nums, val) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def removeElement(nums,val):\n k=0\n for x in nums:\n  if x!=val:nums[k]=x;k+=1\n return k",
+      "javascript": "function removeElement(nums,val){let k=0;for(const x of nums)if(x!==val)nums[k++]=x;return k;}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Two-pointer scan",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "description": "Maintain pointer positions and move them according to the ordering, matching, or boundary invariant."
+      }
+    ],
+    "concepts": [
+      "Two pointers",
+      "Array traversal",
+      "Boundary conditions"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Index manipulation"
+    ],
+    "commonMistakes": [
+      "Moving the wrong pointer.",
+      "Skipping a valid candidate."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Duplicate values",
+      "Boundary indices"
+    ],
+    "interviewerIntent": "Assesses whether the candidate can maintain a clear pointer invariant while scanning efficiently.",
+    "skillsEvaluated": [
+      "Pointer invariant design",
+      "Efficient traversal",
+      "Duplicate and boundary handling"
+    ],
+    "failureModes": [
+      "Moves a pointer without a correctness argument.",
+      "Misses duplicate or endpoint cases.",
+      "Uses unnecessary nested scanning instead of the intended pointer strategy."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            3,
+            2,
+            2,
+            3
+          ],
+          3
+        ],
+        "expected": 2
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            0,
+            1,
+            2,
+            2,
+            3,
+            0,
+            4,
+            2
+          ],
+          2
+        ],
+        "expected": 5
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ],
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          4
+        ],
+        "expected": 3
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            2,
+            2
+          ],
+          2
+        ],
+        "expected": 0
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            4,
+            5,
+            4,
+            6
+          ],
+          4
+        ],
+        "expected": 2
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            1,
+            2
+          ],
+          1
+        ],
+        "expected": 2
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "squares-of-a-sorted-array",
+    "title": "Squares of a Sorted Array",
+    "sourceUrl": "https://leetcode.com/problems/squares-of-a-sorted-array/",
+    "statement": "Return a new array containing the squares of a non-decreasing input array, also in non-decreasing order.\n\nExample 1: nums=[-4,-1,0,3,10] -> [0,1,9,16,100].\nExample 2: nums=[-7,-3,2,3,11] -> [4,9,9,49,121].",
+    "constraints": [
+      "Inputs follow the problem definition and standard platform limits.",
+      "Array and string indexing follows the statement."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1300,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "two-pointers",
+      "name": "Two Pointers"
+    },
+    "subtopic": {
+      "slug": "sorted-transformation",
+      "name": "Sorted Transformation"
+    },
+    "pattern": {
+      "slug": "largest-magnitude-first",
+      "name": "Largest Magnitude First"
+    },
+    "subPattern": {
+      "slug": "fill-output-from-largest-square",
+      "name": "Fill Output From Largest Square"
+    },
+    "functionName": "sortedSquares",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def sortedSquares(nums):\n    pass",
+      "javascript": "function sortedSquares(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def sortedSquares(nums):\n n=len(nums);out=[0]*n;l=0;r=n-1\n for i in range(n-1,-1,-1):\n  if abs(nums[l])>abs(nums[r]):out[i]=nums[l]**2;l+=1\n  else:out[i]=nums[r]**2;r-=1\n return out",
+      "javascript": "function sortedSquares(a){let l=0,r=a.length-1;const out=Array(a.length);for(let i=a.length-1;i>=0;i--){if(Math.abs(a[l])>Math.abs(a[r]))out[i]=a[l]*a[l++];else out[i]=a[r]*a[r--];}return out;}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Two-pointer scan",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "description": "Maintain pointer positions and move them according to the ordering, matching, or boundary invariant."
+      }
+    ],
+    "concepts": [
+      "Two pointers",
+      "Array traversal",
+      "Boundary conditions"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Index manipulation"
+    ],
+    "commonMistakes": [
+      "Moving the wrong pointer.",
+      "Skipping a valid candidate."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Duplicate values",
+      "Boundary indices"
+    ],
+    "interviewerIntent": "Assesses whether the candidate can maintain a clear pointer invariant while scanning efficiently.",
+    "skillsEvaluated": [
+      "Pointer invariant design",
+      "Efficient traversal",
+      "Duplicate and boundary handling"
+    ],
+    "failureModes": [
+      "Moves a pointer without a correctness argument.",
+      "Misses duplicate or endpoint cases.",
+      "Uses unnecessary nested scanning instead of the intended pointer strategy."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            -4,
+            -1,
+            0,
+            3,
+            10
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          9,
+          16,
+          100
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            -7,
+            -3,
+            2,
+            3,
+            11
+          ]
+        ],
+        "expected": [
+          4,
+          9,
+          9,
+          49,
+          121
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            0
+          ]
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": [
+          1,
+          4,
+          9
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            -3,
+            -2,
+            -1
+          ]
+        ],
+        "expected": [
+          1,
+          4,
+          9
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            -2,
+            0,
+            2
+          ]
+        ],
+        "expected": [
+          0,
+          4,
+          4
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000,
+            -1000
+          ]
+        ],
+        "expected": [
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            -5,
+            -1,
+            1,
+            5
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          25,
+          25
+        ]
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "reverse-vowels-of-a-string",
+    "title": "Reverse Vowels of a String",
+    "sourceUrl": "https://leetcode.com/problems/reverse-vowels-of-a-string/",
+    "statement": "Reverse only the vowels in a string; all other characters must remain at their original positions.\n\nExample 1: s=\"hello\" -> \"holle\".\nExample 2: s=\"leetcode\" -> \"leotcede\".",
+    "constraints": [
+      "Inputs follow the problem definition and standard platform limits.",
+      "Array and string indexing follows the statement."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1100,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "two-pointers",
+      "name": "Two Pointers"
+    },
+    "subtopic": {
+      "slug": "selective-reversal",
+      "name": "Selective Reversal"
+    },
+    "pattern": {
+      "slug": "inward-filtered-scan",
+      "name": "Inward Filtered Scan"
+    },
+    "subPattern": {
+      "slug": "swap-next-vowel-pair",
+      "name": "Swap Next Vowel Pair"
+    },
+    "functionName": "reverseVowels",
+    "signature": {
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "string"
+    },
+    "starterCode": {
+      "python": "def reverseVowels(s):\n    pass",
+      "javascript": "function reverseVowels(s) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def reverseVowels(s):\n a=list(s);v=set('aeiouAEIOU');l=0;r=len(a)-1\n while l<r:\n  while l<r and a[l] not in v:l+=1\n  while l<r and a[r] not in v:r-=1\n  if l<r:a[l],a[r]=a[r],a[l];l+=1;r-=1\n return ''.join(a)",
+      "javascript": "function reverseVowels(s){const a=s.split(''),v=new Set('aeiouAEIOU');let l=0,r=a.length-1;while(l<r){while(l<r&&!v.has(a[l]))l++;while(l<r&&!v.has(a[r]))r--;if(l<r){[a[l],a[r]]=[a[r],a[l]];l++;r--;}}return a.join('');}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Two-pointer scan",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "description": "Maintain pointer positions and move them according to the ordering, matching, or boundary invariant."
+      }
+    ],
+    "concepts": [
+      "Two pointers",
+      "Array traversal",
+      "Boundary conditions"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Index manipulation"
+    ],
+    "commonMistakes": [
+      "Moving the wrong pointer.",
+      "Skipping a valid candidate."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Duplicate values",
+      "Boundary indices"
+    ],
+    "interviewerIntent": "Assesses whether the candidate can maintain a clear pointer invariant while scanning efficiently.",
+    "skillsEvaluated": [
+      "Pointer invariant design",
+      "Efficient traversal",
+      "Duplicate and boundary handling"
+    ],
+    "failureModes": [
+      "Moves a pointer without a correctness argument.",
+      "Misses duplicate or endpoint cases.",
+      "Uses unnecessary nested scanning instead of the intended pointer strategy."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "hello"
+        ],
+        "expected": "holle"
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "leetcode"
+        ],
+        "expected": "leotcede"
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          "a"
+        ],
+        "expected": "a"
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          "bcdf"
+        ],
+        "expected": "bcdf"
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          "AEIOU"
+        ],
+        "expected": "UOIEA"
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          "InterviewBit"
+        ],
+        "expected": "interviewBIt"
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          ".,!?"
+        ],
+        "expected": ".,!?"
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          "aA"
+        ],
+        "expected": "Aa"
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "is-subsequence",
+    "title": "Is Subsequence",
+    "sourceUrl": "https://leetcode.com/problems/is-subsequence/",
+    "statement": "Return true if s can be obtained by deleting zero or more characters from t without changing the order of the remaining characters.\n\nExample 1: s=\"abc\", t=\"ahbgdc\" -> true.\nExample 2: s=\"axc\", t=\"ahbgdc\" -> false.",
+    "constraints": [
+      "Inputs follow the problem definition and standard platform limits.",
+      "Array and string indexing follows the statement."
+    ],
+    "difficulty": "EASY",
+    "rating": 900,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "two-pointers",
+      "name": "Two Pointers"
+    },
+    "subtopic": {
+      "slug": "ordered-subsequence",
+      "name": "Ordered Subsequence"
+    },
+    "pattern": {
+      "slug": "sequential-match",
+      "name": "Sequential Match"
+    },
+    "subPattern": {
+      "slug": "advance-only-on-match",
+      "name": "Advance Only on Match"
+    },
+    "functionName": "isSubsequence",
+    "signature": {
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "t",
+          "type": "string"
+        }
+      ],
+      "returns": "boolean"
+    },
+    "starterCode": {
+      "python": "def isSubsequence(s, t):\n    pass",
+      "javascript": "function isSubsequence(s, t) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def isSubsequence(s,t):\n i=0\n for c in t:\n  if i<len(s) and s[i]==c:i+=1\n return i==len(s)",
+      "javascript": "function isSubsequence(s,t){let i=0;for(const c of t)if(i<s.length&&s[i]===c)i++;return i===s.length;}"
+    },
+    "expectedTimeComplexity": "O(n+m)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Two-pointer scan",
+        "timeComplexity": "O(n+m)",
+        "spaceComplexity": "O(1)",
+        "description": "Maintain pointer positions and move them according to the ordering, matching, or boundary invariant."
+      }
+    ],
+    "concepts": [
+      "Two pointers",
+      "Array traversal",
+      "Boundary conditions"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Index manipulation"
+    ],
+    "commonMistakes": [
+      "Moving the wrong pointer.",
+      "Skipping a valid candidate."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Duplicate values",
+      "Boundary indices"
+    ],
+    "interviewerIntent": "Assesses whether the candidate can maintain a clear pointer invariant while scanning efficiently.",
+    "skillsEvaluated": [
+      "Pointer invariant design",
+      "Efficient traversal",
+      "Duplicate and boundary handling"
+    ],
+    "failureModes": [
+      "Moves a pointer without a correctness argument.",
+      "Misses duplicate or endpoint cases.",
+      "Uses unnecessary nested scanning instead of the intended pointer strategy."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "abc",
+          "ahbgdc"
+        ],
+        "expected": true
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "axc",
+          "ahbgdc"
+        ],
+        "expected": false
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          "",
+          "abc"
+        ],
+        "expected": true
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          "abc",
+          ""
+        ],
+        "expected": false
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          "aaaa",
+          "aaaaa"
+        ],
+        "expected": true
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          "ace",
+          "abcde"
+        ],
+        "expected": true
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          "aec",
+          "abcde"
+        ],
+        "expected": false
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          "long",
+          "longer"
+        ],
+        "expected": true
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "merge-strings-alternately",
+    "title": "Merge Strings Alternately",
+    "sourceUrl": "https://leetcode.com/problems/merge-strings-alternately/",
+    "statement": "Create a string by taking one character from word1, then one from word2, continuing while either string has characters.\n\nExample 1: word1=\"abc\", word2=\"pqr\" -> \"apbqcr\".\nExample 2: word1=\"ab\", word2=\"pqrs\" -> \"apbqrs\".",
+    "constraints": [
+      "Inputs follow the problem definition and standard platform limits.",
+      "Array and string indexing follows the statement."
+    ],
+    "difficulty": "EASY",
+    "rating": 900,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "two-pointers",
+      "name": "Two Pointers"
+    },
+    "subtopic": {
+      "slug": "alternating-merge",
+      "name": "Alternating Merge"
+    },
+    "pattern": {
+      "slug": "alternating-index-scan",
+      "name": "Alternating Index Scan"
+    },
+    "subPattern": {
+      "slug": "emit-available-next-character",
+      "name": "Emit Available Next Character"
+    },
+    "functionName": "mergeAlternately",
+    "signature": {
+      "params": [
+        {
+          "name": "word1",
+          "type": "string"
+        },
+        {
+          "name": "word2",
+          "type": "string"
+        }
+      ],
+      "returns": "string"
+    },
+    "starterCode": {
+      "python": "def mergeAlternately(word1, word2):\n    pass",
+      "javascript": "function mergeAlternately(word1, word2) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def mergeAlternately(word1,word2):\n out=[]\n for i in range(max(len(word1),len(word2))):\n  if i<len(word1):out.append(word1[i])\n  if i<len(word2):out.append(word2[i])\n return ''.join(out)",
+      "javascript": "function mergeAlternately(a,b){let out='';for(let i=0;i<Math.max(a.length,b.length);i++){if(i<a.length)out+=a[i];if(i<b.length)out+=b[i];}return out;}"
+    },
+    "expectedTimeComplexity": "O(n+m)",
+    "expectedSpaceComplexity": "O(n+m)",
+    "acceptableApproaches": [
+      {
+        "name": "Two-pointer scan",
+        "timeComplexity": "O(n+m)",
+        "spaceComplexity": "O(n+m)",
+        "description": "Maintain pointer positions and move them according to the ordering, matching, or boundary invariant."
+      }
+    ],
+    "concepts": [
+      "Two pointers",
+      "Array traversal",
+      "Boundary conditions"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Index manipulation"
+    ],
+    "commonMistakes": [
+      "Moving the wrong pointer.",
+      "Skipping a valid candidate."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Duplicate values",
+      "Boundary indices"
+    ],
+    "interviewerIntent": "Assesses whether the candidate can maintain a clear pointer invariant while scanning efficiently.",
+    "skillsEvaluated": [
+      "Pointer invariant design",
+      "Efficient traversal",
+      "Duplicate and boundary handling"
+    ],
+    "failureModes": [
+      "Moves a pointer without a correctness argument.",
+      "Misses duplicate or endpoint cases.",
+      "Uses unnecessary nested scanning instead of the intended pointer strategy."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "abc",
+          "pqr"
+        ],
+        "expected": "apbqcr"
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "ab",
+          "pqrs"
+        ],
+        "expected": "apbqrs"
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          "abcd",
+          "pq"
+        ],
+        "expected": "apbqcd"
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          "",
+          "xyz"
+        ],
+        "expected": "xyz"
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          "abc",
+          ""
+        ],
+        "expected": "abc"
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          "a",
+          "z"
+        ],
+        "expected": "az"
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          "",
+          ""
+        ],
+        "expected": ""
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          "12345",
+          "ABCDE"
+        ],
+        "expected": "1A2B3C4D5E"
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "backspace-string-compare",
+    "title": "Backspace String Compare",
+    "sourceUrl": "https://leetcode.com/problems/backspace-string-compare/",
+    "statement": "Treat # as deleting the previous character when possible. Compare the final strings without constructing them.\n\nExample 1: s=\"ab#c\", t=\"ad#c\" -> true.\nExample 2: s=\"a#c\", t=\"b\" -> false.",
+    "constraints": [
+      "Inputs follow the problem definition and standard platform limits.",
+      "Array and string indexing follows the statement."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1400,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "two-pointers",
+      "name": "Two Pointers"
+    },
+    "subtopic": {
+      "slug": "backspace-simulation",
+      "name": "Backspace Simulation"
+    },
+    "pattern": {
+      "slug": "reverse-skip-scan",
+      "name": "Reverse Skip Scan"
+    },
+    "subPattern": {
+      "slug": "skip-erased-characters-from-right",
+      "name": "Skip Erased Characters From Right"
+    },
+    "functionName": "backspaceCompare",
+    "signature": {
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "t",
+          "type": "string"
+        }
+      ],
+      "returns": "boolean"
+    },
+    "starterCode": {
+      "python": "def backspaceCompare(s, t):\n    pass",
+      "javascript": "function backspaceCompare(s, t) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def backspaceCompare(s,t):\n def prev(x,i):\n  skip=0\n  while i>=0:\n   if x[i]=='#':skip+=1\n   elif skip:skip-=1\n   else:return i\n   i-=1\n  return -1\n i=len(s)-1;j=len(t)-1\n while i>=0 or j>=0:\n  i=prev(s,i);j=prev(t,j)\n  if i<0 or j<0:return i==j\n  if s[i]!=t[j]:return False\n  i-=1;j-=1\n return True",
+      "javascript": "function backspaceCompare(s,t){function prev(x,i){let skip=0;while(i>=0){if(x[i]==='#')skip++;else if(skip)skip--;else return i;i--;}return -1;}let i=s.length-1,j=t.length-1;while(i>=0||j>=0){i=prev(s,i);j=prev(t,j);if(i<0||j<0)return i===j;if(s[i]!==t[j])return false;i--;j--;}return true;}"
+    },
+    "expectedTimeComplexity": "O(n+m)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Two-pointer scan",
+        "timeComplexity": "O(n+m)",
+        "spaceComplexity": "O(1)",
+        "description": "Maintain pointer positions and move them according to the ordering, matching, or boundary invariant."
+      }
+    ],
+    "concepts": [
+      "Two pointers",
+      "Array traversal",
+      "Boundary conditions"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Index manipulation"
+    ],
+    "commonMistakes": [
+      "Moving the wrong pointer.",
+      "Skipping a valid candidate."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Duplicate values",
+      "Boundary indices"
+    ],
+    "interviewerIntent": "Assesses whether the candidate can maintain a clear pointer invariant while scanning efficiently.",
+    "skillsEvaluated": [
+      "Pointer invariant design",
+      "Efficient traversal",
+      "Duplicate and boundary handling"
+    ],
+    "failureModes": [
+      "Moves a pointer without a correctness argument.",
+      "Misses duplicate or endpoint cases.",
+      "Uses unnecessary nested scanning instead of the intended pointer strategy."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "ab#c",
+          "ad#c"
+        ],
+        "expected": true
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "a#c",
+          "b"
+        ],
+        "expected": false
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          "ab##",
+          "c#d#"
+        ],
+        "expected": true
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          "a##c",
+          "#a#c"
+        ],
+        "expected": true
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          "xy##",
+          ""
+        ],
+        "expected": true
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          "###",
+          ""
+        ],
+        "expected": true
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          "abc###",
+          ""
+        ],
+        "expected": true
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          "bxj##tw",
+          "bxo#j##tw"
+        ],
+        "expected": true
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "boats-to-save-people",
+    "title": "Boats to Save People",
+    "sourceUrl": "https://leetcode.com/problems/boats-to-save-people/",
+    "statement": "Each boat carries at most two people and their combined weight cannot exceed limit. Return the minimum number of boats.\n\nExample 1: people=[1,2], limit=3 -> 1.\nExample 2: people=[3,2,2,1], limit=3 -> 3.",
+    "constraints": [
+      "Inputs follow the problem definition and standard platform limits.",
+      "Array and string indexing follows the statement."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1500,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "two-pointers",
+      "name": "Two Pointers"
+    },
+    "subtopic": {
+      "slug": "greedy-pairing",
+      "name": "Greedy Pairing"
+    },
+    "pattern": {
+      "slug": "heaviest-first-pairing",
+      "name": "Heaviest-First Pairing"
+    },
+    "subPattern": {
+      "slug": "pair-largest-with-smallest",
+      "name": "Pair Largest With Smallest"
+    },
+    "functionName": "numRescueBoats",
+    "signature": {
+      "params": [
+        {
+          "name": "people",
+          "type": "integer[]"
+        },
+        {
+          "name": "limit",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def numRescueBoats(people, limit):\n    pass",
+      "javascript": "function numRescueBoats(people, limit) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def numRescueBoats(people,limit):\n a=sorted(people);l=0;r=len(a)-1;ans=0\n while l<=r:\n  if a[l]+a[r]<=limit:l+=1\n  r-=1;ans+=1\n return ans",
+      "javascript": "function numRescueBoats(p,limit){const a=[...p].sort((x,y)=>x-y);let l=0,r=a.length-1,ans=0;while(l<=r){if(a[l]+a[r]<=limit)l++;r--;ans++;}return ans;}"
+    },
+    "expectedTimeComplexity": "O(n log n)",
+    "expectedSpaceComplexity": "O(n) for sorted copy",
+    "acceptableApproaches": [
+      {
+        "name": "Two-pointer scan",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(n) for sorted copy",
+        "description": "Maintain pointer positions and move them according to the ordering, matching, or boundary invariant."
+      }
+    ],
+    "concepts": [
+      "Two pointers",
+      "Array traversal",
+      "Boundary conditions"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Index manipulation"
+    ],
+    "commonMistakes": [
+      "Moving the wrong pointer.",
+      "Skipping a valid candidate."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Duplicate values",
+      "Boundary indices"
+    ],
+    "interviewerIntent": "Assesses whether the candidate can maintain a clear pointer invariant while scanning efficiently.",
+    "skillsEvaluated": [
+      "Pointer invariant design",
+      "Efficient traversal",
+      "Duplicate and boundary handling"
+    ],
+    "failureModes": [
+      "Moves a pointer without a correctness argument.",
+      "Misses duplicate or endpoint cases.",
+      "Uses unnecessary nested scanning instead of the intended pointer strategy."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2
+          ],
+          3
+        ],
+        "expected": 1
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            3,
+            2,
+            2,
+            1
+          ],
+          3
+        ],
+        "expected": 3
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            3,
+            5,
+            3,
+            4
+          ],
+          5
+        ],
+        "expected": 4
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ],
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            2
+          ],
+          4
+        ],
+        "expected": 1
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            1,
+            4,
+            2
+          ],
+          6
+        ],
+        "expected": 2
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            3,
+            4,
+            5
+          ],
+          5
+        ],
+        "expected": 3
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "valid-palindrome-ii",
+    "title": "Valid Palindrome II",
+    "sourceUrl": "https://leetcode.com/problems/valid-palindrome-ii/",
+    "statement": "Return true if the string can become a palindrome after deleting at most one character.\n\nExample 1: s=\"aba\" -> true.\nExample 2: s=\"abca\" -> true.",
+    "constraints": [
+      "Inputs follow the problem definition and standard platform limits.",
+      "Array and string indexing follows the statement."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1200,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "two-pointers",
+      "name": "Two Pointers"
+    },
+    "subtopic": {
+      "slug": "near-palindrome",
+      "name": "Near Palindrome"
+    },
+    "pattern": {
+      "slug": "one-deletion-check",
+      "name": "One-Deletion Check"
+    },
+    "subPattern": {
+      "slug": "validate-after-first-mismatch",
+      "name": "Validate After First Mismatch"
+    },
+    "functionName": "validPalindrome",
+    "signature": {
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "boolean"
+    },
+    "starterCode": {
+      "python": "def validPalindrome(s):\n    pass",
+      "javascript": "function validPalindrome(s) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def validPalindrome(s):\n def pal(l,r):\n  while l<r:\n   if s[l]!=s[r]:return False\n   l+=1;r-=1\n  return True\n l=0;r=len(s)-1\n while l<r:\n  if s[l]!=s[r]:return pal(l+1,r) or pal(l,r-1)\n  l+=1;r-=1\n return True",
+      "javascript": "function validPalindrome(s){function pal(l,r){while(l<r){if(s[l]!==s[r])return false;l++;r--;}return true;}let l=0,r=s.length-1;while(l<r){if(s[l]!==s[r])return pal(l+1,r)||pal(l,r-1);l++;r--;}return true;}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Two-pointer scan",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "description": "Maintain pointer positions and move them according to the ordering, matching, or boundary invariant."
+      }
+    ],
+    "concepts": [
+      "Two pointers",
+      "Array traversal",
+      "Boundary conditions"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Index manipulation"
+    ],
+    "commonMistakes": [
+      "Moving the wrong pointer.",
+      "Skipping a valid candidate."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Duplicate values",
+      "Boundary indices"
+    ],
+    "interviewerIntent": "Assesses whether the candidate can maintain a clear pointer invariant while scanning efficiently.",
+    "skillsEvaluated": [
+      "Pointer invariant design",
+      "Efficient traversal",
+      "Duplicate and boundary handling"
+    ],
+    "failureModes": [
+      "Moves a pointer without a correctness argument.",
+      "Misses duplicate or endpoint cases.",
+      "Uses unnecessary nested scanning instead of the intended pointer strategy."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "aba"
+        ],
+        "expected": true
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "abca"
+        ],
+        "expected": true
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          "abc"
+        ],
+        "expected": false
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          "a"
+        ],
+        "expected": true
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          ""
+        ],
+        "expected": true
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          "deeee"
+        ],
+        "expected": true
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          "eeeed"
+        ],
+        "expected": true
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          "abcdefedcbaX"
+        ],
+        "expected": true
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "3sum-smaller",
+    "title": "3Sum Smaller",
+    "sourceUrl": "https://leetcode.com/problems/3sum-smaller/",
+    "statement": "Count index triplets i<j<k whose values sum to strictly less than target.\n\nExample 1: nums=[-2,0,1,3], target=2 -> 2.\nExample 2: nums=[], target=0 -> 0.",
+    "constraints": [
+      "Inputs follow the problem definition and standard platform limits.",
+      "Array and string indexing follows the statement."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1500,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "two-pointers",
+      "name": "Two Pointers"
+    },
+    "subtopic": {
+      "slug": "triplet-counting",
+      "name": "Triplet Counting"
+    },
+    "pattern": {
+      "slug": "sorted-triplet-count",
+      "name": "Sorted Triplet Count"
+    },
+    "subPattern": {
+      "slug": "count-all-completions-from-right",
+      "name": "Count Completions From Right"
+    },
+    "functionName": "threeSumSmaller",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "target",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def threeSumSmaller(nums, target):\n    pass",
+      "javascript": "function threeSumSmaller(nums, target) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def threeSumSmaller(nums,target):\n a=sorted(nums);ans=0\n for i in range(len(a)-2):\n  l=i+1;r=len(a)-1\n  while l<r:\n   if a[i]+a[l]+a[r]<target:ans+=r-l;l+=1\n   else:r-=1\n return ans",
+      "javascript": "function threeSumSmaller(nums,target){const a=[...nums].sort((x,y)=>x-y);let ans=0;for(let i=0;i<a.length-2;i++){let l=i+1,r=a.length-1;while(l<r){if(a[i]+a[l]+a[r]<target){ans+=r-l;l++;}else r--;}}return ans;}"
+    },
+    "expectedTimeComplexity": "O(n^2)",
+    "expectedSpaceComplexity": "O(n) auxiliary",
+    "acceptableApproaches": [
+      {
+        "name": "Two-pointer scan",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(n) auxiliary",
+        "description": "Maintain pointer positions and move them according to the ordering, matching, or boundary invariant."
+      }
+    ],
+    "concepts": [
+      "Two pointers",
+      "Array traversal",
+      "Boundary conditions"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Index manipulation"
+    ],
+    "commonMistakes": [
+      "Moving the wrong pointer.",
+      "Skipping a valid candidate."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Duplicate values",
+      "Boundary indices"
+    ],
+    "interviewerIntent": "Assesses whether the candidate can maintain a clear pointer invariant while scanning efficiently.",
+    "skillsEvaluated": [
+      "Pointer invariant design",
+      "Efficient traversal",
+      "Duplicate and boundary handling"
+    ],
+    "failureModes": [
+      "Moves a pointer without a correctness argument.",
+      "Misses duplicate or endpoint cases.",
+      "Uses unnecessary nested scanning instead of the intended pointer strategy."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            -2,
+            0,
+            1,
+            3
+          ],
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            0
+          ],
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          3
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            -1,
+            -1,
+            -1
+          ],
+          -2
+        ],
+        "expected": 1
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            3,
+            4,
+            5
+          ],
+          12
+        ],
+        "expected": 0
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          9
+        ],
+        "expected": 4
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          1
+        ],
+        "expected": 1140
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "count-pairs-whose-sum-is-less-than-target",
+    "title": "Count Pairs Whose Sum Is Less Than Target",
+    "sourceUrl": "https://leetcode.com/problems/count-pairs-whose-sum-is-less-than-target/",
+    "statement": "Count index pairs i<j whose values sum to a value strictly less than target.\n\nExample 1: nums=[-1,1,2,3,1], target=2 -> 3.\nExample 2: nums=[-6,2,5,-2,-7,-1,3], target=-2 -> 10.",
+    "constraints": [
+      "Inputs follow the problem definition and standard platform limits.",
+      "Array and string indexing follows the statement."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1200,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "two-pointers",
+      "name": "Two Pointers"
+    },
+    "subtopic": {
+      "slug": "pair-counting",
+      "name": "Pair Counting"
+    },
+    "pattern": {
+      "slug": "sorted-pair-count",
+      "name": "Sorted Pair Count"
+    },
+    "subPattern": {
+      "slug": "count-all-completions-from-right",
+      "name": "Count Completions From Right"
+    },
+    "functionName": "countPairs",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "target",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def countPairs(nums, target):\n    pass",
+      "javascript": "function countPairs(nums, target) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def countPairs(nums,target):\n a=sorted(nums);l=0;r=len(a)-1;ans=0\n while l<r:\n  if a[l]+a[r]<target:ans+=r-l;l+=1\n  else:r-=1\n return ans",
+      "javascript": "function countPairs(nums,target){const a=[...nums].sort((x,y)=>x-y);let l=0,r=a.length-1,ans=0;while(l<r){if(a[l]+a[r]<target){ans+=r-l;l++;}else r--;}return ans;}"
+    },
+    "expectedTimeComplexity": "O(n log n)",
+    "expectedSpaceComplexity": "O(n) for sorted copy",
+    "acceptableApproaches": [
+      {
+        "name": "Two-pointer scan",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(n) for sorted copy",
+        "description": "Maintain pointer positions and move them according to the ordering, matching, or boundary invariant."
+      }
+    ],
+    "concepts": [
+      "Two pointers",
+      "Array traversal",
+      "Boundary conditions"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Index manipulation"
+    ],
+    "commonMistakes": [
+      "Moving the wrong pointer.",
+      "Skipping a valid candidate."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Duplicate values",
+      "Boundary indices"
+    ],
+    "interviewerIntent": "Assesses whether the candidate can maintain a clear pointer invariant while scanning efficiently.",
+    "skillsEvaluated": [
+      "Pointer invariant design",
+      "Efficient traversal",
+      "Duplicate and boundary handling"
+    ],
+    "failureModes": [
+      "Moves a pointer without a correctness argument.",
+      "Misses duplicate or endpoint cases.",
+      "Uses unnecessary nested scanning instead of the intended pointer strategy."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            -1,
+            1,
+            2,
+            3,
+            1
+          ],
+          2
+        ],
+        "expected": 3
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            -6,
+            2,
+            5,
+            -2,
+            -7,
+            -1,
+            3
+          ],
+          -2
+        ],
+        "expected": 10
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            0
+          ],
+          1
+        ],
+        "expected": 3
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2
+          ],
+          3
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        "expected": 0
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            -5,
+            -4,
+            -3,
+            -2
+          ],
+          -5
+        ],
+        "expected": 5
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          0
+        ],
+        "expected": 0
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "minimum-common-value",
+    "title": "Minimum Common Value",
+    "sourceUrl": "https://leetcode.com/problems/minimum-common-value/",
+    "statement": "Given two strictly increasing arrays, return their smallest common value, or -1 if they have none.\n\nExample 1: nums1=[1,2,3], nums2=[2,4] -> 2.\nExample 2: nums1=[1,2,3,6], nums2=[2,3,4,5] -> 2.",
+    "constraints": [
+      "Inputs follow the problem definition and standard platform limits.",
+      "Array and string indexing follows the statement."
+    ],
+    "difficulty": "EASY",
+    "rating": 1000,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "two-pointers",
+      "name": "Two Pointers"
+    },
+    "subtopic": {
+      "slug": "sorted-intersection",
+      "name": "Sorted Intersection"
+    },
+    "pattern": {
+      "slug": "dual-array-merge-scan",
+      "name": "Dual-Array Merge Scan"
+    },
+    "subPattern": {
+      "slug": "advance-smaller-current-value",
+      "name": "Advance Smaller Current Value"
+    },
+    "functionName": "getCommon",
+    "signature": {
+      "params": [
+        {
+          "name": "nums1",
+          "type": "integer[]"
+        },
+        {
+          "name": "nums2",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def getCommon(nums1, nums2):\n    pass",
+      "javascript": "function getCommon(nums1, nums2) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def getCommon(nums1,nums2):\n i=j=0\n while i<len(nums1) and j<len(nums2):\n  if nums1[i]==nums2[j]:return nums1[i]\n  if nums1[i]<nums2[j]:i+=1\n  else:j+=1\n return -1",
+      "javascript": "function getCommon(a,b){let i=0,j=0;while(i<a.length&&j<b.length){if(a[i]===b[j])return a[i];if(a[i]<b[j])i++;else j++;}return -1;}"
+    },
+    "expectedTimeComplexity": "O(n+m)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Two-pointer scan",
+        "timeComplexity": "O(n+m)",
+        "spaceComplexity": "O(1)",
+        "description": "Maintain pointer positions and move them according to the ordering, matching, or boundary invariant."
+      }
+    ],
+    "concepts": [
+      "Two pointers",
+      "Array traversal",
+      "Boundary conditions"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Index manipulation"
+    ],
+    "commonMistakes": [
+      "Moving the wrong pointer.",
+      "Skipping a valid candidate."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Duplicate values",
+      "Boundary indices"
+    ],
+    "interviewerIntent": "Assesses whether the candidate can maintain a clear pointer invariant while scanning efficiently.",
+    "skillsEvaluated": [
+      "Pointer invariant design",
+      "Efficient traversal",
+      "Duplicate and boundary handling"
+    ],
+    "failureModes": [
+      "Moves a pointer without a correctness argument.",
+      "Misses duplicate or endpoint cases.",
+      "Uses unnecessary nested scanning instead of the intended pointer strategy."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            4
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            6
+          ],
+          [
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            6
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            3,
+            5
+          ],
+          [
+            1,
+            3,
+            5
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            2,
+            4
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            8,
+            10
+          ],
+          [
+            3,
+            8,
+            12
+          ]
+        ],
+        "expected": 8
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1000
+          ],
+          [
+            999,
+            1000
+          ]
+        ],
+        "expected": 1000
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "sort-array-by-parity",
+    "title": "Sort Array By Parity",
+    "sourceUrl": "https://leetcode.com/problems/sort-array-by-parity/",
+    "statement": "Rearrange values so every even value appears before every odd value. Any valid ordering is accepted.\n\nExample 1: nums=[3,1,2,4] -> [2,4,3,1] (one valid result).\nExample 2: nums=[0] -> [0].",
+    "constraints": [
+      "Inputs follow the problem definition and standard platform limits.",
+      "Array and string indexing follows the statement."
+    ],
+    "difficulty": "EASY",
+    "rating": 900,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "two-pointers",
+      "name": "Two Pointers"
+    },
+    "subtopic": {
+      "slug": "parity-partition",
+      "name": "Parity Partition"
+    },
+    "pattern": {
+      "slug": "two-ended-partition",
+      "name": "Two-Ended Partition"
+    },
+    "subPattern": {
+      "slug": "swap-misplaced-parity-values",
+      "name": "Swap Misplaced Parity Values"
+    },
+    "functionName": "sortArrayByParity",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def sortArrayByParity(nums):\n    pass",
+      "javascript": "function sortArrayByParity(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def sortArrayByParity(nums):\n a=nums[:];l=0;r=len(a)-1\n while l<r:\n  if a[l]%2==0:l+=1\n  elif a[r]%2==1:r-=1\n  else:a[l],a[r]=a[r],a[l];l+=1;r-=1\n return a",
+      "javascript": "function sortArrayByParity(nums){const a=[...nums];let l=0,r=a.length-1;while(l<r){if(a[l]%2===0)l++;else if(a[r]%2===1)r--;else{[a[l],a[r]]=[a[r],a[l]];l++;r--;}}return a;}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(n) for returned copy",
+    "acceptableApproaches": [
+      {
+        "name": "Two-pointer scan",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n) for returned copy",
+        "description": "Maintain pointer positions and move them according to the ordering, matching, or boundary invariant."
+      }
+    ],
+    "concepts": [
+      "Two pointers",
+      "Array traversal",
+      "Boundary conditions"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Index manipulation"
+    ],
+    "commonMistakes": [
+      "Moving the wrong pointer.",
+      "Skipping a valid candidate."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Duplicate values",
+      "Boundary indices"
+    ],
+    "interviewerIntent": "Assesses whether the candidate can maintain a clear pointer invariant while scanning efficiently.",
+    "skillsEvaluated": [
+      "Pointer invariant design",
+      "Efficient traversal",
+      "Duplicate and boundary handling"
+    ],
+    "failureModes": [
+      "Moves a pointer without a correctness argument.",
+      "Misses duplicate or endpoint cases.",
+      "Uses unnecessary nested scanning instead of the intended pointer strategy."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            3,
+            1,
+            2,
+            4
+          ]
+        ],
+        "expected": [
+          2,
+          4,
+          3,
+          1
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            0
+          ]
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            3,
+            5
+          ]
+        ],
+        "expected": [
+          1,
+          3,
+          5
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            4,
+            6
+          ]
+        ],
+        "expected": [
+          2,
+          4,
+          6
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "expected": [
+          4,
+          2,
+          0,
+          3,
+          1,
+          5
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            -2,
+            -1,
+            -4,
+            3
+          ]
+        ],
+        "expected": [
+          -2,
+          -4,
+          -1,
+          3
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            1
+          ]
+        ],
+        "expected": [
+          2,
+          1
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        ],
+        "expected": [
+          6,
+          4,
+          2,
+          3,
+          5,
+          1
+        ]
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "interval-list-intersections",
+    "title": "Interval List Intersections",
+    "sourceUrl": "https://leetcode.com/problems/interval-list-intersections/",
+    "statement": "Given two lists of pairwise disjoint, sorted closed intervals, return their intersections in sorted order.\n\nExample 1: firstList=[[0,2],[5,10],[13,23],[24,25]], secondList=[[1,5],[8,12],[15,24],[25,26]] -> [[1,2],[5,5],[8,10],[15,23],[24,24],[25,25]].\nExample 2: firstList=[], secondList=[[1,3]] -> [].",
+    "constraints": [
+      "Inputs follow the problem definition and standard platform limits.",
+      "Array and string indexing follows the statement."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1400,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "two-pointers",
+      "name": "Two Pointers"
+    },
+    "subtopic": {
+      "slug": "interval-intersection",
+      "name": "Interval Intersection"
+    },
+    "pattern": {
+      "slug": "dual-interval-scan",
+      "name": "Dual Interval Scan"
+    },
+    "subPattern": {
+      "slug": "discard-interval-ending-first",
+      "name": "Discard Interval Ending First"
+    },
+    "functionName": "intervalIntersection",
+    "signature": {
+      "params": [
+        {
+          "name": "firstList",
+          "type": "integer[][]"
+        },
+        {
+          "name": "secondList",
+          "type": "integer[][]"
+        }
+      ],
+      "returns": "integer[][]"
+    },
+    "starterCode": {
+      "python": "def intervalIntersection(firstList, secondList):\n    pass",
+      "javascript": "function intervalIntersection(firstList, secondList) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def intervalIntersection(firstList,secondList):\n i=j=0;out=[]\n while i<len(firstList) and j<len(secondList):\n  lo=max(firstList[i][0],secondList[j][0]);hi=min(firstList[i][1],secondList[j][1])\n  if lo<=hi:out.append([lo,hi])\n  if firstList[i][1]<secondList[j][1]:i+=1\n  else:j+=1\n return out",
+      "javascript": "function intervalIntersection(a,b){let i=0,j=0,out=[];while(i<a.length&&j<b.length){const lo=Math.max(a[i][0],b[j][0]),hi=Math.min(a[i][1],b[j][1]);if(lo<=hi)out.push([lo,hi]);if(a[i][1]<b[j][1])i++;else j++;}return out;}"
+    },
+    "expectedTimeComplexity": "O(n+m)",
+    "expectedSpaceComplexity": "O(min(n,m)) for output",
+    "acceptableApproaches": [
+      {
+        "name": "Two-pointer scan",
+        "timeComplexity": "O(n+m)",
+        "spaceComplexity": "O(min(n,m)) for output",
+        "description": "Maintain pointer positions and move them according to the ordering, matching, or boundary invariant."
+      }
+    ],
+    "concepts": [
+      "Two pointers",
+      "Array traversal",
+      "Boundary conditions"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Index manipulation"
+    ],
+    "commonMistakes": [
+      "Moving the wrong pointer.",
+      "Skipping a valid candidate."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Duplicate values",
+      "Boundary indices"
+    ],
+    "interviewerIntent": "Assesses whether the candidate can maintain a clear pointer invariant while scanning efficiently.",
+    "skillsEvaluated": [
+      "Pointer invariant design",
+      "Efficient traversal",
+      "Duplicate and boundary handling"
+    ],
+    "failureModes": [
+      "Moves a pointer without a correctness argument.",
+      "Misses duplicate or endpoint cases.",
+      "Uses unnecessary nested scanning instead of the intended pointer strategy."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              0,
+              2
+            ],
+            [
+              5,
+              10
+            ],
+            [
+              13,
+              23
+            ],
+            [
+              24,
+              25
+            ]
+          ],
+          [
+            [
+              1,
+              5
+            ],
+            [
+              8,
+              12
+            ],
+            [
+              15,
+              24
+            ],
+            [
+              25,
+              26
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            2
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            8,
+            10
+          ],
+          [
+            15,
+            23
+          ],
+          [
+            24,
+            24
+          ],
+          [
+            25,
+            25
+          ]
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [],
+          [
+            [
+              1,
+              3
+            ]
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              5
+            ]
+          ],
+          [
+            [
+              6,
+              8
+            ]
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              0,
+              10
+            ]
+          ],
+          [
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            5
+          ]
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              3
+            ],
+            [
+              5,
+              7
+            ]
+          ],
+          [
+            [
+              2,
+              6
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            2,
+            3
+          ],
+          [
+            5,
+            6
+          ]
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            [
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              0,
+              2
+            ],
+            [
+              4,
+              6
+            ]
+          ],
+          [
+            [
+              1,
+              3
+            ],
+            [
+              5,
+              7
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            2
+          ],
+          [
+            5,
+            6
+          ]
+        ]
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "apply-operations-to-an-array",
+    "title": "Apply Operations to an Array",
+    "sourceUrl": "https://leetcode.com/problems/apply-operations-to-an-array/",
+    "statement": "First scan adjacent pairs from left to right: when equal, double the left value and set the right value to zero. Then move all zeros to the end while preserving nonzero order.\n\nExample 1: nums=[1,2,2,1,1,0] -> [1,4,2,0,0,0].\nExample 2: nums=[0,1] -> [1,0].",
+    "constraints": [
+      "Inputs follow the problem definition and standard platform limits.",
+      "Array and string indexing follows the statement."
+    ],
+    "difficulty": "EASY",
+    "rating": 1100,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "two-pointers",
+      "name": "Two Pointers"
+    },
+    "subtopic": {
+      "slug": "adjacent-array-transformation",
+      "name": "Adjacent Array Transformation"
+    },
+    "pattern": {
+      "slug": "adjacent-pair-pass",
+      "name": "Adjacent Pair Pass"
+    },
+    "subPattern": {
+      "slug": "transform-adjacent-equal-values",
+      "name": "Transform Adjacent Equal Values"
+    },
+    "functionName": "applyOperations",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def applyOperations(nums):\n    pass",
+      "javascript": "function applyOperations(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def applyOperations(nums):\n a=nums[:];n=len(a)\n for i in range(n-1):\n  if a[i]==a[i+1]:a[i]*=2;a[i+1]=0\n out=[x for x in a if x!=0]\n return out+[0]*(n-len(out))",
+      "javascript": "function applyOperations(nums){const a=[...nums],n=a.length;for(let i=0;i<n-1;i++)if(a[i]===a[i+1]){a[i]*=2;a[i+1]=0;}const b=a.filter(x=>x!==0);return b.concat(Array(n-b.length).fill(0));}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Two-pointer scan",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "description": "Maintain pointer positions and move them according to the ordering, matching, or boundary invariant."
+      }
+    ],
+    "concepts": [
+      "Two pointers",
+      "Array traversal",
+      "Boundary conditions"
+    ],
+    "prerequisites": [
+      "Array traversal",
+      "Index manipulation"
+    ],
+    "commonMistakes": [
+      "Moving the wrong pointer.",
+      "Skipping a valid candidate."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Duplicate values",
+      "Boundary indices"
+    ],
+    "interviewerIntent": "Assesses whether the candidate can maintain a clear pointer invariant while scanning efficiently.",
+    "skillsEvaluated": [
+      "Pointer invariant design",
+      "Efficient traversal",
+      "Duplicate and boundary handling"
+    ],
+    "failureModes": [
+      "Moves a pointer without a correctness argument.",
+      "Misses duplicate or endpoint cases.",
+      "Uses unnecessary nested scanning instead of the intended pointer strategy."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            2,
+            1,
+            1,
+            0
+          ]
+        ],
+        "expected": [
+          1,
+          4,
+          2,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            0,
+            1
+          ]
+        ],
+        "expected": [
+          1,
+          0
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": [
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            2,
+            2,
+            2
+          ]
+        ],
+        "expected": [
+          4,
+          4,
+          0,
+          0
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            0,
+            1,
+            1
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            5
+          ]
+        ],
+        "expected": [
+          5
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            3,
+            3,
+            0,
+            3
+          ]
+        ],
+        "expected": [
+          6,
+          3,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  }
+]

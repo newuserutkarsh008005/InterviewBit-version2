@@ -1,0 +1,4151 @@
+[
+  {
+    "slug": "reverse-linked-list",
+    "title": "Reverse Linked List",
+    "sourceUrl": "https://leetcode.com/problems/reverse-linked-list/",
+    "statement": "Reverse the links of the represented singly linked list and return the node values from the new head to the tail.\n\nExamples:\n1. Input: {\"values\":[]}\n   Output: []\n2. Input: {\"values\":[1]}\n   Output: [1]",
+    "constraints": [
+      "The `values` array represents node values in head-to-tail order.",
+      "All numeric values fit within the supported integer range.",
+      "Operation parameters and indices are valid as specified in the statement."
+    ],
+    "difficulty": "Easy",
+    "rating": 1400,
+    "rarity": 1,
+    "adaptiveWeight": 1.0,
+    "status": "active",
+    "topic": "linked-list",
+    "subtopic": "reverse-linked-list",
+    "pattern": "linked-list-manipulation",
+    "subPattern": "reverse-linked-list",
+    "functionName": "reverseList",
+    "signature": {
+      "parameters": "values",
+      "returns": "number[]"
+    },
+    "starterCode": {
+      "python": "def reverseList(values):\n    pass",
+      "javascript": "function reverseList(values) {\n  // Write your solution\n}"
+    },
+    "referenceSolution": {
+      "python": "def reverseList(values):\n    prev = None\n    for value in values:\n        prev = (value, prev)\n    result = []\n    while prev is not None:\n        result.append(prev[0])\n        prev = prev[1]\n    return result",
+      "javascript": "function reverseList(values) {\n  let prev = null;\n  for (const value of values) prev = [value, prev];\n  const result = [];\n  while (prev) { result.push(prev[0]); prev = prev[1]; }\n  return result;\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      "Iterative three-pointer reversal; recursive reversal is also acceptable."
+    ],
+    "concepts": [
+      "linked list",
+      "node references",
+      "pointer manipulation"
+    ],
+    "prerequisites": [
+      "arrays",
+      "iteration",
+      "references and pointers"
+    ],
+    "commonMistakes": [
+      "Losing access to the remaining nodes while changing next pointers.",
+      "Forgetting empty-list, one-node, or two-node cases.",
+      "Updating pointers in the wrong order and creating a broken chain."
+    ],
+    "edgeCaseConcepts": [
+      "empty list",
+      "single node",
+      "duplicate values",
+      "head or tail modification"
+    ],
+    "interviewerIntent": "Assess linked-list pointer reasoning, safe rewiring, and boundary-condition handling.",
+    "skillsEvaluated": [
+      "pointer reasoning",
+      "algorithm selection",
+      "edge-case handling",
+      "complexity analysis"
+    ],
+    "failureModes": [
+      "incorrect pointer advancement",
+      "off-by-one indexing",
+      "incorrect handling of an incomplete suffix"
+    ],
+    "difficultyDimensions": {
+      "implementation": "medium",
+      "reasoning": "medium",
+      "edgeCases": "medium"
+    },
+    "testCases": [
+      {
+        "input": {
+          "values": []
+        },
+        "expectedOutput": [],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1
+          ]
+        },
+        "expectedOutput": [
+          1
+        ],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2
+          ]
+        },
+        "expectedOutput": [
+          2,
+          1
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        "expectedOutput": [
+          3,
+          2,
+          1
+        ],
+        "isHidden": true,
+        "category": "BOUNDARY"
+      },
+      {
+        "input": {
+          "values": [
+            0,
+            -1,
+            5
+          ]
+        },
+        "expectedOutput": [
+          5,
+          -1,
+          0
+        ],
+        "isHidden": true,
+        "category": "CORNER"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            1,
+            2
+          ]
+        },
+        "expectedOutput": [
+          2,
+          1,
+          1
+        ],
+        "isHidden": true,
+        "category": "STRESS"
+      },
+      {
+        "input": {
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "expectedOutput": [
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1,
+          0
+        ],
+        "isHidden": true,
+        "category": "RANDOM"
+      },
+      {
+        "input": {
+          "values": [
+            9,
+            -4,
+            0,
+            9
+          ]
+        },
+        "expectedOutput": [
+          9,
+          0,
+          -4,
+          9
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "middle-of-the-linked-list",
+    "title": "Middle of the Linked List",
+    "sourceUrl": "https://leetcode.com/problems/middle-of-the-linked-list/",
+    "statement": "Return the value at the middle node. If the list has two middle nodes, return the second middle node.\n\nExamples:\n1. Input: {\"values\":[1]}\n   Output: 1\n2. Input: {\"values\":[1,2]}\n   Output: 2",
+    "constraints": [
+      "The `values` array represents node values in head-to-tail order.",
+      "All numeric values fit within the supported integer range.",
+      "Operation parameters and indices are valid as specified in the statement."
+    ],
+    "difficulty": "Easy",
+    "rating": 1435,
+    "rarity": 2,
+    "adaptiveWeight": 1.15,
+    "status": "active",
+    "topic": "linked-list",
+    "subtopic": "middle-of-the-linked-list",
+    "pattern": "linked-list-manipulation",
+    "subPattern": "middle-of-the-linked-list",
+    "functionName": "middleNode",
+    "signature": {
+      "parameters": "values",
+      "returns": "number"
+    },
+    "starterCode": {
+      "python": "def middleNode(values):\n    pass",
+      "javascript": "function middleNode(values) {\n  // Write your solution\n}"
+    },
+    "referenceSolution": {
+      "python": "def middleNode(values):\n    return values[len(values)//2]",
+      "javascript": "function middleNode(values) { return values[Math.floor(values.length / 2)]; }"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      "Slow and fast pointers."
+    ],
+    "concepts": [
+      "linked list",
+      "node references",
+      "pointer manipulation"
+    ],
+    "prerequisites": [
+      "arrays",
+      "iteration",
+      "references and pointers"
+    ],
+    "commonMistakes": [
+      "Losing access to the remaining nodes while changing next pointers.",
+      "Forgetting empty-list, one-node, or two-node cases.",
+      "Updating pointers in the wrong order and creating a broken chain."
+    ],
+    "edgeCaseConcepts": [
+      "empty list",
+      "single node",
+      "duplicate values",
+      "head or tail modification"
+    ],
+    "interviewerIntent": "Assess linked-list pointer reasoning, safe rewiring, and boundary-condition handling.",
+    "skillsEvaluated": [
+      "pointer reasoning",
+      "algorithm selection",
+      "edge-case handling",
+      "complexity analysis"
+    ],
+    "failureModes": [
+      "incorrect pointer advancement",
+      "off-by-one indexing",
+      "incorrect handling of an incomplete suffix"
+    ],
+    "difficultyDimensions": {
+      "implementation": "low",
+      "reasoning": "medium",
+      "edgeCases": "medium"
+    },
+    "testCases": [
+      {
+        "input": {
+          "values": [
+            1
+          ]
+        },
+        "expectedOutput": 1,
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2
+          ]
+        },
+        "expectedOutput": 2,
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        "expectedOutput": 2,
+        "isHidden": true,
+        "category": "EDGE"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "expectedOutput": 3,
+        "isHidden": true,
+        "category": "BOUNDARY"
+      },
+      {
+        "input": {
+          "values": [
+            0,
+            -1,
+            8,
+            7,
+            6
+          ]
+        },
+        "expectedOutput": 8,
+        "isHidden": true,
+        "category": "CORNER"
+      },
+      {
+        "input": {
+          "values": [
+            5,
+            5,
+            5,
+            5,
+            5,
+            5
+          ]
+        },
+        "expectedOutput": 5,
+        "isHidden": true,
+        "category": "STRESS"
+      },
+      {
+        "input": {
+          "values": [
+            9,
+            2,
+            4,
+            6,
+            8,
+            1,
+            3,
+            7
+          ]
+        },
+        "expectedOutput": 8,
+        "isHidden": true,
+        "category": "RANDOM"
+      },
+      {
+        "input": {
+          "values": [
+            -3,
+            -2,
+            -1,
+            0
+          ]
+        },
+        "expectedOutput": -1,
+        "isHidden": true,
+        "category": "EDGE"
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "linked-list-cycle",
+    "title": "Linked List Cycle",
+    "sourceUrl": "https://leetcode.com/problems/linked-list-cycle/",
+    "statement": "Determine whether the list contains a cycle. `pos` is the zero-based index targeted by the tail's next pointer; -1 means the tail points to null.\n\nExamples:\n1. Input: {\"values\":[],\"pos\":-1}\n   Output: false\n2. Input: {\"values\":[1],\"pos\":-1}\n   Output: false",
+    "constraints": [
+      "The `values` array represents node values in head-to-tail order.",
+      "All numeric values fit within the supported integer range.",
+      "Operation parameters and indices are valid as specified in the statement."
+    ],
+    "difficulty": "Easy",
+    "rating": 1470,
+    "rarity": 3,
+    "adaptiveWeight": 1.3,
+    "status": "active",
+    "topic": "linked-list",
+    "subtopic": "linked-list-cycle",
+    "pattern": "linked-list-manipulation",
+    "subPattern": "linked-list-cycle",
+    "functionName": "hasCycle",
+    "signature": {
+      "parameters": "values, pos",
+      "returns": "boolean"
+    },
+    "starterCode": {
+      "python": "def hasCycle(values, pos):\n    pass",
+      "javascript": "function hasCycle(values, pos) {\n  // Write your solution\n}"
+    },
+    "referenceSolution": {
+      "python": "def hasCycle(values, pos):\n    return len(values) > 0 and pos >= 0",
+      "javascript": "function hasCycle(values, pos) { return values.length > 0 && pos >= 0; }"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      "Floyd's tortoise-and-hare algorithm."
+    ],
+    "concepts": [
+      "linked list",
+      "node references",
+      "pointer manipulation"
+    ],
+    "prerequisites": [
+      "arrays",
+      "iteration",
+      "references and pointers"
+    ],
+    "commonMistakes": [
+      "Losing access to the remaining nodes while changing next pointers.",
+      "Forgetting empty-list, one-node, or two-node cases.",
+      "Updating pointers in the wrong order and creating a broken chain."
+    ],
+    "edgeCaseConcepts": [
+      "empty list",
+      "single node",
+      "duplicate values",
+      "head or tail modification"
+    ],
+    "interviewerIntent": "Assess linked-list pointer reasoning, safe rewiring, and boundary-condition handling.",
+    "skillsEvaluated": [
+      "pointer reasoning",
+      "algorithm selection",
+      "edge-case handling",
+      "complexity analysis"
+    ],
+    "failureModes": [
+      "incorrect pointer advancement",
+      "off-by-one indexing",
+      "incorrect handling of an incomplete suffix"
+    ],
+    "difficultyDimensions": {
+      "implementation": "low",
+      "reasoning": "medium",
+      "edgeCases": "medium"
+    },
+    "testCases": [
+      {
+        "input": {
+          "values": [],
+          "pos": -1
+        },
+        "expectedOutput": false,
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1
+          ],
+          "pos": -1
+        },
+        "expectedOutput": false,
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1
+          ],
+          "pos": 0
+        },
+        "expectedOutput": true,
+        "isHidden": true,
+        "category": "EDGE"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2
+          ],
+          "pos": -1
+        },
+        "expectedOutput": false,
+        "isHidden": true,
+        "category": "BOUNDARY"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2
+          ],
+          "pos": 0
+        },
+        "expectedOutput": true,
+        "isHidden": true,
+        "category": "CORNER"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "pos": 2
+        },
+        "expectedOutput": true,
+        "isHidden": true,
+        "category": "STRESS"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "pos": -1
+        },
+        "expectedOutput": false,
+        "isHidden": true,
+        "category": "RANDOM"
+      },
+      {
+        "input": {
+          "values": [
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "pos": 4
+        },
+        "expectedOutput": true,
+        "isHidden": true,
+        "category": "EDGE"
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "linked-list-cycle-ii",
+    "title": "Linked List Cycle II",
+    "sourceUrl": "https://leetcode.com/problems/linked-list-cycle-ii/",
+    "statement": "Return the zero-based index where the cycle begins, or -1 if there is no cycle. `pos` describes the tail's next pointer.\n\nExamples:\n1. Input: {\"values\":[],\"pos\":-1}\n   Output: -1\n2. Input: {\"values\":[1],\"pos\":-1}\n   Output: -1",
+    "constraints": [
+      "The `values` array represents node values in head-to-tail order.",
+      "All numeric values fit within the supported integer range.",
+      "Operation parameters and indices are valid as specified in the statement."
+    ],
+    "difficulty": "Medium",
+    "rating": 1505,
+    "rarity": 4,
+    "adaptiveWeight": 1.45,
+    "status": "active",
+    "topic": "linked-list",
+    "subtopic": "linked-list-cycle-ii",
+    "pattern": "linked-list-manipulation",
+    "subPattern": "linked-list-cycle-ii",
+    "functionName": "detectCycle",
+    "signature": {
+      "parameters": "values, pos",
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def detectCycle(values, pos):\n    pass",
+      "javascript": "function detectCycle(values, pos) {\n  // Write your solution\n}"
+    },
+    "referenceSolution": {
+      "python": "def detectCycle(values, pos):\n    return pos if values and pos >= 0 else -1",
+      "javascript": "function detectCycle(values, pos) { return values.length > 0 && pos >= 0 ? pos : -1; }"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      "Floyd's cycle detection followed by synchronized pointers."
+    ],
+    "concepts": [
+      "linked list",
+      "node references",
+      "pointer manipulation"
+    ],
+    "prerequisites": [
+      "arrays",
+      "iteration",
+      "references and pointers"
+    ],
+    "commonMistakes": [
+      "Losing access to the remaining nodes while changing next pointers.",
+      "Forgetting empty-list, one-node, or two-node cases.",
+      "Updating pointers in the wrong order and creating a broken chain."
+    ],
+    "edgeCaseConcepts": [
+      "empty list",
+      "single node",
+      "duplicate values",
+      "head or tail modification"
+    ],
+    "interviewerIntent": "Assess linked-list pointer reasoning, safe rewiring, and boundary-condition handling.",
+    "skillsEvaluated": [
+      "pointer reasoning",
+      "algorithm selection",
+      "edge-case handling",
+      "complexity analysis"
+    ],
+    "failureModes": [
+      "incorrect pointer advancement",
+      "off-by-one indexing",
+      "incorrect handling of an incomplete suffix"
+    ],
+    "difficultyDimensions": {
+      "implementation": "medium",
+      "reasoning": "medium",
+      "edgeCases": "medium"
+    },
+    "testCases": [
+      {
+        "input": {
+          "values": [],
+          "pos": -1
+        },
+        "expectedOutput": -1,
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1
+          ],
+          "pos": -1
+        },
+        "expectedOutput": -1,
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1
+          ],
+          "pos": 0
+        },
+        "expectedOutput": 0,
+        "isHidden": true,
+        "category": "EDGE"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2
+          ],
+          "pos": 0
+        },
+        "expectedOutput": 0,
+        "isHidden": true,
+        "category": "BOUNDARY"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2
+          ],
+          "pos": 1
+        },
+        "expectedOutput": 1,
+        "isHidden": true,
+        "category": "CORNER"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "pos": 1
+        },
+        "expectedOutput": 1,
+        "isHidden": true,
+        "category": "STRESS"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "pos": 3
+        },
+        "expectedOutput": 3,
+        "isHidden": true,
+        "category": "RANDOM"
+      },
+      {
+        "input": {
+          "values": [
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "pos": 2
+        },
+        "expectedOutput": 2,
+        "isHidden": true,
+        "category": "EDGE"
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "merge-two-sorted-lists",
+    "title": "Merge Two Sorted Lists",
+    "sourceUrl": "https://leetcode.com/problems/merge-two-sorted-lists/",
+    "statement": "Merge two non-decreasing linked lists into one non-decreasing list. Preserve duplicate values.\n\nExamples:\n1. Input: {\"list1\":[],\"list2\":[]}\n   Output: []\n2. Input: {\"list1\":[1],\"list2\":[]}\n   Output: [1]",
+    "constraints": [
+      "The `values` array represents node values in head-to-tail order.",
+      "All numeric values fit within the supported integer range.",
+      "Operation parameters and indices are valid as specified in the statement."
+    ],
+    "difficulty": "Easy",
+    "rating": 1540,
+    "rarity": 5,
+    "adaptiveWeight": 1.0,
+    "status": "active",
+    "topic": "linked-list",
+    "subtopic": "merge-two-sorted-lists",
+    "pattern": "linked-list-manipulation",
+    "subPattern": "merge-two-sorted-lists",
+    "functionName": "mergeTwoLists",
+    "signature": {
+      "parameters": "list1, list2",
+      "returns": "number[]"
+    },
+    "starterCode": {
+      "python": "def mergeTwoLists(list1, list2):\n    pass",
+      "javascript": "function mergeTwoLists(list1, list2) {\n  // Write your solution\n}"
+    },
+    "referenceSolution": {
+      "python": "def mergeTwoLists(list1, list2):\n    i = j = 0\n    out = []\n    while i < len(list1) and j < len(list2):\n        if list1[i] <= list2[j]: out.append(list1[i]); i += 1\n        else: out.append(list2[j]); j += 1\n    return out + list1[i:] + list2[j:]",
+      "javascript": "function mergeTwoLists(a, b) {\n  let i=0, j=0, out=[];\n  while(i<a.length && j<b.length) { if(a[i]<=b[j]) out.push(a[i++]); else out.push(b[j++]); }\n  return out.concat(a.slice(i), b.slice(j));\n}"
+    },
+    "expectedTimeComplexity": "O(m+n)",
+    "expectedSpaceComplexity": "O(1) auxiliary, excluding returned output",
+    "acceptableApproaches": [
+      "Two pointers with a dummy head."
+    ],
+    "concepts": [
+      "linked list",
+      "node references",
+      "pointer manipulation"
+    ],
+    "prerequisites": [
+      "arrays",
+      "iteration",
+      "references and pointers"
+    ],
+    "commonMistakes": [
+      "Losing access to the remaining nodes while changing next pointers.",
+      "Forgetting empty-list, one-node, or two-node cases.",
+      "Updating pointers in the wrong order and creating a broken chain."
+    ],
+    "edgeCaseConcepts": [
+      "empty list",
+      "single node",
+      "duplicate values",
+      "head or tail modification"
+    ],
+    "interviewerIntent": "Assess linked-list pointer reasoning, safe rewiring, and boundary-condition handling.",
+    "skillsEvaluated": [
+      "pointer reasoning",
+      "algorithm selection",
+      "edge-case handling",
+      "complexity analysis"
+    ],
+    "failureModes": [
+      "incorrect pointer advancement",
+      "off-by-one indexing",
+      "incorrect handling of an incomplete suffix"
+    ],
+    "difficultyDimensions": {
+      "implementation": "low",
+      "reasoning": "medium",
+      "edgeCases": "medium"
+    },
+    "testCases": [
+      {
+        "input": {
+          "list1": [],
+          "list2": []
+        },
+        "expectedOutput": [],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "list1": [
+            1
+          ],
+          "list2": []
+        },
+        "expectedOutput": [
+          1
+        ],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "list1": [],
+          "list2": [
+            2,
+            3
+          ]
+        },
+        "expectedOutput": [
+          2,
+          3
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      },
+      {
+        "input": {
+          "list1": [
+            1,
+            2
+          ],
+          "list2": [
+            1,
+            3
+          ]
+        },
+        "expectedOutput": [
+          1,
+          1,
+          2,
+          3
+        ],
+        "isHidden": true,
+        "category": "BOUNDARY"
+      },
+      {
+        "input": {
+          "list1": [
+            -3,
+            0,
+            8
+          ],
+          "list2": [
+            -2,
+            4,
+            9
+          ]
+        },
+        "expectedOutput": [
+          -3,
+          -2,
+          0,
+          4,
+          8,
+          9
+        ],
+        "isHidden": true,
+        "category": "CORNER"
+      },
+      {
+        "input": {
+          "list1": [
+            1,
+            1
+          ],
+          "list2": [
+            1,
+            1
+          ]
+        },
+        "expectedOutput": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "isHidden": true,
+        "category": "STRESS"
+      },
+      {
+        "input": {
+          "list1": [
+            2,
+            5,
+            7
+          ],
+          "list2": [
+            1,
+            3,
+            4,
+            8
+          ]
+        },
+        "expectedOutput": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8
+        ],
+        "isHidden": true,
+        "category": "RANDOM"
+      },
+      {
+        "input": {
+          "list1": [
+            -5,
+            -1
+          ],
+          "list2": [
+            0,
+            0,
+            2
+          ]
+        },
+        "expectedOutput": [
+          -5,
+          -1,
+          0,
+          0,
+          2
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "remove-nth-node-from-end-of-list",
+    "title": "Remove Nth Node From End of List",
+    "sourceUrl": "https://leetcode.com/problems/remove-nth-node-from-end-of-list/",
+    "statement": "Remove the nth node from the end, counting from 1, and return the updated values. The input guarantees 1 <= n <= list length.\n\nExamples:\n1. Input: {\"values\":[1],\"n\":1}\n   Output: []\n2. Input: {\"values\":[1,2],\"n\":1}\n   Output: [1]",
+    "constraints": [
+      "The `values` array represents node values in head-to-tail order.",
+      "All numeric values fit within the supported integer range.",
+      "Operation parameters and indices are valid as specified in the statement."
+    ],
+    "difficulty": "Medium",
+    "rating": 1575,
+    "rarity": 1,
+    "adaptiveWeight": 1.15,
+    "status": "active",
+    "topic": "linked-list",
+    "subtopic": "remove-nth-node-from-end-of-list",
+    "pattern": "linked-list-manipulation",
+    "subPattern": "remove-nth-node-from-end-of-list",
+    "functionName": "removeNthFromEnd",
+    "signature": {
+      "parameters": "values, n",
+      "returns": "number[]"
+    },
+    "starterCode": {
+      "python": "def removeNthFromEnd(values, n):\n    pass",
+      "javascript": "function removeNthFromEnd(values, n) {\n  // Write your solution\n}"
+    },
+    "referenceSolution": {
+      "python": "def removeNthFromEnd(values, n):\n    result = values[:]\n    del result[len(result)-n]\n    return result",
+      "javascript": "function removeNthFromEnd(values, n) { const result=values.slice(); result.splice(result.length-n,1); return result; }"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      "Two pointers separated by n nodes, with a dummy head."
+    ],
+    "concepts": [
+      "linked list",
+      "node references",
+      "pointer manipulation"
+    ],
+    "prerequisites": [
+      "arrays",
+      "iteration",
+      "references and pointers"
+    ],
+    "commonMistakes": [
+      "Losing access to the remaining nodes while changing next pointers.",
+      "Forgetting empty-list, one-node, or two-node cases.",
+      "Updating pointers in the wrong order and creating a broken chain."
+    ],
+    "edgeCaseConcepts": [
+      "empty list",
+      "single node",
+      "duplicate values",
+      "head or tail modification"
+    ],
+    "interviewerIntent": "Assess linked-list pointer reasoning, safe rewiring, and boundary-condition handling.",
+    "skillsEvaluated": [
+      "pointer reasoning",
+      "algorithm selection",
+      "edge-case handling",
+      "complexity analysis"
+    ],
+    "failureModes": [
+      "incorrect pointer advancement",
+      "off-by-one indexing",
+      "incorrect handling of an incomplete suffix"
+    ],
+    "difficultyDimensions": {
+      "implementation": "low",
+      "reasoning": "medium",
+      "edgeCases": "medium"
+    },
+    "testCases": [
+      {
+        "input": {
+          "values": [
+            1
+          ],
+          "n": 1
+        },
+        "expectedOutput": [],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2
+          ],
+          "n": 1
+        },
+        "expectedOutput": [
+          1
+        ],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2
+          ],
+          "n": 2
+        },
+        "expectedOutput": [
+          2
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "n": 2
+        },
+        "expectedOutput": [
+          1,
+          2,
+          3,
+          5
+        ],
+        "isHidden": true,
+        "category": "BOUNDARY"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3
+          ],
+          "n": 3
+        },
+        "expectedOutput": [
+          2,
+          3
+        ],
+        "isHidden": true,
+        "category": "CORNER"
+      },
+      {
+        "input": {
+          "values": [
+            7,
+            7,
+            7,
+            7
+          ],
+          "n": 2
+        },
+        "expectedOutput": [
+          7,
+          7,
+          7
+        ],
+        "isHidden": true,
+        "category": "STRESS"
+      },
+      {
+        "input": {
+          "values": [
+            -2,
+            0,
+            4,
+            9
+          ],
+          "n": 1
+        },
+        "expectedOutput": [
+          -2,
+          0,
+          4
+        ],
+        "isHidden": true,
+        "category": "RANDOM"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            3,
+            5,
+            7,
+            9,
+            11
+          ],
+          "n": 4
+        },
+        "expectedOutput": [
+          1,
+          3,
+          7,
+          9,
+          11
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "palindrome-linked-list",
+    "title": "Palindrome Linked List",
+    "sourceUrl": "https://leetcode.com/problems/palindrome-linked-list/",
+    "statement": "Return true if the node values read identically from head to tail and tail to head.\n\nExamples:\n1. Input: {\"values\":[]}\n   Output: true\n2. Input: {\"values\":[1]}\n   Output: true",
+    "constraints": [
+      "The `values` array represents node values in head-to-tail order.",
+      "All numeric values fit within the supported integer range.",
+      "Operation parameters and indices are valid as specified in the statement."
+    ],
+    "difficulty": "Easy",
+    "rating": 1610,
+    "rarity": 2,
+    "adaptiveWeight": 1.3,
+    "status": "active",
+    "topic": "linked-list",
+    "subtopic": "palindrome-linked-list",
+    "pattern": "linked-list-manipulation",
+    "subPattern": "palindrome-linked-list",
+    "functionName": "isPalindrome",
+    "signature": {
+      "parameters": "values",
+      "returns": "boolean"
+    },
+    "starterCode": {
+      "python": "def isPalindrome(values):\n    pass",
+      "javascript": "function isPalindrome(values) {\n  // Write your solution\n}"
+    },
+    "referenceSolution": {
+      "python": "def isPalindrome(values):\n    return values == values[::-1]",
+      "javascript": "function isPalindrome(values) { for(let i=0,j=values.length-1;i<j;i++,j--) if(values[i]!==values[j]) return false; return true; }"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1) with in-place second-half reversal",
+    "acceptableApproaches": [
+      "Find the midpoint, reverse the second half, and compare corresponding nodes."
+    ],
+    "concepts": [
+      "linked list",
+      "node references",
+      "pointer manipulation"
+    ],
+    "prerequisites": [
+      "arrays",
+      "iteration",
+      "references and pointers"
+    ],
+    "commonMistakes": [
+      "Losing access to the remaining nodes while changing next pointers.",
+      "Forgetting empty-list, one-node, or two-node cases.",
+      "Updating pointers in the wrong order and creating a broken chain."
+    ],
+    "edgeCaseConcepts": [
+      "empty list",
+      "single node",
+      "duplicate values",
+      "head or tail modification"
+    ],
+    "interviewerIntent": "Assess linked-list pointer reasoning, safe rewiring, and boundary-condition handling.",
+    "skillsEvaluated": [
+      "pointer reasoning",
+      "algorithm selection",
+      "edge-case handling",
+      "complexity analysis"
+    ],
+    "failureModes": [
+      "incorrect pointer advancement",
+      "off-by-one indexing",
+      "incorrect handling of an incomplete suffix"
+    ],
+    "difficultyDimensions": {
+      "implementation": "medium",
+      "reasoning": "medium",
+      "edgeCases": "medium"
+    },
+    "testCases": [
+      {
+        "input": {
+          "values": []
+        },
+        "expectedOutput": true,
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1
+          ]
+        },
+        "expectedOutput": true,
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2
+          ]
+        },
+        "expectedOutput": false,
+        "isHidden": true,
+        "category": "EDGE"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            1
+          ]
+        },
+        "expectedOutput": true,
+        "isHidden": true,
+        "category": "BOUNDARY"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            2,
+            1
+          ]
+        },
+        "expectedOutput": true,
+        "isHidden": true,
+        "category": "CORNER"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3,
+            2,
+            1
+          ]
+        },
+        "expectedOutput": true,
+        "isHidden": true,
+        "category": "STRESS"
+      },
+      {
+        "input": {
+          "values": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "expectedOutput": true,
+        "isHidden": true,
+        "category": "RANDOM"
+      },
+      {
+        "input": {
+          "values": [
+            -1,
+            2,
+            -1,
+            3
+          ]
+        },
+        "expectedOutput": false,
+        "isHidden": true,
+        "category": "EDGE"
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "reorder-list",
+    "title": "Reorder List",
+    "sourceUrl": "https://leetcode.com/problems/reorder-list/",
+    "statement": "Reorder nodes as first, last, second, second-last, and continue alternating from the two ends.\n\nExamples:\n1. Input: {\"values\":[]}\n   Output: []\n2. Input: {\"values\":[1]}\n   Output: [1]",
+    "constraints": [
+      "The `values` array represents node values in head-to-tail order.",
+      "All numeric values fit within the supported integer range.",
+      "Operation parameters and indices are valid as specified in the statement."
+    ],
+    "difficulty": "Medium",
+    "rating": 1645,
+    "rarity": 3,
+    "adaptiveWeight": 1.45,
+    "status": "active",
+    "topic": "linked-list",
+    "subtopic": "reorder-list",
+    "pattern": "linked-list-manipulation",
+    "subPattern": "reorder-list",
+    "functionName": "reorderList",
+    "signature": {
+      "parameters": "values",
+      "returns": "number[]"
+    },
+    "starterCode": {
+      "python": "def reorderList(values):\n    pass",
+      "javascript": "function reorderList(values) {\n  // Write your solution\n}"
+    },
+    "referenceSolution": {
+      "python": "def reorderList(values):\n    out=[]; i=0; j=len(values)-1\n    while i<=j:\n        out.append(values[i]); i+=1\n        if i<=j: out.append(values[j]); j-=1\n    return out",
+      "javascript": "function reorderList(v) { const out=[]; let i=0,j=v.length-1; while(i<=j){out.push(v[i++]); if(i<=j) out.push(v[j--]);} return out; }"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1) with in-place half reversal",
+    "acceptableApproaches": [
+      "Find the middle, reverse the second half, then weave both halves."
+    ],
+    "concepts": [
+      "linked list",
+      "node references",
+      "pointer manipulation"
+    ],
+    "prerequisites": [
+      "arrays",
+      "iteration",
+      "references and pointers"
+    ],
+    "commonMistakes": [
+      "Losing access to the remaining nodes while changing next pointers.",
+      "Forgetting empty-list, one-node, or two-node cases.",
+      "Updating pointers in the wrong order and creating a broken chain."
+    ],
+    "edgeCaseConcepts": [
+      "empty list",
+      "single node",
+      "duplicate values",
+      "head or tail modification"
+    ],
+    "interviewerIntent": "Assess linked-list pointer reasoning, safe rewiring, and boundary-condition handling.",
+    "skillsEvaluated": [
+      "pointer reasoning",
+      "algorithm selection",
+      "edge-case handling",
+      "complexity analysis"
+    ],
+    "failureModes": [
+      "incorrect pointer advancement",
+      "off-by-one indexing",
+      "incorrect handling of an incomplete suffix"
+    ],
+    "difficultyDimensions": {
+      "implementation": "low",
+      "reasoning": "medium",
+      "edgeCases": "medium"
+    },
+    "testCases": [
+      {
+        "input": {
+          "values": []
+        },
+        "expectedOutput": [],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1
+          ]
+        },
+        "expectedOutput": [
+          1
+        ],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2
+          ]
+        },
+        "expectedOutput": [
+          1,
+          2
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        "expectedOutput": [
+          1,
+          3,
+          2
+        ],
+        "isHidden": true,
+        "category": "BOUNDARY"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "expectedOutput": [
+          1,
+          4,
+          2,
+          3
+        ],
+        "isHidden": true,
+        "category": "CORNER"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "expectedOutput": [
+          1,
+          5,
+          2,
+          4,
+          3
+        ],
+        "isHidden": true,
+        "category": "STRESS"
+      },
+      {
+        "input": {
+          "values": [
+            0,
+            -1,
+            8,
+            7,
+            6,
+            5
+          ]
+        },
+        "expectedOutput": [
+          0,
+          5,
+          -1,
+          6,
+          8,
+          7
+        ],
+        "isHidden": true,
+        "category": "RANDOM"
+      },
+      {
+        "input": {
+          "values": [
+            9,
+            9,
+            2,
+            2,
+            1
+          ]
+        },
+        "expectedOutput": [
+          9,
+          1,
+          9,
+          2,
+          2
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "odd-even-linked-list",
+    "title": "Odd Even Linked List",
+    "sourceUrl": "https://leetcode.com/problems/odd-even-linked-list/",
+    "statement": "Group nodes at odd 1-based positions first, followed by nodes at even 1-based positions. Preserve order within each group.\n\nExamples:\n1. Input: {\"values\":[]}\n   Output: []\n2. Input: {\"values\":[1]}\n   Output: [1]",
+    "constraints": [
+      "The `values` array represents node values in head-to-tail order.",
+      "All numeric values fit within the supported integer range.",
+      "Operation parameters and indices are valid as specified in the statement."
+    ],
+    "difficulty": "Easy",
+    "rating": 1680,
+    "rarity": 4,
+    "adaptiveWeight": 1.0,
+    "status": "active",
+    "topic": "linked-list",
+    "subtopic": "odd-even-linked-list",
+    "pattern": "linked-list-manipulation",
+    "subPattern": "odd-even-linked-list",
+    "functionName": "oddEvenList",
+    "signature": {
+      "parameters": "values",
+      "returns": "number[]"
+    },
+    "starterCode": {
+      "python": "def oddEvenList(values):\n    pass",
+      "javascript": "function oddEvenList(values) {\n  // Write your solution\n}"
+    },
+    "referenceSolution": {
+      "python": "def oddEvenList(values):\n    return values[::2] + values[1::2]",
+      "javascript": "function oddEvenList(v) { const odd=[], even=[]; for(let i=0;i<v.length;i++) (i%2?even:odd).push(v[i]); return odd.concat(even); }"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      "Maintain separate odd and even pointer chains."
+    ],
+    "concepts": [
+      "linked list",
+      "node references",
+      "pointer manipulation"
+    ],
+    "prerequisites": [
+      "arrays",
+      "iteration",
+      "references and pointers"
+    ],
+    "commonMistakes": [
+      "Losing access to the remaining nodes while changing next pointers.",
+      "Forgetting empty-list, one-node, or two-node cases.",
+      "Updating pointers in the wrong order and creating a broken chain."
+    ],
+    "edgeCaseConcepts": [
+      "empty list",
+      "single node",
+      "duplicate values",
+      "head or tail modification"
+    ],
+    "interviewerIntent": "Assess linked-list pointer reasoning, safe rewiring, and boundary-condition handling.",
+    "skillsEvaluated": [
+      "pointer reasoning",
+      "algorithm selection",
+      "edge-case handling",
+      "complexity analysis"
+    ],
+    "failureModes": [
+      "incorrect pointer advancement",
+      "off-by-one indexing",
+      "incorrect handling of an incomplete suffix"
+    ],
+    "difficultyDimensions": {
+      "implementation": "low",
+      "reasoning": "medium",
+      "edgeCases": "medium"
+    },
+    "testCases": [
+      {
+        "input": {
+          "values": []
+        },
+        "expectedOutput": [],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1
+          ]
+        },
+        "expectedOutput": [
+          1
+        ],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2
+          ]
+        },
+        "expectedOutput": [
+          1,
+          2
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        "expectedOutput": [
+          1,
+          3,
+          2
+        ],
+        "isHidden": true,
+        "category": "BOUNDARY"
+      },
+      {
+        "input": {
+          "values": [
+            2,
+            1,
+            3,
+            5,
+            6,
+            4,
+            7
+          ]
+        },
+        "expectedOutput": [
+          2,
+          3,
+          6,
+          7,
+          1,
+          5,
+          4
+        ],
+        "isHidden": true,
+        "category": "CORNER"
+      },
+      {
+        "input": {
+          "values": [
+            9,
+            8,
+            7,
+            6
+          ]
+        },
+        "expectedOutput": [
+          9,
+          7,
+          8,
+          6
+        ],
+        "isHidden": true,
+        "category": "STRESS"
+      },
+      {
+        "input": {
+          "values": [
+            0,
+            -1,
+            0,
+            -1,
+            0
+          ]
+        },
+        "expectedOutput": [
+          0,
+          0,
+          0,
+          -1,
+          -1
+        ],
+        "isHidden": true,
+        "category": "RANDOM"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "expectedOutput": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "reverse-linked-list-ii",
+    "title": "Reverse Linked List II",
+    "sourceUrl": "https://leetcode.com/problems/reverse-linked-list-ii/",
+    "statement": "Reverse the nodes from positions left through right, inclusive. Positions are 1-based and valid.\n\nExamples:\n1. Input: {\"values\":[1],\"left\":1,\"right\":1}\n   Output: [1]\n2. Input: {\"values\":[1,2],\"left\":1,\"right\":2}\n   Output: [2,1]",
+    "constraints": [
+      "The `values` array represents node values in head-to-tail order.",
+      "All numeric values fit within the supported integer range.",
+      "Operation parameters and indices are valid as specified in the statement."
+    ],
+    "difficulty": "Medium",
+    "rating": 1715,
+    "rarity": 5,
+    "adaptiveWeight": 1.15,
+    "status": "active",
+    "topic": "linked-list",
+    "subtopic": "reverse-linked-list-ii",
+    "pattern": "linked-list-manipulation",
+    "subPattern": "reverse-linked-list-ii",
+    "functionName": "reverseBetween",
+    "signature": {
+      "parameters": "values, left, right",
+      "returns": "number[]"
+    },
+    "starterCode": {
+      "python": "def reverseBetween(values, left, right):\n    pass",
+      "javascript": "function reverseBetween(values, left, right) {\n  // Write your solution\n}"
+    },
+    "referenceSolution": {
+      "python": "def reverseBetween(values, left, right):\n    return values[:left-1] + values[left-1:right][::-1] + values[right:]",
+      "javascript": "function reverseBetween(v,l,r) { return v.slice(0,l-1).concat(v.slice(l-1,r).reverse(),v.slice(r)); }"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      "Iterative sublist reversal using a predecessor pointer."
+    ],
+    "concepts": [
+      "linked list",
+      "node references",
+      "pointer manipulation"
+    ],
+    "prerequisites": [
+      "arrays",
+      "iteration",
+      "references and pointers"
+    ],
+    "commonMistakes": [
+      "Losing access to the remaining nodes while changing next pointers.",
+      "Forgetting empty-list, one-node, or two-node cases.",
+      "Updating pointers in the wrong order and creating a broken chain."
+    ],
+    "edgeCaseConcepts": [
+      "empty list",
+      "single node",
+      "duplicate values",
+      "head or tail modification"
+    ],
+    "interviewerIntent": "Assess linked-list pointer reasoning, safe rewiring, and boundary-condition handling.",
+    "skillsEvaluated": [
+      "pointer reasoning",
+      "algorithm selection",
+      "edge-case handling",
+      "complexity analysis"
+    ],
+    "failureModes": [
+      "incorrect pointer advancement",
+      "off-by-one indexing",
+      "incorrect handling of an incomplete suffix"
+    ],
+    "difficultyDimensions": {
+      "implementation": "medium",
+      "reasoning": "medium",
+      "edgeCases": "medium"
+    },
+    "testCases": [
+      {
+        "input": {
+          "values": [
+            1
+          ],
+          "left": 1,
+          "right": 1
+        },
+        "expectedOutput": [
+          1
+        ],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2
+          ],
+          "left": 1,
+          "right": 2
+        },
+        "expectedOutput": [
+          2,
+          1
+        ],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3
+          ],
+          "left": 2,
+          "right": 2
+        },
+        "expectedOutput": [
+          1,
+          2,
+          3
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "left": 2,
+          "right": 4
+        },
+        "expectedOutput": [
+          1,
+          4,
+          3,
+          2,
+          5
+        ],
+        "isHidden": true,
+        "category": "BOUNDARY"
+      },
+      {
+        "input": {
+          "values": [
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "left": 1,
+          "right": 5
+        },
+        "expectedOutput": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "isHidden": true,
+        "category": "CORNER"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "left": 1,
+          "right": 3
+        },
+        "expectedOutput": [
+          3,
+          2,
+          1,
+          4
+        ],
+        "isHidden": true,
+        "category": "STRESS"
+      },
+      {
+        "input": {
+          "values": [
+            0,
+            -1,
+            8,
+            7,
+            6
+          ],
+          "left": 3,
+          "right": 5
+        },
+        "expectedOutput": [
+          0,
+          -1,
+          6,
+          7,
+          8
+        ],
+        "isHidden": true,
+        "category": "RANDOM"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            1,
+            2,
+            2
+          ],
+          "left": 2,
+          "right": 4
+        },
+        "expectedOutput": [
+          1,
+          2,
+          2,
+          1
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "swap-nodes-in-pairs",
+    "title": "Swap Nodes in Pairs",
+    "sourceUrl": "https://leetcode.com/problems/swap-nodes-in-pairs/",
+    "statement": "Swap every adjacent pair of nodes by changing their links. If one node remains unpaired at the end, leave it unchanged.\n\nExamples:\n1. Input: {\"values\":[]}\n   Output: []\n2. Input: {\"values\":[1]}\n   Output: [1]",
+    "constraints": [
+      "The `values` array represents node values in head-to-tail order.",
+      "All numeric values fit within the supported integer range.",
+      "Operation parameters and indices are valid as specified in the statement."
+    ],
+    "difficulty": "Easy",
+    "rating": 1750,
+    "rarity": 1,
+    "adaptiveWeight": 1.3,
+    "status": "active",
+    "topic": "linked-list",
+    "subtopic": "swap-nodes-in-pairs",
+    "pattern": "linked-list-manipulation",
+    "subPattern": "swap-nodes-in-pairs",
+    "functionName": "swapPairs",
+    "signature": {
+      "parameters": "values",
+      "returns": "number[]"
+    },
+    "starterCode": {
+      "python": "def swapPairs(values):\n    pass",
+      "javascript": "function swapPairs(values) {\n  // Write your solution\n}"
+    },
+    "referenceSolution": {
+      "python": "def swapPairs(values):\n    out = values[:]\n    for i in range(0, len(out)-1, 2): out[i], out[i+1] = out[i+1], out[i]\n    return out",
+      "javascript": "function swapPairs(v) { const out=v.slice(); for(let i=0;i+1<out.length;i+=2) [out[i],out[i+1]]=[out[i+1],out[i]]; return out; }"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      "Iterative dummy-head pair rewiring or recursive pair swapping."
+    ],
+    "concepts": [
+      "linked list",
+      "node references",
+      "pointer manipulation"
+    ],
+    "prerequisites": [
+      "arrays",
+      "iteration",
+      "references and pointers"
+    ],
+    "commonMistakes": [
+      "Losing access to the remaining nodes while changing next pointers.",
+      "Forgetting empty-list, one-node, or two-node cases.",
+      "Updating pointers in the wrong order and creating a broken chain."
+    ],
+    "edgeCaseConcepts": [
+      "empty list",
+      "single node",
+      "duplicate values",
+      "head or tail modification"
+    ],
+    "interviewerIntent": "Assess linked-list pointer reasoning, safe rewiring, and boundary-condition handling.",
+    "skillsEvaluated": [
+      "pointer reasoning",
+      "algorithm selection",
+      "edge-case handling",
+      "complexity analysis"
+    ],
+    "failureModes": [
+      "incorrect pointer advancement",
+      "off-by-one indexing",
+      "incorrect handling of an incomplete suffix"
+    ],
+    "difficultyDimensions": {
+      "implementation": "low",
+      "reasoning": "medium",
+      "edgeCases": "medium"
+    },
+    "testCases": [
+      {
+        "input": {
+          "values": []
+        },
+        "expectedOutput": [],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1
+          ]
+        },
+        "expectedOutput": [
+          1
+        ],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2
+          ]
+        },
+        "expectedOutput": [
+          2,
+          1
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        "expectedOutput": [
+          2,
+          1,
+          3
+        ],
+        "isHidden": true,
+        "category": "BOUNDARY"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "expectedOutput": [
+          2,
+          1,
+          4,
+          3
+        ],
+        "isHidden": true,
+        "category": "CORNER"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            1,
+            2,
+            2
+          ]
+        },
+        "expectedOutput": [
+          1,
+          1,
+          2,
+          2
+        ],
+        "isHidden": true,
+        "category": "STRESS"
+      },
+      {
+        "input": {
+          "values": [
+            0,
+            -1,
+            8,
+            7,
+            6
+          ]
+        },
+        "expectedOutput": [
+          -1,
+          0,
+          7,
+          8,
+          6
+        ],
+        "isHidden": true,
+        "category": "RANDOM"
+      },
+      {
+        "input": {
+          "values": [
+            9,
+            8,
+            7,
+            6,
+            5,
+            4,
+            3
+          ]
+        },
+        "expectedOutput": [
+          8,
+          9,
+          6,
+          7,
+          4,
+          5,
+          3
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "rotate-list",
+    "title": "Rotate List",
+    "sourceUrl": "https://leetcode.com/problems/rotate-list/",
+    "statement": "Rotate the list to the right by k positions. k is non-negative; rotating by a multiple of the list length leaves it unchanged.\n\nExamples:\n1. Input: {\"values\":[],\"k\":0}\n   Output: []\n2. Input: {\"values\":[1],\"k\":99}\n   Output: [1]",
+    "constraints": [
+      "The `values` array represents node values in head-to-tail order.",
+      "All numeric values fit within the supported integer range.",
+      "Operation parameters and indices are valid as specified in the statement."
+    ],
+    "difficulty": "Medium",
+    "rating": 1785,
+    "rarity": 2,
+    "adaptiveWeight": 1.45,
+    "status": "active",
+    "topic": "linked-list",
+    "subtopic": "rotate-list",
+    "pattern": "linked-list-manipulation",
+    "subPattern": "rotate-list",
+    "functionName": "rotateRight",
+    "signature": {
+      "parameters": "values, k",
+      "returns": "number[]"
+    },
+    "starterCode": {
+      "python": "def rotateRight(values, k):\n    pass",
+      "javascript": "function rotateRight(values, k) {\n  // Write your solution\n}"
+    },
+    "referenceSolution": {
+      "python": "def rotateRight(values, k):\n    if not values: return []\n    r = k % len(values)\n    return values[-r:] + values[:-r] if r else values[:]",
+      "javascript": "function rotateRight(v,k) { if(!v.length) return []; const r=k%v.length; return r?v.slice(-r).concat(v.slice(0,-r)):v.slice(); }"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      "Temporarily connect tail to head, then break the cycle at the new tail."
+    ],
+    "concepts": [
+      "linked list",
+      "node references",
+      "pointer manipulation"
+    ],
+    "prerequisites": [
+      "arrays",
+      "iteration",
+      "references and pointers"
+    ],
+    "commonMistakes": [
+      "Losing access to the remaining nodes while changing next pointers.",
+      "Forgetting empty-list, one-node, or two-node cases.",
+      "Updating pointers in the wrong order and creating a broken chain."
+    ],
+    "edgeCaseConcepts": [
+      "empty list",
+      "single node",
+      "duplicate values",
+      "head or tail modification"
+    ],
+    "interviewerIntent": "Assess linked-list pointer reasoning, safe rewiring, and boundary-condition handling.",
+    "skillsEvaluated": [
+      "pointer reasoning",
+      "algorithm selection",
+      "edge-case handling",
+      "complexity analysis"
+    ],
+    "failureModes": [
+      "incorrect pointer advancement",
+      "off-by-one indexing",
+      "incorrect handling of an incomplete suffix"
+    ],
+    "difficultyDimensions": {
+      "implementation": "low",
+      "reasoning": "medium",
+      "edgeCases": "medium"
+    },
+    "testCases": [
+      {
+        "input": {
+          "values": [],
+          "k": 0
+        },
+        "expectedOutput": [],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1
+          ],
+          "k": 99
+        },
+        "expectedOutput": [
+          1
+        ],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2
+          ],
+          "k": 1
+        },
+        "expectedOutput": [
+          2,
+          1
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "k": 2
+        },
+        "expectedOutput": [
+          4,
+          5,
+          1,
+          2,
+          3
+        ],
+        "isHidden": true,
+        "category": "BOUNDARY"
+      },
+      {
+        "input": {
+          "values": [
+            0,
+            -1,
+            8
+          ],
+          "k": 0
+        },
+        "expectedOutput": [
+          0,
+          -1,
+          8
+        ],
+        "isHidden": true,
+        "category": "CORNER"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3
+          ],
+          "k": 3
+        },
+        "expectedOutput": [
+          1,
+          2,
+          3
+        ],
+        "isHidden": true,
+        "category": "STRESS"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "k": 6
+        },
+        "expectedOutput": [
+          3,
+          4,
+          1,
+          2
+        ],
+        "isHidden": true,
+        "category": "RANDOM"
+      },
+      {
+        "input": {
+          "values": [
+            5,
+            5,
+            5,
+            5
+          ],
+          "k": 7
+        },
+        "expectedOutput": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "partition-list",
+    "title": "Partition List",
+    "sourceUrl": "https://leetcode.com/problems/partition-list/",
+    "statement": "Place all nodes with values less than x before nodes with values greater than or equal to x. Preserve relative order in both groups.\n\nExamples:\n1. Input: {\"values\":[],\"x\":0}\n   Output: []\n2. Input: {\"values\":[1],\"x\":2}\n   Output: [1]",
+    "constraints": [
+      "The `values` array represents node values in head-to-tail order.",
+      "All numeric values fit within the supported integer range.",
+      "Operation parameters and indices are valid as specified in the statement."
+    ],
+    "difficulty": "Medium",
+    "rating": 1820,
+    "rarity": 3,
+    "adaptiveWeight": 1.0,
+    "status": "active",
+    "topic": "linked-list",
+    "subtopic": "partition-list",
+    "pattern": "linked-list-manipulation",
+    "subPattern": "partition-list",
+    "functionName": "partition",
+    "signature": {
+      "parameters": "values, x",
+      "returns": "number[]"
+    },
+    "starterCode": {
+      "python": "def partition(values, x):\n    pass",
+      "javascript": "function partition(values, x) {\n  // Write your solution\n}"
+    },
+    "referenceSolution": {
+      "python": "def partition(values, x):\n    return [v for v in values if v < x] + [v for v in values if v >= x]",
+      "javascript": "function partition(v,x) { return v.filter(a=>a<x).concat(v.filter(a=>a>=x)); }"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      "Build two stable chains with less-than and greater-or-equal dummy heads."
+    ],
+    "concepts": [
+      "linked list",
+      "node references",
+      "pointer manipulation"
+    ],
+    "prerequisites": [
+      "arrays",
+      "iteration",
+      "references and pointers"
+    ],
+    "commonMistakes": [
+      "Losing access to the remaining nodes while changing next pointers.",
+      "Forgetting empty-list, one-node, or two-node cases.",
+      "Updating pointers in the wrong order and creating a broken chain."
+    ],
+    "edgeCaseConcepts": [
+      "empty list",
+      "single node",
+      "duplicate values",
+      "head or tail modification"
+    ],
+    "interviewerIntent": "Assess linked-list pointer reasoning, safe rewiring, and boundary-condition handling.",
+    "skillsEvaluated": [
+      "pointer reasoning",
+      "algorithm selection",
+      "edge-case handling",
+      "complexity analysis"
+    ],
+    "failureModes": [
+      "incorrect pointer advancement",
+      "off-by-one indexing",
+      "incorrect handling of an incomplete suffix"
+    ],
+    "difficultyDimensions": {
+      "implementation": "medium",
+      "reasoning": "medium",
+      "edgeCases": "medium"
+    },
+    "testCases": [
+      {
+        "input": {
+          "values": [],
+          "x": 0
+        },
+        "expectedOutput": [],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1
+          ],
+          "x": 2
+        },
+        "expectedOutput": [
+          1
+        ],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            2,
+            1
+          ],
+          "x": 2
+        },
+        "expectedOutput": [
+          1,
+          2
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            4,
+            3,
+            2,
+            5,
+            2
+          ],
+          "x": 3
+        },
+        "expectedOutput": [
+          1,
+          2,
+          2,
+          4,
+          3,
+          5
+        ],
+        "isHidden": true,
+        "category": "BOUNDARY"
+      },
+      {
+        "input": {
+          "values": [
+            -3,
+            0,
+            2,
+            -1
+          ],
+          "x": 0
+        },
+        "expectedOutput": [
+          -3,
+          -1,
+          0,
+          2
+        ],
+        "isHidden": true,
+        "category": "CORNER"
+      },
+      {
+        "input": {
+          "values": [
+            5,
+            4,
+            3
+          ],
+          "x": 2
+        },
+        "expectedOutput": [
+          5,
+          4,
+          3
+        ],
+        "isHidden": true,
+        "category": "STRESS"
+      },
+      {
+        "input": {
+          "values": [
+            2,
+            2,
+            1,
+            2
+          ],
+          "x": 2
+        },
+        "expectedOutput": [
+          1,
+          2,
+          2,
+          2
+        ],
+        "isHidden": true,
+        "category": "RANDOM"
+      },
+      {
+        "input": {
+          "values": [
+            0,
+            -1,
+            0,
+            1,
+            -2
+          ],
+          "x": 0
+        },
+        "expectedOutput": [
+          -1,
+          -2,
+          0,
+          0,
+          1
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "remove-duplicates-from-sorted-list",
+    "title": "Remove Duplicates from Sorted List",
+    "sourceUrl": "https://leetcode.com/problems/remove-duplicates-from-sorted-list/",
+    "statement": "Given a non-decreasing linked list, remove repeated occurrences so each distinct value appears exactly once.\n\nExamples:\n1. Input: {\"values\":[]}\n   Output: []\n2. Input: {\"values\":[1]}\n   Output: [1]",
+    "constraints": [
+      "The `values` array represents node values in head-to-tail order.",
+      "All numeric values fit within the supported integer range.",
+      "Operation parameters and indices are valid as specified in the statement."
+    ],
+    "difficulty": "Easy",
+    "rating": 1855,
+    "rarity": 4,
+    "adaptiveWeight": 1.15,
+    "status": "active",
+    "topic": "linked-list",
+    "subtopic": "remove-duplicates-from-sorted-list",
+    "pattern": "linked-list-manipulation",
+    "subPattern": "remove-duplicates-from-sorted-list",
+    "functionName": "deleteDuplicates",
+    "signature": {
+      "parameters": "values",
+      "returns": "number[]"
+    },
+    "starterCode": {
+      "python": "def deleteDuplicates(values):\n    pass",
+      "javascript": "function deleteDuplicates(values) {\n  // Write your solution\n}"
+    },
+    "referenceSolution": {
+      "python": "def deleteDuplicates(values):\n    out=[]\n    for v in values:\n        if not out or out[-1] != v: out.append(v)\n    return out",
+      "javascript": "function deleteDuplicates(v) { const out=[]; for(const x of v) if(!out.length || out[out.length-1]!==x) out.push(x); return out; }"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      "Walk through the list and bypass consecutive equal nodes."
+    ],
+    "concepts": [
+      "linked list",
+      "node references",
+      "pointer manipulation"
+    ],
+    "prerequisites": [
+      "arrays",
+      "iteration",
+      "references and pointers"
+    ],
+    "commonMistakes": [
+      "Losing access to the remaining nodes while changing next pointers.",
+      "Forgetting empty-list, one-node, or two-node cases.",
+      "Updating pointers in the wrong order and creating a broken chain."
+    ],
+    "edgeCaseConcepts": [
+      "empty list",
+      "single node",
+      "duplicate values",
+      "head or tail modification"
+    ],
+    "interviewerIntent": "Assess linked-list pointer reasoning, safe rewiring, and boundary-condition handling.",
+    "skillsEvaluated": [
+      "pointer reasoning",
+      "algorithm selection",
+      "edge-case handling",
+      "complexity analysis"
+    ],
+    "failureModes": [
+      "incorrect pointer advancement",
+      "off-by-one indexing",
+      "incorrect handling of an incomplete suffix"
+    ],
+    "difficultyDimensions": {
+      "implementation": "low",
+      "reasoning": "medium",
+      "edgeCases": "medium"
+    },
+    "testCases": [
+      {
+        "input": {
+          "values": []
+        },
+        "expectedOutput": [],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1
+          ]
+        },
+        "expectedOutput": [
+          1
+        ],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            1
+          ]
+        },
+        "expectedOutput": [
+          1
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            1,
+            2
+          ]
+        },
+        "expectedOutput": [
+          1,
+          2
+        ],
+        "isHidden": true,
+        "category": "BOUNDARY"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            1,
+            2,
+            3,
+            3
+          ]
+        },
+        "expectedOutput": [
+          1,
+          2,
+          3
+        ],
+        "isHidden": true,
+        "category": "CORNER"
+      },
+      {
+        "input": {
+          "values": [
+            -2,
+            -2,
+            0,
+            0,
+            0,
+            4
+          ]
+        },
+        "expectedOutput": [
+          -2,
+          0,
+          4
+        ],
+        "isHidden": true,
+        "category": "STRESS"
+      },
+      {
+        "input": {
+          "values": [
+            5,
+            5,
+            5,
+            5
+          ]
+        },
+        "expectedOutput": [
+          5
+        ],
+        "isHidden": true,
+        "category": "RANDOM"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "expectedOutput": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "remove-duplicates-from-sorted-list-ii",
+    "title": "Remove Duplicates from Sorted List II",
+    "sourceUrl": "https://leetcode.com/problems/remove-duplicates-from-sorted-list-ii/",
+    "statement": "Given a sorted list, remove every value that occurs more than once. Keep only values that appeared exactly once.\n\nExamples:\n1. Input: {\"values\":[]}\n   Output: []\n2. Input: {\"values\":[1]}\n   Output: [1]",
+    "constraints": [
+      "The `values` array represents node values in head-to-tail order.",
+      "All numeric values fit within the supported integer range.",
+      "Operation parameters and indices are valid as specified in the statement."
+    ],
+    "difficulty": "Medium",
+    "rating": 1890,
+    "rarity": 5,
+    "adaptiveWeight": 1.3,
+    "status": "active",
+    "topic": "linked-list",
+    "subtopic": "remove-duplicates-from-sorted-list-ii",
+    "pattern": "linked-list-manipulation",
+    "subPattern": "remove-duplicates-from-sorted-list-ii",
+    "functionName": "deleteDuplicatesAll",
+    "signature": {
+      "parameters": "values",
+      "returns": "number[]"
+    },
+    "starterCode": {
+      "python": "def deleteDuplicatesAll(values):\n    pass",
+      "javascript": "function deleteDuplicatesAll(values) {\n  // Write your solution\n}"
+    },
+    "referenceSolution": {
+      "python": "def deleteDuplicatesAll(values):\n    from collections import Counter\n    counts=Counter(values)\n    return [v for v in values if counts[v] == 1]",
+      "javascript": "function deleteDuplicatesAll(v) { const counts=new Map(); for(const x of v) counts.set(x,(counts.get(x)||0)+1); return v.filter(x=>counts.get(x)===1); }"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      "Use a dummy head and skip each complete run of duplicate values."
+    ],
+    "concepts": [
+      "linked list",
+      "node references",
+      "pointer manipulation"
+    ],
+    "prerequisites": [
+      "arrays",
+      "iteration",
+      "references and pointers"
+    ],
+    "commonMistakes": [
+      "Losing access to the remaining nodes while changing next pointers.",
+      "Forgetting empty-list, one-node, or two-node cases.",
+      "Updating pointers in the wrong order and creating a broken chain."
+    ],
+    "edgeCaseConcepts": [
+      "empty list",
+      "single node",
+      "duplicate values",
+      "head or tail modification"
+    ],
+    "interviewerIntent": "Assess linked-list pointer reasoning, safe rewiring, and boundary-condition handling.",
+    "skillsEvaluated": [
+      "pointer reasoning",
+      "algorithm selection",
+      "edge-case handling",
+      "complexity analysis"
+    ],
+    "failureModes": [
+      "incorrect pointer advancement",
+      "off-by-one indexing",
+      "incorrect handling of an incomplete suffix"
+    ],
+    "difficultyDimensions": {
+      "implementation": "low",
+      "reasoning": "medium",
+      "edgeCases": "medium"
+    },
+    "testCases": [
+      {
+        "input": {
+          "values": []
+        },
+        "expectedOutput": [],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1
+          ]
+        },
+        "expectedOutput": [
+          1
+        ],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            1
+          ]
+        },
+        "expectedOutput": [],
+        "isHidden": true,
+        "category": "EDGE"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        "expectedOutput": [
+          1,
+          2,
+          3
+        ],
+        "isHidden": true,
+        "category": "BOUNDARY"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            2,
+            3
+          ]
+        },
+        "expectedOutput": [
+          1,
+          3
+        ],
+        "isHidden": true,
+        "category": "CORNER"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            1,
+            2,
+            3,
+            3
+          ]
+        },
+        "expectedOutput": [
+          2
+        ],
+        "isHidden": true,
+        "category": "STRESS"
+      },
+      {
+        "input": {
+          "values": [
+            -1,
+            -1,
+            0,
+            1,
+            1,
+            2
+          ]
+        },
+        "expectedOutput": [
+          0,
+          2
+        ],
+        "isHidden": true,
+        "category": "RANDOM"
+      },
+      {
+        "input": {
+          "values": [
+            2,
+            2,
+            2,
+            3,
+            4,
+            4,
+            5
+          ]
+        },
+        "expectedOutput": [
+          3,
+          5
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "add-two-numbers",
+    "title": "Add Two Numbers",
+    "sourceUrl": "https://leetcode.com/problems/add-two-numbers/",
+    "statement": "Add two non-negative integers whose digits are stored in reverse order (least-significant digit first). Return the sum in the same format.\n\nExamples:\n1. Input: {\"l1\":[0],\"l2\":[0]}\n   Output: [0]\n2. Input: {\"l1\":[2,4,3],\"l2\":[5,6,4]}\n   Output: [7,0,8]",
+    "constraints": [
+      "The `values` array represents node values in head-to-tail order.",
+      "All numeric values fit within the supported integer range.",
+      "Operation parameters and indices are valid as specified in the statement."
+    ],
+    "difficulty": "Medium",
+    "rating": 1925,
+    "rarity": 1,
+    "adaptiveWeight": 1.45,
+    "status": "active",
+    "topic": "linked-list",
+    "subtopic": "add-two-numbers",
+    "pattern": "linked-list-manipulation",
+    "subPattern": "add-two-numbers",
+    "functionName": "addTwoNumbers",
+    "signature": {
+      "parameters": "l1, l2",
+      "returns": "number[]"
+    },
+    "starterCode": {
+      "python": "def addTwoNumbers(l1, l2):\n    pass",
+      "javascript": "function addTwoNumbers(l1, l2) {\n  // Write your solution\n}"
+    },
+    "referenceSolution": {
+      "python": "def addTwoNumbers(l1, l2):\n    i=j=carry=0; out=[]\n    while i<len(l1) or j<len(l2) or carry:\n        total=carry+(l1[i] if i<len(l1) else 0)+(l2[j] if j<len(l2) else 0)\n        out.append(total%10); carry=total//10; i+=1; j+=1\n    return out",
+      "javascript": "function addTwoNumbers(a,b) { let i=0,j=0,carry=0,out=[]; while(i<a.length||j<b.length||carry){const s=carry+(a[i]||0)+(b[j]||0);out.push(s%10);carry=Math.floor(s/10);i++;j++;} return out; }"
+    },
+    "expectedTimeComplexity": "O(max(m,n))",
+    "expectedSpaceComplexity": "O(max(m,n)) for the result",
+    "acceptableApproaches": [
+      "Traverse both lists together while carrying the overflow digit."
+    ],
+    "concepts": [
+      "linked list",
+      "node references",
+      "pointer manipulation"
+    ],
+    "prerequisites": [
+      "arrays",
+      "iteration",
+      "references and pointers"
+    ],
+    "commonMistakes": [
+      "Losing access to the remaining nodes while changing next pointers.",
+      "Forgetting empty-list, one-node, or two-node cases.",
+      "Updating pointers in the wrong order and creating a broken chain."
+    ],
+    "edgeCaseConcepts": [
+      "empty list",
+      "single node",
+      "duplicate values",
+      "head or tail modification"
+    ],
+    "interviewerIntent": "Assess linked-list pointer reasoning, safe rewiring, and boundary-condition handling.",
+    "skillsEvaluated": [
+      "pointer reasoning",
+      "algorithm selection",
+      "edge-case handling",
+      "complexity analysis"
+    ],
+    "failureModes": [
+      "incorrect pointer advancement",
+      "off-by-one indexing",
+      "incorrect handling of an incomplete suffix"
+    ],
+    "difficultyDimensions": {
+      "implementation": "medium",
+      "reasoning": "medium",
+      "edgeCases": "medium"
+    },
+    "testCases": [
+      {
+        "input": {
+          "l1": [
+            0
+          ],
+          "l2": [
+            0
+          ]
+        },
+        "expectedOutput": [
+          0
+        ],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "l1": [
+            2,
+            4,
+            3
+          ],
+          "l2": [
+            5,
+            6,
+            4
+          ]
+        },
+        "expectedOutput": [
+          7,
+          0,
+          8
+        ],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "l1": [
+            0
+          ],
+          "l2": [
+            7,
+            3
+          ]
+        },
+        "expectedOutput": [
+          7,
+          3
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      },
+      {
+        "input": {
+          "l1": [
+            9,
+            9
+          ],
+          "l2": [
+            1
+          ]
+        },
+        "expectedOutput": [
+          0,
+          0,
+          1
+        ],
+        "isHidden": true,
+        "category": "BOUNDARY"
+      },
+      {
+        "input": {
+          "l1": [
+            9,
+            9,
+            9
+          ],
+          "l2": [
+            1
+          ]
+        },
+        "expectedOutput": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "isHidden": true,
+        "category": "CORNER"
+      },
+      {
+        "input": {
+          "l1": [
+            1,
+            8
+          ],
+          "l2": [
+            0
+          ]
+        },
+        "expectedOutput": [
+          1,
+          8
+        ],
+        "isHidden": true,
+        "category": "STRESS"
+      },
+      {
+        "input": {
+          "l1": [
+            5,
+            6,
+            4,
+            9
+          ],
+          "l2": [
+            4,
+            5,
+            6
+          ]
+        },
+        "expectedOutput": [
+          9,
+          1,
+          1,
+          0,
+          1
+        ],
+        "isHidden": true,
+        "category": "RANDOM"
+      },
+      {
+        "input": {
+          "l1": [
+            9
+          ],
+          "l2": [
+            9
+          ]
+        },
+        "expectedOutput": [
+          8,
+          1
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "sort-list",
+    "title": "Sort List",
+    "sourceUrl": "https://leetcode.com/problems/sort-list/",
+    "statement": "Sort the linked list into non-decreasing order. Target O(n log n) time by rearranging nodes, for example with merge sort.\n\nExamples:\n1. Input: {\"values\":[]}\n   Output: []\n2. Input: {\"values\":[1]}\n   Output: [1]",
+    "constraints": [
+      "The `values` array represents node values in head-to-tail order.",
+      "All numeric values fit within the supported integer range.",
+      "Operation parameters and indices are valid as specified in the statement."
+    ],
+    "difficulty": "Medium",
+    "rating": 1960,
+    "rarity": 2,
+    "adaptiveWeight": 1.0,
+    "status": "active",
+    "topic": "linked-list",
+    "subtopic": "sort-list",
+    "pattern": "linked-list-manipulation",
+    "subPattern": "sort-list",
+    "functionName": "sortList",
+    "signature": {
+      "parameters": "values",
+      "returns": "number[]"
+    },
+    "starterCode": {
+      "python": "def sortList(values):\n    pass",
+      "javascript": "function sortList(values) {\n  // Write your solution\n}"
+    },
+    "referenceSolution": {
+      "python": "def sortList(values):\n    return sorted(values)",
+      "javascript": "function sortList(v) { return v.slice().sort((a,b)=>a-b); }"
+    },
+    "expectedTimeComplexity": "O(n log n)",
+    "expectedSpaceComplexity": "O(log n) recursion stack for recursive merge sort",
+    "acceptableApproaches": [
+      "Top-down or bottom-up linked-list merge sort."
+    ],
+    "concepts": [
+      "linked list",
+      "node references",
+      "pointer manipulation"
+    ],
+    "prerequisites": [
+      "arrays",
+      "iteration",
+      "references and pointers"
+    ],
+    "commonMistakes": [
+      "Losing access to the remaining nodes while changing next pointers.",
+      "Forgetting empty-list, one-node, or two-node cases.",
+      "Updating pointers in the wrong order and creating a broken chain."
+    ],
+    "edgeCaseConcepts": [
+      "empty list",
+      "single node",
+      "duplicate values",
+      "head or tail modification"
+    ],
+    "interviewerIntent": "Assess linked-list pointer reasoning, safe rewiring, and boundary-condition handling.",
+    "skillsEvaluated": [
+      "pointer reasoning",
+      "algorithm selection",
+      "edge-case handling",
+      "complexity analysis"
+    ],
+    "failureModes": [
+      "incorrect pointer advancement",
+      "off-by-one indexing",
+      "incorrect handling of an incomplete suffix"
+    ],
+    "difficultyDimensions": {
+      "implementation": "low",
+      "reasoning": "medium",
+      "edgeCases": "medium"
+    },
+    "testCases": [
+      {
+        "input": {
+          "values": []
+        },
+        "expectedOutput": [],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1
+          ]
+        },
+        "expectedOutput": [
+          1
+        ],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            2,
+            1
+          ]
+        },
+        "expectedOutput": [
+          1,
+          2
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      },
+      {
+        "input": {
+          "values": [
+            4,
+            2,
+            1,
+            3
+          ]
+        },
+        "expectedOutput": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "isHidden": true,
+        "category": "BOUNDARY"
+      },
+      {
+        "input": {
+          "values": [
+            -1,
+            5,
+            3,
+            4,
+            0
+          ]
+        },
+        "expectedOutput": [
+          -1,
+          0,
+          3,
+          4,
+          5
+        ],
+        "isHidden": true,
+        "category": "CORNER"
+      },
+      {
+        "input": {
+          "values": [
+            2,
+            2,
+            1,
+            1
+          ]
+        },
+        "expectedOutput": [
+          1,
+          1,
+          2,
+          2
+        ],
+        "isHidden": true,
+        "category": "STRESS"
+      },
+      {
+        "input": {
+          "values": [
+            9,
+            -3,
+            0,
+            9,
+            -3
+          ]
+        },
+        "expectedOutput": [
+          -3,
+          -3,
+          0,
+          9,
+          9
+        ],
+        "isHidden": true,
+        "category": "RANDOM"
+      },
+      {
+        "input": {
+          "values": [
+            7,
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ]
+        },
+        "expectedOutput": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "delete-the-middle-node-of-a-linked-list",
+    "title": "Delete the Middle Node of a Linked List",
+    "sourceUrl": "https://leetcode.com/problems/delete-the-middle-node-of-a-linked-list/",
+    "statement": "Delete the middle node. For an even-length list, delete the second of the two middle nodes. A one-node list becomes empty.\n\nExamples:\n1. Input: {\"values\":[]}\n   Output: []\n2. Input: {\"values\":[1]}\n   Output: []",
+    "constraints": [
+      "The `values` array represents node values in head-to-tail order.",
+      "All numeric values fit within the supported integer range.",
+      "Operation parameters and indices are valid as specified in the statement."
+    ],
+    "difficulty": "Easy",
+    "rating": 1995,
+    "rarity": 3,
+    "adaptiveWeight": 1.15,
+    "status": "active",
+    "topic": "linked-list",
+    "subtopic": "delete-the-middle-node-of-a-linked-list",
+    "pattern": "linked-list-manipulation",
+    "subPattern": "delete-the-middle-node-of-a-linked-list",
+    "functionName": "deleteMiddle",
+    "signature": {
+      "parameters": "values",
+      "returns": "number[]"
+    },
+    "starterCode": {
+      "python": "def deleteMiddle(values):\n    pass",
+      "javascript": "function deleteMiddle(values) {\n  // Write your solution\n}"
+    },
+    "referenceSolution": {
+      "python": "def deleteMiddle(values):\n    if not values: return []\n    i=len(values)//2\n    return values[:i]+values[i+1:]",
+      "javascript": "function deleteMiddle(v) { if(!v.length) return []; const i=Math.floor(v.length/2); return v.slice(0,i).concat(v.slice(i+1)); }"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      "Use slow and fast pointers while tracking the predecessor of the slow pointer."
+    ],
+    "concepts": [
+      "linked list",
+      "node references",
+      "pointer manipulation"
+    ],
+    "prerequisites": [
+      "arrays",
+      "iteration",
+      "references and pointers"
+    ],
+    "commonMistakes": [
+      "Losing access to the remaining nodes while changing next pointers.",
+      "Forgetting empty-list, one-node, or two-node cases.",
+      "Updating pointers in the wrong order and creating a broken chain."
+    ],
+    "edgeCaseConcepts": [
+      "empty list",
+      "single node",
+      "duplicate values",
+      "head or tail modification"
+    ],
+    "interviewerIntent": "Assess linked-list pointer reasoning, safe rewiring, and boundary-condition handling.",
+    "skillsEvaluated": [
+      "pointer reasoning",
+      "algorithm selection",
+      "edge-case handling",
+      "complexity analysis"
+    ],
+    "failureModes": [
+      "incorrect pointer advancement",
+      "off-by-one indexing",
+      "incorrect handling of an incomplete suffix"
+    ],
+    "difficultyDimensions": {
+      "implementation": "low",
+      "reasoning": "medium",
+      "edgeCases": "medium"
+    },
+    "testCases": [
+      {
+        "input": {
+          "values": []
+        },
+        "expectedOutput": [],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1
+          ]
+        },
+        "expectedOutput": [],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2
+          ]
+        },
+        "expectedOutput": [
+          1
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        "expectedOutput": [
+          1,
+          3
+        ],
+        "isHidden": true,
+        "category": "BOUNDARY"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "expectedOutput": [
+          1,
+          2,
+          4
+        ],
+        "isHidden": true,
+        "category": "CORNER"
+      },
+      {
+        "input": {
+          "values": [
+            2,
+            4,
+            6,
+            8,
+            10
+          ]
+        },
+        "expectedOutput": [
+          2,
+          4,
+          8,
+          10
+        ],
+        "isHidden": true,
+        "category": "STRESS"
+      },
+      {
+        "input": {
+          "values": [
+            0,
+            -1,
+            0,
+            -1,
+            0
+          ]
+        },
+        "expectedOutput": [
+          0,
+          -1,
+          -1,
+          0
+        ],
+        "isHidden": true,
+        "category": "RANDOM"
+      },
+      {
+        "input": {
+          "values": [
+            9,
+            8,
+            7,
+            6,
+            5,
+            4
+          ]
+        },
+        "expectedOutput": [
+          9,
+          8,
+          7,
+          5,
+          4
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "maximum-twin-sum-of-a-linked-list",
+    "title": "Maximum Twin Sum of a Linked List",
+    "sourceUrl": "https://leetcode.com/problems/maximum-twin-sum-of-a-linked-list/",
+    "statement": "The list has an even number of nodes. Pair the first with the last, the second with the second-last, and so on. Return the maximum pair sum.\n\nExamples:\n1. Input: {\"values\":[1,2]}\n   Output: 3\n2. Input: {\"values\":[5,4,2,1]}\n   Output: 6",
+    "constraints": [
+      "The `values` array represents node values in head-to-tail order.",
+      "All numeric values fit within the supported integer range.",
+      "Operation parameters and indices are valid as specified in the statement."
+    ],
+    "difficulty": "Medium",
+    "rating": 2030,
+    "rarity": 4,
+    "adaptiveWeight": 1.3,
+    "status": "active",
+    "topic": "linked-list",
+    "subtopic": "maximum-twin-sum-of-a-linked-list",
+    "pattern": "linked-list-manipulation",
+    "subPattern": "maximum-twin-sum-of-a-linked-list",
+    "functionName": "pairSum",
+    "signature": {
+      "parameters": "values",
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def pairSum(values):\n    pass",
+      "javascript": "function pairSum(values) {\n  // Write your solution\n}"
+    },
+    "referenceSolution": {
+      "python": "def pairSum(values):\n    n=len(values)\n    return max(values[i]+values[n-1-i] for i in range(n//2))",
+      "javascript": "function pairSum(v) { let best=-Infinity; for(let i=0;i<v.length/2;i++) best=Math.max(best,v[i]+v[v.length-1-i]); return best; }"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1) with in-place second-half reversal",
+    "acceptableApproaches": [
+      "Reverse the second half and compare corresponding nodes."
+    ],
+    "concepts": [
+      "linked list",
+      "node references",
+      "pointer manipulation"
+    ],
+    "prerequisites": [
+      "arrays",
+      "iteration",
+      "references and pointers"
+    ],
+    "commonMistakes": [
+      "Losing access to the remaining nodes while changing next pointers.",
+      "Forgetting empty-list, one-node, or two-node cases.",
+      "Updating pointers in the wrong order and creating a broken chain."
+    ],
+    "edgeCaseConcepts": [
+      "empty list",
+      "single node",
+      "duplicate values",
+      "head or tail modification"
+    ],
+    "interviewerIntent": "Assess linked-list pointer reasoning, safe rewiring, and boundary-condition handling.",
+    "skillsEvaluated": [
+      "pointer reasoning",
+      "algorithm selection",
+      "edge-case handling",
+      "complexity analysis"
+    ],
+    "failureModes": [
+      "incorrect pointer advancement",
+      "off-by-one indexing",
+      "incorrect handling of an incomplete suffix"
+    ],
+    "difficultyDimensions": {
+      "implementation": "medium",
+      "reasoning": "medium",
+      "edgeCases": "medium"
+    },
+    "testCases": [
+      {
+        "input": {
+          "values": [
+            1,
+            2
+          ]
+        },
+        "expectedOutput": 3,
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            5,
+            4,
+            2,
+            1
+          ]
+        },
+        "expectedOutput": 6,
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            4,
+            2,
+            2,
+            3
+          ]
+        },
+        "expectedOutput": 7,
+        "isHidden": true,
+        "category": "EDGE"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            100,
+            2,
+            99,
+            3,
+            98
+          ]
+        },
+        "expectedOutput": 103,
+        "isHidden": true,
+        "category": "BOUNDARY"
+      },
+      {
+        "input": {
+          "values": [
+            -5,
+            2,
+            4,
+            -1
+          ]
+        },
+        "expectedOutput": 6,
+        "isHidden": true,
+        "category": "CORNER"
+      },
+      {
+        "input": {
+          "values": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "expectedOutput": 0,
+        "isHidden": true,
+        "category": "STRESS"
+      },
+      {
+        "input": {
+          "values": [
+            10,
+            -2,
+            7,
+            1,
+            4,
+            3
+          ]
+        },
+        "expectedOutput": 13,
+        "isHidden": true,
+        "category": "RANDOM"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        "expectedOutput": 9,
+        "isHidden": true,
+        "category": "EDGE"
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "reverse-nodes-in-k-group",
+    "title": "Reverse Nodes in k-Group",
+    "sourceUrl": "https://leetcode.com/problems/reverse-nodes-in-k-group/",
+    "statement": "Reverse every complete consecutive group of k nodes. Leave a final group shorter than k unchanged.\n\nExamples:\n1. Input: {\"values\":[],\"k\":2}\n   Output: []\n2. Input: {\"values\":[1],\"k\":2}\n   Output: [1]",
+    "constraints": [
+      "The `values` array represents node values in head-to-tail order.",
+      "All numeric values fit within the supported integer range.",
+      "Operation parameters and indices are valid as specified in the statement."
+    ],
+    "difficulty": "Medium",
+    "rating": 2065,
+    "rarity": 5,
+    "adaptiveWeight": 1.45,
+    "status": "active",
+    "topic": "linked-list",
+    "subtopic": "reverse-nodes-in-k-group",
+    "pattern": "linked-list-manipulation",
+    "subPattern": "reverse-nodes-in-k-group",
+    "functionName": "reverseKGroup",
+    "signature": {
+      "parameters": "values, k",
+      "returns": "number[]"
+    },
+    "starterCode": {
+      "python": "def reverseKGroup(values, k):\n    pass",
+      "javascript": "function reverseKGroup(values, k) {\n  // Write your solution\n}"
+    },
+    "referenceSolution": {
+      "python": "def reverseKGroup(values, k):\n    out=[]\n    for i in range(0,len(values),k):\n        group=values[i:i+k]\n        out.extend(group[::-1] if len(group)==k else group)\n    return out",
+      "javascript": "function reverseKGroup(v,k) { const out=[]; for(let i=0;i<v.length;i+=k){const g=v.slice(i,i+k);out.push(...(g.length===k?g.reverse():g));} return out; }"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1) iterative",
+    "acceptableApproaches": [
+      "Find each complete group and reverse its links in place."
+    ],
+    "concepts": [
+      "linked list",
+      "node references",
+      "pointer manipulation"
+    ],
+    "prerequisites": [
+      "arrays",
+      "iteration",
+      "references and pointers"
+    ],
+    "commonMistakes": [
+      "Losing access to the remaining nodes while changing next pointers.",
+      "Forgetting empty-list, one-node, or two-node cases.",
+      "Updating pointers in the wrong order and creating a broken chain."
+    ],
+    "edgeCaseConcepts": [
+      "empty list",
+      "single node",
+      "duplicate values",
+      "head or tail modification"
+    ],
+    "interviewerIntent": "Assess linked-list pointer reasoning, safe rewiring, and boundary-condition handling.",
+    "skillsEvaluated": [
+      "pointer reasoning",
+      "algorithm selection",
+      "edge-case handling",
+      "complexity analysis"
+    ],
+    "failureModes": [
+      "incorrect pointer advancement",
+      "off-by-one indexing",
+      "incorrect handling of an incomplete suffix"
+    ],
+    "difficultyDimensions": {
+      "implementation": "low",
+      "reasoning": "medium",
+      "edgeCases": "medium"
+    },
+    "testCases": [
+      {
+        "input": {
+          "values": [],
+          "k": 2
+        },
+        "expectedOutput": [],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1
+          ],
+          "k": 2
+        },
+        "expectedOutput": [
+          1
+        ],
+        "isHidden": false,
+        "category": "NORMAL"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2
+          ],
+          "k": 2
+        },
+        "expectedOutput": [
+          2,
+          1
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3
+          ],
+          "k": 2
+        },
+        "expectedOutput": [
+          2,
+          1,
+          3
+        ],
+        "isHidden": true,
+        "category": "BOUNDARY"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "k": 2
+        },
+        "expectedOutput": [
+          2,
+          1,
+          4,
+          3,
+          5
+        ],
+        "isHidden": true,
+        "category": "CORNER"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "k": 3
+        },
+        "expectedOutput": [
+          3,
+          2,
+          1,
+          4,
+          5
+        ],
+        "isHidden": true,
+        "category": "STRESS"
+      },
+      {
+        "input": {
+          "values": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "k": 3
+        },
+        "expectedOutput": [
+          3,
+          2,
+          1,
+          6,
+          5,
+          4
+        ],
+        "isHidden": true,
+        "category": "RANDOM"
+      },
+      {
+        "input": {
+          "values": [
+            0,
+            -1,
+            8,
+            7,
+            6,
+            5,
+            4
+          ],
+          "k": 4
+        },
+        "expectedOutput": [
+          7,
+          8,
+          -1,
+          0,
+          6,
+          5,
+          4
+        ],
+        "isHidden": true,
+        "category": "EDGE"
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  }
+]

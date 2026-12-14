@@ -1,0 +1,52 @@
+{
+  "name": "@adaptive-interview/backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=../.env --import tsx src/server.ts",
+    "build": "prisma generate && tsc -p tsconfig.build.json",
+    "start": "node --env-file-if-exists=../.env dist/server.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --exclude 'test/**/*.db.test.ts'",
+    "test:db": "vitest run test/schema.db.test.ts",
+    "db:generate": "node --env-file-if-exists=../.env node_modules/prisma/build/index.js generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:migrate:dev": "prisma migrate dev",
+    "onecompiler:live": "ONECOMPILER_LIVE_TEST=true node --env-file-if-exists=../.env --import tsx vitest run test/onecompiler.live.test.ts",
+    "env:check": "node --env-file-if-exists=.env --env-file-if-exists=../.env --import tsx src/config/env.check.ts"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@sentry/node": "^11.27.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "2.8.6",
+    "csrf": "^3.1.0",
+    "express": "5.3.0",
+    "express-rate-limit": "8.7.6",
+    "helmet": "9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "passport": "^0.7.0",
+    "passport-google-oauth20": "^2.0.0",
+    "pino": "10.4.0",
+    "pino-http": "11.0.0",
+    "pino-pretty": "^13.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "2.8.19",
+    "@types/express": "5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "26.6.12",
+    "@types/passport": "^1.0.17",
+    "@types/passport-google-oauth20": "^2.0.17",
+    "@types/supertest": "7.2.1",
+    "prisma": "7.10.1",
+    "supertest": "7.3.2",
+    "tsx": "4.23.16",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

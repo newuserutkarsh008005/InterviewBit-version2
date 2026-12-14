@@ -1,0 +1,4505 @@
+[
+  {
+    "slug": "minimum-size-subarray-sum",
+    "title": "Minimum Size Subarray Sum",
+    "sourceUrl": "https://leetcode.com/problems/minimum-size-subarray-sum/",
+    "statement": "Given a positive integer target and an array of positive integers, return the minimum length of a contiguous subarray whose sum is at least target. Return 0 if no such subarray exists.\n\nExample 1: target=7, nums=[2, 3, 1, 2, 4, 3] -> 2.\nExample 2: target=4, nums=[1, 4, 4] -> 1.",
+    "constraints": [
+      "1 <= target <= 10^9",
+      "1 <= len(nums) <= 10^5",
+      "1 <= nums[i] <= 10^4"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "sliding-window",
+      "name": "Sliding Window"
+    },
+    "subtopic": {
+      "slug": "window-optimization",
+      "name": "Window Optimization"
+    },
+    "pattern": {
+      "slug": "positive-sum-window",
+      "name": "Positive Sum Window"
+    },
+    "subPattern": {
+      "slug": "expand-then-shrink",
+      "name": "Expand Then Shrink"
+    },
+    "functionName": "minSubArrayLen",
+    "signature": {
+      "params": [
+        {
+          "name": "target",
+          "type": "integer"
+        },
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def minSubArrayLen(target, nums):\n    pass",
+      "javascript": "function minSubArrayLen(target, nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def minSubArrayLen(target, nums):\n l=0;s=0;ans=len(nums)+1\n for r,x in enumerate(nums):\n  s+=x\n  while s>=target:\n   ans=min(ans,r-l+1);s-=nums[l];l+=1\n return 0 if ans==len(nums)+1 else ans",
+      "javascript": "function minSubArrayLen(target, nums) {\n  let l=0,s=0,a=Infinity;for(let r=0;r<nums.length;r++){s+=nums[r];while(s>=target){a=Math.min(a,r-l+1);s-=nums[l++];}}return a===Infinity?0:a;\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1) auxiliary (excluding output)",
+    "acceptableApproaches": [
+      {
+        "name": "Sliding-window invariant",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n) when frequency tracking is required, otherwise O(1)",
+        "description": "Shrink while sum reaches target."
+      }
+    ],
+    "concepts": [
+      "Sliding window",
+      "Window invariant",
+      "Incremental updates"
+    ],
+    "prerequisites": [
+      "Array or string traversal",
+      "Frequency maps or prefix counting where applicable"
+    ],
+    "commonMistakes": [
+      "Shrinking the window at the wrong condition.",
+      "Forgetting to remove outgoing elements from the window state.",
+      "Off-by-one errors in window length and endpoints."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Window size at either boundary",
+      "Repeated values or characters",
+      "No feasible window"
+    ],
+    "interviewerIntent": "Evaluates the ability to identify and maintain a positive sum window invariant efficiently.",
+    "skillsEvaluated": [
+      "Window invariant design",
+      "Incremental state maintenance",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Recomputes each window from scratch.",
+      "Updates counts or sums inconsistently when moving the left boundary.",
+      "Returns a window length or count with an off-by-one error."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          7,
+          [
+            2,
+            3,
+            1,
+            2,
+            4,
+            3
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          4,
+          [
+            1,
+            4,
+            4
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          11,
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          3,
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          5,
+          [
+            5
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          15,
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          6,
+          [
+            10,
+            2,
+            3
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          100,
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "expected": 0
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "max-consecutive-ones-iii",
+    "title": "Max Consecutive Ones III",
+    "sourceUrl": "https://leetcode.com/problems/max-consecutive-ones-iii/",
+    "statement": "Given a binary array and an integer k, you may change at most k zeroes to ones. Return the maximum length of a contiguous subarray containing only ones after those changes.\n\nExample 1: nums=[1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0], k=2 -> 6.\nExample 2: nums=[0, 0, 1, 1, 1, 0, 0], k=0 -> 3.",
+    "constraints": [
+      "Input sizes follow the standard limits for the named problem.",
+      "For problems using a positive-product window, all array values are positive.",
+      "Return values follow the function signature; do not print output."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "sliding-window",
+      "name": "Sliding Window"
+    },
+    "subtopic": {
+      "slug": "window-optimization",
+      "name": "Window Optimization"
+    },
+    "pattern": {
+      "slug": "binary-window",
+      "name": "Binary Window"
+    },
+    "subPattern": {
+      "slug": "at-most-k-zeros",
+      "name": "At Most K Zeros"
+    },
+    "functionName": "longestOnes",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "k",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def longestOnes(nums, k):\n    pass",
+      "javascript": "function longestOnes(nums, k) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def longestOnes(nums, k):\n l=0;zeros=0;ans=0\n for r,x in enumerate(nums):\n  if x==0:zeros+=1\n  while zeros>k:\n   if nums[l]==0:zeros-=1\n   l+=1\n  ans=max(ans,r-l+1)\n return ans",
+      "javascript": "function longestOnes(nums, k) {\n  let l=0,z=0,a=0;for(let r=0;r<nums.length;r++){if(nums[r]===0)z++;while(z>k){if(nums[l]===0)z--;l++;}a=Math.max(a,r-l+1);}return a;\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1) auxiliary (excluding output)",
+    "acceptableApproaches": [
+      {
+        "name": "Sliding-window invariant",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n) when frequency tracking is required, otherwise O(1)",
+        "description": "Keep at most k zeroes."
+      }
+    ],
+    "concepts": [
+      "Sliding window",
+      "Window invariant",
+      "Incremental updates"
+    ],
+    "prerequisites": [
+      "Array or string traversal",
+      "Frequency maps or prefix counting where applicable"
+    ],
+    "commonMistakes": [
+      "Shrinking the window at the wrong condition.",
+      "Forgetting to remove outgoing elements from the window state.",
+      "Off-by-one errors in window length and endpoints."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Window size at either boundary",
+      "Repeated values or characters",
+      "No feasible window"
+    ],
+    "interviewerIntent": "Evaluates the ability to identify and maintain a binary window invariant efficiently.",
+    "skillsEvaluated": [
+      "Window invariant design",
+      "Incremental state maintenance",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Recomputes each window from scratch.",
+      "Updates counts or sums inconsistently when moving the left boundary.",
+      "Returns a window length or count with an off-by-one error."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          2
+        ],
+        "expected": 6
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          0
+        ],
+        "expected": 3
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1
+          ],
+          2
+        ],
+        "expected": 3
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            0
+          ],
+          3
+        ],
+        "expected": 3
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          1
+        ],
+        "expected": 3
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [],
+          2
+        ],
+        "expected": 0
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            1,
+            1,
+            1,
+            0,
+            1
+          ],
+          1
+        ],
+        "expected": 5
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            0,
+            0,
+            1
+          ],
+          2
+        ],
+        "expected": 4
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "find-all-anagrams-in-a-string",
+    "title": "Find All Anagrams in a String",
+    "sourceUrl": "https://leetcode.com/problems/find-all-anagrams-in-a-string/",
+    "statement": "Given strings s and p, return every starting index in s where a substring of length len(p) is an anagram of p. Return indices in increasing order.\n\nExample 1: s=\"cbaebabacd\", p=\"abc\" -> [0, 6].\nExample 2: s=\"abab\", p=\"ab\" -> [0, 1, 2].",
+    "constraints": [
+      "Input sizes follow the standard limits for the named problem.",
+      "For problems using a positive-product window, all array values are positive.",
+      "Return values follow the function signature; do not print output."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "sliding-window",
+      "name": "Sliding Window"
+    },
+    "subtopic": {
+      "slug": "window-optimization",
+      "name": "Window Optimization"
+    },
+    "pattern": {
+      "slug": "fixed-window-frequency",
+      "name": "Fixed Window Frequency"
+    },
+    "subPattern": {
+      "slug": "frequency-map-equality",
+      "name": "Frequency Map Equality"
+    },
+    "functionName": "findAnagrams",
+    "signature": {
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "p",
+          "type": "string"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def findAnagrams(s, p):\n    pass",
+      "javascript": "function findAnagrams(s, p) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def findAnagrams(s, p):\n if len(p)>len(s):return []\n need=Counter(p);win=Counter();out=[];m=len(p)\n for i,ch in enumerate(s):\n  win[ch]+=1\n  if i>=m:\n   old=s[i-m];win[old]-=1\n   if win[old]==0:del win[old]\n  if win==need:out.append(i-m+1)\n return out",
+      "javascript": "function findAnagrams(s, p) {\n  if(p.length>s.length)return [];const need=new Map(),w=new Map(),out=[];for(const c of p)need.set(c,(need.get(c)||0)+1);for(let i=0;i<s.length;i++){w.set(s[i],(w.get(s[i])||0)+1);if(i>=p.length){let c=s[i-p.length],v=w.get(c)-1;if(v)w.set(c,v);else w.delete(c);}if(w.size===need.size&&[...need].every(([c,v])=>w.get(c)===v))out.push(i-p.length+1);}return out;\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Sliding-window invariant",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n) when frequency tracking is required, otherwise O(1)",
+        "description": "Compare character frequencies in fixed-size windows."
+      }
+    ],
+    "concepts": [
+      "Sliding window",
+      "Window invariant",
+      "Incremental updates"
+    ],
+    "prerequisites": [
+      "Array or string traversal",
+      "Frequency maps or prefix counting where applicable"
+    ],
+    "commonMistakes": [
+      "Shrinking the window at the wrong condition.",
+      "Forgetting to remove outgoing elements from the window state.",
+      "Off-by-one errors in window length and endpoints."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Window size at either boundary",
+      "Repeated values or characters",
+      "No feasible window"
+    ],
+    "interviewerIntent": "Evaluates the ability to identify and maintain a fixed window frequency invariant efficiently.",
+    "skillsEvaluated": [
+      "Window invariant design",
+      "Incremental state maintenance",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Recomputes each window from scratch.",
+      "Updates counts or sums inconsistently when moving the left boundary.",
+      "Returns a window length or count with an off-by-one error."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "cbaebabacd",
+          "abc"
+        ],
+        "expected": [
+          0,
+          6
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "abab",
+          "ab"
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          "a",
+          "a"
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          "a",
+          "b"
+        ],
+        "expected": []
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          "baa",
+          "aa"
+        ],
+        "expected": [
+          1
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          "",
+          "a"
+        ],
+        "expected": []
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          "aaabaaa",
+          "aa"
+        ],
+        "expected": [
+          0,
+          1,
+          4,
+          5
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          "abcabc",
+          "cab"
+        ],
+        "expected": [
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "minimum-window-substring",
+    "title": "Minimum Window Substring",
+    "sourceUrl": "https://leetcode.com/problems/minimum-window-substring/",
+    "statement": "Given strings s and t, return the shortest substring of s that contains every character of t with the required multiplicity. Return an empty string if no such window exists.\n\nExample 1: s=\"ADOBECODEBANC\", t=\"ABC\" -> \"BANC\".\nExample 2: s=\"a\", t=\"a\" -> \"a\".",
+    "constraints": [
+      "Input sizes follow the standard limits for the named problem.",
+      "For problems using a positive-product window, all array values are positive.",
+      "Return values follow the function signature; do not print output."
+    ],
+    "difficulty": "HARD",
+    "rating": 2200,
+    "rarity": "UNCOMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "sliding-window",
+      "name": "Sliding Window"
+    },
+    "subtopic": {
+      "slug": "window-optimization",
+      "name": "Window Optimization"
+    },
+    "pattern": {
+      "slug": "variable-window-frequency",
+      "name": "Variable Window Frequency"
+    },
+    "subPattern": {
+      "slug": "formed-required-count",
+      "name": "Formed Required Count"
+    },
+    "functionName": "minWindow",
+    "signature": {
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "t",
+          "type": "string"
+        }
+      ],
+      "returns": "string"
+    },
+    "starterCode": {
+      "python": "def minWindow(s, t):\n    pass",
+      "javascript": "function minWindow(s, t) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def minWindow(s, t):\n if not t or len(t)>len(s):return ''\n need=Counter(t);have=defaultdict(int);formed=0;required=len(need);l=0;best=(10**9,0,0)\n for r,ch in enumerate(s):\n  have[ch]+=1\n  if ch in need and have[ch]==need[ch]:formed+=1\n  while formed==required:\n   if r-l+1<best[0]:best=(r-l+1,l,r+1)\n   c=s[l];have[c]-=1\n   if c in need and have[c]<need[c]:formed-=1\n   l+=1\n return '' if best[0]==10**9 else s[best[1]:best[2]]",
+      "javascript": "function minWindow(s, t) {\n  if(!t||t.length>s.length)return '';const need=new Map(),w=new Map();for(const c of t)need.set(c,(need.get(c)||0)+1);let formed=0,l=0,best=[Infinity,0,0];for(let r=0;r<s.length;r++){let c=s[r];w.set(c,(w.get(c)||0)+1);if(need.has(c)&&w.get(c)===need.get(c))formed++;while(formed===need.size){if(r-l+1<best[0])best=[r-l+1,l,r+1];let x=s[l++];w.set(x,w.get(x)-1);if(need.has(x)&&w.get(x)<need.get(x))formed--;}}return best[0]===Infinity?'':s.slice(best[1],best[2]);\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Sliding-window invariant",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n) when frequency tracking is required, otherwise O(1)",
+        "description": "Track satisfied character multiplicities."
+      }
+    ],
+    "concepts": [
+      "Sliding window",
+      "Window invariant",
+      "Incremental updates"
+    ],
+    "prerequisites": [
+      "Array or string traversal",
+      "Frequency maps or prefix counting where applicable"
+    ],
+    "commonMistakes": [
+      "Shrinking the window at the wrong condition.",
+      "Forgetting to remove outgoing elements from the window state.",
+      "Off-by-one errors in window length and endpoints."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Window size at either boundary",
+      "Repeated values or characters",
+      "No feasible window"
+    ],
+    "interviewerIntent": "Evaluates the ability to identify and maintain a variable window frequency invariant efficiently.",
+    "skillsEvaluated": [
+      "Window invariant design",
+      "Incremental state maintenance",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Recomputes each window from scratch.",
+      "Updates counts or sums inconsistently when moving the left boundary.",
+      "Returns a window length or count with an off-by-one error."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "ADOBECODEBANC",
+          "ABC"
+        ],
+        "expected": "BANC"
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "a",
+          "a"
+        ],
+        "expected": "a"
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          "a",
+          "aa"
+        ],
+        "expected": ""
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          "aa",
+          "aa"
+        ],
+        "expected": "aa"
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          "ab",
+          "b"
+        ],
+        "expected": "b"
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          "",
+          "a"
+        ],
+        "expected": ""
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          "bba",
+          "ab"
+        ],
+        "expected": "ba"
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          "this is a test string",
+          "tist"
+        ],
+        "expected": "t stri"
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "sliding-window-maximum",
+    "title": "Sliding Window Maximum",
+    "sourceUrl": "https://leetcode.com/problems/sliding-window-maximum/",
+    "statement": "Given an integer array nums and a window size k, return the maximum value in each contiguous window of size k, from left to right.\n\nExample 1: nums=[1, 3, -1, -3, 5, 3, 6, 7], k=3 -> [3, 3, 5, 5, 6, 7].\nExample 2: nums=[1], k=1 -> [1].",
+    "constraints": [
+      "Input sizes follow the standard limits for the named problem.",
+      "For problems using a positive-product window, all array values are positive.",
+      "Return values follow the function signature; do not print output."
+    ],
+    "difficulty": "HARD",
+    "rating": 2200,
+    "rarity": "UNCOMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "sliding-window",
+      "name": "Sliding Window"
+    },
+    "subtopic": {
+      "slug": "window-optimization",
+      "name": "Window Optimization"
+    },
+    "pattern": {
+      "slug": "monotonic-queue",
+      "name": "Monotonic Queue"
+    },
+    "subPattern": {
+      "slug": "deque-of-indices",
+      "name": "Deque Of Indices"
+    },
+    "functionName": "maxSlidingWindow",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "k",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def maxSlidingWindow(nums, k):\n    pass",
+      "javascript": "function maxSlidingWindow(nums, k) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def maxSlidingWindow(nums, k):\n from collections import deque\n q=deque();out=[]\n for i,x in enumerate(nums):\n  while q and q[0]<=i-k:q.popleft()\n  while q and nums[q[-1]]<=x:q.pop()\n  q.append(i)\n  if i>=k-1:out.append(nums[q[0]])\n return out",
+      "javascript": "function maxSlidingWindow(nums, k) {\n  const q=[],out=[];let h=0;for(let i=0;i<nums.length;i++){while(h<q.length&&q[h]<=i-k)h++;while(q.length>h&&nums[q[q.length-1]]<=nums[i])q.pop();q.push(i);if(i>=k-1)out.push(nums[q[h]]);}return out;\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1) auxiliary (excluding output)",
+    "acceptableApproaches": [
+      {
+        "name": "Sliding-window invariant",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n) when frequency tracking is required, otherwise O(1)",
+        "description": "Maintain decreasing candidate indices."
+      }
+    ],
+    "concepts": [
+      "Sliding window",
+      "Window invariant",
+      "Incremental updates"
+    ],
+    "prerequisites": [
+      "Array or string traversal",
+      "Frequency maps or prefix counting where applicable"
+    ],
+    "commonMistakes": [
+      "Shrinking the window at the wrong condition.",
+      "Forgetting to remove outgoing elements from the window state.",
+      "Off-by-one errors in window length and endpoints."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Window size at either boundary",
+      "Repeated values or characters",
+      "No feasible window"
+    ],
+    "interviewerIntent": "Evaluates the ability to identify and maintain a monotonic queue invariant efficiently.",
+    "skillsEvaluated": [
+      "Window invariant design",
+      "Incremental state maintenance",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Recomputes each window from scratch.",
+      "Updates counts or sums inconsistently when moving the left boundary.",
+      "Returns a window length or count with an off-by-one error."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            3,
+            -1,
+            -3,
+            5,
+            3,
+            6,
+            7
+          ],
+          3
+        ],
+        "expected": [
+          3,
+          3,
+          5,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1
+          ],
+          1
+        ],
+        "expected": [
+          1
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            -1
+          ],
+          1
+        ],
+        "expected": [
+          1,
+          -1
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            9,
+            11
+          ],
+          2
+        ],
+        "expected": [
+          11
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            4,
+            3,
+            2,
+            1
+          ],
+          2
+        ],
+        "expected": [
+          4,
+          3,
+          2
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            3,
+            1,
+            2,
+            0,
+            5
+          ],
+          3
+        ],
+        "expected": [
+          3,
+          3,
+          2,
+          5
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            7,
+            2,
+            4
+          ],
+          2
+        ],
+        "expected": [
+          7,
+          4
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          2
+        ],
+        "expected": [
+          1,
+          1,
+          1
+        ]
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "maximum-average-subarray-i",
+    "title": "Maximum Average Subarray I",
+    "sourceUrl": "https://leetcode.com/problems/maximum-average-subarray-i/",
+    "statement": "Given an integer array nums and an integer k, return the maximum average among all contiguous subarrays of exactly k elements.\n\nExample 1: nums=[1, 12, -5, -6, 50, 3], k=4 -> 12.75.\nExample 2: nums=[5], k=1 -> 5.0.",
+    "constraints": [
+      "Input sizes follow the standard limits for the named problem.",
+      "For problems using a positive-product window, all array values are positive.",
+      "Return values follow the function signature; do not print output."
+    ],
+    "difficulty": "EASY",
+    "rating": 1100,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "sliding-window",
+      "name": "Sliding Window"
+    },
+    "subtopic": {
+      "slug": "window-optimization",
+      "name": "Window Optimization"
+    },
+    "pattern": {
+      "slug": "fixed-size-sum",
+      "name": "Fixed Size Sum"
+    },
+    "subPattern": {
+      "slug": "rolling-sum-update",
+      "name": "Rolling Sum Update"
+    },
+    "functionName": "findMaxAverage",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "k",
+          "type": "integer"
+        }
+      ],
+      "returns": "float"
+    },
+    "starterCode": {
+      "python": "def findMaxAverage(nums, k):\n    pass",
+      "javascript": "function findMaxAverage(nums, k) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def findMaxAverage(nums, k):\n s=sum(nums[:k]);best=s\n for i in range(k,len(nums)):\n  s+=nums[i]-nums[i-k];best=max(best,s)\n return best/k",
+      "javascript": "function findMaxAverage(nums, k) {\n  let s=0;for(let i=0;i<k;i++)s+=nums[i];let b=s;for(let i=k;i<nums.length;i++){s+=nums[i]-nums[i-k];b=Math.max(b,s);}return b/k;\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1) auxiliary (excluding output)",
+    "acceptableApproaches": [
+      {
+        "name": "Sliding-window invariant",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n) when frequency tracking is required, otherwise O(1)",
+        "description": "Update a fixed-length sum in constant time."
+      }
+    ],
+    "concepts": [
+      "Sliding window",
+      "Window invariant",
+      "Incremental updates"
+    ],
+    "prerequisites": [
+      "Array or string traversal",
+      "Frequency maps or prefix counting where applicable"
+    ],
+    "commonMistakes": [
+      "Shrinking the window at the wrong condition.",
+      "Forgetting to remove outgoing elements from the window state.",
+      "Off-by-one errors in window length and endpoints."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Window size at either boundary",
+      "Repeated values or characters",
+      "No feasible window"
+    ],
+    "interviewerIntent": "Evaluates the ability to identify and maintain a fixed size sum invariant efficiently.",
+    "skillsEvaluated": [
+      "Window invariant design",
+      "Incremental state maintenance",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Recomputes each window from scratch.",
+      "Updates counts or sums inconsistently when moving the left boundary.",
+      "Returns a window length or count with an off-by-one error."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 2
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            12,
+            -5,
+            -6,
+            50,
+            3
+          ],
+          4
+        ],
+        "expected": 12.75
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            5
+          ],
+          1
+        ],
+        "expected": 5.0
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            -1,
+            -2,
+            -3,
+            -4
+          ],
+          2
+        ],
+        "expected": -1.5
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            4,
+            0,
+            3,
+            2
+          ],
+          1
+        ],
+        "expected": 4.0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          3
+        ],
+        "expected": 4.0
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            -5,
+            5
+          ],
+          2
+        ],
+        "expected": 0.0
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            7,
+            7,
+            7,
+            7
+          ],
+          2
+        ],
+        "expected": 7.0
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            100,
+            -100,
+            100,
+            -100
+          ],
+          2
+        ],
+        "expected": 0.0
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "fruit-into-baskets",
+    "title": "Fruit Into Baskets",
+    "sourceUrl": "https://leetcode.com/problems/fruit-into-baskets/",
+    "statement": "Each array value identifies a fruit type. You may collect a contiguous stretch containing at most two distinct types. Return the maximum number of fruits you can collect.\n\nExample 1: fruits=[1, 2, 1] -> 3.\nExample 2: fruits=[0, 1, 2, 2] -> 3.",
+    "constraints": [
+      "Input sizes follow the standard limits for the named problem.",
+      "For problems using a positive-product window, all array values are positive.",
+      "Return values follow the function signature; do not print output."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "sliding-window",
+      "name": "Sliding Window"
+    },
+    "subtopic": {
+      "slug": "window-optimization",
+      "name": "Window Optimization"
+    },
+    "pattern": {
+      "slug": "at-most-two-distinct",
+      "name": "At Most Two Distinct"
+    },
+    "subPattern": {
+      "slug": "two-category-window",
+      "name": "Two Category Window"
+    },
+    "functionName": "totalFruit",
+    "signature": {
+      "params": [
+        {
+          "name": "fruits",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def totalFruit(fruits):\n    pass",
+      "javascript": "function totalFruit(fruits) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def totalFruit(fruits):\n count=defaultdict(int);l=0;ans=0\n for r,x in enumerate(fruits):\n  count[x]+=1\n  while len(count)>2:\n   y=fruits[l];count[y]-=1\n   if count[y]==0:del count[y]\n   l+=1\n  ans=max(ans,r-l+1)\n return ans",
+      "javascript": "function totalFruit(fruits) {\n  const m=new Map();let l=0,a=0;for(let r=0;r<fruits.length;r++){m.set(fruits[r],(m.get(fruits[r])||0)+1);while(m.size>2){let x=fruits[l++],v=m.get(x)-1;if(v)m.set(x,v);else m.delete(x);}a=Math.max(a,r-l+1);}return a;\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Sliding-window invariant",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n) when frequency tracking is required, otherwise O(1)",
+        "description": "Keep no more than two distinct values."
+      }
+    ],
+    "concepts": [
+      "Sliding window",
+      "Window invariant",
+      "Incremental updates"
+    ],
+    "prerequisites": [
+      "Array or string traversal",
+      "Frequency maps or prefix counting where applicable"
+    ],
+    "commonMistakes": [
+      "Shrinking the window at the wrong condition.",
+      "Forgetting to remove outgoing elements from the window state.",
+      "Off-by-one errors in window length and endpoints."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Window size at either boundary",
+      "Repeated values or characters",
+      "No feasible window"
+    ],
+    "interviewerIntent": "Evaluates the ability to identify and maintain a at most two distinct invariant efficiently.",
+    "skillsEvaluated": [
+      "Window invariant design",
+      "Incremental state maintenance",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Recomputes each window from scratch.",
+      "Updates counts or sums inconsistently when moving the left boundary.",
+      "Returns a window length or count with an off-by-one error."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            1
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            0,
+            1,
+            2,
+            2
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            2,
+            2
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            3,
+            3,
+            3,
+            1,
+            2,
+            1,
+            1,
+            2,
+            3,
+            3,
+            4
+          ]
+        ],
+        "expected": 5
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "subarray-product-less-than-k",
+    "title": "Subarray Product Less Than K",
+    "sourceUrl": "https://leetcode.com/problems/subarray-product-less-than-k/",
+    "statement": "Given an array of positive integers and an integer k, return the number of non-empty contiguous subarrays whose product is strictly less than k.\n\nExample 1: nums=[10, 5, 2, 6], k=100 -> 8.\nExample 2: nums=[1, 2, 3], k=0 -> 0.",
+    "constraints": [
+      "1 <= len(nums) <= 3 * 10^4",
+      "1 <= nums[i] <= 1000",
+      "0 <= k <= 10^6"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "sliding-window",
+      "name": "Sliding Window"
+    },
+    "subtopic": {
+      "slug": "window-optimization",
+      "name": "Window Optimization"
+    },
+    "pattern": {
+      "slug": "positive-product-window",
+      "name": "Positive Product Window"
+    },
+    "subPattern": {
+      "slug": "shrink-on-product-limit",
+      "name": "Shrink On Product Limit"
+    },
+    "functionName": "numSubarrayProductLessThanK",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "k",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def numSubarrayProductLessThanK(nums, k):\n    pass",
+      "javascript": "function numSubarrayProductLessThanK(nums, k) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def numSubarrayProductLessThanK(nums, k):\n if k<=1:return 0\n l=0;p=1;ans=0\n for r,x in enumerate(nums):\n  p*=x\n  while p>=k:p//=nums[l];l+=1\n  ans+=r-l+1\n return ans",
+      "javascript": "function numSubarrayProductLessThanK(nums, k) {\n  if(k<=1)return 0;let l=0,p=1,a=0;for(let r=0;r<nums.length;r++){p*=nums[r];while(p>=k)p/=nums[l++];a+=r-l+1;}return a;\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1) auxiliary (excluding output)",
+    "acceptableApproaches": [
+      {
+        "name": "Sliding-window invariant",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n) when frequency tracking is required, otherwise O(1)",
+        "description": "Count valid suffixes ending at each right endpoint."
+      }
+    ],
+    "concepts": [
+      "Sliding window",
+      "Window invariant",
+      "Incremental updates"
+    ],
+    "prerequisites": [
+      "Array or string traversal",
+      "Frequency maps or prefix counting where applicable"
+    ],
+    "commonMistakes": [
+      "Shrinking the window at the wrong condition.",
+      "Forgetting to remove outgoing elements from the window state.",
+      "Off-by-one errors in window length and endpoints."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Window size at either boundary",
+      "Repeated values or characters",
+      "No feasible window"
+    ],
+    "interviewerIntent": "Evaluates the ability to identify and maintain a positive product window invariant efficiently.",
+    "skillsEvaluated": [
+      "Window invariant design",
+      "Incremental state maintenance",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Recomputes each window from scratch.",
+      "Updates counts or sums inconsistently when moving the left boundary.",
+      "Returns a window length or count with an off-by-one error."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            10,
+            5,
+            2,
+            6
+          ],
+          100
+        ],
+        "expected": 8
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1
+          ],
+          2
+        ],
+        "expected": 6
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            3,
+            4
+          ],
+          10
+        ],
+        "expected": 4
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          10
+        ],
+        "expected": 7
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            5
+          ],
+          6
+        ],
+        "expected": 1
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            3,
+            3,
+            3
+          ],
+          20
+        ],
+        "expected": 5
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            1,
+            2
+          ],
+          3
+        ],
+        "expected": 8
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "binary-subarrays-with-sum",
+    "title": "Binary Subarrays With Sum",
+    "sourceUrl": "https://leetcode.com/problems/binary-subarrays-with-sum/",
+    "statement": "Given a binary array nums and an integer goal, return the number of non-empty contiguous subarrays whose elements sum exactly to goal.\n\nExample 1: nums=[1, 0, 1, 0, 1], goal=2 -> 4.\nExample 2: nums=[0, 0, 0, 0, 0], goal=0 -> 15.",
+    "constraints": [
+      "Input sizes follow the standard limits for the named problem.",
+      "For problems using a positive-product window, all array values are positive.",
+      "Return values follow the function signature; do not print output."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "sliding-window",
+      "name": "Sliding Window"
+    },
+    "subtopic": {
+      "slug": "window-optimization",
+      "name": "Window Optimization"
+    },
+    "pattern": {
+      "slug": "at-most-difference",
+      "name": "At Most Difference"
+    },
+    "subPattern": {
+      "slug": "exact-k-from-at-most",
+      "name": "Exact K From At Most"
+    },
+    "functionName": "numSubarraysWithSum",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "goal",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def numSubarraysWithSum(nums, goal):\n    pass",
+      "javascript": "function numSubarraysWithSum(nums, goal) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def numSubarraysWithSum(nums, goal):\n def at_most(k):\n  if k<0:return 0\n  l=s=ans=0\n  for r,x in enumerate(nums):\n   s+=x\n   while s>k:s-=nums[l];l+=1\n   ans+=r-l+1\n  return ans\n return at_most(goal)-at_most(goal-1)",
+      "javascript": "function numSubarraysWithSum(nums, goal) {\n  function atMost(k){if(k<0)return 0;let l=0,s=0,a=0;for(let r=0;r<nums.length;r++){s+=nums[r];while(s>k)s-=nums[l++];a+=r-l+1;}return a;}return atMost(goal)-atMost(goal-1);\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1) auxiliary (excluding output)",
+    "acceptableApproaches": [
+      {
+        "name": "Sliding-window invariant",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n) when frequency tracking is required, otherwise O(1)",
+        "description": "Compute exactly k as atMost(k)-atMost(k-1)."
+      }
+    ],
+    "concepts": [
+      "Sliding window",
+      "Window invariant",
+      "Incremental updates"
+    ],
+    "prerequisites": [
+      "Array or string traversal",
+      "Frequency maps or prefix counting where applicable"
+    ],
+    "commonMistakes": [
+      "Shrinking the window at the wrong condition.",
+      "Forgetting to remove outgoing elements from the window state.",
+      "Off-by-one errors in window length and endpoints."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Window size at either boundary",
+      "Repeated values or characters",
+      "No feasible window"
+    ],
+    "interviewerIntent": "Evaluates the ability to identify and maintain a at most difference invariant efficiently.",
+    "skillsEvaluated": [
+      "Window invariant design",
+      "Incremental state maintenance",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Recomputes each window from scratch.",
+      "Updates counts or sums inconsistently when moving the left boundary.",
+      "Returns a window length or count with an off-by-one error."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          0
+        ],
+        "expected": 15
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1
+          ],
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          1
+        ],
+        "expected": 8
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          2
+        ],
+        "expected": 5
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          1
+        ],
+        "expected": 9
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "count-number-of-nice-subarrays",
+    "title": "Count Number of Nice Subarrays",
+    "sourceUrl": "https://leetcode.com/problems/count-number-of-nice-subarrays/",
+    "statement": "A nice subarray contains exactly k odd numbers. Given nums and k, return the number of non-empty contiguous nice subarrays.\n\nExample 1: nums=[1, 1, 2, 1, 1], k=3 -> 2.\nExample 2: nums=[2, 4, 6], k=1 -> 0.",
+    "constraints": [
+      "Input sizes follow the standard limits for the named problem.",
+      "For problems using a positive-product window, all array values are positive.",
+      "Return values follow the function signature; do not print output."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "sliding-window",
+      "name": "Sliding Window"
+    },
+    "subtopic": {
+      "slug": "window-optimization",
+      "name": "Window Optimization"
+    },
+    "pattern": {
+      "slug": "at-most-odd-count",
+      "name": "At Most Odd Count"
+    },
+    "subPattern": {
+      "slug": "exact-k-parity-count",
+      "name": "Exact K Parity Count"
+    },
+    "functionName": "numberOfSubarrays",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "k",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def numberOfSubarrays(nums, k):\n    pass",
+      "javascript": "function numberOfSubarrays(nums, k) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def numberOfSubarrays(nums, k):\n def at_most(k):\n  if k<0:return 0\n  l=odd=ans=0\n  for r,x in enumerate(nums):\n   odd+=x%2\n   while odd>k:odd-=nums[l]%2;l+=1\n   ans+=r-l+1\n  return ans\n return at_most(k)-at_most(k-1)",
+      "javascript": "function numberOfSubarrays(nums, k) {\n  function atMost(k){if(k<0)return 0;let l=0,o=0,a=0;for(let r=0;r<nums.length;r++){o+=nums[r]%2;while(o>k)o-=nums[l++]%2;a+=r-l+1;}return a;}return atMost(k)-atMost(k-1);\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1) auxiliary (excluding output)",
+    "acceptableApproaches": [
+      {
+        "name": "Sliding-window invariant",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n) when frequency tracking is required, otherwise O(1)",
+        "description": "Count subarrays with exactly k odd elements."
+      }
+    ],
+    "concepts": [
+      "Sliding window",
+      "Window invariant",
+      "Incremental updates"
+    ],
+    "prerequisites": [
+      "Array or string traversal",
+      "Frequency maps or prefix counting where applicable"
+    ],
+    "commonMistakes": [
+      "Shrinking the window at the wrong condition.",
+      "Forgetting to remove outgoing elements from the window state.",
+      "Off-by-one errors in window length and endpoints."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Window size at either boundary",
+      "Repeated values or characters",
+      "No feasible window"
+    ],
+    "interviewerIntent": "Evaluates the ability to identify and maintain a at most odd count invariant efficiently.",
+    "skillsEvaluated": [
+      "Window invariant design",
+      "Incremental state maintenance",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Recomputes each window from scratch.",
+      "Updates counts or sums inconsistently when moving the left boundary.",
+      "Returns a window length or count with an off-by-one error."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            1,
+            2,
+            1,
+            1
+          ],
+          3
+        ],
+        "expected": 2
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            2,
+            4,
+            6
+          ],
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            1,
+            2,
+            1
+          ],
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ],
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            3,
+            5
+          ],
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [],
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            1,
+            2,
+            1,
+            2,
+            1
+          ],
+          2
+        ],
+        "expected": 6
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            7,
+            7,
+            7,
+            7
+          ],
+          4
+        ],
+        "expected": 1
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "grumpy-bookstore-owner",
+    "title": "Grumpy Bookstore Owner",
+    "sourceUrl": "https://leetcode.com/problems/grumpy-bookstore-owner/",
+    "statement": "Given customers per minute and a binary grumpy array, the owner can suppress grumpiness for one contiguous interval of the given length. Return the maximum customers satisfied over the day.\n\nExample 1: customers=[1, 0, 1, 2, 1, 1, 7, 5], grumpy=[0, 1, 0, 1, 0, 1, 0, 1], minutes=3 -> 16.\nExample 2: customers=[1, 2, 3], grumpy=[0, 0, 0], minutes=2 -> 6.",
+    "constraints": [
+      "Input sizes follow the standard limits for the named problem.",
+      "For problems using a positive-product window, all array values are positive.",
+      "Return values follow the function signature; do not print output."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "sliding-window",
+      "name": "Sliding Window"
+    },
+    "subtopic": {
+      "slug": "window-optimization",
+      "name": "Window Optimization"
+    },
+    "pattern": {
+      "slug": "fixed-window-maximum-gain",
+      "name": "Fixed Window Maximum Gain"
+    },
+    "subPattern": {
+      "slug": "baseline-plus-recoverable-window",
+      "name": "Baseline Plus Recoverable Window"
+    },
+    "functionName": "maxSatisfied",
+    "signature": {
+      "params": [
+        {
+          "name": "customers",
+          "type": "integer[]"
+        },
+        {
+          "name": "grumpy",
+          "type": "integer[]"
+        },
+        {
+          "name": "minutes",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def maxSatisfied(customers, grumpy, minutes):\n    pass",
+      "javascript": "function maxSatisfied(customers, grumpy, minutes) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def maxSatisfied(customers, grumpy, minutes):\n base=sum(c for c,g in zip(customers,grumpy) if not g);extra=sum(customers[i] for i in range(minutes) if grumpy[i]);best=extra\n for i in range(minutes,len(customers)):\n  extra+=customers[i]*grumpy[i]-customers[i-minutes]*grumpy[i-minutes];best=max(best,extra)\n return base+best",
+      "javascript": "function maxSatisfied(customers, grumpy, minutes) {\n  let base=0,extra=0;for(let i=0;i<customers.length;i++)if(!grumpy[i])base+=customers[i];for(let i=0;i<minutes;i++)extra+=customers[i]*grumpy[i];let b=extra;for(let i=minutes;i<customers.length;i++){extra+=customers[i]*grumpy[i]-customers[i-minutes]*grumpy[i-minutes];b=Math.max(b,extra);}return base+b;\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1) auxiliary (excluding output)",
+    "acceptableApproaches": [
+      {
+        "name": "Sliding-window invariant",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n) when frequency tracking is required, otherwise O(1)",
+        "description": "Add baseline satisfaction to best window gain."
+      }
+    ],
+    "concepts": [
+      "Sliding window",
+      "Window invariant",
+      "Incremental updates"
+    ],
+    "prerequisites": [
+      "Array or string traversal",
+      "Frequency maps or prefix counting where applicable"
+    ],
+    "commonMistakes": [
+      "Shrinking the window at the wrong condition.",
+      "Forgetting to remove outgoing elements from the window state.",
+      "Off-by-one errors in window length and endpoints."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Window size at either boundary",
+      "Repeated values or characters",
+      "No feasible window"
+    ],
+    "interviewerIntent": "Evaluates the ability to identify and maintain a fixed window maximum gain invariant efficiently.",
+    "skillsEvaluated": [
+      "Window invariant design",
+      "Incremental state maintenance",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Recomputes each window from scratch.",
+      "Updates counts or sums inconsistently when moving the left boundary.",
+      "Returns a window length or count with an off-by-one error."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            0,
+            1,
+            2,
+            1,
+            1,
+            7,
+            5
+          ],
+          [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          3
+        ],
+        "expected": 16
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          2
+        ],
+        "expected": 6
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          3
+        ],
+        "expected": 6
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            5
+          ],
+          [
+            1
+          ],
+          1
+        ],
+        "expected": 5
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            5
+          ],
+          [
+            0
+          ],
+          1
+        ],
+        "expected": 5
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            3,
+            4,
+            5
+          ],
+          [
+            1,
+            0,
+            1,
+            0
+          ],
+          2
+        ],
+        "expected": 12
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            4,
+            2,
+            1,
+            3
+          ],
+          [
+            0,
+            1,
+            1,
+            0
+          ],
+          2
+        ],
+        "expected": 10
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "max-consecutive-ones",
+    "title": "Max Consecutive Ones",
+    "sourceUrl": "https://leetcode.com/problems/max-consecutive-ones/",
+    "statement": "Given a binary array, return the maximum number of consecutive ones.\n\nExample 1: nums=[1, 1, 0, 1, 1, 1] -> 3.\nExample 2: nums=[1, 0, 1, 1, 0, 1] -> 2.",
+    "constraints": [
+      "Input sizes follow the standard limits for the named problem.",
+      "For problems using a positive-product window, all array values are positive.",
+      "Return values follow the function signature; do not print output."
+    ],
+    "difficulty": "EASY",
+    "rating": 1100,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "sliding-window",
+      "name": "Sliding Window"
+    },
+    "subtopic": {
+      "slug": "window-optimization",
+      "name": "Window Optimization"
+    },
+    "pattern": {
+      "slug": "run-length-scan",
+      "name": "Run Length Scan"
+    },
+    "subPattern": {
+      "slug": "reset-on-zero",
+      "name": "Reset On Zero"
+    },
+    "functionName": "findMaxConsecutiveOnes",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def findMaxConsecutiveOnes(nums):\n    pass",
+      "javascript": "function findMaxConsecutiveOnes(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def findMaxConsecutiveOnes(nums):\n best=cur=0\n for x in nums:\n  if x==1:cur+=1;best=max(best,cur)\n  else:cur=0\n return best",
+      "javascript": "function findMaxConsecutiveOnes(nums) {\n  let b=0,c=0;for(const x of nums){if(x===1){c++;b=Math.max(b,c);}else c=0;}return b;\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1) auxiliary (excluding output)",
+    "acceptableApproaches": [
+      {
+        "name": "Sliding-window invariant",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n) when frequency tracking is required, otherwise O(1)",
+        "description": "Track current and maximum run lengths."
+      }
+    ],
+    "concepts": [
+      "Sliding window",
+      "Window invariant",
+      "Incremental updates"
+    ],
+    "prerequisites": [
+      "Array or string traversal",
+      "Frequency maps or prefix counting where applicable"
+    ],
+    "commonMistakes": [
+      "Shrinking the window at the wrong condition.",
+      "Forgetting to remove outgoing elements from the window state.",
+      "Off-by-one errors in window length and endpoints."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Window size at either boundary",
+      "Repeated values or characters",
+      "No feasible window"
+    ],
+    "interviewerIntent": "Evaluates the ability to identify and maintain a run length scan invariant efficiently.",
+    "skillsEvaluated": [
+      "Window invariant design",
+      "Incremental state maintenance",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Recomputes each window from scratch.",
+      "Updates counts or sums inconsistently when moving the left boundary.",
+      "Returns a window length or count with an off-by-one error."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 2
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            1,
+            0,
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            0,
+            1,
+            1,
+            0,
+            1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        ],
+        "expected": 1
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "longest-subarray-of-1s-after-deleting-one-element",
+    "title": "Longest Subarray of 1s After Deleting One Element",
+    "sourceUrl": "https://leetcode.com/problems/longest-subarray-of-1s-after-deleting-one-element/",
+    "statement": "Given a binary array, delete exactly one element and return the length of the longest remaining contiguous subarray containing only ones.\n\nExample 1: nums=[1, 1, 0, 1] -> 3.\nExample 2: nums=[0, 1, 1, 1, 0, 1, 1, 0, 1] -> 5.",
+    "constraints": [
+      "Input sizes follow the standard limits for the named problem.",
+      "For problems using a positive-product window, all array values are positive.",
+      "Return values follow the function signature; do not print output."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "sliding-window",
+      "name": "Sliding Window"
+    },
+    "subtopic": {
+      "slug": "window-optimization",
+      "name": "Window Optimization"
+    },
+    "pattern": {
+      "slug": "binary-window",
+      "name": "Binary Window"
+    },
+    "subPattern": {
+      "slug": "at-most-one-zero-delete-one",
+      "name": "At Most One Zero Delete One"
+    },
+    "functionName": "longestSubarray",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def longestSubarray(nums):\n    pass",
+      "javascript": "function longestSubarray(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def longestSubarray(nums):\n l=0;zeros=0;best=0\n for r,x in enumerate(nums):\n  if x==0:zeros+=1\n  while zeros>1:\n   if nums[l]==0:zeros-=1\n   l+=1\n  best=max(best,r-l)\n return best",
+      "javascript": "function longestSubarray(nums) {\n  let l=0,z=0,b=0;for(let r=0;r<nums.length;r++){if(nums[r]===0)z++;while(z>1){if(nums[l]===0)z--;l++;}b=Math.max(b,r-l);}return b;\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1) auxiliary (excluding output)",
+    "acceptableApproaches": [
+      {
+        "name": "Sliding-window invariant",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n) when frequency tracking is required, otherwise O(1)",
+        "description": "Allow one zero and subtract one for mandatory deletion."
+      }
+    ],
+    "concepts": [
+      "Sliding window",
+      "Window invariant",
+      "Incremental updates"
+    ],
+    "prerequisites": [
+      "Array or string traversal",
+      "Frequency maps or prefix counting where applicable"
+    ],
+    "commonMistakes": [
+      "Shrinking the window at the wrong condition.",
+      "Forgetting to remove outgoing elements from the window state.",
+      "Off-by-one errors in window length and endpoints."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Window size at either boundary",
+      "Repeated values or characters",
+      "No feasible window"
+    ],
+    "interviewerIntent": "Evaluates the ability to identify and maintain a binary window invariant efficiently.",
+    "skillsEvaluated": [
+      "Window invariant design",
+      "Incremental state maintenance",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Recomputes each window from scratch.",
+      "Updates counts or sums inconsistently when moving the left boundary.",
+      "Returns a window length or count with an off-by-one error."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            1,
+            0,
+            1
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            0,
+            1
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            0,
+            1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        ],
+        "expected": 2
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "maximum-points-you-can-obtain-from-cards",
+    "title": "Maximum Points You Can Obtain from Cards",
+    "sourceUrl": "https://leetcode.com/problems/maximum-points-you-can-obtain-from-cards/",
+    "statement": "You must take exactly k cards from either end of the cardPoints array. Return the maximum total points obtainable.\n\nExample 1: cardPoints=[1, 2, 3, 4, 5, 6, 1], k=3 -> 12.\nExample 2: cardPoints=[2, 2, 2], k=2 -> 4.",
+    "constraints": [
+      "Input sizes follow the standard limits for the named problem.",
+      "For problems using a positive-product window, all array values are positive.",
+      "Return values follow the function signature; do not print output."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "sliding-window",
+      "name": "Sliding Window"
+    },
+    "subtopic": {
+      "slug": "window-optimization",
+      "name": "Window Optimization"
+    },
+    "pattern": {
+      "slug": "complement-window",
+      "name": "Complement Window"
+    },
+    "subPattern": {
+      "slug": "minimum-middle-window",
+      "name": "Minimum Middle Window"
+    },
+    "functionName": "maxScore",
+    "signature": {
+      "params": [
+        {
+          "name": "cardPoints",
+          "type": "integer[]"
+        },
+        {
+          "name": "k",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def maxScore(cardPoints, k):\n    pass",
+      "javascript": "function maxScore(cardPoints, k) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def maxScore(cardPoints, k):\n n=len(cardPoints);keep=n-k;s=sum(cardPoints[:keep]);best=s\n for i in range(keep,n):\n  s+=cardPoints[i]-cardPoints[i-keep];best=min(best,s)\n return sum(cardPoints)-best",
+      "javascript": "function maxScore(cardPoints, k) {\n  const n=cardPoints.length,m=n-k;let s=0;for(let i=0;i<m;i++)s+=cardPoints[i];let b=s;for(let i=m;i<n;i++){s+=cardPoints[i]-cardPoints[i-m];b=Math.min(b,s);}return cardPoints.reduce((a,x)=>a+x,0)-b;\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1) auxiliary (excluding output)",
+    "acceptableApproaches": [
+      {
+        "name": "Sliding-window invariant",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n) when frequency tracking is required, otherwise O(1)",
+        "description": "Maximize selected ends by minimizing the unchosen middle segment."
+      }
+    ],
+    "concepts": [
+      "Sliding window",
+      "Window invariant",
+      "Incremental updates"
+    ],
+    "prerequisites": [
+      "Array or string traversal",
+      "Frequency maps or prefix counting where applicable"
+    ],
+    "commonMistakes": [
+      "Shrinking the window at the wrong condition.",
+      "Forgetting to remove outgoing elements from the window state.",
+      "Off-by-one errors in window length and endpoints."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Window size at either boundary",
+      "Repeated values or characters",
+      "No feasible window"
+    ],
+    "interviewerIntent": "Evaluates the ability to identify and maintain a complement window invariant efficiently.",
+    "skillsEvaluated": [
+      "Window invariant design",
+      "Incremental state maintenance",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Recomputes each window from scratch.",
+      "Updates counts or sums inconsistently when moving the left boundary.",
+      "Returns a window length or count with an off-by-one error."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            1
+          ],
+          3
+        ],
+        "expected": 12
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            2,
+            2,
+            2
+          ],
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            9,
+            7,
+            7,
+            9,
+            7,
+            7,
+            9
+          ],
+          7
+        ],
+        "expected": 55
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1000,
+            1
+          ],
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            79,
+            80,
+            1,
+            1,
+            1,
+            200,
+            1
+          ],
+          3
+        ],
+        "expected": 202
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            5
+          ],
+          1
+        ],
+        "expected": 5
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          5
+        ],
+        "expected": 15
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "get-equal-substrings-within-budget",
+    "title": "Get Equal Substrings Within Budget",
+    "sourceUrl": "https://leetcode.com/problems/get-equal-substrings-within-budget/",
+    "statement": "Given equal-length strings s and t, changing s[i] to t[i] costs the absolute difference of their character codes. Return the maximum substring length whose total conversion cost is at most maxCost.\n\nExample 1: s=\"abcd\", t=\"bcdf\", maxCost=3 -> 3.\nExample 2: s=\"abcd\", t=\"cdef\", maxCost=3 -> 1.",
+    "constraints": [
+      "Input sizes follow the standard limits for the named problem.",
+      "For problems using a positive-product window, all array values are positive.",
+      "Return values follow the function signature; do not print output."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "sliding-window",
+      "name": "Sliding Window"
+    },
+    "subtopic": {
+      "slug": "window-optimization",
+      "name": "Window Optimization"
+    },
+    "pattern": {
+      "slug": "cost-bounded-window",
+      "name": "Cost Bounded Window"
+    },
+    "subPattern": {
+      "slug": "shrink-on-budget",
+      "name": "Shrink On Budget"
+    },
+    "functionName": "equalSubstring",
+    "signature": {
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "t",
+          "type": "string"
+        },
+        {
+          "name": "maxCost",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def equalSubstring(s, t, maxCost):\n    pass",
+      "javascript": "function equalSubstring(s, t, maxCost) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def equalSubstring(s, t, maxCost):\n l=cost=best=0\n for r in range(len(s)):\n  cost+=abs(ord(s[r])-ord(t[r]))\n  while cost>maxCost:cost-=abs(ord(s[l])-ord(t[l]));l+=1\n  best=max(best,r-l+1)\n return best",
+      "javascript": "function equalSubstring(s, t, maxCost) {\n  let l=0,c=0,b=0;for(let r=0;r<s.length;r++){c+=Math.abs(s.charCodeAt(r)-t.charCodeAt(r));while(c>maxCost){c-=Math.abs(s.charCodeAt(l)-t.charCodeAt(l));l++;}b=Math.max(b,r-l+1);}return b;\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1) auxiliary (excluding output)",
+    "acceptableApproaches": [
+      {
+        "name": "Sliding-window invariant",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n) when frequency tracking is required, otherwise O(1)",
+        "description": "Maintain cumulative character-conversion cost."
+      }
+    ],
+    "concepts": [
+      "Sliding window",
+      "Window invariant",
+      "Incremental updates"
+    ],
+    "prerequisites": [
+      "Array or string traversal",
+      "Frequency maps or prefix counting where applicable"
+    ],
+    "commonMistakes": [
+      "Shrinking the window at the wrong condition.",
+      "Forgetting to remove outgoing elements from the window state.",
+      "Off-by-one errors in window length and endpoints."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Window size at either boundary",
+      "Repeated values or characters",
+      "No feasible window"
+    ],
+    "interviewerIntent": "Evaluates the ability to identify and maintain a cost bounded window invariant efficiently.",
+    "skillsEvaluated": [
+      "Window invariant design",
+      "Incremental state maintenance",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Recomputes each window from scratch.",
+      "Updates counts or sums inconsistently when moving the left boundary.",
+      "Returns a window length or count with an off-by-one error."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "abcd",
+          "bcdf",
+          3
+        ],
+        "expected": 3
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "abcd",
+          "cdef",
+          3
+        ],
+        "expected": 1
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          "abcd",
+          "acde",
+          0
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          "a",
+          "z",
+          25
+        ],
+        "expected": 1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          "a",
+          "z",
+          24
+        ],
+        "expected": 0
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          "abcd",
+          "abcd",
+          0
+        ],
+        "expected": 4
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          "krrgw",
+          "zjxss",
+          19
+        ],
+        "expected": 2
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          "aaaa",
+          "bbbb",
+          4
+        ],
+        "expected": 4
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "frequency-of-the-most-frequent-element",
+    "title": "Frequency of the Most Frequent Element",
+    "sourceUrl": "https://leetcode.com/problems/frequency-of-the-most-frequent-element/",
+    "statement": "Given an integer array nums and a budget k, you may increment array elements by one per operation. Return the largest possible frequency of any value after at most k operations.\n\nExample 1: nums=[1, 2, 4], k=5 -> 3.\nExample 2: nums=[1, 4, 8, 13], k=5 -> 2.",
+    "constraints": [
+      "Input sizes follow the standard limits for the named problem.",
+      "For problems using a positive-product window, all array values are positive.",
+      "Return values follow the function signature; do not print output."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "sliding-window",
+      "name": "Sliding Window"
+    },
+    "subtopic": {
+      "slug": "window-optimization",
+      "name": "Window Optimization"
+    },
+    "pattern": {
+      "slug": "sort-and-window-cost",
+      "name": "Sort And Window Cost"
+    },
+    "subPattern": {
+      "slug": "raise-window-to-maximum",
+      "name": "Raise Window To Maximum"
+    },
+    "functionName": "maxFrequency",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "k",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def maxFrequency(nums, k):\n    pass",
+      "javascript": "function maxFrequency(nums, k) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def maxFrequency(nums, k):\n nums.sort();l=0;total=0;best=0\n for r,x in enumerate(nums):\n  total+=x\n  while x*(r-l+1)-total>k:total-=nums[l];l+=1\n  best=max(best,r-l+1)\n return best",
+      "javascript": "function maxFrequency(nums, k) {\n  nums.sort((a,b)=>a-b);let l=0,s=0,b=0;for(let r=0;r<nums.length;r++){s+=nums[r];while(nums[r]*(r-l+1)-s>k)s-=nums[l++];b=Math.max(b,r-l+1);}return b;\n}"
+    },
+    "expectedTimeComplexity": "O(n log n)",
+    "expectedSpaceComplexity": "O(1) auxiliary (excluding output)",
+    "acceptableApproaches": [
+      {
+        "name": "Sliding-window invariant",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n) when frequency tracking is required, otherwise O(1)",
+        "description": "Use sorted prefix totals to measure increments needed."
+      }
+    ],
+    "concepts": [
+      "Sliding window",
+      "Window invariant",
+      "Incremental updates"
+    ],
+    "prerequisites": [
+      "Array or string traversal",
+      "Frequency maps or prefix counting where applicable"
+    ],
+    "commonMistakes": [
+      "Shrinking the window at the wrong condition.",
+      "Forgetting to remove outgoing elements from the window state.",
+      "Off-by-one errors in window length and endpoints."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Window size at either boundary",
+      "Repeated values or characters",
+      "No feasible window"
+    ],
+    "interviewerIntent": "Evaluates the ability to identify and maintain a sort and window cost invariant efficiently.",
+    "skillsEvaluated": [
+      "Window invariant design",
+      "Incremental state maintenance",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Recomputes each window from scratch.",
+      "Updates counts or sums inconsistently when moving the left boundary.",
+      "Returns a window length or count with an off-by-one error."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            4
+          ],
+          5
+        ],
+        "expected": 3
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            4,
+            8,
+            13
+          ],
+          5
+        ],
+        "expected": 2
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            3,
+            9,
+            6
+          ],
+          2
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ],
+          0
+        ],
+        "expected": 1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1
+          ],
+          0
+        ],
+        "expected": 3
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            2,
+            2,
+            3
+          ],
+          3
+        ],
+        "expected": 4
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          10
+        ],
+        "expected": 5
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            5,
+            5,
+            10
+          ],
+          5
+        ],
+        "expected": 3
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "minimum-swaps-to-group-all-1s-together",
+    "title": "Minimum Swaps to Group All 1s Together",
+    "sourceUrl": "https://leetcode.com/problems/minimum-swaps-to-group-all-1s-together/",
+    "statement": "Given a binary array, return the minimum number of swaps needed to bring all its ones into one contiguous group. A swap may exchange any two positions.\n\nExample 1: data=[1, 0, 1, 0, 1] -> 1.\nExample 2: data=[0, 0, 0, 1, 0] -> 0.",
+    "constraints": [
+      "Input sizes follow the standard limits for the named problem.",
+      "For problems using a positive-product window, all array values are positive.",
+      "Return values follow the function signature; do not print output."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "sliding-window",
+      "name": "Sliding Window"
+    },
+    "subtopic": {
+      "slug": "window-optimization",
+      "name": "Window Optimization"
+    },
+    "pattern": {
+      "slug": "fixed-window-count",
+      "name": "Fixed Window Count"
+    },
+    "subPattern": {
+      "slug": "maximize-ones-in-target-window",
+      "name": "Maximize Ones In Target Window"
+    },
+    "functionName": "minSwaps",
+    "signature": {
+      "params": [
+        {
+          "name": "data",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def minSwaps(data):\n    pass",
+      "javascript": "function minSwaps(data) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def minSwaps(data):\n k=sum(data);n=len(data)\n if k<=1:return 0\n cur=sum(data[:k]);best=cur\n for i in range(k,n):cur+=data[i]-data[i-k];best=max(best,cur)\n return k-best",
+      "javascript": "function minSwaps(data) {\n  const k=data.reduce((a,x)=>a+x,0),n=data.length;if(k<=1)return 0;let s=0;for(let i=0;i<k;i++)s+=data[i];let b=s;for(let i=k;i<n;i++){s+=data[i]-data[i-k];b=Math.max(b,s);}return k-b;\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1) auxiliary (excluding output)",
+    "acceptableApproaches": [
+      {
+        "name": "Sliding-window invariant",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n) when frequency tracking is required, otherwise O(1)",
+        "description": "Count ones in every window whose length equals total ones."
+      }
+    ],
+    "concepts": [
+      "Sliding window",
+      "Window invariant",
+      "Incremental updates"
+    ],
+    "prerequisites": [
+      "Array or string traversal",
+      "Frequency maps or prefix counting where applicable"
+    ],
+    "commonMistakes": [
+      "Shrinking the window at the wrong condition.",
+      "Forgetting to remove outgoing elements from the window state.",
+      "Off-by-one errors in window length and endpoints."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Window size at either boundary",
+      "Repeated values or characters",
+      "No feasible window"
+    ],
+    "interviewerIntent": "Evaluates the ability to identify and maintain a fixed window count invariant efficiently.",
+    "skillsEvaluated": [
+      "Window invariant design",
+      "Incremental state maintenance",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Recomputes each window from scratch.",
+      "Updates counts or sums inconsistently when moving the left boundary.",
+      "Returns a window length or count with an off-by-one error."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            0,
+            0,
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        ],
+        "expected": 2
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "subarrays-with-k-different-integers",
+    "title": "Subarrays with K Different Integers",
+    "sourceUrl": "https://leetcode.com/problems/subarrays-with-k-different-integers/",
+    "statement": "Given an integer array nums and an integer k, return the number of non-empty contiguous subarrays containing exactly k distinct values.\n\nExample 1: nums=[1, 2, 1, 2, 3], k=2 -> 7.\nExample 2: nums=[1, 2, 1, 3, 4], k=3 -> 3.",
+    "constraints": [
+      "Input sizes follow the standard limits for the named problem.",
+      "For problems using a positive-product window, all array values are positive.",
+      "Return values follow the function signature; do not print output."
+    ],
+    "difficulty": "HARD",
+    "rating": 2200,
+    "rarity": "UNCOMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "sliding-window",
+      "name": "Sliding Window"
+    },
+    "subtopic": {
+      "slug": "window-optimization",
+      "name": "Window Optimization"
+    },
+    "pattern": {
+      "slug": "at-most-distinct-difference",
+      "name": "At Most Distinct Difference"
+    },
+    "subPattern": {
+      "slug": "exact-k-distinct",
+      "name": "Exact K Distinct"
+    },
+    "functionName": "subarraysWithKDistinct",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "k",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def subarraysWithKDistinct(nums, k):\n    pass",
+      "javascript": "function subarraysWithKDistinct(nums, k) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def subarraysWithKDistinct(nums, k):\n def at_most(k):\n  if k<0:return 0\n  c=defaultdict(int);l=ans=0\n  for r,x in enumerate(nums):\n   c[x]+=1\n   while len(c)>k:\n    y=nums[l];c[y]-=1\n    if c[y]==0:del c[y]\n    l+=1\n   ans+=r-l+1\n  return ans\n return at_most(k)-at_most(k-1)",
+      "javascript": "function subarraysWithKDistinct(nums, k) {\n  function atMost(k){if(k<0)return 0;const m=new Map();let l=0,a=0;for(let r=0;r<nums.length;r++){m.set(nums[r],(m.get(nums[r])||0)+1);while(m.size>k){let x=nums[l++],v=m.get(x)-1;if(v)m.set(x,v);else m.delete(x);}a+=r-l+1;}return a;}return atMost(k)-atMost(k-1);\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Sliding-window invariant",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n) when frequency tracking is required, otherwise O(1)",
+        "description": "Exactly k distinct equals atMost(k) minus atMost(k-1)."
+      }
+    ],
+    "concepts": [
+      "Sliding window",
+      "Window invariant",
+      "Incremental updates"
+    ],
+    "prerequisites": [
+      "Array or string traversal",
+      "Frequency maps or prefix counting where applicable"
+    ],
+    "commonMistakes": [
+      "Shrinking the window at the wrong condition.",
+      "Forgetting to remove outgoing elements from the window state.",
+      "Off-by-one errors in window length and endpoints."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Window size at either boundary",
+      "Repeated values or characters",
+      "No feasible window"
+    ],
+    "interviewerIntent": "Evaluates the ability to identify and maintain a at most distinct difference invariant efficiently.",
+    "skillsEvaluated": [
+      "Window invariant design",
+      "Incremental state maintenance",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Recomputes each window from scratch.",
+      "Updates counts or sums inconsistently when moving the left boundary.",
+      "Returns a window length or count with an off-by-one error."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            1,
+            2,
+            3
+          ],
+          2
+        ],
+        "expected": 7
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            1,
+            3,
+            4
+          ],
+          3
+        ],
+        "expected": 3
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        "expected": 6
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        "expected": 1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          1
+        ],
+        "expected": 3
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [],
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            1,
+            3,
+            2
+          ],
+          2
+        ],
+        "expected": 5
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            1,
+            2
+          ],
+          3
+        ],
+        "expected": 0
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "count-subarrays-where-max-element-appears-at-least-k-times",
+    "title": "Count Subarrays Where Max Element Appears at Least K Times",
+    "sourceUrl": "https://leetcode.com/problems/count-subarrays-where-max-element-appears-at-least-k-times/",
+    "statement": "Given an integer array nums and an integer k, return the number of contiguous subarrays in which the maximum value of the entire array appears at least k times.\n\nExample 1: nums=[1, 3, 2, 3, 3], k=2 -> 6.\nExample 2: nums=[1, 4, 2, 1], k=1 -> 6.",
+    "constraints": [
+      "Input sizes follow the standard limits for the named problem.",
+      "For problems using a positive-product window, all array values are positive.",
+      "Return values follow the function signature; do not print output."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "sliding-window",
+      "name": "Sliding Window"
+    },
+    "subtopic": {
+      "slug": "window-optimization",
+      "name": "Window Optimization"
+    },
+    "pattern": {
+      "slug": "max-occurrence-window",
+      "name": "Max Occurrence Window"
+    },
+    "subPattern": {
+      "slug": "count-valid-prefixes",
+      "name": "Count Valid Prefixes"
+    },
+    "functionName": "countSubarrays",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "k",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def countSubarrays(nums, k):\n    pass",
+      "javascript": "function countSubarrays(nums, k) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def countSubarrays(nums, k):\n mx=max(nums);l=count=ans=0\n for x in nums:\n  if x==mx:count+=1\n  while count>=k:\n   if nums[l]==mx:count-=1\n   l+=1\n  ans+=l\n return ans",
+      "javascript": "function countSubarrays(nums, k) {\n  const mx=Math.max(...nums);let l=0,c=0,a=0;for(const x of nums){if(x===mx)c++;while(c>=k){if(nums[l++]===mx)c--;}a+=l;}return a;\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1) auxiliary (excluding output)",
+    "acceptableApproaches": [
+      {
+        "name": "Sliding-window invariant",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n) when frequency tracking is required, otherwise O(1)",
+        "description": "Shrink after k maxima; each left boundary counts valid starts."
+      }
+    ],
+    "concepts": [
+      "Sliding window",
+      "Window invariant",
+      "Incremental updates"
+    ],
+    "prerequisites": [
+      "Array or string traversal",
+      "Frequency maps or prefix counting where applicable"
+    ],
+    "commonMistakes": [
+      "Shrinking the window at the wrong condition.",
+      "Forgetting to remove outgoing elements from the window state.",
+      "Off-by-one errors in window length and endpoints."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Window size at either boundary",
+      "Repeated values or characters",
+      "No feasible window"
+    ],
+    "interviewerIntent": "Evaluates the ability to identify and maintain a max occurrence window invariant efficiently.",
+    "skillsEvaluated": [
+      "Window invariant design",
+      "Incremental state maintenance",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Recomputes each window from scratch.",
+      "Updates counts or sums inconsistently when moving the left boundary.",
+      "Returns a window length or count with an off-by-one error."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            3,
+            2,
+            3,
+            3
+          ],
+          2
+        ],
+        "expected": 6
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            4,
+            2,
+            1
+          ],
+          1
+        ],
+        "expected": 6
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1
+          ],
+          2
+        ],
+        "expected": 3
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          2
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            5,
+            5
+          ],
+          1
+        ],
+        "expected": 6
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            1
+          ],
+          1
+        ],
+        "expected": 4
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            1,
+            2,
+            2
+          ],
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            3,
+            3,
+            1,
+            3
+          ],
+          3
+        ],
+        "expected": 2
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  },
+  {
+    "slug": "maximum-sum-of-distinct-subarrays-with-length-k",
+    "title": "Maximum Sum of Distinct Subarrays With Length K",
+    "sourceUrl": "https://leetcode.com/problems/maximum-sum-of-distinct-subarrays-with-length-k/",
+    "statement": "Given an integer array nums and a positive integer k, find the maximum sum among all length-k contiguous subarrays whose elements are pairwise distinct. Return 0 if none exists.\n\nExample 1: nums=[1, 5, 4, 2, 9, 9, 9], k=3 -> 15.\nExample 2: nums=[4, 4, 4], k=3 -> 0.",
+    "constraints": [
+      "Input sizes follow the standard limits for the named problem.",
+      "For problems using a positive-product window, all array values are positive.",
+      "Return values follow the function signature; do not print output."
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1.0,
+    "status": "DRAFT",
+    "topic": {
+      "slug": "sliding-window",
+      "name": "Sliding Window"
+    },
+    "subtopic": {
+      "slug": "window-optimization",
+      "name": "Window Optimization"
+    },
+    "pattern": {
+      "slug": "fixed-window-distinct-sum",
+      "name": "Fixed Window Distinct Sum"
+    },
+    "subPattern": {
+      "slug": "frequency-map-and-window-sum",
+      "name": "Frequency Map And Window Sum"
+    },
+    "functionName": "maximumSubarraySum",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "k",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def maximumSubarraySum(nums, k):\n    pass",
+      "javascript": "function maximumSubarraySum(nums, k) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def maximumSubarraySum(nums, k):\n c=defaultdict(int);s=0;best=0\n for i,x in enumerate(nums):\n  c[x]+=1;s+=x\n  if i>=k:\n   y=nums[i-k];c[y]-=1;s-=y\n   if c[y]==0:del c[y]\n  if i>=k-1 and len(c)==k:best=max(best,s)\n return best",
+      "javascript": "function maximumSubarraySum(nums, k) {\n  const m=new Map();let s=0,b=0;for(let i=0;i<nums.length;i++){let x=nums[i];m.set(x,(m.get(x)||0)+1);s+=x;if(i>=k){let y=nums[i-k],v=m.get(y)-1;s-=y;if(v)m.set(y,v);else m.delete(y);}if(i>=k-1&&m.size===k)b=Math.max(b,s);}return b;\n}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1) auxiliary (excluding output)",
+    "acceptableApproaches": [
+      {
+        "name": "Sliding-window invariant",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n) when frequency tracking is required, otherwise O(1)",
+        "description": "Require exactly k unique values in each length-k window."
+      }
+    ],
+    "concepts": [
+      "Sliding window",
+      "Window invariant",
+      "Incremental updates"
+    ],
+    "prerequisites": [
+      "Array or string traversal",
+      "Frequency maps or prefix counting where applicable"
+    ],
+    "commonMistakes": [
+      "Shrinking the window at the wrong condition.",
+      "Forgetting to remove outgoing elements from the window state.",
+      "Off-by-one errors in window length and endpoints."
+    ],
+    "edgeCaseConcepts": [
+      "Empty or minimum-size input",
+      "Window size at either boundary",
+      "Repeated values or characters",
+      "No feasible window"
+    ],
+    "interviewerIntent": "Evaluates the ability to identify and maintain a fixed window distinct sum invariant efficiently.",
+    "skillsEvaluated": [
+      "Window invariant design",
+      "Incremental state maintenance",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Recomputes each window from scratch.",
+      "Updates counts or sums inconsistently when moving the left boundary.",
+      "Returns a window length or count with an off-by-one error."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            5,
+            4,
+            2,
+            9,
+            9,
+            9
+          ],
+          3
+        ],
+        "expected": 15
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            4,
+            4,
+            4
+          ],
+          3
+        ],
+        "expected": 0
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1,
+            7,
+            8,
+            9
+          ],
+          3
+        ],
+        "expected": 24
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          2
+        ],
+        "expected": 5
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            1,
+            2,
+            1
+          ],
+          2
+        ],
+        "expected": 3
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            5
+          ],
+          1
+        ],
+        "expected": 5
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          5
+        ],
+        "expected": 15
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            2,
+            2,
+            2
+          ],
+          1
+        ],
+        "expected": 2
+      }
+    ],
+    "resources": {
+      "solutionVideos": [],
+      "conceptVideos": []
+    }
+  }
+]

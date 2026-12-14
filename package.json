@@ -1,0 +1,31 @@
+{
+  "name": "adaptive-interview",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Adaptive coding-interview practice platform (working title)",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "build": "npm run build -w backend && npm run build -w frontend",
+    "typecheck": "npm run typecheck -w backend && npm run typecheck -w frontend",
+    "test": "npm run test -w backend && npm run test -w frontend",
+    "test:db": "npm run test:db -w backend",
+    "db:up": "docker compose up -d postgres",
+    "db:generate": "npm run db:generate -w backend",
+    "db:migrate": "npm run db:migrate -w backend",
+    "onecompiler:live": "npm run onecompiler:live -w backend",
+    "env:check": "npm run env:check -w backend"
+  },
+  "devDependencies": {
+    "concurrently": "10.1.0"
+  },
+  "overrides": {
+    "effect": "3.22.6"
+  }
+}
