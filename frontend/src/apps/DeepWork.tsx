@@ -9,7 +9,7 @@ import { Button } from "../ui";
 import { useShell } from "./context.ts";
 import { useQuestions, useResource, useViewState } from "./data.ts";
 import { App, Difficulty } from "./parts.tsx";
-import { Workspace, ProblemPane } from "./ProblemPane.tsx";
+import { Workspace, ProblemPane, inputHintOf } from "./ProblemPane.tsx";
 import { makeRunner } from "./runner.ts";
 import { Workbench } from "./Workbench.tsx";
 import { begin, clockText, elapsedSec, finish, load, note, overran, progress, push, remainingSec, save, totals, type FocusRecord, type FocusStore } from "./focus/store.ts";
@@ -20,7 +20,7 @@ const minutes = (sec: number) => (sec < 90 ? `${sec} s` : `${Math.round(sec / 60
 
 export default function DeepWork() {
   const { slug: seed } = useParams();
-  const { owner, user } = useShell();
+  const { owner, user, notify } = useShell();
   const [store, setStore] = useState<FocusStore>(() => load(owner));
   const [ended, setEnded] = useViewState<FocusRecord | null>("deepwork-ended", null);
   const [where, setWhere] = useState("");
@@ -62,6 +62,10 @@ export default function DeepWork() {
     const active = storeRef.current.active; if (!active) return;
     const done = finish(active, status);
     commit(push(storeRef.current, done)); setEnded(done);
+    const mins = Math.max(1, Math.round(elapsedSec(done) / 60));
+    notify(status === "completed"
+      ? { category: "focus", level: "success", title: "Focus session complete", body: `${done.label || "Free coding"}: ${mins} min focused, ${done.activity.runs + done.activity.tests} runs, ${done.activity.submits} submissions.`, appId: "focus", path: "/focus" }
+      : { category: "focus", level: "info", title: "Focus session discarded", body: `${done.label || "Free coding"} ended after ${mins} min and was not counted.`, appId: "focus", path: "/focus" });
     if (active.serverId) { try { await endFocusSession(active.serverId, status === "completed" ? "complete" : "abandon"); } catch (e) { setWhere(`The session ended here, but the server could not record it: ${(e as Error).message}`); } }
   }
   const tally = (kind: "run" | "tests" | "submit", outcome: Outcome) => {
@@ -184,7 +188,7 @@ function Session({ record, where, onEnd, onTally }: { record: FocusRecord; where
         {slug && problem.error && !question ? <p className="app-alert" role="alert">Could not load the problem: {problem.error} <Button onClick={problem.reload}>Try again</Button></p> : (
           <Workspace problem={slug ? (!question ? <p className="app-muted">Loading problem…</p> : <ProblemPane question={question} />) : null}>
             <Workbench draftId={slug ? (question ? `practice:${slug}` : undefined) : "scratch"} draftLabel={slug ? question?.title ?? "" : "Scratchpad"} title={question?.title ?? "Scratchpad"}
-              starterCode={question?.starterCode} runner={runner} onDone={onTally} />
+              starterCode={question?.starterCode} inputHint={inputHintOf(question)} runner={runner} onDone={onTally} />
           </Workspace>
         )}
       </div>

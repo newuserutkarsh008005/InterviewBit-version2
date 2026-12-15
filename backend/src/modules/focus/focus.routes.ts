@@ -35,7 +35,7 @@ export function createFocusRouter(prisma: PrismaClient, env: Environment) {
   router.post("/sessions", auth, csrf, async (req, res) => {
     const body = parse(res, z.strictObject({ plannedSec: z.number().int().min(60).max(14_400), label: z.string().trim().min(1).max(100).optional(), questionSlug: z.string().max(200).optional() }), req.body);
     if (!body) return;
-    if (body.questionSlug && !(await findActive(body.questionSlug))) return fail(res, 404, "QUESTION_NOT_FOUND", "Question not found");
+    if (body.questionSlug && !(await findActive(prisma, body.questionSlug))) return fail(res, 404, "QUESTION_NOT_FOUND", "Question not found");
     const userId = req.user!.id;
     if (await stored(prisma.focusSession.findFirst({ where: { userId, status: "ACTIVE" } }))) return fail(res, 409, "FOCUS_SESSION_ACTIVE", "A focus session is already running");
     res.status(201).json({ data: publicFocus(await prisma.focusSession.create({ data: { id: randomUUID(), userId, ...body } })) });

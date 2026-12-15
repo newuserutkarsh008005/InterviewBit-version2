@@ -3,17 +3,15 @@ import { z } from "zod";
 import type { PrismaClient } from "../../generated/prisma/client.js";
 import type { Environment } from "../../config/environment.js";
 import { requireAuth } from "../auth/auth.middleware.js";
-import { GeminiProvider } from "./gemini.provider.js";
+import { guards } from "../../common/http.js";
+import { createAiProvider } from "./gemini.provider.js";
 
 export function createAiRouter(prisma: PrismaClient, env: Environment) {
   const router = Router();
-  const provider = new GeminiProvider({
-    apiKey: env.AI_API_KEY || "",
-    model: env.AI_MODEL || "gemini-2.5-flash",
-    baseUrl: env.AI_BASE_URL || "https://generativelanguage.googleapis.com",
-    timeoutMs: env.AI_REQUEST_TIMEOUT,
-    maxRetries: env.AI_MAX_RETRIES
-  });
+  // These calls spend AI quota, so a page on another site must not be able to trigger them with a signed-in user's cookie.
+  const { csrf } = guards(prisma, env);
+  // A person is waiting for these answers: their own model and timeout, no hidden model switch.
+  const provider = createAiProvider({ ...env, AI_MODEL: env.AI_ASSISTANT_MODEL || env.AI_MODEL }, { timeoutMs: env.AI_ASSISTANT_REQUEST_TIMEOUT });
 
   const explainSchema = z.object({
     kind: z.enum(["compiler", "runtime", "wrong-answer", "complexity", "concept", "hint"]),
@@ -21,8 +19,8 @@ export function createAiRouter(prisma: PrismaClient, env: Environment) {
     question: z.string().max(5000).default("")
   });
 
-  router.post("/explain", requireAuth(prisma, env), async (req, res) => {
-    if (env.AI_PROVIDER === "disabled") {
+  router.post("/explain", requireAuth(prisma, env), csrf, async (req, res) => {
+    if (!provider) {
       res.status(503).json({ error: { code: "AI_DISABLED", message: "AI assistance is disabled" } });
       return;
     }
@@ -33,15 +31,15 @@ export function createAiRouter(prisma: PrismaClient, env: Environment) {
     }
     try {
       const prompt = `Provide a concise, evidence-grounded explanation for a coding interview. Feedback type: ${parsed.data.kind}. Question: ${parsed.data.question}. Execution/context: ${parsed.data.context}. Never claim code verdict correctness beyond the supplied execution evidence.`;
-      const result = await provider.generate(prompt);
+      const result = await provider!.generate(prompt);
       res.json({ data: { kind: parsed.data.kind, explanation: result.text, deterministicVerdict: false } });
     } catch {
       res.status(502).json({ error: { code: "AI_PROVIDER_FAILURE", message: "AI provider unavailable" } });
     }
   });
 
-  router.post("/review", requireAuth(prisma, env), async (req, res) => {
-    if (env.AI_PROVIDER === "disabled") {
+  router.post("/review", requireAuth(prisma, env), csrf, async (req, res) => {
+    if (!provider) {
       res.status(503).json({ error: { code: "AI_DISABLED", message: "AI assistance is disabled" } });
       return;
     }
@@ -53,7 +51,7 @@ export function createAiRouter(prisma: PrismaClient, env: Environment) {
     }
     try {
       const prompt = `Review this ${parsed.data.language} solution for readability, correctness risks, complexity, and optimization. Problem: ${parsed.data.statement}. Code:\n${parsed.data.sourceCode}\nReturn a structured summary with risk, complexity, and suggestions. Do not report a pass/fail verdict.`;
-      const result = await provider.generate(prompt);
+      const result = await provider!.generate(prompt);
       res.json({ data: { review: result.text, verdictSource: "deterministic-execution-only" } });
     } catch {
       res.status(502).json({ error: { code: "AI_PROVIDER_FAILURE", message: "AI provider unavailable" } });

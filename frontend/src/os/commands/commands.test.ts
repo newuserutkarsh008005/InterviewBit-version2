@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Context, Host } from "./host.ts";
 import { commonPrefix, distance, resolve, tokenize } from "./parse.ts";
+import { resolvePath } from "./fs.ts";
 import { COMMANDS, complete, execute, suggest } from "./registry.ts";
 import { matchShortcut, SHORTCUTS } from "./shortcuts.ts";
 
@@ -28,6 +29,7 @@ function make(over: Partial<Host> = {}) {
     openApp: (id) => { calls.push(`open:${id}`); },
     closeApp: (id) => { const n = running.filter((r) => r.appId === id).length; running = running.filter((r) => r.appId !== id); calls.push(`close:${id}`); return n; },
     closeAll: () => { const n = running.length; running = []; return n; },
+    focusedWindow: () => null, minimizeFocused: () => {}, toggleMaximizeFocused: () => {}, moveFocused: () => {}, showDesktop: () => {}, openDockSettings: () => {},
     go: (path) => { calls.push(`go:${path}`); },
     theme: () => theme, setTheme: (t) => { theme = t; },
     wallpapers: [{ id: "ridgeline", label: "Ridgeline" }, { id: "dunes", label: "Dunes" }, { id: "harbor", label: "Harbor" }],
@@ -102,7 +104,7 @@ describe("open and close", () => {
     expect(kinds(o)).toEqual(["err", "info"]);
     expect(text(o)).toContain("Did you mean studio?");
     expect(text(execute("open s", ctx))).toContain("could match more than one app");
-    expect(text(execute("open", ctx))).toContain("Usage: open <app>");
+    expect(text(execute("open", ctx))).toContain("Usage: open <app|path>");
     expect(calls).toEqual([]);
   });
   it("closes the focused window, a named app, or everything", () => {
@@ -269,7 +271,7 @@ describe("completion", () => {
     const { ctx } = make();
     expect(complete("open vis", ctx).line).toBe("open visualizer ");
     expect(complete("theme d", ctx).line).toBe("theme dark ");
-    expect(suggest("open ", ctx).items).toEqual(APPS.map((a) => a.id));
+    expect(suggest("open ", ctx).items).toEqual(expect.arrayContaining(APPS.map((a) => a.id)));
     expect(complete("settings da", ctx).line).toBe("settings data ");
     expect(complete("close ", ctx).items).toEqual(["all", "studio"]);
   });
@@ -297,5 +299,83 @@ describe("shortcuts", () => {
   it("has no two shortcuts on the same keys", () => {
     const seen = SHORTCUTS.map((s) => `${s.code}${s.ctrl}${s.alt}${s.shift}`);
     expect(new Set(seen).size).toBe(seen.length);
+  });
+});
+
+describe("the desktop as folders", () => {
+  const at = (cwd: string, line: string, m = make()) => ({ ...m, out: execute(line, { ...m.ctx, cwd }) });
+  it("resolves paths and stops at the root", () => {
+    expect(resolvePath("/", "problems")).toBe("/problems");
+    expect(resolvePath("/problems/array", "..")).toBe("/problems");
+    expect(resolvePath("/problems", "../../..")).toBe("/");
+    expect(resolvePath("/problems", "~/notes")).toBe("/notes");
+    expect(resolvePath("/a", "/Apps/")).toBe("/apps");
+  });
+  it("pwd prints the directory", () => { expect(text(at("/problems", "pwd").out)).toBe("/problems"); });
+  it("ls shows the real folders, then the real problems grouped by topic", () => {
+    expect(text(at("/", "ls").out)).toContain("problems/");
+    expect(text(at("/", "ls problems").out)).toContain("sliding-window/");
+    const files = at("/problems/array", "ls").out;
+    expect(text(files)).toBe("two-sum");
+  });
+  it("ls -l gives one line per entry with an Open button that runs the real action", () => {
+    const m = make(); const o = execute("ls -l /apps", { ...m.ctx, cwd: "/" });
+    expect(o.lines.length).toBe(APPS.length);
+    expect(o.lines.find((l) => l.text.includes("studio"))!.text).toContain("Code Studio · focused");
+    o.lines.find((l) => l.text.includes("skills"))!.link!.run();
+    expect(m.calls).toContain("open:skills");
+  });
+  it("ls reports a missing path with a failing status", () => {
+    const o = at("/", "ls nowhere").out;
+    expect(o.status).toBe(1); expect(text(o)).toContain("no such file or directory");
+  });
+  it("cd moves, refuses files and missing folders", () => {
+    expect(at("/", "cd problems").out.cd).toBe("/problems");
+    expect(at("/problems", "cd ..").out.cd).toBe("/");
+    expect(at("/problems", "cd").out.cd).toBe("/");
+    expect(at("/", "cd problems/array/two-sum").out.status).toBe(1);
+    expect(text(at("/", "cd problems/array/two-sum").out)).toContain("not a directory");
+    expect(text(at("/", "cd nope").out)).toContain("no such directory");
+  });
+  it("cat prints notes and snippets as written, and facts for problems", () => {
+    expect(text(at("/", "cat notes/heap-notes").out)).toBe("priority queue");
+    expect(text(at("/", "cat snippets/union-find").out)).toBe("class DSU");
+    expect(text(at("/", "cat problems/sliding-window/sliding-max").out)).toContain("Difficulty: hard");
+    expect(at("/", "cat notes").out.status).toBe(1);
+  });
+  it("open takes a path and does the real thing", () => {
+    const a = at("/", "open problems/array/two-sum"); expect(a.calls).toContain("go:/studio/two-sum");
+    const b = at("/problems", "open sliding-window"); expect(b.calls).toContain("go:/questions/by/topic/sliding-window");
+    const c = at("/", "open notes/heap-notes"); expect(c.calls).toContain("go:/notebook/n1");
+    const d = at("/", "open apps/skills"); expect(d.calls).toContain("open:skills");
+    expect(at("/", "open nothing/here").out.status).toBe(1);
+  });
+  it("open still opens apps by name from any directory", () => { const a = at("/problems", "open studio"); expect(a.calls).toContain("open:studio"); });
+  it("windows and workspaces mirror the desktop", () => {
+    expect(text(at("/", "ls windows").out)).toBe("studio");
+    expect(text(at("/", "cat windows/studio").out)).toContain("State: focused");
+    const m = make(); execute("open workspaces/2", { ...m.ctx, cwd: "/" }); expect(m.state().spaces.find((w) => w.active)!.name).toBe("Reading");
+  });
+  it("completes paths and keeps going inside a folder", () => {
+    const m = make(); const ctx = { ...m.ctx, cwd: "/" };
+    expect(complete("cd prob", ctx).line).toBe("cd problems/");
+    expect(complete("cd problems/ar", ctx).line).toBe("cd problems/array/");
+    expect(complete("cat notes/h", ctx).line).toBe("cat notes/heap-notes ");
+    expect(suggest("cd problems/", ctx).items).toContain("problems/binary-search-topic/");
+    expect(suggest("cat apps/s", ctx).items).toEqual(expect.arrayContaining(["apps/studio", "apps/settings", "apps/skills"]));
+  });
+  it("sets exit statuses like a shell", () => {
+    const m = make();
+    expect(execute("theme light", m.ctx).status).toBe(0);
+    expect(execute("theme neon", m.ctx).status).toBe(1);
+    expect(execute("nonsense", m.ctx).status).toBe(127);
+    expect(execute('open "unclosed', m.ctx).status).toBe(2);
+  });
+  it("echo prints words without expanding anything", () => { expect(text(execute("echo $HOME `date` *", make().ctx))).toBe("$HOME `date` *"); });
+  it("exit asks the terminal to close the session", () => { expect(execute("exit", make().ctx).exit).toBe(true); });
+  it("names that collide get a numeric suffix", () => {
+    const m = make(); m.ctx.data.notes = [{ id: "a", title: "Plan", body: "1", tag: "" }, { id: "b", title: "plan", body: "2", tag: "" }, { id: "c", title: "", body: "3", tag: "" }];
+    expect(text(execute("ls notes", { ...m.ctx, cwd: "/" }))).toContain("plan-2");
+    expect(text(execute("cat notes/untitled", { ...m.ctx, cwd: "/" }))).toBe("3");
   });
 });

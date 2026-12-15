@@ -5,10 +5,9 @@ import type { Environment } from "../../config/environment.js";
 import { fail, guards, paginate, pageShape, parse, isMissingSchema, runGuard, FeatureUnavailableError } from "../../common/http.js";
 import { loadAttempts, solveSummary } from "../analytics/activity.js";
 import { JUDGED_LANGUAGES } from "../execution/judge.js";
-import { activeQuestions, companiesOf, difficultyOf, filterQuestions, findActive, taxonomyOf, testsFromRecord } from "./bank.js";
+import { activeQuestions, companiesOf, difficultyOf, findActive, taxonomyOf, testsFromRecord } from "./bank.js";
 import { publicQuestion, publicSubmission, visibleTests } from "./serialize.js";
 
-export { readQuestions } from "./bank.js";
 
 const querySchema = z.object({
   topic: z.string().max(100).optional(),
@@ -54,17 +53,18 @@ export function hierarchy(records: any[]) {
   }));
 }
 
-export function createQuestionRouter(env: Environment, prisma?: PrismaClient) {
+export function createQuestionRouter(env: Environment, prisma: PrismaClient) {
   const router = Router();
-  const auth = prisma ? guards(prisma, env).auth : undefined as never;
+  const auth = guards(prisma, env).auth;
 
   router.get("/", async (req, res) => {
     const query = parse(res, querySchema, req.query);
     if (!query) return;
-    let matched = filterQuestions(await activeQuestions(), query);
+    // Taxonomy, difficulty and text filters run in the database; sorting and paging stay here because the progress filter needs the user's attempts.
+    let matched = await activeQuestions(prisma, query);
     if (query.status) {
       // Progress is personal, so this filter needs a signed-in user.
-      if (!prisma || !(await runGuard(auth, req, res))) return;
+      if (!(await runGuard(auth, req, res))) return;
       const { attempted, solved } = solveSummary(await loadAttempts(prisma, req.user!.id));
       matched = matched.filter((record) => query.status === "solved" ? solved.has(record.slug) : query.status === "attempted" ? attempted.has(record.slug) && !solved.has(record.slug) : !attempted.has(record.slug));
     }
@@ -74,19 +74,19 @@ export function createQuestionRouter(env: Environment, prisma?: PrismaClient) {
     res.json({ data: page.items.map(present), pagination: { page: page.page, limit: page.limit, total: page.total } });
   });
 
-  router.get("/topics", async (_req, res) => { res.json({ data: hierarchy(await activeQuestions()) }); });
+  router.get("/topics", async (_req, res) => { res.json({ data: hierarchy(await activeQuestions(prisma)) }); });
 
   for (const level of ["subtopics", "patterns"] as const) {
     router.get(`/${level}`, async (req, res) => {
       const query = parse(res, z.object({ topic: z.string().max(100).optional() }), req.query);
       if (!query) return;
-      const topics = hierarchy(await activeQuestions()).filter((topic) => !query.topic || topic.slug === query.topic);
+      const topics = hierarchy(await activeQuestions(prisma)).filter((topic) => !query.topic || topic.slug === query.topic);
       res.json({ data: topics.flatMap((topic) => topic[level].map((item) => ({ ...item, topic: topic.slug }))) });
     });
   }
 
   router.get("/metadata", async (_req, res) => {
-    const records = await activeQuestions();
+    const records = await activeQuestions(prisma);
     const difficulties: Record<string, number> = { EASY: 0, MEDIUM: 0, HARD: 0 };
     for (const record of records) difficulties[difficultyOf(record)]!++;
     const ratings = records.map((record) => record.rating ?? 1200);
@@ -109,7 +109,7 @@ export function createQuestionRouter(env: Environment, prisma?: PrismaClient) {
 
   /* Same pattern first, then same topic, then closest rating. Nothing else is implied about similarity. */
   router.get("/:slug/similar", async (req, res) => {
-    const records = await activeQuestions();
+    const records = await activeQuestions(prisma);
     const base = records.find((record) => record.slug === req.params.slug);
     if (!base) return fail(res, 404, "QUESTION_NOT_FOUND", "Question not found");
     const here = taxonomyOf(base);
@@ -120,17 +120,17 @@ export function createQuestionRouter(env: Environment, prisma?: PrismaClient) {
   });
 
   router.get("/:slug", async (req, res) => {
-    const question = await findActive(String(req.params.slug));
+    const question = await findActive(prisma, String(req.params.slug));
     if (!question) return fail(res, 404, "QUESTION_NOT_FOUND", "Question not found");
     res.json({ data: present(question) });
   });
 
-  if (prisma) {
+  {
     const { csrf } = guards(prisma, env);
 
     router.post("/:slug/bookmark", auth, csrf, async (req, res) => {
       const slug = String(req.params.slug);
-      if (!(await findActive(slug))) return fail(res, 404, "QUESTION_NOT_FOUND", "Question not found");
+      if (!(await findActive(prisma, slug))) return fail(res, 404, "QUESTION_NOT_FOUND", "Question not found");
       const userId = req.user!.id;
       await prisma.bookmark.upsert({ where: { userId_questionSlug: { userId, questionSlug: slug } }, create: { userId, questionSlug: slug }, update: {} })
         .catch((error) => { throw isMissingSchema(error) ? new FeatureUnavailableError("Bookmarks need a database migration that has not been applied") : error; });
@@ -147,7 +147,7 @@ export function createQuestionRouter(env: Environment, prisma?: PrismaClient) {
     /* Counts over all users, with no way to tell who submitted what. */
     router.get("/:slug/statistics", auth, async (req, res) => {
       const slug = String(req.params.slug);
-      const record = await findActive(slug);
+      const record = await findActive(prisma, slug);
       if (!record) return fail(res, 404, "QUESTION_NOT_FOUND", "Question not found");
       const where = { kind: "SUBMIT" as const, status: "COMPLETED" as const };
       const interview = await prisma.codeSubmission.groupBy({ by: ["verdict"], where: { ...where, interviewQuestion: { question: { slug } } }, _count: true });

@@ -4,6 +4,7 @@ import * as Sentry from "@sentry/node";
 import { loadEnvironment } from "./config/environment.js";
 import { createPrismaClient } from "./config/database.js";
 import { createApp } from "./app.js";
+import { startEvaluationWorker } from "./modules/ai/evaluation/evaluation.routes.js";
 
 const env = loadEnvironment();
 const logger = pino({ level: env.LOG_LEVEL });
@@ -19,12 +20,15 @@ if (env.SENTRY_BACKEND_DSN) {
   });
 }
 
+const stopWorker = startEvaluationWorker(prisma, env, (message) => logger.info(message));
+
 server.listen(env.PORT, () => {
   logger.info({ port: env.PORT }, "InterviewBit API started");
 });
 
 async function shutdown(signal: string) {
   logger.info({ signal }, "Graceful shutdown started");
+  stopWorker();
   server.close(async () => {
     await prisma.$disconnect();
     process.exit(0);

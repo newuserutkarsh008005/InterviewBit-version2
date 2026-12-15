@@ -1,5 +1,6 @@
 import { rank } from "../palette/search.ts";
 import type { Context, Line, Outcome } from "./host.ts";
+import { children, cwdOf, pathCandidates, resolvePath, segments, stat } from "./fs.ts";
 import { commonPrefix, resolve, tokenize } from "./parse.ts";
 
 export type Command = {
@@ -58,7 +59,7 @@ function workspaceFrom(ctx: Context, input: string) {
 
 export const COMMANDS: Command[] = [
   {
-    name: "help", aliases: ["?"], summary: "List commands, or explain one", usage: "help [command]",
+    name: "help", aliases: ["?", "man"], summary: "List commands, or explain one", usage: "help [command]",
     complete: (args) => (args.length === 1 ? COMMANDS.map((c) => c.name) : []),
     run: ([name]) => {
       if (!name) return [head("Commands"), ...COMMANDS.map((c) => out(`${c.name.padEnd(14)}${c.summary}`)), info("Type help <command> for usage. Press Tab to complete, ↑ and ↓ for earlier commands.")];
@@ -67,12 +68,19 @@ export const COMMANDS: Command[] = [
     },
   },
   {
-    name: "open", summary: "Open or switch to an application", usage: "open <app>",
-    details: ["The name can be the app's id or its title, or the start of either: open studio, open \"Code Studio\", open viz."],
-    complete: (args, ctx) => (args.length === 1 ? appNames(ctx) : []),
+    name: "open", summary: "Open an application, or a file or folder from ls", usage: "open <app|path>",
+    details: ["The name can be the app's id or its title, or the start of either: open studio, open \"Code Studio\", open viz.", "A path opens what it names: open /problems/two-pointers/two-sum starts that problem in Code Studio."],
+    complete: (args, ctx) => (args.length === 1 ? [...appNames(ctx), ...pathCandidates(ctx, args[0]!)] : []),
     run: (args, ctx) => {
-      if (!args.length) return fail("Usage: open <app>", "Run apps to see the list.");
-      const m = appFrom(ctx, args.join(" "));
+      if (!args.length) return fail("Usage: open <app|path>", "Run apps to see the list.");
+      const typed = args.join(" ");
+      const here = stat(ctx, resolvePath(cwdOf(ctx), typed));
+      if (/[/~]|^\./.test(typed) || (here && !ctx.host.apps.some((a) => a.id === typed.toLowerCase()) && here.entry)) {
+        if (!here) return fail(`open: no such file or directory: ${typed}`);
+        if (!here.entry) return fail("open: / is the top of the desktop. Use ls to look inside.");
+        return here.entry.run ? [out(here.entry.run())] : fail(`open: ${typed} is a directory with no app of its own. Use cd and ls.`);
+      }
+      const m = appFrom(ctx, typed);
       if (m.found) {
         const was = ctx.host.running().some((r) => r.appId === m.found!.id);
         ctx.host.openApp(m.found.id);
@@ -265,6 +273,68 @@ export const COMMANDS: Command[] = [
   { name: "notifications", aliases: ["notify"], summary: "Open the Notification Center", usage: "notifications", run: (_a, { host }) => { host.openNotifications(); return [out("Opened the Notification Center.")]; } },
   { name: "control", summary: "Open the Control Center", usage: "control", run: (_a, { host }) => { host.openControlCenter(); return [out("Opened the Control Center.")]; } },
   { name: "shortcuts", summary: "Show keyboard shortcuts", usage: "shortcuts", run: (_a, { host }) => { host.openShortcuts(); return [out("Opened the shortcut list.")]; } },
+  {
+    name: "pwd", summary: "Print the current directory", usage: "pwd",
+    run: (_a, ctx) => [out(cwdOf(ctx))],
+  },
+  {
+    name: "ls", summary: "List what is in a directory", usage: "ls [-l] [path]",
+    details: ["The desktop is laid out as folders: apps, problems (by topic), notes, snippets, windows and workspaces. -l shows one line per entry with a button to open it."],
+    complete: (args, ctx) => (args.length === 0 ? [] : args[args.length - 1]!.startsWith("-") ? ["-l"] : pathCandidates(ctx, args[args.length - 1]!)),
+    run: (args, ctx) => {
+      const long = args.includes("-l");
+      const target = args.filter((a) => a !== "-l")[0] ?? ".";
+      if (target.startsWith("-")) return fail(`ls: unknown option ${target}`, "Usage: ls [-l] [path]");
+      const found = stat(ctx, resolvePath(cwdOf(ctx), target));
+      if (!found) return fail(`ls: no such file or directory: ${target}`);
+      if (found.kind === "file") return [out(found.entry!.name)];
+      const entries = children(ctx, segments(found.path)) ?? [];
+      if (!entries.length) return [info("Empty.")];
+      const label = (e: (typeof entries)[number]) => `${e.name}${e.kind === "dir" ? "/" : ""}`;
+      if (!long) {
+        const width = Math.max(...entries.map((e) => label(e).length)) + 2;
+        const per = Math.max(1, Math.floor(64 / width));
+        const rows: Line[] = [];
+        for (let i = 0; i < entries.length; i += per) rows.push(out(entries.slice(i, i + per).map((e) => label(e).padEnd(width)).join("").trimEnd()));
+        return rows;
+      }
+      const width = Math.max(...entries.map((e) => label(e).length)) + 2;
+      return entries.map((e) => out(`${e.kind === "dir" ? "d" : "-"}  ${label(e).padEnd(width)}${e.hint}`, e.run ? { label: "Open", run: () => { e.run!(); } } : undefined));
+    },
+  },
+  {
+    name: "cd", summary: "Change the current directory", usage: "cd [path]",
+    details: ["cd with no path, or cd ~, goes back to the top. cd .. goes up one level."],
+    complete: (args, ctx) => (args.length === 1 ? pathCandidates(ctx, args[0]!, true) : []),
+    run: (args, ctx) => {
+      if (args.length > 1) return fail("cd: too many arguments", "Usage: cd [path]");
+      const target = resolvePath(cwdOf(ctx), args[0] ?? "~");
+      const found = stat(ctx, target);
+      if (!found) return fail(`cd: no such directory: ${args[0]}`);
+      if (found.kind === "file") return fail(`cd: not a directory: ${args[0]}`, "Use cat to read it or open to open it.");
+      return { lines: [], cd: found.path };
+    },
+  },
+  {
+    name: "cat", summary: "Print a note, snippet, problem or app", usage: "cat <path>",
+    details: ["Notes and snippets print their text. Problems, apps, windows and workspaces print what the desktop knows about them."],
+    complete: (args, ctx) => (args.length >= 1 ? pathCandidates(ctx, args[args.length - 1]!) : []),
+    run: (args, ctx) => {
+      if (!args.length) return fail("Usage: cat <path>");
+      const lines: Line[] = []; let bad = false;
+      for (const target of args) {
+        const found = stat(ctx, resolvePath(cwdOf(ctx), target));
+        if (!found) { lines.push(err(`cat: no such file: ${target}`)); bad = true; }
+        else if (found.kind === "dir") { lines.push(err(`cat: ${target}: is a directory`)); bad = true; }
+        else lines.push(...found.entry!.read!().map((t) => out(t)));
+      }
+      return { lines, status: bad ? 1 : 0 };
+    },
+  },
+  { name: "echo", summary: "Print the words you give it", usage: "echo [words]", details: ["Prints text as typed. Nothing is expanded or substituted."], run: (args) => [out(args.join(" "))] },
+  { name: "whoami", summary: "Show who is signed in", usage: "whoami", run: (_a, ctx) => [out(ctx.user ?? "guest")] },
+  { name: "date", summary: "Show the current date and time", usage: "date", run: () => [out(new Date().toString())] },
+  { name: "exit", aliases: ["logout"], summary: "Close this terminal session", usage: "exit", run: () => ({ lines: [], exit: true }) },
   { name: "history", summary: "Show earlier commands", usage: "history", run: (_a, { history }) => (history.length ? history.map((h, i) => out(`${String(i + 1).padStart(3)}  ${h}`)) : [info("Nothing yet.")]) },
   { name: "clear", aliases: ["cls"], summary: "Clear the screen", usage: "clear", run: () => ({ lines: [], clear: true }) },
 ];
@@ -275,17 +345,19 @@ const find = (name: string) => COMMANDS.find((c) => c.name === name || c.aliases
 /** Runs one line. Unknown words are errors with suggestions; nothing is ever evaluated. */
 export function execute(line: string, ctx: Context): Outcome {
   const parsed = tokenize(line);
-  if (!parsed.ok) return { lines: [err(parsed.error)] };
+  if (!parsed.ok) return { lines: [err(parsed.error)], status: 2 };
   const [name, ...args] = parsed.tokens;
   if (!name) return { lines: [] };
   const command = find(name.toLowerCase());
   if (!command) {
     const near = resolve(COMMANDS, name, (c) => [c.name, ...(c.aliases ?? [])]);
     const suggestions = near.found ? [near.found.name] : "near" in near ? near.near.map((c) => c.name) : near.ambiguous.map((c) => c.name);
-    return { lines: [err(`Unknown command: ${name}`), info(suggestions.length ? `Did you mean ${suggestions.join(", ")}? Type help for the list.` : "Type help for the list.")] };
+    return { lines: [err(`Unknown command: ${name}`), info(suggestions.length ? `Did you mean ${suggestions.join(", ")}? Type help for the list.` : "Type help for the list.")], status: 127 };
   }
   const result = command.run(args, ctx);
-  return Array.isArray(result) ? { lines: result } : result;
+  const outcome = Array.isArray(result) ? { lines: result } : result;
+  /** Like a shell: 0 for success, 1 when the command reported an error. */
+  return { ...outcome, status: outcome.status ?? (outcome.lines.some((l) => l.kind === "err") ? 1 : 0) };
 }
 
 /* ---------- completion ---------- */
@@ -329,7 +401,7 @@ const insertion = (item: string, quote: string | null) => (quote ? `${quote}${it
 export function complete(line: string, ctx: Context): { line: string; items: string[] } {
   const { items, head, partial, quote } = suggest(line, ctx);
   if (!items.length) return { line, items };
-  if (items.length === 1) return { line: `${head}${insertion(items[0]!, quote)} `, items };
+  if (items.length === 1) return { line: `${head}${insertion(items[0]!, quote)}${items[0]!.endsWith("/") ? "" : " "}`, items };
   const shared = commonPrefix(items);
   return { line: shared.length > partial.length ? `${head}${quote ?? ""}${shared}` : line, items };
 }

@@ -6,7 +6,7 @@ import { createApp } from "../src/app.js";
 import { createPrismaClient } from "../src/config/database.js";
 import { loadEnvironment } from "../src/config/environment.js";
 import { AuthService } from "../src/modules/auth/auth.service.js";
-import { bySlug } from "./helpers/bank.js";
+import { bySlug, seedBank } from "./helpers/bank.js";
 import { expectDocumented } from "./helpers/schema.js";
 
 vi.mock("../src/modules/execution/onlinecompiler.provider.js", async (original) => {
@@ -16,8 +16,14 @@ vi.mock("../src/modules/execution/onlinecompiler.provider.js", async (original) 
 const TAGGED = ["reverse-linked-list", "middle-of-the-linked-list"];
 vi.mock("../src/modules/questions/bank.js", async (original) => {
   const bank = await original<typeof import("../src/modules/questions/bank.js")>();
-  const activeQuestions = async () => (await bank.activeQuestions()).map((record) => TAGGED.includes(record.slug) ? { ...record, companies: ["fixture-co"] } : record);
-  return { ...bank, activeQuestions, findActive: async (slug: string) => (await activeQuestions()).find((record) => record.slug === slug) ?? null };
+  const tag = (records: any[]) => records.map((record) => TAGGED.includes(record.slug) ? { ...record, companies: ["fixture-co"] } : record);
+  // The real function filters company before tagging, so the fixture tags are applied first and the company filter after.
+  const activeQuestions = async (db: any, filter: any = {}) => {
+    const { company, ...rest } = filter;
+    const tagged = tag(await bank.activeQuestions(db, rest));
+    return company ? tagged.filter((record: any) => record.companies?.includes(company)) : tagged;
+  };
+  return { ...bank, activeQuestions, findActive: async (db: any, slug: string) => (await activeQuestions(db)).find((record: any) => record.slug === slug) ?? null };
 });
 
 const url = process.env.TEST_DATABASE_URL;
@@ -28,6 +34,7 @@ const env = loadEnvironment({
   EXECUTION_PROVIDER: "onlinecompiler", ONLINECOMPILER_API_KEY: "unused", RATE_LIMIT_MAX_REQUESTS: "100000"
 });
 const prisma = createPrismaClient(url);
+beforeAll(() => seedBank(prisma), 120_000);
 afterAll(() => prisma.$disconnect());
 
 async function signIn(role: "CANDIDATE" | "ADMIN" = "CANDIDATE") {
@@ -229,10 +236,13 @@ describe("interview extras, notifications, stress, reports, focus", () => {
     await c.call("get", "/interviews/{id}/questions/{questionId}", { path: `/interviews/${created.id}/questions/${randomUUID()}`, status: 404 });
     expect((await c.call("get", "/interviews/{id}/timer", base("/timer"))).remainingSec).toBeNull();
 
+    await c.call("post", "/interviews/{id}/monitoring/acknowledge", { ...base("/monitoring/acknowledge"), body: { disclosureVersion: "monitoring-disclosure-v1.0", acknowledged: true } });
     await c.call("post", "/interviews/{id}/start", base("/start"));
     const shown = await c.call("get", "/interviews/{id}/questions", base("/questions"));
-    expect(shown.map((q: any) => "question" in q)).toEqual([true, false, false]);
-    expect(JSON.stringify(shown)).not.toMatch(/referenceSolution|expected/);
+    // A stress interview serves one question at a time: only the one being worked on exists until it is finished.
+    expect(shown.map((q: any) => "question" in q)).toEqual([true]);
+    // `expected` appears only on visible samples (inside visibleTests); the solution and the stored test records never do.
+    expect(JSON.stringify(shown)).not.toMatch(/referenceSolution|expectedOutput|isHidden|testCases/);
     await c.call("get", "/interviews/{id}/questions/{questionId}", { path: `/interviews/${created.id}/questions/${shown[0].id}` });
     const timer = await c.call("get", "/interviews/{id}/timer", base("/timer"));
     expect(timer.remainingSec).toBeGreaterThan(590);
@@ -266,10 +276,11 @@ describe("interview extras, notifications, stress, reports, focus", () => {
     const csv = await c.raw("post", `/api/v1/reports/${created.id}/export`, { format: "csv" });
     expect(csv.status).toBe(200);
     expect(csv.text.split("\n")[0]).toBe('"position","slug","title","difficulty","status","attempts","timeSpentSec","finalVerdict"');
-    expect(csv.text.split("\n").length).toBe(5);
+    // The header, the solved question, the question started after it, and the closing newline.
+    expect(csv.text.split("\n").length).toBe(4);
     expect((await c.call("post", "/reports/{interviewId}/export", { path: `/reports/${created.id}/export`, body: {} })).interviewId).toBe(created.id);
     await b.call("post", "/reports/{interviewId}/export", { path: `/reports/${created.id}/export`, body: {}, status: 404 });
-    expect((await c.call("get", "/analytics/time")).questions).toBe(1); // only the question that was reached
+    expect((await c.call("get", "/analytics/time")).questions).toBe(2); // the solved question and the one started after it; no pending ones
   }, 30_000);
 
   it("runs one focus session at a time and totals the completed ones", async () => {
@@ -331,7 +342,8 @@ describe("contests", () => {
 
     const shown = await a.call("get", "/contests/{id}/problems", path("/problems"));
     expect(shown.map((item: any) => item.points)).toEqual([100, 200]);
-    expect(JSON.stringify(shown)).not.toMatch(/referenceSolution|expected/);
+    // `expected` appears only on visible samples (inside visibleTests); the solution and the stored test records never do.
+    expect(JSON.stringify(shown)).not.toMatch(/referenceSolution|expectedOutput|isHidden|testCases/);
     const send = (questionSlug: string, sourceCode: string, extra: object = {}, status = 200) =>
       a.call("post", "/contests/{id}/submit", { ...path("/submit"), body: { questionSlug, language: "python", sourceCode, ...extra }, status });
     expect(await send("reverse-linked-list", wrong("reverse-linked-list"))).toMatchObject({ verdict: "WRONG_ANSWER", passedTests: 0 });

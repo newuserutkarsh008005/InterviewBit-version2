@@ -24,8 +24,9 @@ export function Splitter({ orientation, value, onChange, min = 0.15, max = 0.75,
     onChange(clampRatio(ratioAt(vertical ? event.clientX : event.clientY, vertical ? box.left : box.top, vertical ? box.width : box.height, fromEnd), min, max));
   };
   const key = (event: KeyboardEvent) => {
-    const grow = vertical ? "ArrowRight" : fromEnd ? "ArrowUp" : "ArrowDown";
-    const shrink = vertical ? "ArrowLeft" : fromEnd ? "ArrowDown" : "ArrowUp";
+    // the arrow names the direction the divider moves, so for a far-edge pane it grows the pane by moving toward the middle
+    const grow = vertical ? (fromEnd ? "ArrowLeft" : "ArrowRight") : fromEnd ? "ArrowUp" : "ArrowDown";
+    const shrink = vertical ? (fromEnd ? "ArrowRight" : "ArrowLeft") : fromEnd ? "ArrowDown" : "ArrowUp";
     const step = event.shiftKey ? 0.1 : 0.03;
     if (event.key === grow) onChange(clampRatio(value + step, min, max));
     else if (event.key === shrink) onChange(clampRatio(value - step, min, max));

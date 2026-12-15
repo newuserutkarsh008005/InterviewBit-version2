@@ -100,7 +100,7 @@ export function createUserRouter(prisma: PrismaClient, env: Environment) {
     const query = parse(res, z.object(pageShape), req.query);
     if (!query) return;
     const rows = await prisma.bookmark.findMany({ where: { userId: req.user!.id }, orderBy: { createdAt: "desc" } }).catch(unavailable);
-    const bank = new Map((await activeQuestions()).map((record) => [record.slug, record]));
+    const bank = new Map((await activeQuestions(prisma)).map((record) => [record.slug, record]));
     // A bookmark on a question that is no longer published is hidden, not deleted.
     const items = rows.filter((row) => bank.has(row.questionSlug)).map((row) => {
       const record = bank.get(row.questionSlug)!;
@@ -110,7 +110,7 @@ export function createUserRouter(prisma: PrismaClient, env: Environment) {
   });
 
   router.get("/me/companies", auth, async (req, res) => {
-    const [rows, records] = await Promise.all([prisma.userCompany.findMany({ where: { userId: req.user!.id }, orderBy: { companySlug: "asc" } }).catch(unavailable), activeQuestions()]);
+    const [rows, records] = await Promise.all([prisma.userCompany.findMany({ where: { userId: req.user!.id }, orderBy: { companySlug: "asc" } }).catch(unavailable), activeQuestions(prisma)]);
     res.json({ data: rows.map((row) => ({ slug: row.companySlug, questionCount: records.filter((record) => companiesOf(record).includes(row.companySlug)).length, addedAt: row.createdAt })) });
   });
 
@@ -118,7 +118,7 @@ export function createUserRouter(prisma: PrismaClient, env: Environment) {
   router.put("/me/companies", auth, csrf, async (req, res) => {
     const body = parse(res, z.strictObject({ companies: z.array(z.string().min(1).max(100)).max(20) }), req.body);
     if (!body) return;
-    const known = new Set((await activeQuestions()).flatMap(companiesOf));
+    const known = new Set((await activeQuestions(prisma)).flatMap(companiesOf));
     const unknown = [...new Set(body.companies)].filter((slug) => !known.has(slug));
     if (unknown.length) return fail(res, 422, "UNKNOWN_COMPANY", "Some companies have no stored questions", { unknown });
     const userId = req.user!.id;
@@ -131,7 +131,7 @@ export function createUserRouter(prisma: PrismaClient, env: Environment) {
   router.get("/me/export", auth, async (req, res) => {
     const userId = req.user!.id;
     const optional = <T>(work: PromiseLike<T>, empty: T) => Promise.resolve(work).catch((error) => (isMissingSchema(error) ? empty : Promise.reject(error)));
-    const [preferences, interviews, submissions, practiceSessions, practiceSubmissions, ratings, topics, subtopics, patterns, bookmarks, companies, notifications, focus, revisions, deletion] = await Promise.all([
+    const [preferences, interviews, submissions, practiceSessions, practiceSubmissions, ratings, topics, subtopics, patterns, bookmarks, companies, notifications, focus, revisions, deletion, behaviour, snapshots, stressScores, aiEvaluations, leaderboard] = await Promise.all([
       stored(userId),
       prisma.interview.findMany({ where: { userId }, include: { reports: true, questions: { include: { question: { select: { slug: true } } } } }, orderBy: { createdAt: "asc" } }),
       prisma.codeSubmission.findMany({ where: { userId }, include: { interviewQuestion: { select: { interviewId: true, question: { select: { slug: true } } } } }, orderBy: { createdAt: "asc" } }),
@@ -142,7 +142,13 @@ export function createUserRouter(prisma: PrismaClient, env: Environment) {
       prisma.userPatternMastery.findMany({ where: { userId }, include: { Pattern: { select: { slug: true } } } }),
       optional(prisma.bookmark.findMany({ where: { userId } }), []), optional(prisma.userCompany.findMany({ where: { userId } }), []),
       optional(prisma.notification.findMany({ where: { userId } }), []), optional(prisma.focusSession.findMany({ where: { userId } }), []),
-      optional(prisma.practiceRevision.findMany({ where: { userId } }), []), optional(prisma.dataDeletionRequest.findUnique({ where: { userId } }), null)
+      optional(prisma.practiceRevision.findMany({ where: { userId } }), []), optional(prisma.dataDeletionRequest.findUnique({ where: { userId } }), null),
+      // Browser focus events reported during Stress interviews, and the latest editor contents saved for each question.
+      optional(prisma.behaviourEvent.findMany({ where: { userId }, orderBy: [{ interviewId: "asc" }, { sequenceNumber: "asc" }] }), []),
+      optional(prisma.interviewQuestionSnapshot.findMany({ where: { interviewQuestion: { interview: { userId } } }, include: { interviewQuestion: { select: { interviewId: true, question: { select: { slug: true } } } } } }), []),
+      optional(prisma.stressMetric.findMany({ where: { userId }, orderBy: { calculatedAt: "asc" } }), []),
+      optional(prisma.aiEvaluation.findMany({ where: { userId }, orderBy: { requestedAt: "asc" } }), []),
+      optional(prisma.leaderboardPreference.findUnique({ where: { userId } }), null)
     ]);
     res.setHeader("Content-Disposition", 'attachment; filename="interviewbit-export.json"');
     res.json({
@@ -152,7 +158,12 @@ export function createUserRouter(prisma: PrismaClient, env: Environment) {
         submissions: submissions.map(({ interviewQuestion, ...row }) => ({ ...row, interviewId: interviewQuestion.interviewId, questionSlug: interviewQuestion.question.slug })),
         practiceSessions, practiceSubmissions, ratingHistory: ratings,
         mastery: { topics: topics.map(({ Topic, ...row }) => ({ ...row, slug: Topic.slug })), subtopics: subtopics.map(({ Subtopic, ...row }) => ({ ...row, slug: Subtopic.slug })), patterns: patterns.map(({ Pattern, ...row }) => ({ ...row, slug: Pattern.slug })) },
-        bookmarks, targetCompanies: companies, notifications, focusSessions: focus, revisions, deletionRequest: deletion
+        bookmarks, targetCompanies: companies, notifications, focusSessions: focus, revisions, deletionRequest: deletion,
+        leaderboardPreference: leaderboard && { visible: leaderboard.visible, leaderboardName: leaderboard.leaderboardName, updatedAt: leaderboard.updatedAt },
+        aiEvaluations: aiEvaluations.map(({ userId: _owner, lockedUntil: _lease, ...row }) => row),
+        stressScores: stressScores.map(({ userId: _owner, ...row }) => row),
+        behaviourEvents: behaviour.map(({ userId: _owner, ...row }) => row),
+        codeSnapshots: snapshots.map(({ interviewQuestion, ...row }) => ({ ...row, interviewId: interviewQuestion.interviewId, questionSlug: interviewQuestion.question.slug }))
       }
     });
   });

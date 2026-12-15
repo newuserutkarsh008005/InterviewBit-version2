@@ -41,13 +41,13 @@ export function createExecutionRouter(prisma: PrismaClient, env: Environment) {
     try {
       const { language, sourceCode, questionSlug } = parsed.data;
       if (questionSlug) {
-        const question = await findActive(questionSlug);
+        const question = await findActive(prisma, questionSlug);
         if (!question) {
           res.status(404).json({ error: { code: "QUESTION_NOT_FOUND", message: "Question not found" } });
           return;
         }
         if (!isJudgedLanguage(language)) {
-          res.status(400).json({ error: { code: "UNSUPPORTED_LANGUAGE", message: "Questions are judged in Python and JavaScript only" } });
+          res.status(400).json({ error: { code: "UNSUPPORTED_LANGUAGE", message: "Questions are judged in Python, JavaScript, C++, Java and C" } });
           return;
         }
         const tests = testsFromRecord(question).filter((test: { isHidden: boolean }) => !test.isHidden);

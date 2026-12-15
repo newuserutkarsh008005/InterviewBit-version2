@@ -3,9 +3,31 @@
  * Never spread a database row or a question-file record into a response.
  */
 import { positionalArgs } from "../execution/judge.js";
+import { generatedStarters, typedParameters } from "./starters.js";
 
 /** Visible only when explicitly marked so; missing metadata means hidden. */
 export const isVisibleTest = (test: any) => test?.isHidden === false;
+
+/** Parameter names from the stored signature ("values, k" or a list). Empty when the signature does not name them. */
+export function parameterNames(signature: any): string[] {
+  // Two stored shapes: `parameters` as a name list ("values, k"), and `params` as [{ name, type }].
+  const raw = signature?.params ?? signature?.parameters;
+  const names = Array.isArray(raw) ? raw.map((item) => String(item?.name ?? item)) : typeof raw === "string" ? raw.split(",") : [];
+  return names.map((name) => name.trim()).filter(Boolean);
+}
+
+/**
+ * What the stored signature says about input and output, in words. Types are not stored (only parameter names and the return type),
+ * so none are invented: the text names the parameters in order and says each one is a JSON value.
+ */
+export function inputFormat(signature: any, tests: any[] = []): string | null {
+  const names = parameterNames(signature);
+  if (!names.length) return null;
+  const typed = typedParameters(signature, tests);
+  const listed = typed ? typed.map((p) => `${p.name} (${p.type})`) : names;
+  const returns = signature?.returns ? ` The function returns ${signature.returns}.` : "";
+  return `The function takes ${names.length} parameter${names.length === 1 ? "" : "s"}, in this order: ${listed.join(", ")}. Each sample gives them as JSON values.${returns}`;
+}
 
 export function visibleTests(question: any) {
   return (question.testCases ?? [])
@@ -14,7 +36,13 @@ export function visibleTests(question: any) {
     .map(({ test, position }: any) => {
       let args: unknown[] | null = null;
       try { args = positionalArgs(question.signature, test.args ?? test.input); } catch { /* shown without input */ }
-      return { position, category: test.category, stdin: args === null ? "" : JSON.stringify(args) };
+      const names = parameterNames(question.signature);
+      // A visible test is one the author marked visible, so its input and expected output may be shown. Hidden tests never reach here.
+      return {
+        position, category: test.category, stdin: args === null ? "" : JSON.stringify(args),
+        input: args !== null && names.length === args.length ? Object.fromEntries(names.map((name, i) => [name, args![i]])) : null,
+        expected: test.expected ?? test.expectedOutput ?? null
+      };
     });
 }
 
@@ -40,7 +68,12 @@ export function publicQuestion(question: any) {
     statement: question.statement,
     constraints: list(question.constraints),
     signature: question.signature,
-    starterCode: question.starterCode
+    parameters: parameterNames(question.signature),
+    returns: question.signature?.returns ?? null,
+    inputFormat: inputFormat(question.signature, question.testCases ?? []),
+    // Stored starters win; C, C++ and Java are generated from the typed signature only where a type is known.
+    starterCode: { ...(question.starterCode ?? {}), ...Object.fromEntries(Object.entries(generatedStarters(question)).filter(([language]) => !(language in (question.starterCode ?? {})))) },
+    generatedStarters: Object.keys(generatedStarters(question)).filter((language) => !(language in (question.starterCode ?? {})))
   };
 }
 
@@ -74,7 +107,11 @@ export function publicSubmission(row: any) {
 }
 
 export function publicInterview(row: any, now = new Date()) {
-  const configuration = (row.configuration ?? {}) as { companySlug?: string | null; pausedAt?: string | null };
+  const configuration = (row.configuration ?? {}) as {
+    companySlug?: string | null; pausedAt?: string | null;
+    timeout?: { state?: string; outcome?: string | null; submissionId?: string | null };
+    interruptions?: Array<{ at: string; kind: string; grantedSec: number }>;
+  };
   const clock = configuration.pausedAt ? new Date(configuration.pausedAt) : now;
   const running = row.status === "ACTIVE" || row.status === "PAUSED";
   return {
@@ -89,6 +126,21 @@ export function publicInterview(row: any, now = new Date()) {
     completedAt: row.completedAt,
     abandonedAt: row.abandonedAt,
     companySlug: configuration.companySlug ?? null,
+    // After the timer ran out: whether the last saved snapshot has been judged yet, and what became of it.
+    ...(configuration.timeout && { timeout: { state: configuration.timeout.state ?? null, outcome: configuration.timeout.outcome ?? null, submissionId: configuration.timeout.submissionId ?? null } }),
+    // Stress only: time given back for failures of the execution platform (interruption-v1.1: at most 60 s each, 120 s in all).
+    ...(row.mode === "STRESS" && {
+      // Whether the focus-monitoring disclosure was acknowledged (required before start). The text is served by GET /stress/config.
+      monitoring: {
+        required: true, disclosureVersion: (configuration as any).monitoring?.disclosureVersion ?? null,
+        acknowledged: Boolean((configuration as any).monitoring), acknowledgedAt: (configuration as any).monitoring?.acknowledgedAt ?? null
+      },
+      extensions: {
+        policy: "interruption-v1.1", perInterruptionMaxSec: 60, perSessionMaxSec: 120,
+        grantedSec: (configuration.interruptions ?? []).reduce((sum, event) => sum + event.grantedSec, 0),
+        events: (configuration.interruptions ?? []).map(({ at, kind, grantedSec }) => ({ at, kind, grantedSec }))
+      }
+    }),
     questions: (row.questions ?? []).map((item: any) => ({
       id: item.id,
       position: item.position,

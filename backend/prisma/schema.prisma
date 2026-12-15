@@ -9,16 +9,16 @@ datasource db {
 }
 
 model User {
-  id                   String                @id @default(uuid()) @db.Uuid
-  authSubject          String                @unique
+  id                   String                 @id @default(uuid()) @db.Uuid
+  authSubject          String                 @unique
   email                String?
-  name                 String?               @map("displayName")
-  rating               Int                   @default(1200)
-  createdAt            DateTime              @default(now()) @db.Timestamptz(3)
-  updatedAt            DateTime              @updatedAt @db.Timestamptz(3)
+  name                 String?                @map("displayName")
+  rating               Int                    @default(1200)
+  createdAt            DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime               @updatedAt @db.Timestamptz(3)
   avatarUrl            String?
-  role                 UserRole              @default(CANDIDATE)
-  status               String                @default("ACTIVE")
+  role                 UserRole               @default(CANDIDATE)
+  status               String                 @default("ACTIVE")
   lastLoginAt          DateTime?
   identities           Identity[]
   Interview            Interview?
@@ -35,6 +35,10 @@ model User {
   bookmarks            Bookmark[]
   notifications        Notification[]
   focusSessions        FocusSession[]
+  behaviourEvents      BehaviourEvent[]
+  stressMetrics        StressMetric[]
+  aiEvaluations        AiEvaluation[]
+  leaderboard          LeaderboardPreference?
   targetCompanies      UserCompany[]
   revisions            PracticeRevision[]
   deletionRequest      DataDeletionRequest?
@@ -187,44 +191,48 @@ model QuestionTestCase {
 }
 
 model Interview {
-  id            String              @id @default(uuid()) @db.Uuid
-  userId        String              @unique(map: "Interview_one_open_per_user", where: raw("(status = ANY (ARRAY['CREATED'::\"InterviewStatus\", 'ACTIVE'::\"InterviewStatus\", 'PAUSED'::\"InterviewStatus\"]))")) @db.Uuid
-  status        InterviewStatus     @default(CREATED)
-  createdAt     DateTime            @default(now()) @db.Timestamptz(3)
-  startedAt     DateTime?           @db.Timestamptz(3)
-  expiresAt     DateTime?           @db.Timestamptz(3)
-  completedAt   DateTime?           @db.Timestamptz(3)
-  mode          String              @default("ADAPTIVE")
-  durationSec   Int?
-  abandonedAt   DateTime?
-  configuration Json?
-  updatedAt     DateTime            @default(now()) @updatedAt
-  User          User                @relation(fields: [userId], references: [id])
-  questions     InterviewQuestion[]
-  reports       Report?
+  id              String              @id @default(uuid()) @db.Uuid
+  userId          String              @unique(map: "Interview_one_open_per_user", where: raw("(status = ANY (ARRAY['CREATED'::\"InterviewStatus\", 'ACTIVE'::\"InterviewStatus\", 'PAUSED'::\"InterviewStatus\"]))")) @db.Uuid
+  status          InterviewStatus     @default(CREATED)
+  createdAt       DateTime            @default(now()) @db.Timestamptz(3)
+  startedAt       DateTime?           @db.Timestamptz(3)
+  expiresAt       DateTime?           @db.Timestamptz(3)
+  completedAt     DateTime?           @db.Timestamptz(3)
+  mode            String              @default("ADAPTIVE")
+  durationSec     Int?
+  abandonedAt     DateTime?
+  configuration   Json?
+  updatedAt       DateTime            @default(now()) @updatedAt
+  User            User                @relation(fields: [userId], references: [id])
+  questions       InterviewQuestion[]
+  behaviourEvents BehaviourEvent[]
+  stressMetrics   StressMetric[]
+  aiEvaluations   AiEvaluation[]
+  reports         Report?
 
   @@index([userId, createdAt])
   @@index([userId, status, createdAt], map: "Interview_user_status_created_idx")
 }
 
 model InterviewQuestion {
-  id                        String                  @id @default(uuid()) @db.Uuid
-  interviewId               String                  @db.Uuid
-  questionId                String                  @db.Uuid
+  id                        String                     @id @default(uuid()) @db.Uuid
+  interviewId               String                     @db.Uuid
+  questionId                String                     @db.Uuid
   position                  Int
-  status                    InterviewQuestionStatus @default(PENDING)
+  status                    InterviewQuestionStatus    @default(PENDING)
   selectionReason           Json
   questionRatingAtSelection Int
-  startedAt                 DateTime?               @db.Timestamptz(3)
-  finishedAt                DateTime?               @db.Timestamptz(3)
+  startedAt                 DateTime?                  @db.Timestamptz(3)
+  finishedAt                DateTime?                  @db.Timestamptz(3)
   submittedAt               DateTime?
   finalVerdict              String?
-  timeSpentSec              Int                     @default(0)
-  attempts                  Int                     @default(0)
+  timeSpentSec              Int                        @default(0)
+  attempts                  Int                        @default(0)
   submissions               CodeSubmission[]
-  interview                 Interview               @relation(fields: [interviewId], references: [id])
-  question                  Question                @relation(fields: [questionId], references: [id])
+  interview                 Interview                  @relation(fields: [interviewId], references: [id])
+  question                  Question                   @relation(fields: [questionId], references: [id])
   UserRatingHistory         UserRatingHistory?
+  snapshot                  InterviewQuestionSnapshot?
 
   @@unique([interviewId, position])
   @@unique([interviewId, questionId])
@@ -470,6 +478,7 @@ model PracticeSubmission {
   evaluatedAt    DateTime?        @db.Timestamptz(3)
   user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   session        PracticeSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  aiEvaluations  AiEvaluation[]
 
   @@unique([userId, idempotencyKey])
   @@index([userId, createdAt])
@@ -612,4 +621,130 @@ model ContestSubmission {
 
   @@unique([contestId, userId, idempotencyKey])
   @@index([contestId, userId, createdAt])
+}
+
+/// The latest editor contents the client has sent for an interview question. One row per question, last write wins.
+/// Used to submit the candidate's code when the timer runs out. Separate from CodeSubmission, which is immutable history.
+model InterviewQuestionSnapshot {
+  interviewQuestionId String            @id @db.Uuid
+  language            Language
+  sourceCode          String
+  revision            Int               @default(1)
+  createdAt           DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime          @default(now()) @updatedAt @db.Timestamptz(3)
+  interviewQuestion   InterviewQuestion @relation(fields: [interviewQuestionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+}
+
+enum BehaviourEventType {
+  TAB_HIDDEN
+  TAB_VISIBLE
+  WINDOW_BLUR
+  WINDOW_FOCUS
+  FULLSCREEN_EXIT
+  FULLSCREEN_ENTER
+  CLIENT_RECONNECTED
+  TECHNICAL_INTERRUPTION
+}
+
+/// Browser signals reported by the client during a Stress interview. Untrusted evidence: the client's `occurredAt` is stored next to the
+/// server's `receivedAt`. Never holds keystrokes, URLs or anything about other tabs. A Focus Score is computed from these rows on read and is never stored.
+model BehaviourEvent {
+  id             String             @id @default(uuid()) @db.Uuid
+  interviewId    String             @db.Uuid
+  userId         String             @db.Uuid
+  eventType      BehaviourEventType
+  /// Chosen by the client; the pair (interviewId, sequenceNumber) makes a resubmitted event a no-op.
+  sequenceNumber Int
+  occurredAt     DateTime           @db.Timestamptz(3)
+  receivedAt     DateTime           @default(now()) @db.Timestamptz(3)
+  durationMs     Int?
+  metadata       Json?
+  createdAt      DateTime           @default(now()) @db.Timestamptz(3)
+  interview      Interview          @relation(fields: [interviewId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user           User               @relation(fields: [userId], references: [id])
+
+  @@unique([interviewId, sequenceNumber])
+  @@index([interviewId, occurredAt])
+}
+
+/// The five independent Stress scores of one finished interview, calculated once by the server and never changed. One row per
+/// (interview, scoringVersion), so a later version adds its own row and an old interview's scores keep the meaning they had. There is no combined score.
+/// Each score is 0 to 100, or null when there was no evidence for it. `evidenceSummary` holds the definitions, counts and parameters behind every score.
+model StressMetric {
+  id              String    @id @default(uuid()) @db.Uuid
+  interviewId     String    @db.Uuid
+  userId          String    @db.Uuid
+  scoringVersion  String
+  pressureScore   Int?
+  panicScore      Int?
+  recoveryScore   Int?
+  clutchScore     Int?
+  focusScore      Int?
+  calculatedAt    DateTime  @default(now()) @db.Timestamptz(3)
+  evidenceSummary Json
+  interview       Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user            User      @relation(fields: [userId], references: [id])
+
+  @@unique([interviewId, scoringVersion])
+  @@index([userId, calculatedAt])
+}
+
+enum AiEvaluationKind {
+  INTERVIEW
+  PRACTICE
+}
+
+enum AiEvaluationStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+/// One qualitative AI evaluation: of a finished interview, or of one practice submission. A table-backed job: PENDING until a worker leases it
+/// (PROCESSING with `lockedUntil`), then COMPLETED with a validated `result`, or FAILED with a `failureCode` (never the provider's own message).
+/// Unique per subject and evaluation version, so a request is idempotent. The AI never changes a verdict, a test result or a rating.
+model AiEvaluation {
+  id                   String              @id @default(uuid()) @db.Uuid
+  kind                 AiEvaluationKind
+  userId               String              @db.Uuid
+  interviewId          String?             @db.Uuid
+  practiceSubmissionId String?             @db.Uuid
+  questionSlug         String?
+  evaluationVersion    String
+  promptVersion        String
+  status               AiEvaluationStatus  @default(PENDING)
+  provider             String?
+  model                String?
+  attempts             Int                 @default(0)
+  manualRetries        Int                 @default(0)
+  runAfter             DateTime            @default(now()) @db.Timestamptz(3)
+  lockedUntil          DateTime?           @db.Timestamptz(3)
+  result               Json?
+  failureCode          String?
+  inputTokens          Int?
+  outputTokens         Int?
+  requestedAt          DateTime            @default(now()) @db.Timestamptz(3)
+  startedAt            DateTime?           @db.Timestamptz(3)
+  completedAt          DateTime?           @db.Timestamptz(3)
+  interview            Interview?          @relation(fields: [interviewId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  practiceSubmission   PracticeSubmission? @relation(fields: [practiceSubmissionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user                 User                @relation(fields: [userId], references: [id])
+
+  @@unique([interviewId, evaluationVersion])
+  @@unique([practiceSubmissionId, evaluationVersion])
+  @@index([status, runAfter])
+  @@index([userId, requestedAt])
+}
+
+/// Whether a user appears on the public leaderboard, and under what name. Opt-in: no row, or visible = false, means never listed. The name is chosen
+/// by the user and is never taken from the sign-in profile (which may be a real full name); without one the leaderboard shows an anonymous code.
+/// `leaderboardNameKey` is the lowercase name without separators, unique, so look-alike names cannot be taken.
+model LeaderboardPreference {
+  userId             String   @id @db.Uuid
+  visible            Boolean  @default(false)
+  leaderboardName    String?
+  leaderboardNameKey String?  @unique
+  updatedAt          DateTime @updatedAt @db.Timestamptz(3)
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 }

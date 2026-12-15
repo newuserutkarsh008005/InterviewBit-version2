@@ -125,7 +125,7 @@ export function createPracticeRouter(prisma: PrismaClient, env: Environment) {
   const INTERVALS = [3, 7, 14, 30, 60];
   router.get("/revision", auth, async (req, res) => {
     const userId = req.user!.id;
-    const [attempts, records, revisions] = await Promise.all([loadAttempts(prisma, userId), activeQuestions(), stored(prisma.practiceRevision.findMany({ where: { userId } })).catch(() => [])]);
+    const [attempts, records, revisions] = await Promise.all([loadAttempts(prisma, userId), activeQuestions(prisma), stored(prisma.practiceRevision.findMany({ where: { userId } })).catch(() => [])]);
     const titles = new Map(records.map((record) => [record.slug, record.title]));
     const now = Date.now();
     const queue = [...solveSummary(attempts).solved].filter((slug) => titles.has(slug)).map((slug) => {
@@ -143,7 +143,7 @@ export function createPracticeRouter(prisma: PrismaClient, env: Environment) {
   router.post("/revision/:questionId", auth, csrf, async (req, res) => {
     const slug = String(req.params.questionId);
     const userId = req.user!.id;
-    if (!(await findActive(slug))) return fail(res, 404, "QUESTION_NOT_FOUND", "Question not found");
+    if (!(await findActive(prisma, slug))) return fail(res, 404, "QUESTION_NOT_FOUND", "Question not found");
     if (!solveSummary(await loadAttempts(prisma, userId)).solved.has(slug)) return fail(res, 409, "NOT_SOLVED", "Only solved questions can be revised");
     const now = new Date();
     const row = await stored(prisma.practiceRevision.upsert({ where: { userId_questionSlug: { userId, questionSlug: slug } }, create: { userId, questionSlug: slug, count: 1, lastRevisedAt: now }, update: { count: { increment: 1 }, lastRevisedAt: now } }));
@@ -192,9 +192,9 @@ export function createPracticeRouter(prisma: PrismaClient, env: Environment) {
       return void res.json({ data: publicPractice(existing) });
     }
 
-    const record = await findActive(questionSlug);
+    const record = await findActive(prisma, questionSlug);
     if (!record) return fail(res, 404, "QUESTION_NOT_FOUND", "Question not found");
-    if (!isJudgedLanguage(language)) return fail(res, 400, "UNSUPPORTED_LANGUAGE", "Questions are judged in Python and JavaScript only");
+    if (!isJudgedLanguage(language)) return fail(res, 400, "UNSUPPORTED_LANGUAGE", "Questions are judged in Python, JavaScript, C++, Java and C");
     if (sessionId) {
       const session = await ownSession(userId, sessionId);
       if (!session) return notFound(res);

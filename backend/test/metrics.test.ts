@@ -35,6 +35,86 @@ describe("stress measures", () => {
   });
 });
 
+describe("stress timeManagement: stress-v1.1 counts only the questions the candidate reached", () => {
+  const v11 = { startedAt: start, durationSec: 1000, configuration: { stress: { metrics: "stress-v1.1" } } };
+  const v10 = { startedAt: start, durationSec: 1000 };
+  const reached = (position: number, attempts: number, status: string, extra: object = {}) =>
+    ({ position, attempts, status, timeSpentSec: 60, startedAt: at(position * 10), submissions: [], ...extra });
+  const unreached = (position: number) => ({ position, attempts: 0, status: "PENDING", timeSpentSec: 0, startedAt: null, submissions: [] });
+  const tm = (interview: object, questions: any[]) => (stressMetrics(interview as any, questions) as any).timeManagement;
+
+  it("defines each case: solved and submitted count for the candidate, unanswered and skipped-without-trying against, unreached neither", () => {
+    const solved = reached(1, 1, "SOLVED");
+    const failed = reached(2, 3, "FAILED");
+    const skippedAfterTrying = reached(3, 2, "SKIPPED");
+    const skippedUntried = reached(4, 0, "SKIPPED");
+    const unanswered = reached(5, 0, "IN_PROGRESS");
+    expect(tm(v11, [solved])).toMatchObject({ score: 100, numerator: 1, denominator: 1 });
+    expect(tm(v11, [failed])).toMatchObject({ score: 100, numerator: 1, denominator: 1 });
+    expect(tm(v11, [skippedAfterTrying])).toMatchObject({ score: 100, numerator: 1, denominator: 1 });
+    expect(tm(v11, [skippedUntried])).toMatchObject({ score: 0, numerator: 0, denominator: 1 });
+    expect(tm(v11, [unanswered])).toMatchObject({ score: 0, numerator: 0, denominator: 1 });
+    expect(tm(v11, [unreached(6)])).toMatchObject({ score: null, numerator: 0, denominator: 0 });
+    const mixed = tm(v11, [solved, failed, skippedAfterTrying, skippedUntried, unanswered, unreached(6)]);
+    expect(mixed).toMatchObject({ score: 60, numerator: 3, denominator: 5, questionsAssigned: 6, questionsReached: 5, questionsWithSubmission: 3, questionsUnanswered: 2 });
+    expect(mixed.perQuestion.map((row: any) => row.position)).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it("is not changed by questions that were assigned but never reached, however many", () => {
+    const behaviour = [reached(1, 1, "SOLVED"), reached(2, 0, "SKIPPED"), reached(3, 2, "FAILED"), reached(4, 0, "IN_PROGRESS")];
+    const base = tm(v11, behaviour);
+    expect(base).toMatchObject({ score: 50, numerator: 2, denominator: 4 });
+    for (const extra of [1, 3, 10, 40]) {
+      const padded = tm(v11, [...behaviour, ...Array.from({ length: extra }, (_, index) => unreached(10 + index))]);
+      expect([padded.score, padded.numerator, padded.denominator]).toEqual([base.score, base.numerator, base.denominator]);
+      expect(padded.questionsAssigned).toBe(behaviour.length + extra);
+    }
+    // Neither can it be lifted: a question closed at the end that was never started (status SKIPPED, no attempt) does not count.
+    const closedAtEnd = { position: 9, attempts: 0, status: "SKIPPED", timeSpentSec: 0, startedAt: null, submissions: [], finishedAt: at(900) };
+    expect(tm(v11, [...behaviour, closedAtEnd]).denominator).toBe(4);
+  });
+
+  it("gives equal scores for equal behaviour whatever the order or the extra assignments", () => {
+    const a = [reached(1, 1, "SOLVED"), reached(2, 0, "SKIPPED"), unreached(3), unreached(4)];
+    const b = [unreached(9), reached(2, 0, "SKIPPED"), reached(1, 1, "SOLVED")];
+    expect(tm(v11, a).score).toBe(tm(v11, b).score);
+    expect(tm(v11, a).score).toBe(50);
+  });
+
+  it("skipping without a submission can only lower the score", () => {
+    const before = [reached(1, 1, "SOLVED"), reached(2, 1, "SOLVED"), reached(3, 0, "IN_PROGRESS")];
+    const afterSkip = [reached(1, 1, "SOLVED"), reached(2, 1, "SOLVED"), reached(3, 0, "SKIPPED"), reached(4, 0, "IN_PROGRESS")];
+    expect(tm(v11, afterSkip).score).toBeLessThanOrEqual(tm(v11, before).score!);
+  });
+
+  it("labels the result stress-v1.1, and leaves the other four scores exactly as v1.0 computed them", () => {
+    const questions = [
+      { position: 1, attempts: 3, timeSpentSec: 400, status: "SOLVED", startedAt: at(1), submissions: [submit(100, "WRONG_ANSWER"), submit(110, "WRONG_ANSWER"), submit(400, "ACCEPTED")] },
+      { position: 2, attempts: 1, timeSpentSec: 500, status: "SOLVED", startedAt: at(2), submissions: [submit(900, "ACCEPTED")] }
+    ];
+    const one = stressMetrics(v11 as any, questions);
+    const old = stressMetrics(v10 as any, questions);
+    expect(one.policyVersion).toBe("stress-v1.1");
+    expect(old.policyVersion).toBe("stress-v1.0");
+    for (const key of ["pressureScore", "recoveryScore", "clutchScore", "panicScore"] as const) expect(one[key]).toEqual(old[key]);
+  });
+
+  it("keeps every historical interview on stress-v1.0 with its original denominator: the version is never inferred", () => {
+    // Created before v1.1: every question was assigned up front, and the whole set is the denominator.
+    const legacy = [reached(1, 1, "SOLVED"), { ...unreached(2), status: "SKIPPED" }, { ...unreached(3), status: "SKIPPED" }];
+    const original = tm(v10, legacy);
+    expect(original).toMatchObject({ score: 33, numerator: 1, denominator: 3 });
+    expect(original.questionsReached).toBeUndefined();
+    expect(original.definition).toBe("Percent of questions that received an official submission");
+    // The same rows read as v1.1 would give a different number; they must not be.
+    expect(tm(v11, legacy)).toMatchObject({ score: 100, denominator: 1 });
+    for (const configuration of [undefined, null, {}, { stress: {} }, { stress: { metrics: "stress-v1.0" } }, { stress: { policy: "stress-selection-v1.0" } }]) {
+      expect((stressMetrics({ ...v10, configuration } as any, legacy) as any).policyVersion).toBe("stress-v1.0");
+      expect(tm({ ...v10, configuration }, legacy)).toEqual(original);
+    }
+  });
+});
+
 describe("streaks", () => {
   const on = (date: string) => ({ kind: "SUBMIT", status: "COMPLETED", createdAt: new Date(`${date}T12:00:00Z`) }) as Attempt;
   it("counts consecutive days and ends after a missed day", () => {

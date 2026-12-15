@@ -6,20 +6,25 @@ import { createApp } from "../src/app.js";
 import { createPrismaClient } from "../src/config/database.js";
 import { loadEnvironment } from "../src/config/environment.js";
 import { AuthService } from "../src/modules/auth/auth.service.js";
-import { bySlug } from "./helpers/bank.js";
+import { bySlug, seedBank } from "./helpers/bank.js";
 import { expectDocumented } from "./helpers/schema.js";
 
 vi.mock("../src/modules/execution/onlinecompiler.provider.js", async (original) => {
   const { localProvider } = await import("./helpers/local-provider.js");
   return { ...(await original<object>()), OnlineCompilerProvider: class { run = localProvider.run; async verifySupportedLanguages() { return ["python"]; } } };
 });
-// No question carries company tags, so this run adds a fixture company to two of them.
+// No stored question carries company tags, so this run adds a fixture company to two of them.
 const TAGGED = ["reverse-linked-list", "middle-of-the-linked-list"];
 vi.mock("../src/modules/questions/bank.js", async (original) => {
   const bank = await original<typeof import("../src/modules/questions/bank.js")>();
   const tag = (records: any[]) => records.map((record) => TAGGED.includes(record.slug) ? { ...record, companies: ["fixture-co"] } : record);
-  const activeQuestions = async () => tag(await bank.activeQuestions());
-  return { ...bank, activeQuestions, findActive: async (slug: string) => (await activeQuestions()).find((record) => record.slug === slug) ?? null };
+  // The real function filters company before tagging, so the fixture tags are applied first and the company filter after.
+  const activeQuestions = async (db: any, filter: any = {}) => {
+    const { company, ...rest } = filter;
+    const tagged = tag(await bank.activeQuestions(db, rest));
+    return company ? tagged.filter((record: any) => record.companies?.includes(company)) : tagged;
+  };
+  return { ...bank, activeQuestions, findActive: async (db: any, slug: string) => (await activeQuestions(db)).find((record: any) => record.slug === slug) ?? null };
 });
 
 const url = process.env.TEST_DATABASE_URL;
@@ -30,6 +35,7 @@ const env = loadEnvironment({
   EXECUTION_PROVIDER: "onlinecompiler", ONLINECOMPILER_API_KEY: "unused", RATE_LIMIT_MAX_REQUESTS: "100000"
 });
 const prisma = createPrismaClient(url);
+beforeAll(() => seedBank(prisma), 120_000);
 afterAll(() => prisma.$disconnect());
 
 async function signIn() {
@@ -151,7 +157,8 @@ describe("new API", () => {
     expect((await a.call("get", "/submissions", { path: `/submissions?interviewId=${interview.id}` })).total).toBe(2);
     await a.call("get", "/interviews/{id}", path(""));
     await a.call("get", "/interviews/{id}/stress", { ...path("/stress"), status: 409 });
-    await a.call("post", "/interviews/{id}/next", path("/next"));
+    // Accepting the first question already moved to the second (the last), so there is nothing further to advance to.
+    await a.call("post", "/interviews/{id}/next", { ...path("/next"), status: 409 });
     interview = await a.call("post", "/interviews/{id}/complete", path("/complete"));
 
     const stress = await a.call("get", "/interviews/{id}/stress", path("/stress"));

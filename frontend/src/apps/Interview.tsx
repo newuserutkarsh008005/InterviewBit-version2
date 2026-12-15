@@ -6,7 +6,7 @@ import { useShell } from "./context.ts";
 import { clock, currentIndex, remainingNow, usedShare } from "./interviewClock.ts";
 import { beginInterview, day, forget, isOpen, useHistory, useResource, useViewState } from "./data.ts";
 import { App, Difficulty, listKeys, SignedIn, SignedInUnless, verdictLabel } from "./parts.tsx";
-import { ProblemPane, Workspace } from "./ProblemPane.tsx";
+import { ProblemPane, inputHintOf, Workspace } from "./ProblemPane.tsx";
 import { Report } from "./Report.tsx";
 import { Workbench, type Runner } from "./Workbench.tsx";
 
@@ -19,7 +19,7 @@ const NOTES = [
   "Up to three problems, chosen by the server around your rating.",
   "Moving on is permanent: you cannot return to an earlier problem.",
   "The server keeps the clock. Pausing stops it; closing the window does not.",
-  "Only Python and JavaScript can be graded.",
+  "Python, JavaScript, C++, Java and C can be graded.",
 ];
 
 function Home() {
@@ -184,7 +184,7 @@ function Problem({ interview, item, current, paused, onDone }: { interview: Inte
       <p className="app-muted"><Difficulty level={q.difficulty} /> {q.topic?.name} · attempts {item.attempts}{item.finalVerdict ? ` · ${verdictLabel(item.finalVerdict)}` : ""}</p>
       <ProblemPane question={q} />
     </>}>
-      <Workbench key={item.id} draftId={`interview:${interview.id}:${item.id}`} draftLabel={q.title} title={q.title} starterCode={q.starterCode} runner={runner} judgedOnly
+      <Workbench key={item.id} draftId={`interview:${interview.id}:${item.id}`} draftLabel={q.title} title={q.title} starterCode={q.starterCode} inputHint={inputHintOf(q)} runner={runner} judgedOnly
         readOnlyReason={!current ? "This problem is finished. You can read it, but not change it." : paused ? "Paused. Resume to keep working; the clock is stopped." : undefined}
         locked={undefined} signedInWhat="Interview grading" onDone={() => onDone()}
         history={{ key: item.id, load: async () => (await interviewSubmissions(item.id)).items }} />

@@ -10,6 +10,10 @@ import { createAuthRouter } from "../src/modules/auth/auth.routes.js";
 import { createCompanyRouter } from "../src/modules/companies/company.routes.js";
 import { createExecutionRouter } from "../src/modules/execution/execution.routes.js";
 import { createInterviewRouter } from "../src/modules/interviews/interview.routes.js";
+import { createBehaviourRouter } from "../src/modules/behaviour/behaviour.routes.js";
+import { createEvaluationRouter } from "../src/modules/ai/evaluation/evaluation.routes.js";
+import { createLeaderboardRouter } from "../src/modules/leaderboard/leaderboard.routes.js";
+import { createAdminRouter } from "../src/modules/admin/admin.routes.js";
 import { createPracticeRouter } from "../src/modules/practice/practice.routes.js";
 import { createQuestionRouter } from "../src/modules/questions/question.routes.js";
 import { createReportRouter } from "../src/modules/reports/report.routes.js";
@@ -30,7 +34,7 @@ const env = loadEnvironment({ NODE_ENV: "test", CSRF_SECRET: "c", JWT_ACCESS_SEC
 const mounted: Array<[string, express.Router]> = [
   ["", createSystemRouter(prisma, env)], ["/auth", createAuthRouter(prisma, env)], ["/users", createUserRouter(prisma, env)],
   ["/execution", createExecutionRouter(prisma, env)], ["/questions", createQuestionRouter(env, prisma)], ["/companies", createCompanyRouter(prisma, env)],
-  ["/practice", createPracticeRouter(prisma, env)], ["/ai", createAiRouter(prisma, env)], ["/interviews", createInterviewRouter(prisma, env)],
+  ["/practice", createPracticeRouter(prisma, env)], ["/ai", createAiRouter(prisma, env)], ["/interviews", createInterviewRouter(prisma, env)], ["/interviews", createBehaviourRouter(prisma, env)], ["", createEvaluationRouter(prisma, env, null)], ["", createLeaderboardRouter(prisma, env)], ["", createAdminRouter(prisma, env)],
   ["/submissions", createSubmissionRouter(prisma, env)], ["/reports", createReportRouter(prisma, env)], ["", createAnalyticsRouter(prisma, env)],
   ["/focus", createFocusRouter(prisma, env)], ["/contests", createContestRouter(prisma, env)], ["", createMyContestsRouter(prisma, env)],
   ["", createCatalogRouter(prisma, env)], ["", createNotificationRouter(prisma, env)], ["", createStressRouter(prisma, env)], ["", createIntelligenceRouter(prisma, env)]

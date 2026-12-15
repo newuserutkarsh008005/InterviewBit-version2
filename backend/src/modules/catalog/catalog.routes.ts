@@ -56,17 +56,17 @@ export function createCatalogRouter(prisma: PrismaClient, env: Environment) {
   const { auth } = guards(prisma, env);
   const notFound = (res: any, what: string) => fail(res, 404, `${what.toUpperCase()}_NOT_FOUND`, `${what} not found`);
 
-  router.get("/topics", async (_req, res) => { res.json({ data: hierarchy(await activeQuestions()) }); });
+  router.get("/topics", async (_req, res) => { res.json({ data: hierarchy(await activeQuestions(prisma)) }); });
 
   router.get("/topics/:slug", async (req, res) => {
-    const records = (await activeQuestions()).filter((record) => taxonomyOf(record).topic.slug === req.params.slug);
+    const records = (await activeQuestions(prisma)).filter((record) => taxonomyOf(record).topic.slug === req.params.slug);
     const topic = hierarchy(records)[0];
     if (!topic) return notFound(res, "Topic");
     res.json({ data: { ...topic, difficulties: difficultiesOf(records) } });
   });
 
   router.get("/topics/:slug/subtopics", async (req, res) => {
-    const topic = hierarchy((await activeQuestions()).filter((record) => taxonomyOf(record).topic.slug === req.params.slug))[0];
+    const topic = hierarchy((await activeQuestions(prisma)).filter((record) => taxonomyOf(record).topic.slug === req.params.slug))[0];
     if (!topic) return notFound(res, "Topic");
     res.json({ data: topic.subtopics });
   });
@@ -74,17 +74,17 @@ export function createCatalogRouter(prisma: PrismaClient, env: Environment) {
   router.get("/topics/:slug/questions", async (req, res) => {
     const query = parse(res, pageQuery, req.query);
     if (!query) return;
-    const records = filterQuestions(await activeQuestions(), { topic: String(req.params.slug) });
+    const records = filterQuestions(await activeQuestions(prisma), { topic: String(req.params.slug) });
     if (!records.length) return notFound(res, "Topic");
     res.json({ data: paginate(records.map(summary), query.page, query.limit) });
   });
 
   router.get("/patterns", async (_req, res) => {
-    res.json({ data: hierarchy(await activeQuestions()).flatMap((topic) => topic.patterns.map((pattern) => ({ ...pattern, topic: topic.slug }))) });
+    res.json({ data: hierarchy(await activeQuestions(prisma)).flatMap((topic) => topic.patterns.map((pattern) => ({ ...pattern, topic: topic.slug }))) });
   });
 
   router.get("/patterns/:slug", async (req, res) => {
-    const records = filterQuestions(await activeQuestions(), { pattern: String(req.params.slug) });
+    const records = filterQuestions(await activeQuestions(prisma), { pattern: String(req.params.slug) });
     if (!records.length) return notFound(res, "Pattern");
     const { pattern, topic } = taxonomyOf(records[0]);
     res.json({ data: { ...pattern, topic, count: records.length, difficulties: difficultiesOf(records) } });
@@ -93,7 +93,7 @@ export function createCatalogRouter(prisma: PrismaClient, env: Environment) {
   router.get("/patterns/:slug/questions", async (req, res) => {
     const query = parse(res, pageQuery, req.query);
     if (!query) return;
-    const records = filterQuestions(await activeQuestions(), { pattern: String(req.params.slug) });
+    const records = filterQuestions(await activeQuestions(prisma), { pattern: String(req.params.slug) });
     if (!records.length) return notFound(res, "Pattern");
     res.json({ data: paginate(records.map(summary), query.page, query.limit) });
   });
@@ -101,12 +101,12 @@ export function createCatalogRouter(prisma: PrismaClient, env: Environment) {
   router.get("/knowledge-graph", async (req, res) => {
     const query = parse(res, z.object({ questions: z.enum(["true", "false"]).default("true") }), req.query);
     if (!query) return;
-    res.json({ data: { ...buildGraph(await activeQuestions(), query.questions === "true"), edgeTypesAvailable: EDGE_TYPES_AVAILABLE } });
+    res.json({ data: { ...buildGraph(await activeQuestions(prisma), query.questions === "true"), edgeTypesAvailable: EDGE_TYPES_AVAILABLE } });
   });
 
   router.get("/knowledge-graph/user", auth, async (req, res) => {
     const groups = await userGroups(prisma, req.user!.id);
-    const graph = buildGraph(await activeQuestions());
+    const graph = buildGraph(await activeQuestions(prisma));
     const stats = new Map<string, any>();
     for (const [type, list] of [["topic", groups.topics], ["subtopic", groups.subtopics], ["pattern", groups.patterns]] as const) {
       for (const group of list) stats.set(`${type}:${group.name}`, group);
@@ -150,7 +150,7 @@ export function createCatalogRouter(prisma: PrismaClient, env: Environment) {
   });
 
   const lookup = async (id: string) => {
-    const records = await activeQuestions();
+    const records = await activeQuestions(prisma);
     const graph = buildGraph(records);
     return { records, graph, found: graph.nodes.find((item) => item.id === id) };
   };

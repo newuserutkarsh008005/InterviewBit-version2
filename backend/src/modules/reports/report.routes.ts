@@ -3,13 +3,14 @@ import { z } from "zod";
 import type { PrismaClient } from "../../generated/prisma/client.js";
 import type { Environment } from "../../config/environment.js";
 import { fail, guards, pageShape, parse } from "../../common/http.js";
+import { timeoutExecutor } from "../interviews/executor.js";
 import { InterviewService } from "../interviews/interview.service.js";
 import { detailedReport } from "./report.js";
 
 export function createReportRouter(prisma: PrismaClient, env: Environment) {
   const router = Router();
   const { auth } = guards(prisma, env);
-  const service = new InterviewService(prisma);
+  const service = new InterviewService(prisma, timeoutExecutor(env));
 
   /* Listing never generates anything; a report is created the first time it is opened. */
   router.get("/", auth, async (req, res) => {

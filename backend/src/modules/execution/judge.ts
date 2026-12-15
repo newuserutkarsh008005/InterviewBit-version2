@@ -1,5 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { matches } from "./compare.js";
+import { UnjudgeableQuestionError } from "./errors.js";
+import { buildNativeProgram, encodeCases, isNativeLanguage, readNativeResults } from "./harness.js";
+import { resolveTypes } from "../questions/starters.js";
 import type { OnlineCompilerProvider } from "./onlinecompiler.provider.js";
 import type { ExecutionVerdict, OnlineCompilerRunResult } from "./types.js";
 
@@ -9,11 +12,12 @@ import type { ExecutionVerdict, OnlineCompilerRunResult } from "./types.js";
  * so expected answers are never sent to the provider or visible to the submitted code.
  */
 
-export const JUDGED_LANGUAGES = ["python", "javascript"] as const;
+export const JUDGED_LANGUAGES = ["python", "javascript", "cpp", "java", "c"] as const;
 export type JudgedLanguage = (typeof JUDGED_LANGUAGES)[number];
 export const isJudgedLanguage = (language: string): language is JudgedLanguage => (JUDGED_LANGUAGES as readonly string[]).includes(language);
 
-export type JudgeQuestion = { slug: string; functionName: string; signature: unknown };
+/** `testCases` is the question's full stored list, used only to establish parameter types; the judged tests may be a subset. */
+export type JudgeQuestion = { slug: string; functionName: string; signature: unknown; testCases?: unknown[] };
 export type JudgeTest = { position: number; args: unknown; expected: unknown; isHidden: boolean };
 
 export type TestOutcome = { position: number; hidden: boolean; verdict: ExecutionVerdict; actual?: unknown; error?: string };
@@ -27,8 +31,7 @@ export type JudgeResult = {
   memoryKb: number | null;
 };
 
-/** The question's data cannot be judged; a server-side fault, not the candidate's. */
-export class UnjudgeableQuestionError extends Error {}
+export { UnjudgeableQuestionError };
 
 /** Stored arguments to positional ones. Legacy records keep them as an object named by `signature.parameters`. */
 export function positionalArgs(signature: unknown, args: unknown): unknown[] {
@@ -112,7 +115,7 @@ function programFailure(raw: OnlineCompilerRunResult, results: CaseResult[] | nu
   if (raw.exit_code === 137) return "Memory Limit Exceeded";
   if (raw.truncated) return "Internal Error";
   if (typeof raw.exit_code !== "number") return "Internal Error";
-  if (raw.exit_code !== 0) return /SyntaxError|IndentationError|TabError/.test(String(raw.error ?? "")) && !results ? "Compilation Error" : "Runtime Error";
+  if (raw.exit_code !== 0) return /SyntaxError|IndentationError|TabError|: error:|undefined reference|collect2/.test(String(raw.error ?? "")) && !results ? "Compilation Error" : "Runtime Error";
   if (raw.status !== "success") return "Internal Error";
   if (!results) return "Runtime Error"; // ended before reporting, e.g. an exit call
   return results.length === expected ? null : "Internal Error";
@@ -127,13 +130,18 @@ export async function judge(
 
   const cases = tests.map((test) => positionalArgs(question.signature, test.args));
   const marker = `__IB_${randomBytes(12).toString("hex")}__`;
+  // C, C++ and Java need element types, which come from the signature and the full stored tests.
+  const types = isNativeLanguage(options.language) ? resolveTypes({ signature: question.signature, testCases: (question.testCases as any[] | undefined) ?? tests }) : null;
+  if (isNativeLanguage(options.language) && !types) throw new UnjudgeableQuestionError(`This question has no usable types for ${options.language}`);
   const raw = await provider.run({
     language: options.language,
-    sourceCode: buildProgram(options.language, options.sourceCode, question.functionName, marker),
-    stdin: JSON.stringify(cases)
+    sourceCode: types && isNativeLanguage(options.language)
+      ? buildNativeProgram(options.language, options.sourceCode, question.functionName, types, marker)
+      : buildProgram(options.language as "python" | "javascript", options.sourceCode, question.functionName, marker),
+    stdin: types ? encodeCases(types.params, cases as unknown[][]) : JSON.stringify(cases)
   });
 
-  const results = readResults(String(raw.output ?? ""), marker);
+  const results = types ? readNativeResults(String(raw.output ?? ""), marker, types.returns) : readResults(String(raw.output ?? ""), marker);
   const failure = programFailure(raw, results, tests.length);
   const returns = (question.signature as { returns?: string } | null)?.returns;
 

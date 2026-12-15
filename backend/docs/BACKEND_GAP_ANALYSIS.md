@@ -56,8 +56,8 @@ Status: **OK** reusable as is, **CHANGE** exists but differs from the blueprint,
 | Server is the time authority | True; `/interviews/{id}/timer` exists. | OK |
 | Verified technical interruptions pause the timer | Nothing records or verifies an interruption. "Verified" is not defined (what proves a platform fault?). | NEW, DECISION |
 | Timeout: capture the last editor contents, create a timeout submission, judge, finalise | Expiry happens lazily on read and finalises the interview. There is no snapshot endpoint and no timeout submission. The blueprint lists no route for the client to send a final snapshot. | NEW (a snapshot route is needed; it is not in the blueprint's route list) |
-| Five independent scores (pressure, panic, recovery, clutch, focus) | `stress-v1.0` computes four timing-based measures (no focus). Scores are numerator/denominator counts. | CHANGE |
-| Version `stress-v2.0` (example response) | Does not exist. | NEW |
+| Five independent scores (pressure, panic, recovery, clutch, focus) | **Done (Phase 4).** `GET /interviews/{id}/stress/metrics` and `/stress/report`; stored once in `StressMetric`; evidence and version per score. Migration not yet applied to Neon. | DONE |
+| Version `stress-v2.0` (example response) | **Done.** Four timing scores identical to `stress-v1.1`, plus Focus (`focus-v1.0`). Older versions untouched. | DONE |
 | No combined Stress Index | None exists. | OK |
 
 ### 2.3 Behavioural monitoring (blueprint §4.2, §5.4, §5.5, Phase 3)
@@ -168,3 +168,33 @@ These are the points where the blueprint is silent or conflicts with the system 
 | 7 Docs and verification | OpenAPI source and test | the 25 documents in blueprint §15; full backend test run | explicit approval to run the full suite |
 
 Nothing in this document has been applied, committed or migrated.
+
+---
+
+## Phase 2 update (implemented locally, not applied to Neon)
+
+Implemented: auto-advance after an accepted submission, automatic completion on the final question, skip and return (Stress: at most 3 set aside), stage-based Stress selection (20/40/40 with a per-interview order and a labelled Medium fallback), no pause in Stress, snapshot storage and route, timeout submission of the latest snapshot, and interruption extensions for verified platform failures only (60 s each, 120 s per session). See [INTERVIEW_LIFECYCLE_PHASE2.md](specifications/INTERVIEW_LIFECYCLE_PHASE2.md) and, for the frontend, [FRONTEND_INTEGRATION_PHASE2.md](api/FRONTEND_INTEGRATION_PHASE2.md).
+The older row "duration set; no pause for STRESS" is now done: `pause` is refused for Stress (`PAUSE_NOT_ALLOWED`).
+D7 is implemented as approved. D8, D9, D10 and D12 remain open (the Phase 2 branch was not merged: Phase 2 was implemented on this line directly).
+
+---
+
+## Phase 3 update (implemented locally, not applied to Neon)
+
+Implemented: `BehaviourEvent` model and migration, disclosure and acknowledgement (required before a Stress interview starts), `POST/GET /interviews/:id/behavior-events`, `GET /interviews/:id/behavior-summary`, deduplication by sequence number, warnings returned inline (D8a), and the provisional versioned Focus Score `focus-v1.0` computed on read (D8b). See [BEHAVIOUR_MONITORING_PHASE3.md](specifications/BEHAVIOUR_MONITORING_PHASE3.md).
+Section 2.3 rows "model and 8 event types", "routes", "dedupe", "warning thresholds", "disclosure and acknowledgement", "Focus Score with time-weighted recovery", "inactivity never penalised" and "reject client-supplied scores" are done. D8 is decided. Still open: the five-metric report and `/stress/metrics` (Phase 4), D9, D10, D12, calibration of the Focus constants.
+
+
+## Phase 4 update
+
+Stress metrics and report are implemented (see `specifications/STRESS_METRICS_PHASE4.md`), together with the Phase 3 audit fixes (account export completeness, anti-backdating for Focus, CSRF tests). Not yet applied to Neon: migrations `20261219000000`, `20261220000000` and `20261221000000`. Remaining: Phase 5 (AI evaluation, needs D9), Phase 6 (leaderboard and admin, needs D10), Phase 7 (final documentation and full verification).
+
+
+## Phase 5 update
+
+AI evaluation is implemented (see `specifications/AI_EVALUATION_PHASE5.md`): interview evaluation and simple practice analysis, as table-backed jobs with leasing, retries, validation, budgets and a kill switch. D9 is decided. Migration `20261222000000_ai_evaluations` is not applied to Neon (so four are pending: 20261219 to 20261222). Not built: admin retry and admin AI config (Phase 6/7), automatic creation at completion, streaming and the other `/ai/*` assistant routes. Action for you: remove the duplicate `AI_API_KEY` line in `.env` (the later one is an invalid placeholder) and check Gemini's free-tier quota before setting the daily caps.
+
+
+## Phase 6 update
+
+Leaderboard, opt-in preference and read-only administration are implemented (see `specifications/LEADERBOARD_PHASE6.md`); profile rating, history, breakdown and tiers already existed from Phase 1. D10 is decided: opt-in leaderboard name; settings stay in environment variables and code, so there are no settings-changing admin routes and no audit table (this leaves the blueprint's audit requirement unmet by design). Migration `20261223000000_leaderboard_preference` is not applied to Neon: five migrations are now pending (20261219 to 20261223). Also fixed: the shared missing-table check now recognises raw SQL errors. Remaining: Phase 7 (final documentation and full verification), and the earlier known limits.

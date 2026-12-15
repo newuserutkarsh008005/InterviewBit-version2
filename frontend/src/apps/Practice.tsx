@@ -6,7 +6,7 @@ import { Button, EmptyState, Loading } from "../ui";
 import { day, useQuestion, useResource, useViewState } from "./data.ts";
 import { forget } from "./data.ts";
 import { App, Difficulty, listKeys, Resource, SignedIn, SignedInUnless, verdictLabel } from "./parts.tsx";
-import { ProblemPane, Workspace } from "./ProblemPane.tsx";
+import { ProblemPane, inputHintOf, Workspace } from "./ProblemPane.tsx";
 import { Recommendations } from "./Recommendations.tsx";
 import { Workbench, type Runner } from "./Workbench.tsx";
 
@@ -129,7 +129,7 @@ function Session({ id }: { id: string }) {
                     <p className="app-muted"><Difficulty level={question.data.difficulty} /> {question.data.topic?.name}{queue.find((q) => q.slug === current) ? ` · why this problem: ${reasonText(queue.find((q) => q.slug === current)!.reason)}` : ""}</p>
                     <ProblemPane question={question.data} />
                   </>}>
-                    <Workbench key={current} draftId={question.data ? `practice:${current}` : undefined} draftLabel={question.data?.title ?? ""} title={question.data?.title ?? "Problem"} starterCode={question.data?.starterCode}
+                    <Workbench key={current} draftId={question.data ? `practice:${current}` : undefined} draftLabel={question.data?.title ?? ""} title={question.data?.title ?? "Problem"} starterCode={question.data?.starterCode} inputHint={inputHintOf(question.data)}
                       runner={runner} judgedOnly onDone={(kind) => { if (kind === "submit") { session.reload(); recs.reload(); } }}
                       history={{ key: `${id}:${current}`, load: async () => (await practiceSubmissions({ questionSlug: current, sessionId: id })).items }} />
                   </Workspace>

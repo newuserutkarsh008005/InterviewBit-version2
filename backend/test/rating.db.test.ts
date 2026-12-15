@@ -7,7 +7,7 @@ import { createPrismaClient } from "../src/config/database.js";
 import { loadEnvironment } from "../src/config/environment.js";
 import { AuthService } from "../src/modules/auth/auth.service.js";
 import { RatingAndMasteryService } from "../src/modules/intelligence/rating.service.js";
-import { bySlug } from "./helpers/bank.js";
+import { bySlug, seedBank } from "./helpers/bank.js";
 import { expectDocumented } from "./helpers/schema.js";
 
 vi.mock("../src/modules/execution/onlinecompiler.provider.js", async (original) => {
@@ -23,6 +23,7 @@ const env = loadEnvironment({
   EXECUTION_PROVIDER: "onlinecompiler", ONLINECOMPILER_API_KEY: "unused", RATE_LIMIT_MAX_REQUESTS: "100000"
 });
 const prisma = createPrismaClient(url);
+beforeAll(() => seedBank(prisma), 120_000);
 afterAll(() => prisma.$disconnect());
 
 async function signIn() {
@@ -55,6 +56,7 @@ const practice = (c: Client, questionSlug: string, sourceCode: string, extra: ob
 async function interview(c: Client, mode = "ADAPTIVE", durationSec = 1800) {
   const created = await c.call("post", "/interviews", { body: { mode, durationSec }, status: 201 });
   const at = (suffix: string) => ({ path: `/interviews/${created.id}${suffix}` });
+  if (mode === "STRESS") await c.call("post", "/interviews/{id}/monitoring/acknowledge", { ...at("/monitoring/acknowledge"), body: { disclosureVersion: "monitoring-disclosure-v1.0", acknowledged: true } });
   await c.call("post", "/interviews/{id}/start", at("/start"));
   const active = async () => (await c.call("get", "/interviews/{id}/active-question", at("/active-question"))).question;
   const submit = async (item: any, sourceCode: string) =>
@@ -91,9 +93,10 @@ describe("an interview question is rated when it is finished, from its best resu
     // Weights of the factors that counted add up to one.
     expect(Object.values(breakdown.factors).reduce((sum: number, factor: any) => sum + factor.effectiveWeight, 0)).toBeCloseTo(1, 2);
 
-    // Later submissions for the same question change nothing.
-    await session.submit(item, solve(slug));
-    await session.submit(item, wrong(slug));
+    // The accepted question is closed, so the server refuses further submissions to it and nothing changes.
+    for (const code of [solve(slug), wrong(slug)]) {
+      await c.call("post", "/submissions", { body: { interviewQuestionId: item.id, kind: "SUBMIT", language: "python", sourceCode: code }, status: 409 });
+    }
     expect(await rows(c)).toHaveLength(1);
     expect(await ratingOf(c)).toBe(row!.ratingAfter);
   }, 30_000);
@@ -369,9 +372,11 @@ describe("repeating a practice question: improvement-based updates", () => {
     expect(outcomes.filter((outcome) => outcome.ratingUpdated)).toHaveLength(1);
     expect(await rows(c)).toHaveLength(1);
 
-    // Processing either session again changes nothing, and says why.
-    expect(await service.finalizePractice(c.id, slug, one)).toEqual({ ratingUpdated: false, reason: "already_rated" });
-    expect(await service.finalizePractice(c.id, slug, two)).toEqual({ ratingUpdated: false, reason: "no_improvement" });
+    // Whichever session won the race holds the baseline; processing either again changes nothing, and says why.
+    const winner = (await rows(c))[0]!.sourceKey!.endsWith(one) ? one : two;
+    const loser = winner === one ? two : one;
+    expect(await service.finalizePractice(c.id, slug, winner)).toEqual({ ratingUpdated: false, reason: "already_rated" });
+    expect(await service.finalizePractice(c.id, slug, loser)).toEqual({ ratingUpdated: false, reason: "no_improvement" });
     expect(await rows(c)).toHaveLength(1);
   }, 60_000);
 });

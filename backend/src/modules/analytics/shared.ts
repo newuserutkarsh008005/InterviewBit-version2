@@ -7,7 +7,7 @@ export const confidence = (n: number) => Math.round((n / (n + 3)) * 100) / 100;
 
 // Past attempts keep their topic even if a question is later unpublished.
 export async function userGroups(prisma: PrismaClient, userId: string) {
-  const [attempts, records] = await Promise.all([loadAttempts(prisma, userId), readQuestions()]);
+  const [attempts, records] = await Promise.all([loadAttempts(prisma, userId), readQuestions(prisma)]);
   return {
     attempts, records,
     topics: breakdown(attempts, records, (record) => taxonomyOf(record).topic.slug),

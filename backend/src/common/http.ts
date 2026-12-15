@@ -38,8 +38,16 @@ export function runGuard(guard: RequestHandler, req: Parameters<RequestHandler>[
   });
 }
 
-/** True when a table or column from a not-yet-applied migration is missing. */
-export const isMissingSchema = (error: unknown) => ["P2021", "P2022"].includes((error as { code?: string })?.code ?? "");
+/**
+ * True when a table or column from a not-yet-applied migration is missing. Covers the query builder (P2021, P2022) and raw SQL, which Prisma
+ * reports as P2010 with the database's own code (42P01 table, 42703 column) nested in the driver error.
+ */
+export const isMissingSchema = (error: unknown) => {
+  const code = (error as { code?: string })?.code;
+  if (code === "P2021" || code === "P2022") return true;
+  const cause = (error as { meta?: { driverAdapterError?: { cause?: { originalCode?: string } } } })?.meta?.driverAdapterError?.cause;
+  return code === "P2010" && (cause?.originalCode === "42P01" || cause?.originalCode === "42703");
+};
 
 export class FeatureUnavailableError extends Error {
   status = 503;

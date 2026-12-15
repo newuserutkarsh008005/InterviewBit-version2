@@ -15,6 +15,16 @@ vi.mock("../src/modules/execution/onlinecompiler.provider.js", () => ({
   OnlineCompilerProviderError: class extends Error { constructor(public code: string, message: string, public statusCode = 502) { super(message); } },
   OnlineCompilerProvider: class { run = run; }
 }));
+// Counting an accepted submission and advancing is a transaction, covered against a real database (interview.phase2.db.test.ts).
+// Here it stands in as: store the submission through the callback, report that the question closed and moved on.
+let harness: { prisma: any } | null = null;
+const recorded = vi.fn(async (_id: string, verdict: string, finalize: (tx: any) => Promise<unknown>) => ({
+  stored: await finalize(harness!.prisma), closed: verdict === "ACCEPTED", advanced: false, nextInterviewQuestionId: null, allQuestionsClosed: false, skippedInterviewQuestionIds: []
+}));
+vi.mock("../src/modules/interviews/interview.service.js", async (original) => ({
+  ...(await original<object>()),
+  InterviewService: class { recordGradedSubmission = recorded; }
+}));
 const rating = vi.fn();
 vi.mock("../src/modules/intelligence/rating.service.js", () => ({ RatingAndMasteryService: class { handleSubmissionCompleted = rating; } }));
 
@@ -43,6 +53,7 @@ function setup(overrides: { item?: any; interview?: any } = {}) {
       update: vi.fn(async ({ where, data }: any) => { const row = { ...rows.get(where.id), ...data }; rows.set(where.id, row); return row; })
     }
   };
+  harness = { prisma };
   const app = express().use(express.json()).use("/submissions", createSubmissionRouter(prisma as never, env));
   const send = (body: Record<string, unknown> = {}) => request(app).post("/submissions")
     .send({ interviewQuestionId: questionId, kind: "SUBMIT", language: "python", sourceCode: "def f(a):\n    return [a]", ...body });
@@ -59,6 +70,7 @@ describe("refusals before any code runs", () => {
     ["an expired interview", { interview: { status: "EXPIRED" } }, 409, "INTERVIEW_EXPIRED"],
     ["a closed question", { item: { finishedAt: new Date() } }, 409, "QUESTION_NOT_ACTIVE"],
     ["a question not yet reached", { item: { status: "PENDING" } }, 409, "QUESTION_NOT_ACTIVE"],
+    ["a skipped question", { item: { status: "SKIPPED" } }, 409, "QUESTION_NOT_ACTIVE"],
     ["a question without tests", { item: { question: { slug: "x", functionName: "f", signature: {}, testCases: [] } } }, 422, "QUESTION_NOT_JUDGEABLE"]
   ])("rejects %s", async (_name, overrides, status, code) => {
     const { send, prisma } = setup(overrides);
@@ -73,9 +85,11 @@ describe("refusals before any code runs", () => {
     expect((await send({ sourceCode: "é".repeat(1001) })).status).toBe(400);
   });
 
-  it("judges only Python and JavaScript", async () => {
-    const { send } = setup();
-    expect((await send({ language: "java" })).body.error.code).toBe("UNSUPPORTED_LANGUAGE");
+  it("no longer refuses C, C++ or Java for their language", async () => {
+    for (const language of ["c", "cpp", "java"]) {
+      const { send } = setup();
+      expect((await send({ language })).body.error?.code, language).not.toBe("UNSUPPORTED_LANGUAGE");
+    }
   });
 });
 
@@ -86,6 +100,7 @@ describe.skipIf(!hasRuntimes)("RUN and SUBMIT", () => {
     expect(body.data).toMatchObject({ verdict: "ACCEPTED", totalTests: 1, tests: [{ position: 1, verdict: "Accepted", actual: [1] }] });
     expect(run.mock.calls[0]![0].stdin).toBe("[[1]]");
     expect(prisma.interviewQuestion.update).not.toHaveBeenCalled();
+    expect(recorded).not.toHaveBeenCalled();
     expect(rating).not.toHaveBeenCalled();
   });
 
@@ -96,7 +111,9 @@ describe.skipIf(!hasRuntimes)("RUN and SUBMIT", () => {
     expect(body.data.tests).toEqual([{ position: 1, verdict: "Accepted" }]);
     expect(JSON.stringify(body)).not.toContain("8675309");
     expect(body.data).not.toHaveProperty("diagnostics");
-    expect(prisma.interviewQuestion.update).toHaveBeenCalledOnce();
+    expect(recorded).toHaveBeenCalledOnce();
+    expect(recorded.mock.calls[0]![1]).toBe("ACCEPTED");
+    expect(body.data.advance).toMatchObject({ closed: true });
     expect(rating).toHaveBeenCalledOnce();
   });
 
@@ -129,7 +146,7 @@ describe.skipIf(!hasRuntimes)("RUN and SUBMIT", () => {
     run.mockResolvedValue({ status: "success", output: "" });
     const { body } = await send();
     expect(body.data).toMatchObject({ verdict: "INTERNAL_ERROR", status: "FAILED" });
-    expect(prisma.interviewQuestion.update).not.toHaveBeenCalled();
+    expect(recorded).not.toHaveBeenCalled();
     expect(rating).not.toHaveBeenCalled();
   });
 

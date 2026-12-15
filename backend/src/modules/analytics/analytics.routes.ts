@@ -145,7 +145,7 @@ export function createAnalyticsRouter(prisma: PrismaClient, env: Environment) {
 
   router.get("/analytics/difficulty", auth, async (req, res) => {
     const { difficulties } = await groups(req.user!.id);
-    const records = await activeQuestions();
+    const records = await activeQuestions(prisma);
     res.json({
       data: ["EASY", "MEDIUM", "HARD"].map((difficulty) => {
         const group = difficulties.find((item) => item.name === difficulty);

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
-import { Button, ContextMenu, Kbd, SCENE_IDS, Wallpaper, type MenuEntry } from "../../ui";
+import { Button, ContextMenu, Kbd, SCENE_IDS, SCENES, Wallpaper, type MenuEntry } from "../../ui";
 import { BootScreen } from "../boot/BootScreen.tsx";
 import { bootKind, type BootKind } from "../boot/bootKind.ts";
 import { MenuBar, type MenuGroup } from "../menubar/MenuBar.tsx";
@@ -27,6 +27,16 @@ import { useImage } from "../look/images.ts";
 import { resolveTheme, useLook } from "../look/look.ts";
 import { useServerPrefs } from "../look/sync.ts";
 import { WallpaperWidget } from "../look/WallpaperWidget.tsx";
+import { PANE_IDS } from "../../apps/Settings.tsx";
+import { useActivity } from "../activity/bus.ts";
+import type { Host } from "../commands/host.ts";
+import { matchShortcut, OTHER_SHORTCUTS, SHORTCUTS } from "../commands/shortcuts.ts";
+import { sysinfo } from "../commands/sysinfo.ts";
+import { appStorageBytes } from "../diagnostics/readings.ts";
+import { CONTROL_ID } from "../control/ControlCenter.tsx";
+import { NOTIFICATIONS_ID } from "../notify/NotificationCenter.tsx";
+import { pushNote } from "../notify/store.ts";
+import { Toasts } from "../notify/Toasts.tsx";
 import "./desktop.css";
 
 const BOOTED = "ibos.booted";
@@ -70,7 +80,7 @@ export function Desktop() {
   const user = session.status === "signedIn" ? session.user : null;
   const draftsAtRisk = useDraftGuard();
 
-  const { state, loaded, dispatch } = useWindowManager(owner);
+  const { state, loaded, dispatch, get: windowsNow } = useWindowManager(owner);
   const mobile = useSyncExternalStore(subscribePhone, () => phone.matches);
   const [overview, setOverview] = useState(false);
   const [dock, updateDock] = useDockSettings(owner, APP_IDS);
@@ -81,7 +91,11 @@ export function Desktop() {
   const theme = resolveTheme(look.theme, systemDark);
   const [dockSettingsOpen, setDockSettingsOpen] = useState(false);
   const [searching, setSearching] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const activity = useActivity();
   const dockSide = mobile ? "bottom" : dock.side;
+  // Focus mode tucks the dock away on larger screens; on a phone there is no hover to bring it back, so it stays.
+  const dockAutoHide = dock.autoHide || (prefs.focusMode && !mobile);
   const snapPreview = useRef<HTMLDivElement>(null);
   const wantsFocus = useRef(false);
   const [bounds, setBounds] = useState<Size | null>(null);
@@ -131,14 +145,26 @@ export function Desktop() {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       // AltGr arrives as Ctrl+Alt on many keyboards and types characters, so leave it alone.
+      const blocked = !!boot || !!dialog || !!discarding || dockSettingsOpen || shortcutsOpen;
+      const shortcut = matchShortcut(event);
       // Ctrl or Cmd with K opens search from anywhere, including the code editor
-      if (event.code === "KeyK" && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && !boot && !dialog && !discarding && !dockSettingsOpen && !overview) {
+      if (shortcut?.id === "palette" && !blocked && !overview) {
         event.preventDefault();
         event.stopPropagation();
         return setSearching(true);
       }
       if (searching) return;
-      if (!event.ctrlKey || !event.altKey || event.metaKey || event.getModifierState("AltGraph") || boot || dialog || discarding || dockSettingsOpen) return;
+      if (shortcut && shortcut.id !== "palette" && shortcut.id !== "overview" && !blocked && !overview) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (shortcut.id === "terminal") return host.focusedApp() === "terminal" ? host.minimizeFocused() : host.openApp("terminal");
+        if (shortcut.id === "notifications") return host.openNotifications();
+        if (shortcut.id === "control") return host.openControlCenter();
+        if (shortcut.id === "focus") return host.setFocusMode(!prefs.focusMode);
+        if (shortcut.id === "shortcuts") return host.openShortcuts();
+        return;
+      }
+      if (!event.ctrlKey || !event.altKey || event.metaKey || event.getModifierState("AltGraph") || blocked) return;
       const digit = /^Digit([1-9])$/.exec(event.code)?.[1];
       const appForKey = event.shiftKey && !overview ? APPS.find((entry) => String(entry.key) === digit) : undefined;
       const target = digit ? state.workspaces[Number(digit) - 1] : undefined;
@@ -224,8 +250,58 @@ export function Desktop() {
   const showDesktop = () => actAndFocus({ type: "minimizeAll" });
   const toggleFullscreen = () => void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => setNotice("Full screen is not available here."));
 
+  const notify = useCallback((input: Parameters<Shell["notify"]>[0]) => void pushNote(owner ?? "guest", input, prefs.focusMode), [owner, prefs.focusMode]);
+  const notifyRef = useRef(notify);
+  notifyRef.current = notify;
+  // The browser's own connection events, reported once each when they change.
+  useEffect(() => {
+    const offline = () => notifyRef.current({ title: "You are offline", body: "Your drafts, notes and snippets stay in this browser. Running code and loading data need a connection.", level: "warning", category: "system" });
+    const online = () => notifyRef.current({ title: "Back online", level: "success", category: "system" });
+    window.addEventListener("offline", offline);
+    window.addEventListener("online", online);
+    return () => { window.removeEventListener("offline", offline); window.removeEventListener("online", online); };
+  }, []);
+  useEffect(() => { if (expired) notifyRef.current({ title: "Your session ended", body: "Sign in again to reach your account's data. Drafts on this device are kept.", level: "warning", category: "system" }); }, [expired]);
+
+  const togglePopover = (id: string) => { const el = document.getElementById(id) as (HTMLElement & { togglePopover?: () => void }) | null; el?.togglePopover?.(); };
+  const frontWindow = () => focused(windowsNow());
+  const host: Host = {
+    apps: APPS,
+    running: () => { const now = windowsNow(); const front = focused(now); return now.windows.map((w) => ({ appId: w.appId, workspace: w.workspaceId, focused: w.id === front?.id, minimized: w.minimized })); },
+    focusedApp: () => frontWindow()?.appId ?? null,
+    openApp: (id, path) => { if (path) { wantsFocus.current = true; navigate(path); } else openApp(id); },
+    closeApp: (id) => { const ids = windowsNow().windows.filter((w) => w.appId === id).map((w) => w.id); for (const wid of ids) actAndFocus({ type: "close", id: wid }); return ids.length; },
+    closeAll: () => { const ids = windowsNow().windows.map((w) => w.id); for (const wid of ids) act({ type: "close", id: wid }); return ids.length; },
+    focusedWindow: () => { const w = frontWindow(); return w ? { id: w.id, appId: w.appId, path: w.path, maximized: w.mode === "maximized", workspace: w.workspaceId } : null; },
+    minimizeFocused: () => { const w = frontWindow(); if (w) actAndFocus({ type: "minimize", id: w.id }); },
+    toggleMaximizeFocused: () => { const w = frontWindow(); if (w) actAndFocus({ type: "toggleMaximize", id: w.id }); },
+    moveFocused: (workspaceId) => { const w = frontWindow(); if (w) actAndFocus({ type: "move", id: w.id, workspaceId }); },
+    showDesktop,
+    openDockSettings: () => setDockSettingsOpen(true),
+    go: (path) => { wantsFocus.current = true; navigate(path); },
+    theme: () => look.theme,
+    setTheme: (t) => updateLook({ theme: t }),
+    wallpapers: SCENES,
+    wallpaper: () => look.wallpaper,
+    setWallpaper: (id) => updateLook({ wallpaper: id }),
+    workspaces: () => { const now = windowsNow(); return now.workspaces.map((ws) => ({ id: ws.id, name: ws.name, active: ws.id === now.active, windows: now.windows.filter((w) => w.workspaceId === ws.id).length })); },
+    switchWorkspace: (workspaceId) => actAndFocus({ type: "switch", workspaceId }),
+    newWorkspace: () => { if (windowsNow().workspaces.length >= MAX_WORKSPACES) return false; actAndFocus({ type: "addWorkspace" }); return true; },
+    removeWorkspace: (workspaceId) => { if (windowsNow().workspaces.length < 2) return false; actAndFocus({ type: "removeWorkspace", workspaceId }); return true; },
+    renameWorkspace: (workspaceId, name) => actAndFocus({ type: "rename", workspaceId, name }),
+    missionControl: () => setOverview(true),
+    settingsPanes: PANE_IDS,
+    openSettings: (pane) => { wantsFocus.current = true; navigate(pane ? `/settings/${pane}` : "/settings"); },
+    focusMode: () => prefs.focusMode,
+    setFocusMode: (focusMode) => update({ focusMode }),
+    openNotifications: () => togglePopover(NOTIFICATIONS_ID),
+    openControlCenter: () => togglePopover(CONTROL_ID),
+    openShortcuts: () => setShortcutsOpen(true),
+    sysinfo: () => sysinfo({ windows: windowsNow(), appLabel: (id) => APPS.find((a) => a.id === id)?.label ?? id, theme: `${look.theme}${look.theme === "system" ? ` (${theme})` : ""}`, wallpaper: look.wallpaper, focusMode: prefs.focusMode, signedIn: !!user, activity, online: navigator.onLine, viewport: `${innerWidth} × ${innerHeight}`, appBytes: appStorageBytes(localStorage) }),
+  };
+
   const shell: Shell = {
-    owner: owner ?? "guest", session, user, mobile, prefs, updatePrefs: update, dock, updateDock, windows: state,
+    owner: owner ?? "guest", session, user, mobile, prefs, updatePrefs: update, dock, updateDock, windows: state, host, notify,
     theme, look, updateLook, sync, updateUser: (patch) => { if (session.status === "signedIn") setSession({ status: "signedIn", user: { ...session.user, ...patch } }); },
     openDockSettings: () => setDockSettingsOpen(true), signIn, signOut: requestSignOut, sessionEnded: signedOutHere,
   };
@@ -295,17 +371,17 @@ export function Desktop() {
 
   return (
     <ShellContext value={shell}>
-    <div className="os os-desktop" data-glass={prefs.glass} data-theme={theme}>
+    <div className="os os-desktop" data-glass={prefs.glass} data-theme={theme} data-focus={prefs.focusMode || undefined}>
       <Wallpaper scene={look.wallpaper} image={customWallpaper} />
       {session.status !== "loading" && (
         <div className="os-shell" inert={boot !== null}>
-          <MenuBar system={system} groups={groups} appName={app?.label ?? "Desktop"} status={status} hour24={prefs.clock24} onSignIn={session.status === "signedOut" ? signIn : undefined} workspace={workspace.name} onOverview={() => setOverview(true)} onSearch={() => setSearching(true)} />
-          <div className="os-work" data-side={dockSide} data-autohide={dock.autoHide || undefined}>
+          <MenuBar system={system} groups={groups} appName={app?.label ?? "Desktop"} status={status} hour24={prefs.clock24} onSignIn={session.status === "signedOut" ? signIn : undefined} workspace={workspace.name} onOverview={() => setOverview(true)} onSearch={() => setSearching(true)} focusMode={prefs.focusMode} onExitFocus={() => update({ focusMode: false })} />
+          <div className="os-work" data-side={dockSide} data-autohide={dockAutoHide || undefined}>
           <div className="os-stage" tabIndex={current ? -1 : 0} aria-label="Desktop" onContextMenu={openContext}>
             {banner && <div className="os-surface os-banner" data-level="3" role="status">{banner}</div>}
             {!current && <p className="os-caption os-desktop-hint">Open an app from the dock. Right-click for desktop options.</p>}
-            {look.widget && <WallpaperWidget />}
-            {look.diagnostics && <DiagnosticsPanel />}
+            {look.widget && !prefs.focusMode && <WallpaperWidget />}
+            {look.diagnostics && !prefs.focusMode && <DiagnosticsPanel />}
             <div className="os-wm" ref={measure}>
               <div ref={snapPreview} className="os-snap-preview" hidden />
               {loaded && bounds && state.windows.map((win) => {
@@ -319,18 +395,14 @@ export function Desktop() {
               })}
             </div>
           </div>
-          <DockArea settings={dock} update={updateDock} side={dockSide} state={state} focused={current} mobile={mobile}
+          <DockArea settings={{ ...dock, autoHide: dockAutoHide }} update={updateDock} side={dockSide} state={state} focused={current} mobile={mobile}
             openApp={openApp} act={actAndFocus} openOverview={() => setOverview(true)} openSearch={() => setSearching(true)} settingsOpen={dockSettingsOpen} setSettingsOpen={setDockSettingsOpen} />
           </div>
           {bounds && <MissionControl open={overview} state={state} bounds={bounds} mobile={mobile} act={act} onClose={() => setOverview(false)}
             onPick={(action) => { setOverview(false); actAndFocus(action); }} />}
           <ContextMenu label="Desktop" at={context} onClose={closeContext} items={[...appItems, { type: "separator" }, { label: "Mission Control", icon: "overview", onSelect: () => setOverview(true) }, { label: "New workspace", disabled: state.workspaces.length >= MAX_WORKSPACES, onSelect: () => actAndFocus({ type: "addWorkspace" }) }, ...appearance]} />
-          <Palette open={searching} onClose={() => setSearching(false)} actions={[
-            { label: "Mission Control", run: () => setOverview(true) },
-            { label: "New workspace", run: () => actAndFocus({ type: "addWorkspace" }) },
-            { label: "Show desktop", run: showDesktop },
-            { label: "Dock settings", run: () => setDockSettingsOpen(true) },
-          ]} openApp={openApp} go={(path) => { wantsFocus.current = true; navigate(path); }} />
+          <Palette open={searching} onClose={() => setSearching(false)} />
+          <Toasts />
           <Dialog title="You have unsubmitted code" open={discarding !== null} onClose={() => setDiscarding(null)}
             actions={<div className="os-row">
               <Button variant="primary" autoFocus onClick={() => setDiscarding(null)}>Keep working</Button>
@@ -341,6 +413,14 @@ export function Desktop() {
           </Dialog>
           <Dialog title="InterviewBit OS" open={dialog === "about"} onClose={() => setDialog(null)}>
             <p className="os-body">A desktop for interview practice, with windows and workspaces.</p>
+          </Dialog>
+          <Dialog title="Keyboard shortcuts" open={shortcutsOpen} onClose={() => setShortcutsOpen(false)}>
+            <dl className="os-shortcuts">
+              {[...SHORTCUTS.map((s) => ({ keys: s.keys, label: s.label })), ...OTHER_SHORTCUTS].map((s) => (
+                <div key={s.label}><dt>{s.label}</dt><dd>{s.keys.map((k) => <Kbd key={k}>{k}</Kbd>)}</dd></div>
+              ))}
+            </dl>
+            <p className="os-small">⌘ works in place of Ctrl on a Mac.</p>
           </Dialog>
           <Dialog title="Using the desktop" open={dialog === "help"} onClose={() => setDialog(null)}>
             <p className="os-body">Drag a title bar to move a window. Drop it on a side to fill half, in a corner for a quarter, or at the top to maximize.</p>

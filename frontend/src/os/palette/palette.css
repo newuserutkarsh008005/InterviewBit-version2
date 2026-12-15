@@ -8,3 +8,6 @@
 .os-palette li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .os-palette li small { color: var(--os-text-muted); font-size: var(--os-text-xs); }
 .os-palette li[aria-selected="true"] { background: var(--os-fill-active); color: var(--os-text-strong); }
+.os-palette-keys { display: inline-flex; gap: 2px; flex: none; }
+.os-palette li .os-palette-keys { flex: none; }
+.os-palette li[data-group="Recent"] small { color: var(--os-ice); }

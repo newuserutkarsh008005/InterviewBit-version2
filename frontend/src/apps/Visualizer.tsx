@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useParams } from "react-router-dom";
 import { Button } from "../ui";
 import { useViewState } from "./data.ts";
 import { App } from "./parts.tsx";
@@ -11,6 +12,9 @@ const defaultsOf = (a: Algorithm): Inputs => ({ numbers: a.defaults.numbers ?? "
 
 export default function Visualizer() {
   const [id, setId] = useViewState("viz-algorithm", ALGORITHMS[0]!.id);
+  const { id: requested } = useParams();
+  // /visualizer/<id> opens that algorithm (from the Knowledge Constellation)
+  useEffect(() => { if (requested && ALGORITHMS.some((a) => a.id === requested)) setId(requested); }, [requested]);
   const algorithm = ALGORITHMS.find((a) => a.id === id) ?? ALGORITHMS[0]!;
   return (
     <App name="visualizer" title="Algorithm Visualizer" meta="Each algorithm really runs on your input. The steps you see are its recorded states, so you can go back as well as forward.">

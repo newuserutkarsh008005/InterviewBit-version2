@@ -67,14 +67,29 @@ export const schemas: Record<string, Schema> = {
   Question: obj({
     slug: str("reverse-linked-list"), title: str("Reverse Linked List"), difficulty: str("Easy"), rating: int(1400), rarity: any("Provisional rarity tag"),
     topic: slugName, subtopic: slugName, statement: str("Reverse the list."), constraints: arr(any()), signature: any("Parameter description"),
-    starterCode: map(str()), "visibleTests?": arr(obj({ position: int(), "category?": str("NORMAL"), stdin: str("[[1,2,3]]") }))
+    parameters: arr(str("values")), returns: nil(str("number[]")), inputFormat: nil(str("The function takes 2 parameters, in this order: values, k.")),
+    starterCode: map(str()), generatedStarters: arr(str("cpp")),
+    "visibleTests?": arr(obj({ position: int(), "category?": str("NORMAL"), stdin: str("[[1,2,3]]"), input: any("Sample input by parameter name, or null"), expected: any("Expected output of this visible sample, or null") }))
   }),
-  Submission: obj({ ...submissionShape, interviewQuestionId: uuid(), "source?": one("interview", "practice") }),
+  Submission: obj({
+    ...submissionShape, interviewQuestionId: uuid(), "source?": one("interview", "practice"),
+    // Only on a graded official submission (kind SUBMIT) that was counted. closed: this question is now finished (accepted).
+    // advanced / nextInterviewQuestionId: the next question was started in the same step. allQuestionsClosed: nothing is left to
+    // work on. completed: that was the final question, nothing further can be assigned and no skipped question is still open, so the
+    // interview completed itself (status COMPLETED, rated). skippedInterviewQuestionIds: questions still open that were skipped.
+    "advance?": obj({ closed: bool(), advanced: bool(), nextInterviewQuestionId: nil(uuid()), allQuestionsClosed: bool(), completed: bool(), skippedInterviewQuestionIds: arr(uuid()) })
+  }),
   PracticeSubmission: obj({ ...submissionShape, questionSlug: str("reverse-linked-list"), sessionId: nil(uuid()), "source?": one("interview", "practice") }),
   AnySubmission: obj({ ...submissionShape, "interviewQuestionId?": uuid(), "questionSlug?": str(), "sessionId?": nil(uuid()), source: one("interview", "practice") }),
   Interview: obj({
     id: uuid(), status: one(...STATUS), mode: one(...MODE), durationSec: nil(int(3600)), remainingSec: nil(int(3500)),
     createdAt: time(), startedAt: nil(time()), expiresAt: nil(time()), completedAt: nil(time()), abandonedAt: nil(time()), companySlug: nil(str("acme")),
+    // After the timer ran out: SETTLED once the last saved snapshot was judged (outcome SUBMITTED) or there was nothing to judge.
+    "timeout?": obj({ state: nil(one("PENDING", "SETTLED")), outcome: nil(one("NO_QUESTION", "NO_SNAPSHOT", "UNSUPPORTED_LANGUAGE", "NOT_JUDGEABLE", "SUBMITTED", "PROVIDER_FAILURE")), submissionId: nil(uuid()) }),
+    // STRESS only: time given back for failures of the execution platform.
+    "extensions?": obj({ policy: str("interruption-v1.1"), perInterruptionMaxSec: int(60), perSessionMaxSec: int(120), grantedSec: int(0), events: arr(obj({ at: time(), kind: one("EXECUTION_PROVIDER_FAILURE", "QUESTION_NOT_JUDGEABLE"), grantedSec: int() })) }),
+    // STRESS only: the focus-monitoring disclosure must be acknowledged before the interview can start.
+    "monitoring?": obj({ required: bool(true), disclosureVersion: nil(str("monitoring-disclosure-v1.0")), acknowledged: bool(), acknowledgedAt: nil(time()) }),
     questions: arr(ref("InterviewQuestion"))
   }),
   InterviewQuestion: obj({
@@ -89,7 +104,11 @@ export const schemas: Record<string, Schema> = {
       accuracy: num(0.33), attempts: int(3), submissions: int(3), timeSpentSec: int(900), verdicts: map(int()),
       topics: arr(obj({ topic: str("Linked List"), questions: int(3), solved: int(1), attempts: int(3), timeSpentSec: int(900) })),
       rating: obj({ before: nil(int(1200)), after: nil(int(1215)), delta: int(15) }),
-      questions: arr(obj({ position: int(), slug: str(), title: str(), difficulty: one(...DIFFICULTY), status: one(...ITEM_STATUS), attempts: int(), timeSpentSec: int(), finalVerdict: nil(str("ACCEPTED")) }))
+      questions: arr(obj({ position: int(), slug: str(), title: str(), difficulty: one(...DIFFICULTY), status: one(...ITEM_STATUS), attempts: int(), timeSpentSec: int(), finalVerdict: nil(str("ACCEPTED")),
+        // STRESS only: the stage the question was served in, and a labelled fallback when another difficulty stood in for the stage's own.
+        "selection?": obj({ stage: obj({ number: int(), name: str(), targetDifficulty: one("EASY", "MEDIUM", "HARD"), elapsedFraction: num() }), servedDifficulty: nil(one("EASY", "MEDIUM", "HARD")), fallback: nil(obj({ requested: str(), used: str(), label: str(), reason: str() })) }) })),
+      "timeout?": obj({ outcome: nil(str("SUBMITTED")) }),
+      "interruptions?": obj({ policy: str("interruption-v1.1"), grantedSec: int(), events: arr(obj({ at: time(), kind: str(), grantedSec: int() })) })
     }),
     timeDistribution: arr(obj({ position: int(), slug: str(), timeSpentSec: int(300), share: num(0.33) })),
     recommendations: arr(obj({ action: str("Retry Reverse Linked List"), evidence: str("Not solved after 2 official submission(s)") }))
@@ -110,6 +129,37 @@ const get = (path: string, tag: string, summary: string, data: Schema, extra: Pa
 const mine = (path: string, tag: string, summary: string, data: Schema, extra: Partial<Operation> = {}) => get(path, tag, summary, data, { auth: true, ...extra });
 const write = (method: "post" | "patch" | "put" | "delete", path: string, tag: string, summary: string, data: Schema, extra: Partial<Operation> = {}): Operation => ({ method, path, tag, summary, data, auth: true, csrf: true, ...extra });
 const health = obj({ status: str("ok") });
+const leaderboardPreference = obj({
+  visible: bool(), leaderboardName: nil(str("Ada L")), shownAs: str("Candidate-1a2b3c"), anonymous: bool(), listedNow: bool(),
+  ratedActivities: int(), minimumRatedActivities: int(), nameRules: map(any()), privacy: str()
+});
+const adminEvaluation = obj({
+  id: uuid(), kind: one("INTERVIEW", "PRACTICE"), status: one("PENDING", "PROCESSING", "COMPLETED", "FAILED"), userId: uuid(), interviewId: nil(uuid()), practiceSubmissionId: nil(uuid()),
+  questionSlug: nil(str()), evaluationVersion: str(), promptVersion: str(), provider: nil(str()), model: nil(str()), attempts: int(), maxAttempts: int(), manualRetries: int(),
+  runAfter: time(), lockedUntil: nil(time()), failureCode: nil(str()), inputTokens: nil(int()), outputTokens: nil(int()), resultStored: bool(),
+  requestedAt: time(), startedAt: nil(time()), completedAt: nil(time())
+});
+const aiEvaluation = obj({
+  id: uuid(), kind: one("INTERVIEW", "PRACTICE"), status: one("PENDING", "PROCESSING", "COMPLETED", "FAILED"),
+  evaluationVersion: str("ai-interview-v1.0"), promptVersion: str("ai-prompt-v1.0"), provider: nil(str("gemini")), model: nil(str()),
+  requestedAt: time(), completedAt: nil(time()),
+  result: nil(map(any())), failure: nil(obj({ code: str("PROVIDER_UNAVAILABLE"), message: str() })), retrying: bool(), notes: arr(str())
+});
+const stressScoreLine = obj({ score: nil(int(76)), direction: one("HIGHER_IS_BETTER", "LOWER_IS_BETTER"), numerator: int(3), denominator: int(4), definition: str() });
+const stressScores = obj({
+  interviewId: uuid(), mode: str("STRESS"), status: one("COMPLETED", "EXPIRED"), scoringVersion: str("stress-v2.0"),
+  pressureScore: nil(int(76)), panicScore: nil(int(28)), recoveryScore: nil(int(82)), clutchScore: nil(int(71)), focusScore: nil(int(88)),
+  calculatedAt: time(), persisted: bool(true),
+  evidence: obj({
+    scoringVersion: str("stress-v2.0"),
+    metrics: obj({
+      pressure: stressScoreLine, panic: stressScoreLine, recovery: stressScoreLine, clutch: stressScoreLine,
+      focus: obj({ score: nil(int(88)), direction: str("HIGHER_IS_BETTER"), policy: str("focus-v1.0"), provisional: bool(true), evaluatedAt: nil(time()), reason: nil(str()), evidence: nil(map(any())), definition: str() })
+    }),
+    parameters: map(any()), behaviour: map(any()), context: map(any())
+  }),
+  limitations: arr(str())
+});
 
 export const operations: Operation[] = [
   get("/health", "System", "API and database health", obj({ status: str("ok"), database: str("ok") }), { errors: [503] }),
@@ -171,7 +221,7 @@ export const operations: Operation[] = [
     write("post", `/interviews/{id}/${action}`, "Interviews", `${action[0]!.toUpperCase()}${action.slice(1)} ${action === "next" ? "question" : "interview"}`, ref("Interview"), { errors: [404, 409] })),
   mine("/interviews/{id}/summary", "Interviews", "Adaptive session summary", obj({ interviewId: uuid(), mode: one(...MODE), status: one(...STATUS), questions: arr(obj({ position: int(), question: nil(obj({ slug: str(), title: str(), difficulty: one(...DIFFICULTY) })), selection: obj({ policy: str("selection-v2"), ratingAtSelection: int(1400), candidateRating: nil(int(1200)), targetsWeakArea: nil(bool(false)), seenBefore: nil(bool(false)) }), status: one(...ITEM_STATUS), attempts: int(), timeSpentSec: int(), ratingDelta: nil(int(12)) })) }), { errors: [404] }),
   mine("/interviews/{id}/report", "Reports", "Report of a finished interview", ref("Report"), { errors: [404, 409] }),
-  mine("/interviews/{id}/stress", "Reports", "Stress and time measures of a finished interview", obj({ interviewId: uuid(), mode: one(...MODE), status: one("COMPLETED", "EXPIRED"), policyVersion: str("stress-v1.0"), pressureScore: measure, recoveryScore: measure, clutchScore: measure, panicScore: measure, timeManagement: obj({ score: nil(int(67)), numerator: int(2), denominator: int(3), definition: str(), durationSec: nil(int(2700)), timeSpentSec: int(1200), timeUsedRatio: nil(num(0.44)), perQuestion: arr(obj({ position: int(), timeSpentSec: int(), attempts: int(), status: one(...ITEM_STATUS) })) }) }), { description: "Counts about submission timing. Not a psychological assessment or a cheating signal. Scores are null without evidence.", errors: [404, 409] }),
+  mine("/interviews/{id}/stress", "Reports", "Stress and time measures of a finished interview", obj({ interviewId: uuid(), mode: one(...MODE), status: one("COMPLETED", "EXPIRED"), policyVersion: one("stress-v1.1", "stress-v1.0"), pressureScore: measure, recoveryScore: measure, clutchScore: measure, panicScore: measure, timeManagement: obj({ score: nil(int(67)), numerator: int(2), denominator: int(3), definition: str(), "questionsAssigned?": int(5), "questionsReached?": int(3), "questionsWithSubmission?": int(2), "questionsUnanswered?": int(1), durationSec: nil(int(2700)), timeSpentSec: int(1200), timeUsedRatio: nil(num(0.44)), perQuestion: arr(obj({ position: int(), timeSpentSec: int(), attempts: int(), status: one(...ITEM_STATUS) })) }) }), { description: "Counts about submission timing. Not a psychological assessment or a cheating signal. Scores are null without evidence. policyVersion is the version the interview was created under: stress-v1.1 counts only reached questions in timeManagement (the questionsAssigned/Reached/WithSubmission/Unanswered fields appear only then); an interview from before it keeps stress-v1.0 and its original numbers.", errors: [404, 409] }),
 
   write("post", "/submissions", "Submissions", "RUN or SUBMIT in an interview", ref("Submission"), { description: "For the current question of an ACTIVE interview. SUBMIT is graded on all tests and rates the question once. Send idempotencyKey to make retries safe.", body: obj({ interviewQuestionId: uuid(), kind: one("RUN", "SUBMIT"), ...source, "idempotencyKey?": str("c1f0") }), errors: [400, 404, 409, 422, 429, 502, 503] }),
   mine("/submissions", "Submissions", "Your interview submissions", listOf("Submission"), { query: { ...pageParams, interviewId: uuid(), interviewQuestionId: uuid(), kind: one("RUN", "SUBMIT") }, errors: [400] }),
@@ -267,6 +317,70 @@ operations.push(
 
   mine("/interviews/{id}/questions", "Interviews", "Question sequence", arr(ref("InterviewQuestion")), { description: "A question's content appears only once it has been reached.", errors: [404] }),
   mine("/interviews/{id}/questions/{questionId}", "Interviews", "One interview question", ref("InterviewQuestion"), { description: "403 QUESTION_NOT_REVEALED for a question not yet reached.", errors: [403, 404] }),
+  write("post", "/interviews/{id}/questions/{questionId}/skip", "Interviews", "Skip the question being worked on", ref("Interview"), { description: "Sets the current question aside, still open, and moves on: the next pending question, or in a STRESS interview a new one for the stage the clock is in. Attempts and submissions are kept. Only for an ACTIVE interview and only for its current question. 409 NOT_CURRENT_QUESTION otherwise; in a STRESS interview 409 SKIP_LIMIT_REACHED once 3 questions are already set aside.", errors: [404, 409] }),
+  write("post", "/interviews/{id}/questions/{questionId}/return", "Interviews", "Return to a skipped question", ref("Interview"), { description: "Reopens a skipped question that is still open and sets the current unsolved question aside in its place. A finished question cannot be returned to (409 QUESTION_NOT_RETURNABLE).", errors: [404, 409] }),
+  write("put", "/interviews/{id}/questions/{questionId}/snapshot", "Interviews", "Save the latest editor contents", obj({ interviewQuestionId: uuid(), language: one(...STORED_LANGUAGE), revision: int(1), bytes: int(), updatedAt: time() }), {
+    description: "Last write wins. Used to submit the candidate's code when the timer runs out. Accepted while the interview is ACTIVE or PAUSED and before its deadline, for an open question that has been reached; refused with 409 INTERVIEW_FINALIZED once it has ended.",
+    body: obj({ language: one("c", "cpp", "java", "python", "javascript"), sourceCode: str("def solution(nums):\n    return nums") }), errors: [400, 404, 409, 503]
+  }),
+  write("post", "/interviews/{id}/monitoring/acknowledge", "Stress", "Acknowledge the focus-monitoring disclosure", obj({ acknowledged: bool(true), disclosureVersion: str("monitoring-disclosure-v1.0"), acknowledgedAt: time() }), {
+    description: "STRESS interviews only, before they start. The disclosure text is in GET /stress/config (monitoring.disclosure); send its version. Idempotent. Starting a STRESS interview without it answers 409 MONITORING_ACKNOWLEDGEMENT_REQUIRED.",
+    body: obj({ disclosureVersion: str("monitoring-disclosure-v1.0"), acknowledged: bool(true) }), errors: [400, 404, 409]
+  }),
+  write("post", "/interviews/{id}/behavior-events", "Stress", "Report a batch of browser focus events", obj({
+    accepted: int(2), duplicates: int(0), totalStored: int(2),
+    warnings: arr(obj({ type: one("TAB_HIDDEN", "FULLSCREEN_EXIT"), atCount: int(1), level: one("INITIAL", "REPEATED", "SERIOUS", "IMMEDIATE", "INCREASING"), severity: int(1), message: str() }))
+  }), {
+    description: "STRESS interviews that were acknowledged, while running. At most 50 events and 16 KB per batch; all or nothing. An event whose sequenceNumber is already stored is ignored, so a retry is safe. `warnings` are the ones this batch crossed: tab switches at the 1st, 3rd and 5th, fullscreen exits at the 1st, 2nd to 4th and 5th; the session never ends because of them. Scores sent by the client are rejected. After the interview ends only CLIENT_RECONNECTED and TECHNICAL_INTERRUPTION are accepted, for 5 minutes (409 INTERVIEW_FINALIZED otherwise).",
+    body: obj({ events: arr(obj({ sequenceNumber: int(1), eventType: one("TAB_HIDDEN", "TAB_VISIBLE", "WINDOW_BLUR", "WINDOW_FOCUS", "FULLSCREEN_EXIT", "FULLSCREEN_ENTER", "CLIENT_RECONNECTED", "TECHNICAL_INTERRUPTION"), occurredAt: time(), "durationMs?": int(1500), "metadata?": obj({ "reason?": str(), "code?": str() }) })) }),
+    errors: [400, 404, 409, 413, 429, 503]
+  }),
+  mine("/interviews/{id}/behavior-events", "Stress", "Your reported focus events", paged(obj({ sequenceNumber: int(), eventType: one("TAB_HIDDEN", "TAB_VISIBLE", "WINDOW_BLUR", "WINDOW_FOCUS", "FULLSCREEN_EXIT", "FULLSCREEN_ENTER", "CLIENT_RECONNECTED", "TECHNICAL_INTERRUPTION"), occurredAt: time(), receivedAt: time(), durationMs: nil(int()), metadata: nil(map(any())) })), { query: pageParams, errors: [400, 404, 409, 503] }),
+  mine("/interviews/{id}/behavior-summary", "Stress", "Focus events, warnings and Focus Score", obj({
+    interviewId: uuid(), status: one(...STATUS), monitored: bool(true), disclosure: nil(obj({ version: str(), acknowledgedAt: time() })),
+    counts: map(int()), warnings: arr(obj({ type: one("TAB_HIDDEN", "FULLSCREEN_EXIT"), atCount: int(1), level: one("INITIAL", "REPEATED", "SERIOUS", "IMMEDIATE", "INCREASING"), severity: int(1), message: str() })),
+    events: obj({ total: int(), first: nil(time()), last: nil(time()) }),
+    focus: obj({ policy: str("focus-v1.0"), provisional: bool(true), score: nil(int(88)), evaluatedAt: nil(time()), reason: nil(str()), evidence: nil(map(any())), notes: arr(str()) })
+  }), { description: "The Focus Score is computed from the stored events when it is read (never stored, never taken from the client) and is provisional. It is a count of browser events, not evidence of cheating, and does not affect the rating. null for an interview that was not monitored.", errors: [404, 409, 503] }),
+  mine("/interviews/{id}/ai-evaluation", "AI", "AI evaluation of a finished interview", aiEvaluation, {
+    description: "Available once the interview has finished and its final code was judged (409 REPORT_NOT_AVAILABLE before). The first request creates the job (one per interview, so repeated calls are free) and later requests read it. Poll until status is COMPLETED or FAILED. The AI reviews the deterministic evidence; it cannot change a verdict, a test result or a rating, and a failure never affects the report. Limited per user and per day (429 AI_DAILY_LIMIT, AI_CAPACITY_REACHED); 503 AI_DISABLED when no provider is configured.",
+    errors: [404, 409, 429, 503]
+  }),
+  write("post", "/interviews/{id}/ai-evaluation/retry", "AI", "Retry a failed AI evaluation", aiEvaluation, {
+    description: "Only while status is FAILED and the failure is not permanent. Allowed a few times per evaluation (409 RETRY_LIMIT_REACHED) and counted against the daily limit.",
+    errors: [404, 409, 429, 503]
+  }),
+  mine("/questions/{slug}/ai-analysis", "AI", "Your latest practice analysis for a question", aiEvaluation, { description: "404 ANALYSIS_NOT_FOUND until one has been requested for your latest graded submission.", errors: [404] }),
+  write("post", "/questions/{slug}/ai-analysis", "AI", "Request a short analysis of your latest practice submission", aiEvaluation, {
+    description: "Analyses your latest graded submission to the question, once (repeat requests return the same job). 409 NO_SUBMISSION without one. Same limits and errors as the interview evaluation.",
+    errors: [404, 409, 429, 503]
+  }),
+  mine("/leaderboard", "Leaderboard", "The public ranking", obj({ items: arr(obj({ rank: int(1), name: str("Ada L"), rating: int(1500), tier: str("Expert"), isYou: bool() })), page: int(), limit: int(), total: int(), minimumRatedActivities: int(), ranking: str() }), {
+    description: "Signed-in users only. Lists users who opted in, are active and have at least the minimum rated activities, by rating, highest first; equal ratings share a rank (1, 2, 2, 4). Each entry shows only rank, name, rating and tier: the name is the user's chosen leaderboard name or an anonymous Candidate-xxxxxx code, never the sign-in name. Limit at most 50. 503 FEATURE_UNAVAILABLE before the table exists.",
+    errors: [400, 503]
+  }),
+  mine("/leaderboard/me", "Leaderboard", "Your place on the leaderboard", obj({ rank: nil(int(2)), outOf: nil(int(10)), rating: int(), tier, shownAs: str(), visible: bool(), eligible: bool(), notListedBecause: nil(str()), ratedActivities: int(), minimumRatedActivities: int() }), {
+    description: "rank is null unless you are listed; notListedBecause then says why (not opted in, inactive account, or too few rated activities).", errors: [503]
+  }),
+  mine("/users/me/leaderboard-preference", "Leaderboard", "Your leaderboard visibility and name", leaderboardPreference, { description: "Everyone starts opted out and anonymous.", errors: [503] }),
+  write("patch", "/users/me/leaderboard-preference", "Leaderboard", "Opt in or out, or choose your leaderboard name", leaderboardPreference, {
+    description: "Send visible, leaderboardName or both; unknown fields are refused. A name is 3 to 24 characters (letters, digits, spaces, dots, underscores, hyphens), unique ignoring case and separators, and cannot look like staff, an anonymous code or a web address. null clears it. Turning visibility off removes you at once.",
+    errors: [400, 409, 503]
+  }),
+  mine("/admin/stress/config", "Admin", "Effective Stress settings (read-only)", map(any()), { description: "Administrators only (403 otherwise). Settings are environment variables and versioned constants; nothing here changes them.", errors: [403] }),
+  mine("/admin/ai/config", "Admin", "Effective AI settings and usage (read-only)", map(any()), { description: "Administrators only. Shows whether a key is configured and the provider host, never the key or full address.", errors: [403] }),
+  mine("/admin/evaluations/{id}", "Admin", "Inspect an AI evaluation's metadata", adminEvaluation, { description: "Administrators only. Bookkeeping only: never the candidate's code or the AI's text.", errors: [403, 404] }),
+  write("post", "/admin/evaluations/{id}/retry", "Admin", "Retry a failed AI evaluation", adminEvaluation, { description: "Administrators only. FAILED evaluations only; does not spend the user's daily budget or retry allowance. The action is written to the server log with the administrator's id.", errors: [403, 404, 409, 503] }),
+  mine("/interviews/{id}/stress/metrics", "Stress", "The five independent Stress scores", stressScores, {
+    description: "STRESS interviews that have finished (COMPLETED or EXPIRED) and whose final code has been judged. Calculated once by the server and stored: later reads return the same numbers under the same scoringVersion. Each score is 0 to 100 or null without evidence; panicScore is lower-is-better, the rest higher-is-better. There is no combined Stress Index, and none of them affects the rating. 409 REPORT_NOT_AVAILABLE until finished and judged; 409 NOT_A_STRESS_INTERVIEW for other modes. persisted is false only when the table is not available.",
+    errors: [404, 409]
+  }),
+  mine("/interviews/{id}/stress/report", "Stress", "Complete Stress report", obj({
+    ...(stressScores as unknown as { properties: Record<string, Schema> }).properties,
+    summary: obj({ durationSec: nil(int(2700)), startedAt: nil(time()), endedAt: nil(time()), endReason: one("COMPLETED", "TIMEOUT"), questionsAssigned: int(), questionsReached: int(), questionsSolved: int(), officialAttempts: int(), timeoutOutcome: nil(str()), technicalExtensionSec: int() }),
+    questions: arr(obj({ position: int(), slug: str(), title: str(), difficulty: one(...DIFFICULTY), stage: nil(str("WARM_UP")), fallback: nil(str()), status: one(...ITEM_STATUS), attempts: int(), timeSpentSec: int(), verdicts: map(int()) })),
+    behaviour: nil(obj({ monitored: bool(), counts: map(int()), warnings: arr(map(any())), events: map(any()), note: str() }))
+  }), { description: "The scores with their evidence, the questions the candidate reached with verdict counts only (no code, tests or reference solutions), the behavioural summary, and the limitations that apply. Same availability and errors as /stress/metrics.", errors: [404, 409] }),
   mine("/interviews/{id}/timer", "Interviews", "Authoritative timer", obj({ status: one(...STATUS), durationSec: nil(int()), remainingSec: nil(int()), expiresAt: nil(time()), elapsedSec: int(), paused: bool(false), serverTime: time() }), { errors: [404] }),
 
   write("post", "/practice/sessions/{id}/abandon", "Practice", "Abandon a practice session", ref("PracticeSession"), { errors: [404, 503] }),
@@ -279,8 +393,8 @@ operations.push(
   mine("/analytics/time", "Analytics", "Time spent on interview questions", obj({ source: str(), questions: int(), averageTimeSec: nil(int()), solvedAverageTimeSec: nil(int()), byDifficulty: arr(obj({ difficulty: one(...DIFFICULTY), questions: int(), solved: int(), averageTimeSec: nil(int()), averageAttempts: nil(num()) })) })),
   mine("/analytics/consistency", "Analytics", "Weekly activity", obj({ timezone: str("UTC"), windowWeeks: int(), activeDays: int(), possibleDays: int(), longestGapDays: nil(int()), weeks: arr(obj({ endingOn: str("2026-01-15"), activeDays: int(), submissions: int() })) }), { query: { weeks: int(8) } }),
   get("/stress/config", "Stress", "Stress session configuration and metric definitions", map(any()), { description: "Stress sessions are interviews with mode STRESS: create one with POST /interviews, list them with GET /interviews?mode=STRESS, and read GET /interviews/{id}/stress." }),
-  mine("/stress/analytics", "Stress", "Stress measures across sessions", obj({ policyVersion: str("stress-v1.0"), window: str(), sessions: int(), averages: obj({ pressureScore: avg, recoveryScore: avg, clutchScore: avg, panicScore: avg, timeManagement: avg }), history: arr(map(any())) })),
-  mine("/analytics/pressure", "Stress", "Same as /stress/analytics", obj({ policyVersion: str("stress-v1.0"), window: str(), sessions: int(), averages: obj({ pressureScore: avg, recoveryScore: avg, clutchScore: avg, panicScore: avg, timeManagement: avg }), history: arr(map(any())) })),
+  mine("/stress/analytics", "Stress", "Stress measures across sessions", obj({ policyVersion: str("stress-v1.1"), window: str(), sessions: int(), averages: obj({ pressureScore: avg, recoveryScore: avg, clutchScore: avg, panicScore: avg, timeManagement: obj({ mean: nil(int()), sessions: int(), policyVersion: str("stress-v1.1") }) }), timeManagementByPolicy: map(avg), history: arr(map(any())) })),
+  mine("/analytics/pressure", "Stress", "Same as /stress/analytics", obj({ policyVersion: str("stress-v1.1"), window: str(), sessions: int(), averages: obj({ pressureScore: avg, recoveryScore: avg, clutchScore: avg, panicScore: avg, timeManagement: obj({ mean: nil(int()), sessions: int(), policyVersion: str("stress-v1.1") }) }), timeManagementByPolicy: map(avg), history: arr(map(any())) })),
 
   mine("/intelligence/profile", "Skill DNA", "Overall profile", obj({ model, rating: int(), questionsSolved: int(), questionsAttempted: int(), streak, signalsMeasured: int(), signalsTotal: int(), overallConfidence: num() })),
   mine("/intelligence/skill-dna", "Skill DNA", "Signals with evidence and confidence", obj({ model, signals: arr(obj({ key: str("correctness"), label: str(), status: one("measured", "insufficient", "not_measured"), value: nil(num()), unit: nil(str("ratio")), n: int(), confidence: num(), definition: str() })) })),

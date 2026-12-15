@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, useParams } from "react-router-dom";
 import { useShell } from "./context.ts";
 import { listDrafts } from "../os/drafts/store.ts";
 import { fetchQuestions, getAttempts, getMetadata, getQuestionStats, getTopics, listSubmissions, type Difficulty, type QuestionFilters } from "../services/learning.ts";
@@ -14,6 +15,12 @@ export default function Explorer() {
   const { owner, user } = useShell();
   const [view, setView] = useViewState<View>("explorer", INITIAL);
   const patch = (next: Partial<View>) => setView({ ...view, ...next });
+  // /questions/by/topic/<slug> and /questions/by/pattern/<slug> open the list already filtered (from the palette, terminal and constellation)
+  const { kind, slug: wanted } = useParams();
+  useEffect(() => {
+    if (!wanted || (kind !== "topic" && kind !== "pattern")) return;
+    setView({ ...view, topic: kind === "topic" ? wanted : "", subtopic: "", pattern: kind === "pattern" ? wanted : "", slug: "" });
+  }, [kind, wanted]);
   const filters: QuestionFilters = { topic: view.topic || undefined, subtopic: view.subtopic || undefined, pattern: view.pattern || undefined, company: view.company || undefined, difficulty: view.level === "all" ? undefined : view.level, sort: view.sort, order: view.order };
   const key = JSON.stringify(filters);
   const questions = useResource(`explorer:${key}`, () => fetchQuestions(filters), 2 * 60_000);

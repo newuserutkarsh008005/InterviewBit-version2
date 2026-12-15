@@ -4,12 +4,30 @@ import { Splitter } from "../ui";
 import { useShell } from "./context.ts";
 
 /** Statement, constraints and the sample inputs the server marks visible. Nothing hidden is ever in the payload. */
+const show = (value: unknown) => JSON.stringify(value);
+
+/** One line of help for the Input tab, from the stored signature. */
+export function inputHintOf(question: Question | undefined | null): string | undefined {
+  if (!question?.inputFormat) return undefined;
+  return `${question.inputFormat} Run tests calls your function with each sample; Run program feeds this box to your own program as standard input.`;
+}
+
 export function ProblemPane({ question }: { question: Question }) {
+  const samples = question.visibleTests ?? [];
+  // The statement text repeats the examples that are shown structured below, so that tail is cut only when they are.
+  const structured = samples.length > 0 && samples.every((t) => t.expected !== undefined && t.expected !== null);
+  const statement = structured ? question.statement.split(/\n+Examples?\b[^\n]*?:/)[0]!.trimEnd() : question.statement;
   return (
     <>
-      <p className="app-prose">{question.statement}</p>
+      <p className="app-prose">{statement}</p>
+      {question.inputFormat && <><h2>Input format</h2><p className="app-prose">{question.inputFormat}</p></>}
       {!!question.constraints?.length && <><h2>Constraints</h2><ul>{question.constraints.map((c) => <li key={c}><code>{c}</code></li>)}</ul></>}
-      {!!question.visibleTests?.length && <><h2>Examples</h2><ol className="examples">{question.visibleTests.map((t, i) => <li key={i}><span>Input</span><code>{t.stdin || "not shown"}</code>{t.category && <small>{t.category.toLowerCase()}</small>}</li>)}</ol><p className="app-muted">Expected outputs for samples are not published; Run tests reports whether each visible test passes.</p></>}
+      {!!question.visibleTests?.length && <><h2>Examples</h2><ol className="examples">{question.visibleTests.map((t, i) => (
+        <li key={i}>
+          <strong>Example {i + 1}{t.category && <small>{t.category.toLowerCase()}</small>}</strong>
+          <div><span>Input</span><code>{t.input ? Object.entries(t.input).map(([name, value]) => `${name} = ${show(value)}`).join(", ") : t.stdin || "not shown"}</code></div>
+          {t.expected !== undefined && t.expected !== null && <div><span>Output</span><code>{show(t.expected)}</code></div>}
+        </li>))}</ol></>}
     </>
   );
 }

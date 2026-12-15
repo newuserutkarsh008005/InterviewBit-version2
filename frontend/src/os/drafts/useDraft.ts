@@ -17,6 +17,9 @@ export function useDraft(id: string | undefined, label: string, defaultLanguage 
     buffer: `${key}:${language}`,
     language,
     stdin: draft.stdin,
+    /** Languages with a saved draft, and whether that draft differs from what was last submitted. */
+    files: Object.keys(draft.codes),
+    changedSince: (language: string) => draft.codes[language] !== undefined && draft.codes[language] !== draft.submitted[language],
     /** The draft, or the starter when there is none. Nothing ever writes the starter back. */
     codeFor: (starter: string) => draft.codes[language] ?? starter,
     setCode: (code: string, starter: string) => { if (key) store.setCode(key, label, language, code, starter); },

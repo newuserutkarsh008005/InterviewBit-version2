@@ -37,10 +37,10 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 | Topics, patterns, knowledge graph | Implemented | Only `CONTAINS` and `USES_PATTERN` relations exist in the data. Prerequisite and related-pattern endpoints are not offered. |
 | Contests | Implemented | `contest-v1.0` (see policies). Contests are created by an ADMIN; none exist until one is. |
 | Skill DNA | Implemented | `skilldna-v1.0`: ratios over your own records, each with its evidence count and confidence. Hint use and complexity choices are not recorded and are reported as not measured. |
-| Interviews | Implemented | |
+| Interviews | Implemented, **snapshots need migration** | Auto-advance after an accepted submission, skip and return, Stress stages, timeout submission and interruption extensions: [INTERVIEW_LIFECYCLE_PHASE2.md](specifications/INTERVIEW_LIFECYCLE_PHASE2.md), [INTERVIEW_LIFECYCLE_API.md](api/INTERVIEW_LIFECYCLE_API.md); for the frontend, [FRONTEND_INTEGRATION_PHASE2.md](api/FRONTEND_INTEGRATION_PHASE2.md). Snapshot storage is `20261219000000_interview_question_snapshots` (additive); without it expiry still works and the snapshot route answers 503. |
 | Adaptive | Implemented | Deterministic `selection-v2` and `rating-v1.0`. No trained model. |
 | Company preparation | **Partial: no data** | Built from a `companies` array on question records. No question has one, so lists are empty and company pages answer 404. A COMPANY interview without `companySlug` draws from the whole active bank. |
-| Stress | Implemented | `stress-v1.0`, timing counts only. Pauses made before this version are not recorded, so their time counts as used. |
+| Stress | Implemented. **Focus monitoring (Phase 3) needs migration `20261220000000_behaviour_events`**: [BEHAVIOUR_MONITORING_PHASE3.md](specifications/BEHAVIOUR_MONITORING_PHASE3.md), [BEHAVIOUR_API.md](api/BEHAVIOUR_API.md). | `stress-v1.1` for interviews created from now on (`stress-v1.0` interviews keep their version), timing counts only; `timeManagement` counts reached questions only, see [INTERVIEW_LIFECYCLE_PHASE2.md](specifications/INTERVIEW_LIFECYCLE_PHASE2.md) section 11. Pauses made before this version are not recorded, so their time counts as used. |
 | Rating and mastery | Implemented, **needs migration for practice rating** | `rating-v1.0` and `elo-v1.0` per [RATING_V1_SPECIFICATION.md](specifications/RATING_V1_SPECIFICATION.md); see [RATING_API.md](api/RATING_API.md). Needs `20261218000000_rating_history_sources`; until it is applied, interview rating works as before and practice is not rated. |
 | Analytics and reports | Implemented | Computed on request from stored rows. |
 | AI assistance | Existing, not re-verified | Needs `AI_PROVIDER` and a key; disabled answers 503. |
@@ -76,7 +76,7 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 - **Streaks and daily progress** use UTC days.
 - The limits above are held in memory: they reset on restart and are not shared between server instances.
 
-## Endpoint inventory (157)
+## Endpoint inventory (178)
 
 ### System
 
@@ -189,6 +189,9 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 | GET | `/interviews/{id}/summary` | yes | no | none | 200: Adaptive session summary | 401 404 429 |
 | GET | `/interviews/{id}/questions` | yes | no | none | 200: Question sequence | 401 404 429 |
 | GET | `/interviews/{id}/questions/{questionId}` | yes | no | none | 200: One interview question | 401 403 404 429 |
+| POST | `/interviews/{id}/questions/{questionId}/skip` | yes | yes | none | 200: Skip the question being worked on | 401 403 404 409 429 |
+| POST | `/interviews/{id}/questions/{questionId}/return` | yes | yes | none | 200: Return to a skipped question | 401 403 404 409 429 |
+| PUT | `/interviews/{id}/questions/{questionId}/snapshot` | yes | yes | language, sourceCode | 200: Save the latest editor contents | 400 401 403 404 409 429 503 |
 | GET | `/interviews/{id}/timer` | yes | no | none | 200: Authoritative timer | 401 404 429 |
 
 ### Reports
@@ -307,9 +310,42 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 
 | Method | Path (under `/api/v1`) | Sign-in | CSRF | Input | Success | Errors |
 |---|---|---|---|---|---|---|
+| POST | `/interviews/{id}/monitoring/acknowledge` | yes | yes | disclosureVersion, acknowledged | 200: Acknowledge the focus-monitoring disclosure | 400 401 403 404 409 429 |
+| POST | `/interviews/{id}/behavior-events` | yes | yes | events | 200: Report a batch of browser focus events | 400 401 403 404 409 413 429 503 |
+| GET | `/interviews/{id}/behavior-events` | yes | no | ?page, ?limit | 200: Your reported focus events | 400 401 404 409 429 503 |
+| GET | `/interviews/{id}/behavior-summary` | yes | no | none | 200: Focus events, warnings and Focus Score | 401 404 409 429 503 |
+| GET | `/interviews/{id}/stress/metrics` | yes | no | none | 200: The five independent Stress scores | 401 404 409 429 |
+| GET | `/interviews/{id}/stress/report` | yes | no | none | 200: Complete Stress report | 401 404 409 429 |
 | GET | `/stress/config` | no | no | none | 200: Stress session configuration and metric definitions | 429 |
 | GET | `/stress/analytics` | yes | no | none | 200: Stress measures across sessions | 401 429 |
 | GET | `/analytics/pressure` | yes | no | none | 200: Same as /stress/analytics | 401 429 |
+
+### AI
+
+| Method | Path (under `/api/v1`) | Sign-in | CSRF | Input | Success | Errors |
+|---|---|---|---|---|---|---|
+| GET | `/interviews/{id}/ai-evaluation` | yes | no | none | 200: AI evaluation of a finished interview | 401 404 409 429 503 |
+| POST | `/interviews/{id}/ai-evaluation/retry` | yes | yes | none | 200: Retry a failed AI evaluation | 401 403 404 409 429 503 |
+| GET | `/questions/{slug}/ai-analysis` | yes | no | none | 200: Your latest practice analysis for a question | 401 404 429 |
+| POST | `/questions/{slug}/ai-analysis` | yes | yes | none | 200: Request a short analysis of your latest practice submission | 401 403 404 409 429 503 |
+
+### Leaderboard
+
+| Method | Path (under `/api/v1`) | Sign-in | CSRF | Input | Success | Errors |
+|---|---|---|---|---|---|---|
+| GET | `/leaderboard` | yes | no | none | 200: The public ranking | 400 401 429 503 |
+| GET | `/leaderboard/me` | yes | no | none | 200: Your place on the leaderboard | 401 429 503 |
+| GET | `/users/me/leaderboard-preference` | yes | no | none | 200: Your leaderboard visibility and name | 401 429 503 |
+| PATCH | `/users/me/leaderboard-preference` | yes | yes | none | 200: Opt in or out, or choose your leaderboard name | 400 401 403 409 429 503 |
+
+### Admin
+
+| Method | Path (under `/api/v1`) | Sign-in | CSRF | Input | Success | Errors |
+|---|---|---|---|---|---|---|
+| GET | `/admin/stress/config` | yes | no | none | 200: Effective Stress settings (read-only) | 401 403 429 |
+| GET | `/admin/ai/config` | yes | no | none | 200: Effective AI settings and usage (read-only) | 401 403 429 |
+| GET | `/admin/evaluations/{id}` | yes | no | none | 200: Inspect an AI evaluation's metadata | 401 403 404 429 |
+| POST | `/admin/evaluations/{id}/retry` | yes | yes | none | 200: Retry a failed AI evaluation | 401 403 404 409 429 503 |
 
 ### Skill DNA
 

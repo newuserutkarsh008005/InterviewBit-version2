@@ -9,6 +9,8 @@ export type RunningApp = { appId: string; workspace: string; focused: boolean; m
 export type WorkspaceInfo = { id: string; name: string; active: boolean; windows: number };
 export type Reading = { label: string; value: string };
 
+export type FocusedWindow = { id: string; appId: string; path: string; maximized: boolean; workspace: string };
+
 export type Host = {
   apps: ReadonlyArray<AppInfo>;
   running(): RunningApp[];
@@ -17,6 +19,12 @@ export type Host = {
   /** Number of windows closed. */
   closeApp(id: string): number;
   closeAll(): number;
+  focusedWindow(): FocusedWindow | null;
+  minimizeFocused(): void;
+  toggleMaximizeFocused(): void;
+  moveFocused(workspaceId: string): void;
+  showDesktop(): void;
+  openDockSettings(): void;
   go(path: string): void;
 
   theme(): Theme;
@@ -51,12 +59,16 @@ export type Searchable = {
 
 /** One printed line. `link` makes it a button that does the thing the line names. */
 export type Line = { kind: "out" | "err" | "info" | "head"; text: string; link?: { label: string; run: () => void } };
-export type Outcome = { lines: Line[]; clear?: boolean };
+/** `status` is the exit status, 0 for success. `cd` moves the session's directory; `exit` closes the session. */
+export type Outcome = { lines: Line[]; clear?: boolean; cd?: string; exit?: boolean; status?: number };
 
 export type Context = {
   host: Host;
   data: Searchable;
   history: ReadonlyArray<string>;
+  /** The session's working directory (absolute, "/" when unset) and who is typing. */
+  cwd?: string;
+  user?: string;
   /** Actions from the last `search`, for `go <n>`. */
   results: { current: Array<{ label: string; run: () => void }> };
 };

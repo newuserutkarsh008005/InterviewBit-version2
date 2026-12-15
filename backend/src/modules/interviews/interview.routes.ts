@@ -6,10 +6,22 @@ import { requireAuth } from "../auth/auth.middleware.js";
 import { requireCsrf } from "../../middleware/security.js";
 import { InterviewError, InterviewService, type InterviewMode } from "./interview.service.js";
 import { detailedReport } from "../reports/report.js";
+import { timeoutExecutor } from "./executor.js";
+import { AiEvaluationService } from "../ai/evaluation/evaluation.service.js";
+import { evaluationProvider, kick } from "../ai/evaluation/evaluation.routes.js";
 
 export function createInterviewRouter(prisma: PrismaClient, env: Environment) {
   const router = Router();
-  const service = new InterviewService(prisma);
+  const service = new InterviewService(prisma, timeoutExecutor(env));
+  const evaluations = new AiEvaluationService(prisma, env, evaluationProvider(env));
+  /**
+   * Opening the report of a finished interview is what starts its AI evaluation (one per interview; the daily caps and the kill switch still
+   * apply). It never delays or fails the report: every problem here, including a spent budget or AI being off, is ignored.
+   */
+  const startEvaluation = (userId: string, interviewId: string) => {
+    if (!evaluations.available) return;
+    evaluations.interviewEvaluation(userId, interviewId).then((found) => { if (found?.created) kick(evaluations); }).catch(() => undefined);
+  };
   const notFound = (res: any) => res.status(404).json({ error: { code: "INTERVIEW_NOT_FOUND", message: "Interview not found" } });
   router.param("id", (_req, res, next, id) => (z.string().uuid().safeParse(id).success ? next() : void notFound(res)));
 
@@ -69,7 +81,11 @@ export function createInterviewRouter(prisma: PrismaClient, env: Environment) {
     }
   };
 
-  router.get("/:id/report", requireAuth(prisma, env), read((user, id) => detailedReport(service, user, id)));
+  router.get("/:id/report", requireAuth(prisma, env), read(async (user, id) => {
+    const report = await detailedReport(service, user, id);
+    if (report) startEvaluation(user, id);
+    return report;
+  }));
   // Content appears only for questions that have been reached; the rest are listed by position and status.
   router.get("/:id/questions", requireAuth(prisma, env), read(async (user, id) => (await service.get(user, id))?.questions ?? null));
 
@@ -99,7 +115,7 @@ export function createInterviewRouter(prisma: PrismaClient, env: Environment) {
     const interview = await service.get(user, id);
     if (!interview) return null;
     const current = ["ACTIVE", "PAUSED"].includes(interview.status)
-      ? interview.questions.find((item: any) => item.startedAt && !item.finishedAt && item.status !== "PENDING")
+      ? interview.questions.find((item: any) => item.startedAt && !item.finishedAt && item.status !== "PENDING" && item.status !== "SKIPPED")
       : undefined;
     if (!current) throw new InterviewError("NO_ACTIVE_QUESTION", "No question is being worked on", 404);
     return { interviewId: interview.id, status: interview.status, remainingSec: interview.remainingSec, expiresAt: interview.expiresAt, question: current };
@@ -116,6 +132,41 @@ export function createInterviewRouter(prisma: PrismaClient, env: Environment) {
       res.status(error.status).json({ error: { code: error.code, message: error.message } });
     }
   };
+
+  // Navigation. `:questionId` is the interview question id, as in GET /:id/questions/:questionId.
+  const csrf = requireCsrf(env.CSRF_SECRET || "development-csrf-secret-change-me");
+  const navigate = (action: "skipQuestion" | "returnToQuestion") => async (req: any, res: any) => {
+    if (!z.string().uuid().safeParse(String(req.params.questionId)).success) return void res.status(404).json({ error: { code: "QUESTION_NOT_FOUND", message: "Question not found" } });
+    try {
+      const interview = await service[action](req.user!.id, String(req.params.id), String(req.params.questionId));
+      if (!interview) return void notFound(res);
+      res.json({ data: interview });
+    } catch (error) {
+      if (!(error instanceof InterviewError)) throw error;
+      res.status(error.status).json({ error: { code: error.code, message: error.message } });
+    }
+  };
+  router.post("/:id/questions/:questionId/skip", requireAuth(prisma, env), csrf, navigate("skipQuestion"));
+  router.post("/:id/questions/:questionId/return", requireAuth(prisma, env), csrf, navigate("returnToQuestion"));
+
+  // The latest editor contents for a question, kept so the code can be submitted if the timer runs out. Last write wins.
+  const LANGUAGES = { python: "PYTHON", javascript: "JAVASCRIPT", c: "C", cpp: "CPP", java: "JAVA" } as const;
+  router.put("/:id/questions/:questionId/snapshot", requireAuth(prisma, env), csrf, async (req, res) => {
+    const parsed = z.object({
+      language: z.enum(["c", "cpp", "java", "python", "javascript"]),
+      sourceCode: z.string().max(env.ONLINECOMPILER_MAX_SOURCE_BYTES).refine((code) => Buffer.byteLength(code, "utf8") <= env.ONLINECOMPILER_MAX_SOURCE_BYTES, "Source code is too large")
+    }).safeParse(req.body);
+    if (!parsed.success) return void res.status(400).json({ error: { code: "INVALID_SNAPSHOT", message: "Invalid snapshot", details: parsed.error.issues } });
+    if (!z.string().uuid().safeParse(String(req.params.questionId)).success) return void res.status(404).json({ error: { code: "QUESTION_NOT_FOUND", message: "Question not found" } });
+    try {
+      const saved = await service.saveSnapshot(req.user!.id, String(req.params.id), String(req.params.questionId), { language: LANGUAGES[parsed.data.language], sourceCode: parsed.data.sourceCode });
+      if (!saved) return void notFound(res);
+      res.json({ data: saved });
+    } catch (error) {
+      if (!(error instanceof InterviewError)) throw error;
+      res.status(error.status).json({ error: { code: error.code, message: error.message } });
+    }
+  });
 
   router.post("/:id/start", requireAuth(prisma, env), requireCsrf(env.CSRF_SECRET || "development-csrf-secret-change-me"), mutate("start") as any);
   router.post("/:id/pause", requireAuth(prisma, env), requireCsrf(env.CSRF_SECRET || "development-csrf-secret-change-me"), mutate("pause") as any);

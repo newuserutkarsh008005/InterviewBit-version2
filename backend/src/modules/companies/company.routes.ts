@@ -1,6 +1,6 @@
 /*
  * Company preparation, built only from the `companies` tags on question records. There are no frequency figures
- * and nothing is inferred: with no tags in the question files, every list here is empty.
+ * and nothing is inferred: with no company data stored for any question, every list here is empty.
  */
 import { Router } from "express";
 import type { PrismaClient } from "../../generated/prisma/client.js";
@@ -14,12 +14,12 @@ import { loadAttempts, solveSummary } from "../analytics/activity.js";
 export function createCompanyRouter(prisma: PrismaClient, env: Environment) {
   const router = Router();
   const { auth } = guards(prisma, env);
-  const questionsOf = async (slug: string) => (await activeQuestions()).filter((record) => companiesOf(record).includes(slug));
+  const questionsOf = async (slug: string) => (await activeQuestions(prisma)).filter((record) => companiesOf(record).includes(slug));
   const unknown = (res: any) => fail(res, 404, "COMPANY_NOT_FOUND", "No stored questions for this company");
 
   router.get("/", async (_req, res) => {
     const counts = new Map<string, number>();
-    for (const record of await activeQuestions()) for (const slug of companiesOf(record)) counts.set(slug, (counts.get(slug) ?? 0) + 1);
+    for (const record of await activeQuestions(prisma)) for (const slug of companiesOf(record)) counts.set(slug, (counts.get(slug) ?? 0) + 1);
     res.json({ data: [...counts].map(([slug, questionCount]) => ({ slug, questionCount })).sort((a, b) => a.slug.localeCompare(b.slug)) });
   });
 

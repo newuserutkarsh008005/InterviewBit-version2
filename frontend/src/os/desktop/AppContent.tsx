@@ -15,6 +15,8 @@ import DeepWork from "../../apps/DeepWork.tsx";
 import Visualizer from "../../apps/Visualizer.tsx";
 import Achievements from "../../apps/Achievements.tsx";
 import Monitor from "../../apps/Monitor.tsx";
+import Terminal from "../../apps/Terminal.tsx";
+import Constellation from "../../apps/Constellation.tsx";
 import Settings from "../../apps/Settings.tsx";
 import Studio from "../../apps/Studio.tsx";
 import InterviewApp from "../../apps/Interview.tsx";
@@ -37,6 +39,7 @@ export const AppContent = memo(function AppContent({ path }: { path: string }) {
       <Routes location={path}>
         <Route path="/" element={<Dashboard />} />
         <Route path="/questions" element={<Explorer />} />
+        <Route path="/questions/by/:kind/:slug" element={<Explorer />} />
         <Route path="/questions/:slug" element={<Studio />} />
         <Route path="/studio" element={<Studio />} />
         <Route path="/studio/:slug" element={<Studio />} />
@@ -62,6 +65,10 @@ export const AppContent = memo(function AppContent({ path }: { path: string }) {
         <Route path="/focus" element={<DeepWork />} />
         <Route path="/focus/:slug" element={<DeepWork />} />
         <Route path="/visualizer" element={<Visualizer />} />
+        <Route path="/visualizer/:id" element={<Visualizer />} />
+        <Route path="/terminal" element={<Terminal />} />
+        <Route path="/constellation" element={<Constellation />} />
+        <Route path="/constellation/:id" element={<Constellation />} />
         <Route path="/achievements" element={<Achievements />} />
         <Route path="/monitor" element={<Monitor />} />
         <Route path="*" element={<Navigate to="/" replace />} />

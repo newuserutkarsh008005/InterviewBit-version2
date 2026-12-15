@@ -19,7 +19,7 @@ const PANES = [
   { value: "profile", label: "Profile" }, { value: "appearance", label: "Appearance" }, { value: "wallpaper", label: "Wallpaper" },
   { value: "editor", label: "Editor" }, { value: "dock", label: "Dock" }, { value: "data", label: "Data" }, { value: "account", label: "Account" },
 ];
-const PANE_IDS = PANES.map((pane) => pane.value);
+export const PANE_IDS = PANES.map((pane) => pane.value);
 
 export default function Settings() {
   const { pane: routed } = useParams();
@@ -142,7 +142,7 @@ function EditorSettings() {
       <Switch label="Word wrap" checked={editor.wordWrap} onChange={(wordWrap) => set({ wordWrap })} />
       <Switch label="Breadcrumbs" checked={editor.breadcrumbs} onChange={(breadcrumbs) => set({ breadcrumbs })} />
       <Switch label="Sticky scroll" checked={editor.stickyScroll} onChange={(stickyScroll) => set({ stickyScroll })} />
-      <p className="app-muted">The default language applies to problems you have not started. Only Python and JavaScript are graded.</p>
+      <p className="app-muted">The default language applies to problems you have not started. Python, JavaScript, C++, Java and C are graded on problems that provide the function in that language.</p>
     </>
   );
 }

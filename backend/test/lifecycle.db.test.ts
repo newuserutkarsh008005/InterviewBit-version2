@@ -9,7 +9,7 @@ import { createApp } from "../src/app.js";
 import { createPrismaClient } from "../src/config/database.js";
 import { loadEnvironment } from "../src/config/environment.js";
 import { AuthService } from "../src/modules/auth/auth.service.js";
-import { bySlug } from "./helpers/bank.js";
+import { bySlug, seedBank } from "./helpers/bank.js";
 
 vi.mock("../src/modules/execution/onlinecompiler.provider.js", async (original) => {
   const { localProvider } = await import("./helpers/local-provider.js");
@@ -25,6 +25,7 @@ const env = loadEnvironment({
   EXECUTION_PROVIDER: "onlinecompiler", ONLINECOMPILER_API_KEY: "unused", RATE_LIMIT_MAX_REQUESTS: "100000", LOG_LEVEL: "silent"
 });
 const prisma = createPrismaClient(url);
+beforeAll(() => seedBank(prisma), 120_000);
 const app = createApp(prisma, env);
 
 async function signIn() {
@@ -113,9 +114,12 @@ describe("interview lifecycle", () => {
     const first = await submit(a, item, solve(item.question, "python"), { idempotencyKey: "one" });
     expect(first.body.data).toMatchObject({ verdict: "ACCEPTED", passedTests: 8, totalTests: 8 });
     expect((await submit(a, item, solve(item.question, "python"), { idempotencyKey: "one" })).body.data.id).toBe(first.body.data.id);
-    await submit(a, item, solve(item.question, "javascript"), { language: "javascript" });
+    // Acceptance closes the question and starts the next one, so a further submission to it is refused.
+    expect((await submit(a, item, solve(item.question, "javascript"), { language: "javascript" })).body.error.code).toBe("QUESTION_NOT_ACTIVE");
     await load();
-    expect(interview.questions[0]).toMatchObject({ status: "SOLVED", attempts: 2 });
+    expect(interview.questions.map((q: any) => q.status)).toEqual(["SOLVED", "IN_PROGRESS", "PENDING"]);
+    expect(interview.questions[0]).toMatchObject({ status: "SOLVED", attempts: 1 });
+    expect(first.body.data.advance).toMatchObject({ closed: true, advanced: true, nextInterviewQuestionId: interview.questions[1].id, allQuestionsClosed: false });
     const history = await prisma.userRatingHistory.findMany({ where: { userId: a.user.id } });
     expect(history).toHaveLength(1);
     expect((await prisma.user.findUniqueOrThrow({ where: { id: a.user.id } })).rating).toBe(history[0]!.ratingAfter);
@@ -123,11 +127,15 @@ describe("interview lifecycle", () => {
 
   it("advances through the questions and closes them", async () => {
     expect((await a.get(`/interviews/${interview.id}/report`)).body.error.code).toBe("REPORT_NOT_AVAILABLE");
-    interview = (await a.post(`/interviews/${interview.id}/next`)).body.data;
+    // The accepted first question already moved on to the second.
+    await load();
     expect(interview.questions.map((q: any) => q.status)).toEqual(["SOLVED", "IN_PROGRESS", "PENDING"]);
     expect((await submit(a, interview.questions[0], "x")).body.error.code).toBe("QUESTION_NOT_ACTIVE");
-    expect((await submit(a, interview.questions[1], wrong(interview.questions[1].question))).body.data.verdict).toBe("WRONG_ANSWER");
+    const failed = await submit(a, interview.questions[1], wrong(interview.questions[1].question));
+    expect(failed.body.data.verdict).toBe("WRONG_ANSWER");
+    expect(failed.body.data.advance).toMatchObject({ closed: false, advanced: false });
     interview = (await a.post(`/interviews/${interview.id}/next`)).body.data;
+    expect(interview.questions.map((q: any) => q.status)).toEqual(["SOLVED", "FAILED", "IN_PROGRESS"]);
     expect((await a.post(`/interviews/${interview.id}/next`)).body.error.code).toBe("NO_NEXT_QUESTION");
     interview = (await a.post(`/interviews/${interview.id}/complete`)).body.data;
     expect(interview.status).toBe("COMPLETED");
@@ -146,10 +154,10 @@ describe("interview lifecycle", () => {
       status: "COMPLETED",
       totals: { questions: 3, solved: 1, failed: 1, skipped: 1 },
       accuracy: 1 / 3,
-      attempts: 3,
-      submissions: 3,
-      verdicts: { ACCEPTED: 2, WRONG_ANSWER: 1 },
-      topics: [{ topic: "Linked List", questions: 3, solved: 1, attempts: 3 }],
+      attempts: 2,
+      submissions: 2,
+      verdicts: { ACCEPTED: 1, WRONG_ANSWER: 1 },
+      topics: [{ topic: "Linked List", questions: 3, solved: 1, attempts: 2 }],
       rating: { before: history[0]!.ratingBefore, after: history.at(-1)!.ratingAfter, delta: history.reduce((sum, row) => sum + row.delta, 0) }
     });
     expect(first!.body.data.summary.timeSpentSec).toBe(interview.questions.reduce((sum: number, q: any) => sum + q.timeSpentSec, 0));
@@ -163,7 +171,7 @@ describe("interview lifecycle", () => {
     expect((await b.get("/submissions")).body.data.total).toBe(0);
     expect((await b.get("/interviews")).body.data.total).toBe(0);
     const own = (await a.get("/submissions")).body.data;
-    expect(own.total).toBe(4);
+    expect(own.total).toBe(3);
     expect(JSON.stringify(own)).not.toMatch(NOTHING_PRIVATE);
     expect((await b.get("/interviews/not-a-uuid")).status).toBe(404);
     expect((await request(app).get(`/api/v1/interviews/${interview.id}`)).status).toBe(401);
@@ -174,12 +182,16 @@ describe("interview lifecycle", () => {
 
   it("expires an overdue interview, then allows a new one that can be abandoned", async () => {
     const made = (await b.post("/interviews", { mode: "STRESS" })).body.data;
+    // A Stress interview cannot start until the focus-monitoring disclosure is acknowledged.
+    expect((await b.post(`/interviews/${made.id}/start`)).body.error.code).toBe("MONITORING_ACKNOWLEDGEMENT_REQUIRED");
+    expect((await b.post(`/interviews/${made.id}/monitoring/acknowledge`, { disclosureVersion: "monitoring-disclosure-v1.0", acknowledged: true })).status).toBe(200);
     const started = (await b.post(`/interviews/${made.id}/start`)).body.data;
     await prisma.interview.update({ where: { id: made.id }, data: { expiresAt: ago(5) } });
     expect((await submit(b, started.questions[0], "x")).body.error.code).toBe("INTERVIEW_EXPIRED");
     const expired = (await b.get(`/interviews/${made.id}`)).body.data;
     expect(expired.status).toBe("EXPIRED");
-    expect(expired.questions.map((q: any) => q.status)).toEqual(["SKIPPED", "SKIPPED", "SKIPPED"]);
+    // A stress interview holds only the question being worked on; the rest are assigned as they are needed.
+    expect(expired.questions.map((q: any) => q.status)).toEqual(["SKIPPED"]);
     expect((await b.post(`/interviews/${made.id}/resume`)).status).toBe(409);
     expect((await b.get(`/interviews/${made.id}/report`)).body.data.summary.status).toBe("EXPIRED");
     const next = (await b.post("/interviews", { mode: "ADAPTIVE" })).body.data;

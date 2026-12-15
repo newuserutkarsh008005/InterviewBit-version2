@@ -48,6 +48,21 @@ export const environmentSchema = z.object({
   AI_BASE_URL: optionalUrl,
   AI_REQUEST_TIMEOUT: z.coerce.number().int().min(100).default(30000),
   AI_MAX_RETRIES: z.coerce.number().int().min(0).default(2),
+  // AI evaluation (Phase 5): the budget that bounds cost. Gemini's free-tier quota is not recorded in the repository, so check it and set these to fit.
+  // The live assistant (/ai/explain, /ai/review) answers a person who is waiting, so it may use a faster model and has its own timeout.
+  AI_ASSISTANT_MODEL: z.string().optional().or(z.literal("")),
+  AI_ASSISTANT_REQUEST_TIMEOUT: z.coerce.number().int().min(1000).max(300000).default(60000),
+  AI_EVALUATIONS_ENABLED: z.enum(["true", "false"]).default("true"),
+  AI_EVALUATIONS_PER_USER_PER_DAY: z.coerce.number().int().min(0).default(5),
+  AI_EVALUATIONS_GLOBAL_PER_DAY: z.coerce.number().int().min(0).default(100),
+  AI_EVALUATION_MAX_INPUT_CHARS: z.coerce.number().int().min(2000).max(400000).default(60000),
+  AI_EVALUATION_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(10).default(3),
+  AI_EVALUATION_MAX_MANUAL_RETRIES: z.coerce.number().int().min(0).max(10).default(2),
+  // Background evaluations may take far longer than a chat answer (a live call with this model took about 47 s for a tiny request), and the job retries itself, so the call is not retried inside.
+  AI_EVALUATION_REQUEST_TIMEOUT: z.coerce.number().int().min(1000).max(600000).default(120000),
+  // A user appears on the leaderboard only after this many rated activities (a rating that has never moved from its starting value is not a ranking).
+  LEADERBOARD_MIN_RATED_ACTIVITIES: z.coerce.number().int().min(0).max(1000).default(1),
+  AI_EVALUATION_LEASE_SECONDS: z.coerce.number().int().min(10).max(3600).default(210),
 
   EMAIL_PROVIDER: z.enum(["disabled", "smtp", "resend", "sendgrid", "ses"]).default("disabled"),
   EMAIL_API_KEY: optionalSecret,

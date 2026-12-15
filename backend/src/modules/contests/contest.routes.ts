@@ -12,7 +12,7 @@ import { publicQuestion, visibleTests } from "../questions/serialize.js";
 import { notify } from "../../common/notify.js";
 import { CONTEST_POLICY, standings } from "./scoring.js";
 
-const LANGUAGES = { python: "PYTHON", javascript: "JAVASCRIPT" } as const;
+const LANGUAGES = { python: "PYTHON", javascript: "JAVASCRIPT", c: "C", cpp: "CPP", java: "JAVA" } as const;
 const stored = <T>(work: PromiseLike<T>): Promise<T> => Promise.resolve(work).catch((error) => {
   if (isMissingSchema(error)) throw new FeatureUnavailableError("Contests need a database migration that has not been applied");
   throw error;
@@ -84,7 +84,7 @@ export function createContestRouter(prisma: PrismaClient, env: Environment) {
     if (body.durationSec > (body.endsAt.getTime() - body.startsAt.getTime()) / 1000) return "durationSec cannot exceed the contest window";
     if (new Set(body.problems.map((item) => item.questionSlug)).size !== body.problems.length) return "A question can appear only once";
     for (const { questionSlug } of body.problems) {
-      const record = await findActive(questionSlug);
+      const record = await findActive(prisma, questionSlug);
       if (!record || !testsFromRecord(record).length) return `Question ${questionSlug} is not available for judging`;
     }
     return null;
@@ -174,7 +174,7 @@ export function createContestRouter(prisma: PrismaClient, env: Environment) {
     if (phase === "active" && !(await attemptOf(contest.id, req.user!.id))) return fail(res, 403, "ATTEMPT_NOT_STARTED", "Start your attempt to see the problems");
     const problems = [];
     for (const problem of contest.problems) {
-      const record = await findActive(problem.questionSlug);
+      const record = await findActive(prisma, problem.questionSlug);
       if (record) problems.push({ position: problem.position, points: problem.points, question: { ...publicQuestion(record), visibleTests: visibleTests(record) } });
     }
     res.json({ data: problems });
@@ -205,8 +205,8 @@ export function createContestRouter(prisma: PrismaClient, env: Environment) {
     if (!attempt) return fail(res, 409, "ATTEMPT_NOT_STARTED", "Start your attempt first");
     if (attemptOver(attempt)) return fail(res, 409, "ATTEMPT_ENDED", "Your attempt has ended");
     if (!contest.problems.some((item) => item.questionSlug === body.questionSlug)) return fail(res, 404, "PROBLEM_NOT_FOUND", "This question is not in the contest");
-    if (!isJudgedLanguage(body.language)) return fail(res, 400, "UNSUPPORTED_LANGUAGE", "Contests are judged in Python and JavaScript only");
-    const record = await findActive(body.questionSlug);
+    if (!isJudgedLanguage(body.language)) return fail(res, 400, "UNSUPPORTED_LANGUAGE", "Contests are judged in Python, JavaScript, C++, Java and C");
+    const record = await findActive(prisma, body.questionSlug);
     const tests = record ? testsFromRecord(record) : [];
     if (!record || !tests.length || tests.length > env.ONLINECOMPILER_MAX_TEST_CASES) return fail(res, 422, "QUESTION_NOT_JUDGEABLE", "This question cannot be judged right now");
 

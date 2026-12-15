@@ -12,7 +12,7 @@ export async function learnerContext(prisma: PrismaClient, userId: string) {
     prisma.user.findUnique({ where: { id: userId }, select: { rating: true } }),
     loadAttempts(prisma, userId),
     prisma.interviewQuestion.findMany({ where: { interview: { userId }, startedAt: { not: null } }, select: { question: { select: { slug: true } } } }),
-    activeQuestions()
+    activeQuestions(prisma)
   ]);
   const summary = solveSummary(attempts);
   const weak = (keyOf: (record: any) => string) => breakdown(attempts, records, keyOf).filter((group) => group.solveRate < WEAK_BELOW);

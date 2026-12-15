@@ -1,21 +1,92 @@
-/* The question files are the source of truth for what a candidate can be asked. */
-import fs from "node:fs/promises";
-import path from "node:path";
+/*
+ * The question bank is PostgreSQL (Question, QuestionTestCase and their Topic, Subtopic and Pattern parents). The JSON files under
+ * /question are import sources only (see import.cli.ts); nothing at runtime reads them.
+ *
+ * Callers still work with a flat "record" (taxonomy as { slug, name } objects, tests as args/expected). `toRecord` builds it from a row,
+ * field by field, so no column is dropped on the way and nothing is invented for a column that does not exist.
+ */
+import type { PrismaClient } from "../../generated/prisma/client.js";
 
-export async function readQuestions(): Promise<any[]> {
-  const directory = path.resolve(process.cwd(), "../question");
-  const files = (await fs.readdir(directory)).filter((file) => file.endsWith(".json"));
-  const questions = [];
-  for (const file of files) {
-    const parsed = JSON.parse(await fs.readFile(path.join(directory, file), "utf8"));
-    if (Array.isArray(parsed)) questions.push(...parsed);
-  }
-  return questions;
+/** A client or an open transaction: both expose `question`. */
+export type QuestionDb = Pick<PrismaClient, "question">;
+
+const include = { topic: true, Subtopic: true, Pattern: true, testCases: { orderBy: { position: "asc" as const } } };
+const order = [{ createdAt: "asc" as const }, { slug: "asc" as const }];
+type Row = Awaited<ReturnType<ReturnType<typeof fetcher>>>[number];
+const fetcher = (db: QuestionDb) => (where: object) => db.question.findMany({ where, include, orderBy: order });
+
+/** constraints is stored as a JSON string (see the importer); text that is not JSON is passed on unchanged rather than dropped. */
+function constraintsOf(stored: string): unknown {
+  try { return JSON.parse(stored); } catch { return stored; }
 }
 
-/** Only these may be listed, practised or selected. Drafts never leave the server. */
-export const activeQuestions = async () => (await readQuestions()).filter((record) => record.status === "active");
-export const findActive = async (slug: string) => (await activeQuestions()).find((record) => record.slug === slug) ?? null;
+export function toRecord(row: Row) {
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    sourceUrl: row.sourceUrl,
+    statement: row.statement,
+    constraints: constraintsOf(row.constraints),
+    difficulty: row.difficulty,
+    rating: row.rating,
+    rarity: row.rarity,
+    adaptiveWeight: row.adaptiveWeight,
+    status: row.status,
+    topic: { slug: row.topic.slug, name: row.topic.name },
+    subtopic: { slug: row.Subtopic.slug, name: row.Subtopic.name },
+    pattern: { slug: row.Pattern.slug, name: row.Pattern.name },
+    subPattern: row.subPattern,
+    functionName: row.functionName,
+    signature: row.signature,
+    starterCode: row.starterCode,
+    referenceSolution: row.referenceSolution,
+    expectedTimeComplexity: row.expectedTimeComplexity,
+    expectedSpaceComplexity: row.expectedSpaceComplexity,
+    acceptableApproaches: row.acceptableApproaches,
+    concepts: row.concepts,
+    prerequisites: row.prerequisites,
+    commonMistakes: row.commonMistakes,
+    edgeCaseConcepts: row.edgeCaseConcepts,
+    interviewerIntent: row.interviewerIntent,
+    skillsEvaluated: row.skillsEvaluated,
+    failureModes: row.failureModes,
+    difficultyDimensions: row.difficultyDimensions,
+    resources: row.resources,
+    testCases: row.testCases.map((test) => ({ position: test.position, category: test.category, isHidden: test.isHidden, args: test.args, expected: test.expected }))
+  };
+}
+export type QuestionRecord = ReturnType<typeof toRecord>;
+
+/** Draft and archived questions are never served; only PUBLISHED ones may be listed, practised or selected. */
+export const PUBLISHED = "PUBLISHED" as const;
+
+/**
+ * Published questions in a stable order (import order, then slug). The structural filters run in the database;
+ * `company` is applied here because no company data is stored (see companiesOf).
+ */
+export async function activeQuestions(db: QuestionDb, filter: QuestionFilter = {}): Promise<QuestionRecord[]> {
+  const where = {
+    status: PUBLISHED,
+    ...(filter.difficulty && { difficulty: filter.difficulty as never }),
+    ...(filter.topic && { topic: { slug: filter.topic } }),
+    ...(filter.subtopic && { Subtopic: { slug: filter.subtopic } }),
+    ...(filter.pattern && { Pattern: { slug: filter.pattern } }),
+    ...(filter.search && { OR: [{ title: { contains: filter.search, mode: "insensitive" as const } }, { statement: { contains: filter.search, mode: "insensitive" as const } }] })
+  };
+  const records = (await fetcher(db)(where)).map(toRecord);
+  return filter.company ? records.filter((record) => companiesOf(record).includes(filter.company!)) : records;
+}
+
+export async function findActive(db: QuestionDb, slug: string): Promise<QuestionRecord | null> {
+  const row = (await fetcher(db)({ slug, status: PUBLISHED }))[0];
+  return row ? toRecord(row) : null;
+}
+
+/** Every stored question whatever its status. Only for naming the topic of something a user already did; never for serving a question. */
+export async function readQuestions(db: QuestionDb): Promise<QuestionRecord[]> {
+  return (await fetcher(db)({})).map(toRecord);
+}
 
 export function taxonomyEntry(value: unknown, fallback?: unknown): { slug: string; name: string } {
   const entry = typeof value === "object" && value !== null ? value as { slug?: unknown; name?: unknown } : null;
@@ -23,7 +94,8 @@ export function taxonomyEntry(value: unknown, fallback?: unknown): { slug: strin
   const slug = String(rawSlug ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   if (!slug) throw new Error("Question is missing taxonomy metadata");
   const rawName = typeof value === "string" ? value : entry?.name;
-  const name = String(rawName && rawName !== slug ? rawName : slug.replace(/-/g, " ")).replace(/\b\w/g, (letter) => letter.toUpperCase());
+  // A stored name is used exactly as stored. Only a name derived from a bare slug is title-cased.
+  const name = rawName && rawName !== slug ? String(rawName) : slug.replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
   return { slug, name };
 }
 

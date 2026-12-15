@@ -8,7 +8,7 @@ import { toQuestion } from "./normalize.ts";
 import { App, Difficulty } from "./parts.tsx";
 import { Workbench } from "./Workbench.tsx";
 import { makeRunner } from "./runner.ts";
-import { ProblemPane, Workspace } from "./ProblemPane.tsx";
+import { ProblemPane, inputHintOf, Workspace } from "./ProblemPane.tsx";
 import { AssistantPanel } from "./assistant/AssistantPanel.tsx";
 
 export default function Studio() {
@@ -21,7 +21,7 @@ export default function Studio() {
 }
 
 function Bench({ slug, last, leave }: { slug: string | undefined; last: string; leave: () => void }) {
-  const { user } = useShell();
+  const { user, notify } = useShell();
   const problem = useResource(slug ? `question:${slug}` : null, async () => toQuestion(await api(`/questions/${slug}`)), 5 * 60_000);
   const question = problem.data;
 
@@ -39,7 +39,8 @@ function Bench({ slug, last, leave }: { slug: string | undefined; last: string; 
       </>}>
       <Workspace problem={slug ? (!question ? <Loading label="Loading problem" /> : <ProblemPane question={question} />) : null}>
         <Workbench draftId={slug ? (question ? `practice:${slug}` : undefined) : "scratch"} draftLabel={slug ? question?.title ?? "" : "Scratchpad"} title={slug ? question?.title ?? "Problem" : "Scratchpad"}
-          starterCode={question?.starterCode} runner={runner}
+          starterCode={question?.starterCode} inputHint={inputHintOf(question)} runner={runner}
+          onDone={(kind, outcome) => { if (kind === "submit" && slug) { const v = String(outcome.verdict ?? ""); notify({ category: "practice", level: v === "ACCEPTED" ? "success" : "warning", title: v === "ACCEPTED" ? "Submission accepted" : `Submission: ${v ? v.toLowerCase().replaceAll("_", " ") : "not graded"}`, body: question?.title ?? slug, appId: "studio", path: `/studio/${slug}` }); } }}
           history={slug && user ? { key: slug, load: async () => (await getAttempts(slug)).items } : undefined}
           extraTabs={user ? [{ id: "assistant", label: "AI assistant", render: (panel) => <AssistantPanel ctx={panel} slug={slug} problem={question ? { title: question.title, statement: question.statement, constraints: question.constraints } : null} /> }] : undefined} />
       </Workspace>

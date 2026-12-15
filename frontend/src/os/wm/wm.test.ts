@@ -45,11 +45,39 @@ describe("window manager", () => {
     expect(state.windows.map((win) => win.appId)).toEqual(["questions", "reports"]);
   });
 
-  it("restores the earlier size after maximize", () => {
+  it("opens every new window maximized, remembering where Restore goes", () => {
+    const state = run(open("reports"), open("questions"));
+    expect(state.windows.map((w) => w.mode)).toEqual(["maximized", "maximized"]);
+    expect(byApp(state, "reports").rect.w).toBeGreaterThan(0);
+  });
+
+  it("restores to the floating size and maximizes again", () => {
     let state = run(open("reports"));
     const { id, rect } = byApp(state, "reports");
-    state = reduce(reduce(state, { type: "toggleMaximize", id }), { type: "toggleMaximize", id });
+    state = reduce(state, { type: "toggleMaximize", id });
     expect(byApp(state, "reports")).toMatchObject({ mode: "normal", rect });
+    state = reduce(state, { type: "toggleMaximize", id });
+    expect(byApp(state, "reports").mode).toBe("maximized");
+  });
+
+  it("reopening an app focuses its window and keeps the state the user chose", () => {
+    let state = run(open("reports"), open("questions"));
+    const { id } = byApp(state, "reports");
+    state = reduce(state, { type: "toggleMaximize", id });
+    state = reduce(state, open("reports"));
+    expect(state.windows.filter((w) => w.appId === "reports")).toHaveLength(1);
+    expect(byApp(state, "reports").mode).toBe("normal");
+    expect(focused(state)?.appId).toBe("reports");
+  });
+
+  it("keeps the window state when switching workspaces", () => {
+    let state = run(open("reports"));
+    const { id } = byApp(state, "reports");
+    state = reduce(state, { type: "toggleMaximize", id });
+    state = reduce(reduce(state, { type: "addWorkspace" }), { type: "cycle", by: -1 });
+    expect(byApp(state, "reports")).toMatchObject({ mode: "normal", workspaceId: "ws1" });
+    state = reduce(state, open("questions"));
+    expect(byApp(state, "questions").mode).toBe("maximized");
   });
 
   it("minimizes, passes focus on, and restores", () => {
@@ -97,7 +125,7 @@ describe("saved layout", () => {
     expect(parseLayout("{nope", appIdFor)).toEqual(emptyState());
     const good = run(open("reports"));
     const win = good.windows[0]!;
-    const raw = JSON.stringify({ ...good, active: "gone", windows: [win, { ...win, id: "w9" }, { ...win, id: "w8", appId: "terminal", path: "/terminal" }, { ...win, id: "w7", appId: "questions" }, { ...win, id: "w6", appId: "questions", path: "/questions", rect: null }] });
+    const raw = JSON.stringify({ ...good, active: "gone", windows: [win, { ...win, id: "w9" }, { ...win, id: "w8", appId: "retired-app", path: "/retired" }, { ...win, id: "w7", appId: "questions" }, { ...win, id: "w6", appId: "questions", path: "/questions", rect: null }] });
     const parsed = parseLayout(raw, appIdFor);
     expect(parsed.windows.map((w) => w.id)).toEqual([win.id]);
     expect(parsed.active).toBe("ws1");

@@ -30,3 +30,6 @@
 @keyframes os-toast-in { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .os-toast { animation: none; } }
 @media (max-width: 640px) { .os-toasts { bottom: auto; top: calc(var(--os-space-3) + 2.75rem); right: 0.75rem; left: 0.75rem; width: auto; } }
+/* inside a scrolling column, children must keep their height rather than shrink to nothing */
+.os-menubar-panel.nc > *, .os-menubar-panel.cc > * { flex-shrink: 0; }
+.os-menubar-panel.nc { align-items: stretch; }

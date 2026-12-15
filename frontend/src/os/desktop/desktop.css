@@ -32,3 +32,10 @@
   .os .os-app .editor-toolbar { flex-wrap: wrap; }
   .os .os-app .question-row { grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; }
 }
+
+/* ---------- Phase 10 ---------- */
+.os .os-menubar-focus { color: var(--os-ice); border: 1px solid var(--os-ice); }
+.os[data-focus] .os-menubar { opacity: 0.88; }
+.os-shortcuts { margin: 0; display: flex; flex-direction: column; }
+.os-shortcuts > div { display: flex; align-items: center; justify-content: space-between; gap: var(--os-space-3); padding: var(--os-space-2) 0; border-bottom: 1px solid var(--os-line); font-size: var(--os-text-sm); }
+.os-shortcuts dd { margin: 0; display: inline-flex; gap: 2px; flex-wrap: wrap; justify-content: flex-end; }

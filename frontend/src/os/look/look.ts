@@ -3,11 +3,11 @@ import { useCallback, useState } from "react";
 /* How this desktop looks and how its editor behaves, one entry per account. Bump the version if the shape changes. */
 export type Theme = "system" | "light" | "dark";
 export type EditorPrefs = { fontSize: number; minimap: boolean; wordWrap: boolean; lineNumbers: boolean; tabSize: 2 | 4 | 8; breadcrumbs: boolean; stickyScroll: boolean; language: "python" | "javascript" };
-export type Look = { theme: Theme; wallpaper: string; widget: boolean; diagnostics: boolean; editor: EditorPrefs; studio: { problem: number; panel: number } };
+export type Look = { theme: Theme; wallpaper: string; widget: boolean; diagnostics: boolean; editor: EditorPrefs; studio: { problem: number; panel: number; input: number; side: number; open: boolean } };
 
 export type LookPatch = Partial<Omit<Look, "editor" | "studio">> & { editor?: Partial<EditorPrefs>; studio?: Partial<Look["studio"]> };
 export const EDITOR_DEFAULTS: EditorPrefs = { fontSize: 14, minimap: true, wordWrap: false, lineNumbers: true, tabSize: 4, breadcrumbs: true, stickyScroll: true, language: "python" };
-export const LOOK_DEFAULTS: Look = { theme: "dark", wallpaper: "ridgeline", widget: true, diagnostics: false, editor: EDITOR_DEFAULTS, studio: { problem: 0.38, panel: 0.3 } };
+export const LOOK_DEFAULTS: Look = { theme: "dark", wallpaper: "ridgeline", widget: true, diagnostics: false, editor: EDITOR_DEFAULTS, studio: { problem: 0.38, panel: 0.3, input: 0.34, side: 0.32, open: true } };
 export const FONT = { min: 10, max: 24 };
 export const lookKey = (owner: string) => `ibos.look.v1:${owner}`;
 
@@ -37,7 +37,7 @@ export function parseLook(raw: string | null, knownWallpapers: readonly string[]
       stickyScroll: flag(editor.stickyScroll, EDITOR_DEFAULTS.stickyScroll),
       language: editor.language === "javascript" ? "javascript" : "python",
     },
-    studio: { problem: num(studio.problem, 0.2, 0.6, LOOK_DEFAULTS.studio.problem), panel: num(studio.panel, 0.12, 0.7, LOOK_DEFAULTS.studio.panel) },
+    studio: { problem: num(studio.problem, 0.2, 0.6, LOOK_DEFAULTS.studio.problem), panel: num(studio.panel, 0.12, 0.7, LOOK_DEFAULTS.studio.panel), input: num(studio.input, 0.15, 0.6, LOOK_DEFAULTS.studio.input), side: num(studio.side, 0.2, 0.6, LOOK_DEFAULTS.studio.side), open: flag(studio.open, LOOK_DEFAULTS.studio.open) },
   };
 }
 

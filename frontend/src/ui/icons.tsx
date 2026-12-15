@@ -34,11 +34,16 @@ const paths = {
   focus: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 3v3M12 18v3M3 12h3M18 12h3",
   visualizer: "M5 20V12M10 20V6M15 20V10M20 20V4M3 20h18",
   trophy: "M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3",
-  terminal: "M4 5h16v14H4zM8 10l3 2-3 2M13 14h3",
   constellation: "M6 6l6 4 6-3M12 10l-4 8M12 10l5 8M6 6l2 12M17 18l1-11M6 6a1 1 0 1 0 0 .01M18 7a1 1 0 1 0 0 .01M12 10a1 1 0 1 0 0 .01M8 18a1 1 0 1 0 0 .01M17 18a1 1 0 1 0 0 .01",
   sliders: "M4 7h9M17 7h3M4 17h3M11 17h9M13 5v4M7 15v4",
-  moon: "M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z",
   inbox: "M4 13l3-8h10l3 8v6H4zM4 13h5l1 2h4l1-2h5",
+  plus: "M12 5v14M5 12h14",
+  copy: "M9 9h10v11H9zM5 15V4h10",
+  trash: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6",
+  play: "M8 5l11 7-11 7z",
+  flask: "M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.700 3h10.600a2 2 0 0 0 1.700-3l-5-9V3M7.500 15h9",
+  send: "M4 12l16-8-6 16-3-6z",
+  file: "M7 3h7l4 4v14H7zM14 3v4h4",
 } as const;
 
 export type IconName = keyof typeof paths;

@@ -25,7 +25,11 @@ import { createAuthRouter } from "./modules/auth/auth.routes.js";
 import { createExecutionRouter } from "./modules/execution/execution.routes.js";
 import { createQuestionRouter } from "./modules/questions/question.routes.js";
 import { createAiRouter } from "./modules/ai/ai.routes.js";
+import { createEvaluationRouter } from "./modules/ai/evaluation/evaluation.routes.js";
+import { createLeaderboardRouter } from "./modules/leaderboard/leaderboard.routes.js";
+import { createAdminRouter } from "./modules/admin/admin.routes.js";
 import { createInterviewRouter } from "./modules/interviews/interview.routes.js";
+import { createBehaviourRouter } from "./modules/behaviour/behaviour.routes.js";
 import { createSubmissionRouter } from "./modules/submissions/submission.routes.js";
 
 export function createApp(prisma: PrismaClient, env: Environment) {
@@ -91,6 +95,10 @@ export function createApp(prisma: PrismaClient, env: Environment) {
   const execution = limiter(Math.max(1, Math.min(20, max)));
 
   app.use("/api/v1", general);
+  // Event batches are small and frequent, so they get their own ceiling (one batch every few seconds for a long session), on top of the general one.
+  app.post("/api/v1/interviews/:id/behavior-events", limiter(max * 3));
+  // Asking for an AI evaluation spends a paid or quota-limited call, so the requests that can start one are limited tightly.
+  app.post(["/api/v1/interviews/:id/ai-evaluation/retry", "/api/v1/questions/:slug/ai-analysis"], limiter(Math.max(1, Math.min(10, max))));
   app.use(["/api/v1/auth/google", "/api/v1/auth/refresh", "/api/v1/auth/logout"], signIn);
   // Only requests that run code count: reading history does not spend the quota.
   app.post(["/api/v1/execution/run", "/api/v1/submissions", "/api/v1/practice/submissions", "/api/v1/contests/:id/submit"], execution);
@@ -106,6 +114,7 @@ export function createApp(prisma: PrismaClient, env: Environment) {
   app.use("/api/v1/practice", createPracticeRouter(prisma, env));
   app.use("/api/v1/ai", ai, createAiRouter(prisma, env));
   app.use("/api/v1/interviews", createInterviewRouter(prisma, env));
+  app.use("/api/v1/interviews", createBehaviourRouter(prisma, env));
   app.use("/api/v1/submissions", createSubmissionRouter(prisma, env));
   app.use("/api/v1/reports", createReportRouter(prisma, env));
   app.use("/api/v1/focus", createFocusRouter(prisma, env));
@@ -114,6 +123,9 @@ export function createApp(prisma: PrismaClient, env: Environment) {
   app.use("/api/v1", createCatalogRouter(prisma, env));
   app.use("/api/v1", createNotificationRouter(prisma, env));
   app.use("/api/v1", createStressRouter(prisma, env));
+  app.use("/api/v1", createEvaluationRouter(prisma, env));
+  app.use("/api/v1", createLeaderboardRouter(prisma, env));
+  app.use("/api/v1", createAdminRouter(prisma, env, (entry) => logger.info(entry)));
   app.use("/api/v1", createIntelligenceRouter(prisma, env));
   app.use("/api/v1", createAnalyticsRouter(prisma, env));
 

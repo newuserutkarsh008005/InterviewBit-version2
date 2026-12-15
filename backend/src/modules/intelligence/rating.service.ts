@@ -102,7 +102,7 @@ export class RatingAndMasteryService {
   /** Practice. `sessionId` null means a submission made outside any practice session. */
   async finalizePractice(userId: string, questionSlug: string, sessionId: string | null): Promise<RatingOutcome> {
     if (!(await this.hasSourceColumns())) return { ratingUpdated: false, reason: "migration_pending" };
-    const record = await findActive(questionSlug);
+    const record = await findActive(this.prisma, questionSlug);
     if (!record) return { ratingUpdated: false, reason: "question_unavailable" };
     const rows = await this.prisma.practiceSubmission.findMany({ where: { userId, questionSlug, sessionId, ...GRADED_STATUS }, orderBy: { createdAt: "asc" } });
     if (!rows.length) return { ratingUpdated: false, reason: "no_graded_submission" };

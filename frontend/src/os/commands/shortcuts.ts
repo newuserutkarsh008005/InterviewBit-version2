@@ -10,7 +10,7 @@ export const SHORTCUTS: ReadonlyArray<Shortcut> = [
   mod("notifications", "KeyN", "Notification Center", ["Ctrl", "Alt", "N"], { alt: true }),
   mod("control", "KeyC", "Control Center", ["Ctrl", "Alt", "C"], { alt: true }),
   mod("focus", "KeyF", "Toggle focus mode", ["Ctrl", "Alt", "F"], { alt: true }),
-  mod("shortcuts", "Slash", "Show shortcuts", ["Ctrl", "/"]),
+  mod("shortcuts", "Slash", "Show shortcuts", ["Ctrl", "Alt", "/"], { alt: true }),
   mod("overview", "ArrowUp", "Mission Control", ["Ctrl", "Alt", "↑"], { alt: true }),
 ];
 

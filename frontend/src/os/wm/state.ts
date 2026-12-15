@@ -5,7 +5,7 @@ export type Win = {
   appId: string;
   workspaceId: string;
   path: string;
-  /** Floating geometry; kept while maximized or snapped as the size to restore to. */
+  /** Floating geometry; kept while maximized or snapped as the size to restore to. New windows open maximized, with this as where Restore goes. */
   rect: Rect;
   mode: Mode;
   minimized: boolean;
@@ -63,7 +63,7 @@ export function reduce(state: State, action: Action): State {
       }
       const id = `w${state.seq}`;
       const slot = state.windows.filter((win) => win.workspaceId === state.active).length;
-      const win: Win = { id, appId: action.appId, path: action.path, workspaceId: state.active, rect: defaultRect(slot, action.bounds), mode: "normal", minimized: false, z: 0 };
+      const win: Win = { id, appId: action.appId, path: action.path, workspaceId: state.active, rect: defaultRect(slot, action.bounds), mode: "maximized", minimized: false, z: 0 };
       return raise({ ...state, seq: state.seq + 1, windows: [...state.windows, win] }, id);
     }
     case "focus": return raise(state, action.id);

@@ -8,7 +8,8 @@ import { requireCsrf } from "../../middleware/security.js";
 import { OnlineCompilerProvider, OnlineCompilerProviderError } from "../execution/onlinecompiler.provider.js";
 import { isJudgedLanguage, judge, toStoredVerdict, UnjudgeableQuestionError, type JudgeResult } from "../execution/judge.js";
 import { RatingAndMasteryService } from "../intelligence/rating.service.js";
-import { expireIfOverdue } from "../interviews/interview.service.js";
+import { expireIfOverdue, InterviewError, InterviewService } from "../interviews/interview.service.js";
+import { classifyPlatformFailure, grantInterruption, INTERRUPTION_POLICY } from "../interviews/timeout.js";
 import { publicSubmission } from "../questions/serialize.js";
 
 const fail = (res: any, status: number, code: string, message: string) => res.status(status).json({ error: { code, message } });
@@ -22,6 +23,33 @@ export function createSubmissionRouter(prisma: PrismaClient, env: Environment) {
     timeoutMs: env.ONLINECOMPILER_REQUEST_TIMEOUT
   });
   const ratingService = new RatingAndMasteryService(prisma);
+  const executor = { provider, maxTestCases: env.ONLINECOMPILER_MAX_TEST_CASES };
+  const interviews = new InterviewService(prisma, executor);
+
+  /** Whether the provider answers at all, asked independently of the failed call (the public compiler list costs no quota). */
+  // A probe that fails or does not answer within 5 seconds means the provider is not reachable.
+  const providerReachable = async () => {
+    try {
+      return (await Promise.race([
+        provider.verifySupportedLanguages(), new Promise<never>((_, reject) => setTimeout(() => reject(new Error("probe timed out")), 5000).unref())
+      ])).length > 0;
+    } catch { return false; }
+  };
+  /** Only a verified failure of the platform earns time back (see classifyPlatformFailure); a candidate's own error never does. */
+  async function grantForFailure(error: unknown, interviewId: string, submissionId: string, observedMs: number) {
+    const failure = await classifyPlatformFailure(error, providerReachable);
+    if (!failure) return null;
+    const { kind, code } = failure;
+    try {
+      const granted = await grantInterruption(prisma, { interviewId, submissionId, kind, code, observedMs });
+      return granted && {
+        policy: INTERRUPTION_POLICY.version, grantedSec: granted.grantedSec, totalGrantedSec: granted.totalSec,
+        remainingBudgetSec: granted.remainingBudgetSec, expiresAt: granted.expiresAt
+      };
+    } catch {
+      return null; // the extension is a courtesy: failing to record it must not hide the real error
+    }
+  }
 
   const schema = z.object({
     interviewQuestionId: z.string().uuid(),
@@ -69,7 +97,7 @@ export function createSubmissionRouter(prisma: PrismaClient, env: Environment) {
       }
     }
 
-    const interview = await expireIfOverdue(prisma, interviewQuestion.interview);
+    const interview = await expireIfOverdue(prisma, interviewQuestion.interview, executor);
     if (interview.status === "EXPIRED" || (interview.status === "ACTIVE" && interview.expiresAt && interview.expiresAt <= new Date())) {
       fail(res, 409, "INTERVIEW_EXPIRED", "The interview timer has expired");
       return;
@@ -78,12 +106,13 @@ export function createSubmissionRouter(prisma: PrismaClient, env: Environment) {
       fail(res, 409, "INTERVIEW_NOT_ACTIVE", "Start the interview before submitting code");
       return;
     }
-    if (interviewQuestion.finishedAt || interviewQuestion.status === "PENDING") {
+    // A skipped question is set aside: return to it first. A finished one takes no more submissions.
+    if (interviewQuestion.finishedAt || interviewQuestion.status === "PENDING" || interviewQuestion.status === "SKIPPED") {
       fail(res, 409, "QUESTION_NOT_ACTIVE", "This is not the current question");
       return;
     }
     if (!isJudgedLanguage(language)) {
-      fail(res, 400, "UNSUPPORTED_LANGUAGE", "Interview questions are judged in Python and JavaScript only");
+      fail(res, 400, "UNSUPPORTED_LANGUAGE", "Interview questions are judged in Python, JavaScript, C++, Java and C");
       return;
     }
 
@@ -113,13 +142,18 @@ export function createSubmissionRouter(prisma: PrismaClient, env: Environment) {
       .catch(() => {});
 
     let result: JudgeResult;
+    const startedAt = Date.now();
     try {
       result = await judge(provider, { language, sourceCode, question: interviewQuestion.question, tests });
     } catch (error) {
       await markFailed();
-      if (error instanceof OnlineCompilerProviderError) fail(res, error.statusCode, error.code, error.message);
-      else if (error instanceof UnjudgeableQuestionError) fail(res, 422, "QUESTION_NOT_JUDGEABLE", "This question cannot be judged right now");
-      else fail(res, 502, "SUBMISSION_EXECUTION_FAILED", "Submission execution failed");
+      // A failure the server itself observed in the execution platform earns time back in a Stress interview (interruption-v1.0).
+      const interruption = await grantForFailure(error, interview.id, pending.id, Date.now() - startedAt);
+      const details = interruption ? { interruption } : undefined;
+      const send = (status: number, code: string, message: string) => res.status(status).json({ error: { code, message, ...(details && { details }) } });
+      if (error instanceof OnlineCompilerProviderError) send(error.statusCode, error.code, error.message);
+      else if (error instanceof UnjudgeableQuestionError) send(422, "QUESTION_NOT_JUDGEABLE", "This question cannot be judged right now");
+      else send(502, "SUBMISSION_EXECUTION_FAILED", "Submission execution failed");
       return;
     }
 
@@ -139,7 +173,7 @@ export function createSubmissionRouter(prisma: PrismaClient, env: Environment) {
       ? result.tests.map((test) => `Test ${test.position}: ${test.verdict}${"actual" in test ? ` -> ${JSON.stringify(test.actual)}` : ""}${test.error ? ` (${test.error})` : ""}`).join("\n")
       : null;
 
-    const completed = await prisma.codeSubmission.update({
+    const finish = (db: { codeSubmission: PrismaClient["codeSubmission"] }) => db.codeSubmission.update({
       where: { id: pending.id },
       data: {
         status: graded ? "COMPLETED" : "FAILED", verdict,
@@ -152,27 +186,36 @@ export function createSubmissionRouter(prisma: PrismaClient, env: Environment) {
       }
     });
 
-    // A RUN is practice and an internal error is our fault: neither is an attempt.
+    let completed: Awaited<ReturnType<typeof finish>>;
+    let advance: { closed: boolean; advanced: boolean; nextInterviewQuestionId: string | null; allQuestionsClosed: boolean; completed: boolean; skippedInterviewQuestionIds: string[] } | undefined;
     if (kind === "SUBMIT" && graded) {
-      await prisma.interviewQuestion.update({
-        where: { id: interviewQuestion.id },
-        data: {
-          attempts: { increment: 1 },
-          status: verdict === "ACCEPTED" || interviewQuestion.status === "SOLVED" ? "SOLVED" : "IN_PROGRESS",
-          submittedAt: new Date(), finalVerdict: interviewQuestion.status === "SOLVED" ? "ACCEPTED" : verdict
-        }
-      });
+      // A graded official submission is stored, counted against its question and, if accepted, the interview moves on: all or nothing.
+      try {
+        const recorded = await interviews.recordGradedSubmission(interviewQuestion.id, verdict, finish);
+        completed = recorded.stored;
+        advance = { closed: recorded.closed, advanced: recorded.advanced, nextInterviewQuestionId: recorded.nextInterviewQuestionId, allQuestionsClosed: recorded.allQuestionsClosed, completed: recorded.completed, skippedInterviewQuestionIds: recorded.skippedInterviewQuestionIds };
+      } catch (error) {
+        await markFailed();
+        if (error instanceof InterviewError) return void fail(res, error.status, error.code, error.message);
+        throw error;
+      }
       try {
         // Only an acceptance finishes a question here; otherwise it is rated when the question ends.
         await ratingService.handleSubmissionCompleted(completed);
       } catch {
         console.error("rating update failed for submission", completed.id);
       }
+      // The final question was accepted and nothing is left: the interview has completed itself, so it is rated and announced like any other.
+      if (advance?.completed) await interviews.afterAutoComplete(req.user!.id, interview.id);
+    } else {
+      // A RUN is practice and an internal error is our fault: neither is an attempt.
+      completed = await finish(prisma);
     }
 
     res.json({
       data: {
         ...publicSubmission(completed),
+        ...(advance && { advance }),
         tests: result.tests.filter((test) => !test.hidden).map(({ position, verdict: outcome, actual }) => ({ position, verdict: outcome, ...(run && { actual }) }))
       }
     });

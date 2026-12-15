@@ -3,9 +3,9 @@ import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { createQuestionRouter } from "../src/modules/questions/question.routes.js";
 import { publicInterview, publicSubmission, visibleTests } from "../src/modules/questions/serialize.js";
-import { bank } from "./helpers/bank.js";
+import { bank, fakeQuestionDb } from "./helpers/bank.js";
 
-const app = express().use("/questions", createQuestionRouter({} as never));
+const app = express().use("/questions", createQuestionRouter({} as never, fakeQuestionDb()));
 const PRIVATE = ["testCases", "referenceSolution", "interviewerIntent", "skillsEvaluated", "failureModes", "commonMistakes", "acceptableApproaches",
   "difficultyDimensions", "resources", "sourceUrl", "pattern", "subPattern", "expectedOutput", "expectedTimeComplexity", "edgeCaseConcepts", "adaptiveWeight"];
 
@@ -38,7 +38,7 @@ describe("public question API", () => {
 describe("serialization", () => {
   it("hides a test unless it is explicitly visible", () => {
     const tests = [{ args: [1] }, { args: [2], isHidden: null }, { args: [3], isHidden: "false" }, { args: [4], isHidden: true }, { args: [5], isHidden: false }];
-    expect(visibleTests({ testCases: tests })).toEqual([{ position: 5, category: undefined, stdin: "[5]" }]);
+    expect(visibleTests({ testCases: tests })).toEqual([{ position: 5, category: undefined, stdin: "[5]", input: null, expected: null }]);
   });
 
   it("builds interview responses from an allow-list", () => {

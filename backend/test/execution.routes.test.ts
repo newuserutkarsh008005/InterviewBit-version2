@@ -2,7 +2,7 @@ import express from "express";
 import request from "supertest";
 import { describe, expect, it, vi } from "vitest";
 import { createExecutionRouter } from "../src/modules/execution/execution.routes.js";
-import { bySlug } from "./helpers/bank.js";
+import { bySlug, fakeQuestionDb } from "./helpers/bank.js";
 import { hasRuntimes, localProvider } from "./helpers/local-provider.js";
 
 vi.mock("../src/modules/auth/auth.middleware.js", () => ({ requireAuth: () => (_req: any, _res: any, next: any) => next() }));
@@ -12,7 +12,7 @@ vi.mock("../src/modules/execution/onlinecompiler.provider.js", () => ({
   OnlineCompilerProviderError: class extends Error {}, OnlineCompilerProvider: class { run = run; }
 }));
 
-const app = express().use(express.json()).use("/execution", createExecutionRouter({} as never,
+const app = express().use(express.json()).use("/execution", createExecutionRouter(fakeQuestionDb(),
   { EXECUTION_PROVIDER: "onlinecompiler", ONLINECOMPILER_MAX_SOURCE_BYTES: 5000, ONLINECOMPILER_MAX_STDIN_LENGTH: 100 } as never));
 
 describe.skipIf(!hasRuntimes)("practice run against a question", () => {
