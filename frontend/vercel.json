@@ -1,9 +1,9 @@
+
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/api/(.*)",
+      "destination": "https://interviewbit-version2.onrender.com/api/$1"
     }
   ]
 }
