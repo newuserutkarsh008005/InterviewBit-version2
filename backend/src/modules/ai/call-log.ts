@@ -5,7 +5,7 @@
 import type { PrismaClient } from "../../generated/prisma/client.js";
 import { AiProviderError, type AiProvider, type GenerateOptions } from "./gemini.provider.js";
 
-export type AiFeature = "assistant" | "evaluation" | "voice.turn" | "voice.report";
+export type AiFeature = "assistant" | "evaluation" | "voice.turn" | "voice.report" | "voice.tts";
 
 export function withCallLog(provider: AiProvider | null, prisma: Pick<PrismaClient, "aiCallLog">, feature: AiFeature): AiProvider | null {
   if (!provider) return null;

@@ -54,6 +54,21 @@ export const environmentSchema = z.object({
   AI_ASSISTANT_REQUEST_TIMEOUT: z.coerce.number().int().min(1000).max(300000).default(60000),
   // Voice interviews: an AI interviewer that speaks with a candidate about their resume and a target role, then watches live coding.
   VOICE_INTERVIEWS_ENABLED: z.enum(["true", "false"]).default("true"),
+  // A natural neural voice for the interviewer. Only the interviewer's own words are sent for speaking; the candidate's audio never leaves the browser.
+  VOICE_TTS_ENABLED: z.enum(["true", "false"]).default("true"),
+  // Tried in this order; one that is out of quota or down hands over to the next. Azure is used only when its key is set.
+  VOICE_TTS_PROVIDERS: z.string().default("azure,gemini,groq"),
+  AZURE_SPEECH_KEY: optionalSecret,
+  GROQ_API_KEY: optionalSecret,
+  VOICE_TTS_GROQ_MODEL: z.string().default("canopylabs/orpheus-v1-english"),
+  VOICE_TTS_GROQ_VOICE: z.string().default("troy"),
+  AZURE_SPEECH_REGION: z.string().optional().or(z.literal("")),
+  VOICE_TTS_AZURE_VOICE: z.string().default("en-IN-NeerjaNeural"),
+  // Gemini speech models share the key but each has its own free allowance, so they are tried in turn.
+  VOICE_TTS_MODELS: z.string().default("gemini-3.8-flash-lite-tts,gemini-3.1-flash-tts-preview,gemini-2.5-flash-preview-tts"),
+  VOICE_TTS_VOICE: z.string().default("Achird"),
+  VOICE_TTS_LANGUAGE: z.string().default("en-IN"),
+  VOICE_TTS_TIMEOUT: z.coerce.number().int().min(2000).max(60000).default(20000),
   VOICE_SESSIONS_PER_USER_PER_DAY: z.coerce.number().int().min(0).default(3),
   VOICE_MAX_TURNS: z.coerce.number().int().min(4).max(500).default(30),
   VOICE_RESUME_PDF_BYTES: z.coerce.number().int().min(10_000).max(20_000_000).default(5_242_880),

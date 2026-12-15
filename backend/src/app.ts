@@ -112,6 +112,8 @@ export function createApp(prisma: PrismaClient, env: Environment) {
   // Every voice turn, reaction and report spends AI quota. Code events are frequent, so they get a higher ceiling.
   app.post(["/api/v1/voice-interviews", "/api/v1/voice-interviews/:id/turns", "/api/v1/voice-interviews/:id/turns/stream", "/api/v1/voice-interviews/:id/finish"], limiter(Math.max(1, Math.min(60, max * 2))));
   app.post("/api/v1/voice-interviews/:id/code-events", limiter(max * 3));
+  // Speech is one request per sentence, so it has its own, higher ceiling.
+  app.post("/api/v1/voice-interviews/:id/speak", limiter(max * 4));
   app.post(["/api/v1/interviews/:id/ai-evaluation/retry", "/api/v1/questions/:slug/ai-analysis"], limiter(Math.max(1, Math.min(10, max))));
   app.use(["/api/v1/auth/google", "/api/v1/auth/refresh", "/api/v1/auth/logout"], signIn);
   // Only requests that run code count: reading history does not spend the quota.

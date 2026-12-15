@@ -76,7 +76,7 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 - **Streaks and daily progress** use UTC days.
 - The limits above are held in memory: they reset on restart and are not shared between server instances.
 
-## Endpoint inventory (246)
+## Endpoint inventory (249)
 
 ### System
 
@@ -280,6 +280,7 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 | POST | `/voice-interviews/{id}/turns` | yes | yes | clientTurnId, text | 200: Send the candidate's answer | 400 401 403 404 409 429 502 503 |
 | POST | `/voice-interviews/{id}/turns/stream` | yes | yes | clientTurnId, text | 200: Send the candidate's answer and hear the reply as it is written | 400 401 403 404 409 429 502 503 |
 | POST | `/voice-interviews/{id}/code-events` | yes | yes | event, language, sourceCode | 200: Send live code to the interviewer | 400 401 403 404 409 429 |
+| POST | `/voice-interviews/{id}/speak` | yes | yes | text | 200: The interviewer's line as speech (audio/wav) | 400 401 403 404 429 502 503 |
 | POST | `/voice-interviews/{id}/finish` | yes | yes | none | 200: End the interview and get the report | 401 403 404 409 429 |
 | GET | `/voice-interviews/{id}/report` | yes | no | none | 200: A finished interview's report | 401 404 409 429 |
 | DELETE | `/voice-interviews/{id}` | yes | yes | none | 200: Delete an interview with its transcript and report | 401 403 429 |
@@ -388,6 +389,9 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 | GET | `/admin/questions/{slug}` | yes | no | none | 200: One question with every test and the reference solution | 401 403 404 429 |
 | PATCH | `/admin/questions/{slug}` | yes | yes | title?, statement?, constraints?, difficulty?, rating?, rarity?, expectedTimeComplexity?, expectedSpaceComplexity?, interviewerIntent?, concepts?, commonMistakes?, edgeCaseConcepts? | 200: Edit a question's text and metadata | 400 401 403 404 429 |
 | PUT | `/admin/questions/{slug}/tests` | yes | yes | tests, reason | 200: Replace a question's tests | 400 401 403 404 409 429 |
+| POST | `/admin/questions/{slug}/tests` | yes | yes | hidden?, input, expected, reason? | 201: Add one test | 400 401 403 404 409 422 429 |
+| PATCH | `/admin/questions/{slug}/tests/{id}` | yes | yes | hidden?, input?, expected?, reason? | 200: Change one test or its visibility | 400 401 403 404 409 429 |
+| GET | `/admin/companies/{slug}/questions` | yes | no | none | 200: A company's questions, most often asked first | 401 403 404 429 |
 | PUT | `/admin/questions/{slug}/reference` | yes | yes | solutions, reason | 200: Replace the reference solution | 400 401 403 404 429 |
 | POST | `/admin/questions/{slug}/validate` | yes | yes | none | 200: Run the reference solution against every test | 401 403 404 422 429 502 503 |
 | POST | `/admin/questions/{slug}/publish` | yes | yes | none | 200: Publish a question | 401 403 404 409 429 |
@@ -399,8 +403,7 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 | GET | `/admin/imports` | yes | no | ?page, ?limit, ?kind | 200: Import history | 400 401 403 429 |
 | GET | `/admin/ai/usage` | yes | no | ?range | 200: AI and voice usage | 400 401 403 429 |
 | GET | `/admin/failures` | yes | no | ?page, ?limit, ?code | 200: Failed AI evaluations | 400 401 403 429 |
-| POST | `/admin/announcements/preview` | yes | yes | audience | 200: Count who an announcement would reach | 400 401 403 429 |
-| POST | `/admin/announcements` | yes | yes | title, body, audience, confirmRecipients | 201: Send an in-app announcement | 400 401 403 409 422 429 |
+| POST | `/admin/announcements` | yes | yes | title, body, audience, dryRun?, expectedRecipients? | 201: Count or send an in-app announcement | 400 401 403 409 422 429 |
 | GET | `/admin/announcements` | yes | no | ?page, ?limit | 200: Past announcements | 401 403 429 |
 | GET | `/admin/site/overview` | yes | no | ?range | 200: Visitors, sessions and views with the previous period | 400 401 403 429 |
 | GET | `/admin/site/timeseries` | yes | no | ?range, ?metric, ?interval | 200: A metric over time | 400 401 403 429 |
@@ -416,7 +419,7 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 | GET | `/admin/site/performance/api` | yes | no | ?range | 200: API latency and AI call timing | 400 401 403 429 |
 | GET | `/admin/site/errors` | yes | no | ?page, ?limit, ?route, ?sort | 200: Grouped browser errors | 400 401 403 429 |
 | GET | `/admin/site/errors/{hash}` | yes | no | none | 200: One error group | 401 403 404 429 |
-| GET | `/admin/site/users/{id}/journey` | yes | no | none | 200: One user's recent activity | 401 403 404 429 |
+| GET | `/admin/users/{id}/journey` | yes | no | none | 200: One user's recent activity | 401 403 404 429 |
 | GET | `/admin/site/storage` | yes | no | none | 200: Size of every analytics table and the retention limits | 401 403 429 |
 
 ### Site analytics

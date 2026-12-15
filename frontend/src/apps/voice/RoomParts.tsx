@@ -38,7 +38,12 @@ export function AnswerControls({ voice, lastAi, busy, answerLimit, trouble, retr
       {trouble && <p className="app-alert" role="alert">{trouble.message} {trouble.waiting ? "Trying again…" : trouble.retry !== "never" && pending && <Button onClick={retry}>Send again</Button>}</p>}
       {voice.problem && <p className="app-alert" role="alert">{voice.problem.message} <Button variant="quiet" onClick={voice.clearProblem}>Dismiss</Button></p>}
       <div className="voice-controls">
-        {canListen && (
+        {canListen && voice.handsFree && (
+          <button type="button" className="os-button" data-variant={voice.micOn ? "primary" : "default"} data-held={holding} aria-pressed={voice.micOn} onClick={voice.toggleMic}>
+            {!voice.micOn ? "Microphone muted · tap to unmute" : holding ? "Listening · tap to mute" : voice.phase === "speaking" ? "Paused while the interviewer speaks" : voice.phase === "thinking" ? "Microphone on" : "Microphone on · tap to mute"}
+          </button>
+        )}
+        {canListen && !voice.handsFree && (
           <button type="button" className="os-button" data-variant="primary" data-held={holding} aria-pressed={holding} disabled={busy}
             onPointerDown={(e) => { e.currentTarget.setPointerCapture?.(e.pointerId); voice.startTalking(); }}
             onPointerUp={voice.stopTalking} onPointerCancel={voice.stopTalking}
@@ -47,7 +52,9 @@ export function AnswerControls({ voice, lastAi, busy, answerLimit, trouble, retr
             {holding ? "Listening… release to send" : compact ? "Hold to talk" : "Hold to talk (or hold Space)"}
           </button>
         )}
-        <Button variant="quiet" onClick={() => voice.setMuted(!voice.muted)} aria-pressed={voice.muted}>{voice.muted ? "Unmute" : "Mute"}</Button>
+        {canListen && voice.handsFree && holding && <Button variant="quiet" onClick={voice.stopTalking}>Send now</Button>}
+        <Button variant="quiet" onClick={() => voice.setMuted(!voice.muted)} aria-pressed={voice.muted}>{voice.muted ? "Interviewer voice: off" : "Interviewer voice: on"}</Button>
+        {voice.phase === "speaking" && <Button variant="quiet" onClick={voice.silence}>Skip</Button>}
         {lastAi && voice.support.synthesis && !voice.muted && !compact && <Button variant="quiet" onClick={() => voice.speak(lastAi)} disabled={busy}>Repeat question</Button>}
       </div>
       {!canListen && <p className="app-notice" role="status">This browser cannot listen. Type your answers (Chrome, Edge or Safari can listen).</p>}

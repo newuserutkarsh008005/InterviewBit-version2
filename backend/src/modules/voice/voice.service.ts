@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { PrismaClient } from "../../generated/prisma/client.js";
+import { ttsEnabled, TTS_MAX_CHARS } from "./tts.js";
 import type { Environment } from "../../config/environment.js";
 import type { AiProvider } from "../ai/gemini.provider.js";
 import { parseModelJson } from "../ai/evaluation/schema.js";
@@ -35,6 +36,7 @@ export class VoiceService {
   config() {
     return {
       enabled: this.enabled,
+      tts: { enabled: ttsEnabled(this.env), maxCharacters: TTS_MAX_CHARS },
       levels: ["junior", "mid", "senior"],
       stages: [...STAGES],
       limits: {

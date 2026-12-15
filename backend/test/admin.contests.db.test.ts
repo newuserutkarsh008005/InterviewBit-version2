@@ -113,6 +113,17 @@ describe("drafting", () => {
   });
 });
 
+describe("drafts through the public routes", () => {
+  it("lets a signed-in administrator open a draft and its leaderboard, and nobody else", async () => {
+    const id = await make(); const candidate = await signIn("CANDIDATE");
+    expect((await admin.get(`/contests/${id}`)).body.data).toMatchObject({ id, status: "DRAFT" });
+    expect((await admin.get(`/contests/${id}/leaderboard`)).status).toBe(200);
+    expect((await candidate.get(`/contests/${id}`)).status).toBe(404);
+    expect((await request(app()).get(`/api/v1/contests/${id}`)).status).toBe(404);
+    expect((await candidate.get(`/contests/${id}/leaderboard`)).status).toBe(404);
+  });
+});
+
 describe("company contests", () => {
   it("previews with dryRun and writes nothing, then creates the same selection for real", async () => {
     const company = await iso.prisma.company.create({ data: { slug: "zz-co", name: "Zed Co" } });

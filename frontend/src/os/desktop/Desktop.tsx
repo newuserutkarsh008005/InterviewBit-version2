@@ -18,7 +18,7 @@ import { ManagedWindow } from "../wm/ManagedWindow.tsx";
 import { MissionControl } from "../wm/MissionControl.tsx";
 import { focused, MAX_WORKSPACES, type Action } from "../wm/state.ts";
 import { useWindowManager } from "../wm/useWindowManager.ts";
-import { AppContent } from "./AppContent.tsx";
+import { AppContent, prefetchCommonApps } from "./AppContent.tsx";
 import { APPS, appForPath, canOpen, DESKTOP_PATH, visibleApps } from "./apps.ts";
 import { Dialog } from "./Dialog.tsx";
 import { ShellContext, type Shell } from "../../apps/context.ts";
@@ -31,7 +31,7 @@ import { useImage } from "../look/images.ts";
 import { resolveTheme, useLook } from "../look/look.ts";
 import { useServerPrefs } from "../look/sync.ts";
 import { WallpaperWidget } from "../look/WallpaperWidget.tsx";
-import { PANE_IDS } from "../../apps/Settings.tsx";
+import { PANE_IDS } from "../../apps/settingsPanes.ts";
 import { useActivity } from "../activity/bus.ts";
 import type { Host } from "../commands/host.ts";
 import { matchShortcut, OTHER_SHORTCUTS, SHORTCUTS } from "../commands/shortcuts.ts";
@@ -116,6 +116,7 @@ export function Desktop() {
   const app = APPS.find((entry) => entry.id === current?.appId);
   // Measuring starts after first paint and is off entirely if the person has turned it off. It can never break the desktop.
   useEffect(() => startTelemetry(), []);
+  useEffect(() => prefetchCommonApps(), []);
   useEffect(() => observeWindows(state.windows, current?.path), [state.windows]);
   const workspace = state.workspaces.find((ws) => ws.id === state.active)!;
 

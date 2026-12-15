@@ -76,10 +76,19 @@ export function createContestRouter(prisma: PrismaClient, env: Environment) {
   router.get("/upcoming", list("upcoming"));
   router.get("/active", list("active"));
 
-  router.get("/:id", async (req, res) => {
+  router.get("/:id", async (req, res, next) => {
     const contest = await find(String(req.params.id));
-    if (!contest) return notFound(res);
-    res.json({ data: { ...publicContest(contest), policy: CONTEST_POLICY } });
+    if (contest) return void res.json({ data: { ...publicContest(contest), policy: CONTEST_POLICY } });
+    // Drafts and cancelled contests are not public, but an administrator signed in can still open them.
+    if (!req.cookies?.access_token && !req.get("authorization")) return notFound(res);
+    auth(req, res, async (error?: unknown) => {
+      if (error) return next(error);
+      try {
+        const hidden = await find(String(req.params.id), req.user!);
+        if (!hidden) return notFound(res);
+        res.json({ data: { ...publicContest(hidden), policy: CONTEST_POLICY } });
+      } catch (failure) { next(failure); }
+    });
   });
 
   /* ---- Administrators ---- */
@@ -306,7 +315,7 @@ export function createContestRouter(prisma: PrismaClient, env: Environment) {
   router.get("/:id/leaderboard", auth, async (req, res) => {
     const query = parse(res, z.object(pageShape), req.query);
     if (!query) return;
-    const contest = await find(String(req.params.id));
+    const contest = await find(String(req.params.id), req.user!);
     if (!contest) return notFound(res);
     const rows = (await board(contest)).map(({ userId, name, rank, score, solved, penaltyMin, lastAcceptedAtSec }) => ({ rank, name, score, solved, penaltyMin, lastAcceptedAtSec, isYou: userId === req.user!.id }));
     res.json({ data: { policy: CONTEST_POLICY, items: rows.slice((query.page - 1) * query.limit, query.page * query.limit), page: query.page, limit: query.limit, total: rows.length } });

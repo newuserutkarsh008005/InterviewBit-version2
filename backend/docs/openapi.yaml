@@ -13081,6 +13081,141 @@
                 "error":
                   "code": "ERROR_CODE"
                   "message": "Rate limit reached"
+  "/voice-interviews/{id}/speak":
+    "post":
+      "tags":
+        - "Voice interview"
+      "summary": "The interviewer's line as speech (audio/wav)"
+      "description": "Only for the caller's own open interview. Send only the interviewer's own words, at most 500 characters; the candidate's text and audio are never sent. Answers with audio/wav, not JSON. 503 TTS_DISABLED when switched off, 502 TTS_FAILED when the speech service fails (the browser then uses its own voice)."
+      "security":
+        -
+          "accessCookie": []
+        -
+          "bearer": []
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+            "example": "8b1f6c1e-3d0a-4a54-9a43-2f0f0b6f6c11"
+        -
+          "name": "x-csrf-token"
+          "in": "header"
+          "required": true
+          "schema":
+            "type": "string"
+            "example": "nonce.signature"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "type": "object"
+              "properties":
+                "text":
+                  "type": "string"
+                  "example": "Right, got it. What did you own in that project?"
+              "required":
+                - "text"
+              "additionalProperties": false
+            "example":
+              "text": "Right, got it. What did you own in that project?"
+      "responses":
+        "200":
+          "description": "OK"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "audio":
+                        "type": "string"
+                        "example": "audio/wav bytes"
+                    "required":
+                      - "audio"
+                    "additionalProperties": false
+                "required":
+                  - "data"
+                "additionalProperties": false
+              "example":
+                "data":
+                  "audio": "audio/wav bytes"
+        "400":
+          "description": "Invalid request"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Invalid request"
+        "401":
+          "description": "Not signed in"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "UNAUTHENTICATED"
+                  "message": "Not signed in"
+        "403":
+          "description": "Forbidden or bad CSRF token"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Forbidden or bad CSRF token"
+        "404":
+          "description": "Not found"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Not found"
+        "429":
+          "description": "Rate limit reached"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Rate limit reached"
+        "502":
+          "description": "Upstream provider failed"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Upstream provider failed"
+        "503":
+          "description": "Temporarily unavailable"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Temporarily unavailable"
   "/voice-interviews/{id}/finish":
     "post":
       "tags":
@@ -24121,6 +24256,347 @@
                 "error":
                   "code": "ERROR_CODE"
                   "message": "Rate limit reached"
+    "post":
+      "tags":
+        - "Admin"
+      "summary": "Add one test"
+      "description": "Administrators only. input is the list of the function's arguments. Refused while a live or upcoming contest uses the question. Audited without the test's contents."
+      "security":
+        -
+          "accessCookie": []
+        -
+          "bearer": []
+      "parameters":
+        -
+          "name": "slug"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "example": "reverse-linked-list"
+        -
+          "name": "x-csrf-token"
+          "in": "header"
+          "required": true
+          "schema":
+            "type": "string"
+            "example": "nonce.signature"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "type": "object"
+              "properties":
+                "hidden":
+                  "type": "boolean"
+                  "example": true
+                "input":
+                  "type": "array"
+                  "items": {}
+                "expected": {}
+                "reason":
+                  "type": "string"
+                  "example": "string"
+              "required":
+                - "input"
+                - "expected"
+              "additionalProperties": false
+            "example":
+              "hidden": true
+              "input":
+                - {}
+              "expected": {}
+              "reason": "string"
+      "responses":
+        "201":
+          "description": "OK"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data": {}
+                "required":
+                  - "data"
+                "additionalProperties": false
+              "example":
+                "data": {}
+        "400":
+          "description": "Invalid request"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Invalid request"
+        "401":
+          "description": "Not signed in"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "UNAUTHENTICATED"
+                  "message": "Not signed in"
+        "403":
+          "description": "Forbidden or bad CSRF token"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Forbidden or bad CSRF token"
+        "404":
+          "description": "Not found"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Not found"
+        "409":
+          "description": "Conflicts with the current state"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Conflicts with the current state"
+        "422":
+          "description": "Cannot be processed"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Cannot be processed"
+        "429":
+          "description": "Rate limit reached"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Rate limit reached"
+  "/admin/questions/{slug}/tests/{id}":
+    "patch":
+      "tags":
+        - "Admin"
+      "summary": "Change one test or its visibility"
+      "description": "Administrators only. Same protection as adding a test."
+      "security":
+        -
+          "accessCookie": []
+        -
+          "bearer": []
+      "parameters":
+        -
+          "name": "slug"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "example": "reverse-linked-list"
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+            "example": "8b1f6c1e-3d0a-4a54-9a43-2f0f0b6f6c11"
+        -
+          "name": "x-csrf-token"
+          "in": "header"
+          "required": true
+          "schema":
+            "type": "string"
+            "example": "nonce.signature"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "type": "object"
+              "properties":
+                "hidden":
+                  "type": "boolean"
+                  "example": false
+                "input":
+                  "type": "array"
+                  "items": {}
+                "expected": {}
+                "reason":
+                  "type": "string"
+                  "example": "string"
+              "additionalProperties": false
+            "example":
+              "hidden": false
+              "input":
+                - {}
+              "expected": {}
+              "reason": "string"
+      "responses":
+        "200":
+          "description": "OK"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data": {}
+                "required":
+                  - "data"
+                "additionalProperties": false
+              "example":
+                "data": {}
+        "400":
+          "description": "Invalid request"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Invalid request"
+        "401":
+          "description": "Not signed in"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "UNAUTHENTICATED"
+                  "message": "Not signed in"
+        "403":
+          "description": "Forbidden or bad CSRF token"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Forbidden or bad CSRF token"
+        "404":
+          "description": "Not found"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Not found"
+        "409":
+          "description": "Conflicts with the current state"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Conflicts with the current state"
+        "429":
+          "description": "Rate limit reached"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Rate limit reached"
+  "/admin/companies/{slug}/questions":
+    "get":
+      "tags":
+        - "Admin"
+      "summary": "A company's questions, most often asked first"
+      "description": "Administrators only. A plain list with frequency and recency."
+      "security":
+        -
+          "accessCookie": []
+        -
+          "bearer": []
+      "parameters":
+        -
+          "name": "slug"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "example": "reverse-linked-list"
+      "responses":
+        "200":
+          "description": "OK"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data": {}
+                "required":
+                  - "data"
+                "additionalProperties": false
+              "example":
+                "data": {}
+        "401":
+          "description": "Not signed in"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "UNAUTHENTICATED"
+                  "message": "Not signed in"
+        "403":
+          "description": "Forbidden or bad CSRF token"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Forbidden or bad CSRF token"
+        "404":
+          "description": "Not found"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Not found"
+        "429":
+          "description": "Rate limit reached"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Rate limit reached"
   "/admin/questions/{slug}/reference":
     "put":
       "tags":
@@ -25210,131 +25686,12 @@
                 "error":
                   "code": "ERROR_CODE"
                   "message": "Rate limit reached"
-  "/admin/announcements/preview":
-    "post":
-      "tags":
-        - "Admin"
-      "summary": "Count who an announcement would reach"
-      "description": "Administrators only. Only active users are ever included. Writes nothing."
-      "security":
-        -
-          "accessCookie": []
-        -
-          "bearer": []
-      "parameters":
-        -
-          "name": "x-csrf-token"
-          "in": "header"
-          "required": true
-          "schema":
-            "type": "string"
-            "example": "nonce.signature"
-      "requestBody":
-        "required": true
-        "content":
-          "application/json":
-            "schema":
-              "type": "object"
-              "properties":
-                "audience":
-                  "type": "object"
-                  "properties":
-                    "roles":
-                      "type": "array"
-                      "items":
-                        "type": "string"
-                        "enum":
-                          - "CANDIDATE"
-                          - "ADMIN"
-                          - "INSTITUTION"
-                          - "EMPLOYER"
-                        "example": "CANDIDATE"
-                    "activeWithinDays":
-                      "type": "integer"
-                      "example": 30
-                  "additionalProperties": false
-              "required":
-                - "audience"
-              "additionalProperties": false
-            "example":
-              "audience":
-                "roles":
-                  - "CANDIDATE"
-                "activeWithinDays": 30
-      "responses":
-        "200":
-          "description": "OK"
-          "content":
-            "application/json":
-              "schema":
-                "type": "object"
-                "properties":
-                  "data":
-                    "type": "object"
-                    "properties":
-                      "recipients":
-                        "type": "integer"
-                        "example": 120
-                      "max":
-                        "type": "integer"
-                        "example": 100000
-                    "required":
-                      - "recipients"
-                      - "max"
-                    "additionalProperties": false
-                "required":
-                  - "data"
-                "additionalProperties": false
-              "example":
-                "data":
-                  "recipients": 120
-                  "max": 100000
-        "400":
-          "description": "Invalid request"
-          "content":
-            "application/json":
-              "schema":
-                "$ref": "#/components/schemas/Error"
-              "example":
-                "error":
-                  "code": "ERROR_CODE"
-                  "message": "Invalid request"
-        "401":
-          "description": "Not signed in"
-          "content":
-            "application/json":
-              "schema":
-                "$ref": "#/components/schemas/Error"
-              "example":
-                "error":
-                  "code": "UNAUTHENTICATED"
-                  "message": "Not signed in"
-        "403":
-          "description": "Forbidden or bad CSRF token"
-          "content":
-            "application/json":
-              "schema":
-                "$ref": "#/components/schemas/Error"
-              "example":
-                "error":
-                  "code": "ERROR_CODE"
-                  "message": "Forbidden or bad CSRF token"
-        "429":
-          "description": "Rate limit reached"
-          "content":
-            "application/json":
-              "schema":
-                "$ref": "#/components/schemas/Error"
-              "example":
-                "error":
-                  "code": "ERROR_CODE"
-                  "message": "Rate limit reached"
   "/admin/announcements":
     "post":
       "tags":
         - "Admin"
-      "summary": "Send an in-app announcement"
-      "description": "Administrators only. confirmRecipients must equal the current audience size (409 RECIPIENT_COUNT_CHANGED otherwise). Everyone is notified, and the announcement and its audit record are written, in one transaction."
+      "summary": "Count or send an in-app announcement"
+      "description": "Administrators only. With dryRun true it only counts and answers 200 {recipients}. Sending must repeat that number as expectedRecipients (409 RECIPIENT_COUNT_CHANGED otherwise). Audience: everyone, a company (people who follow it) or a contest (its registrants); only active users. Everyone is notified, and the announcement and its audit record are written, in one transaction."
       "security":
         -
           "accessCookie": []
@@ -25364,37 +25721,43 @@
                 "audience":
                   "type": "object"
                   "properties":
-                    "roles":
-                      "type": "array"
-                      "items":
-                        "type": "string"
-                        "enum":
-                          - "CANDIDATE"
-                          - "ADMIN"
-                          - "INSTITUTION"
-                          - "EMPLOYER"
-                        "example": "CANDIDATE"
-                    "activeWithinDays":
-                      "type": "integer"
-                      "example": 30
+                    "kind":
+                      "type": "string"
+                      "enum":
+                        - "everyone"
+                        - "company"
+                        - "contest"
+                      "example": "everyone"
+                    "companySlug":
+                      "type": "string"
+                      "example": "google"
+                    "contestId":
+                      "type": "string"
+                      "format": "uuid"
+                      "example": "8b1f6c1e-3d0a-4a54-9a43-2f0f0b6f6c11"
+                  "required":
+                    - "kind"
                   "additionalProperties": false
-                "confirmRecipients":
+                "dryRun":
+                  "type": "boolean"
+                  "example": true
+                "expectedRecipients":
                   "type": "integer"
                   "example": 120
               "required":
                 - "title"
                 - "body"
                 - "audience"
-                - "confirmRecipients"
               "additionalProperties": false
             "example":
               "title": "Scheduled maintenance"
               "body": "The site will be read-only for ten minutes tonight."
               "audience":
-                "roles":
-                  - "CANDIDATE"
-                "activeWithinDays": 30
-              "confirmRecipients": 120
+                "kind": "everyone"
+                "companySlug": "google"
+                "contestId": "8b1f6c1e-3d0a-4a54-9a43-2f0f0b6f6c11"
+              "dryRun": true
+              "expectedRecipients": 120
       "responses":
         "201":
           "description": "OK"
@@ -25406,15 +25769,14 @@
                   "data":
                     "type": "object"
                     "properties":
+                      "recipients":
+                        "type": "integer"
+                        "example": 120
                       "id":
                         "type": "string"
                         "format": "uuid"
                         "example": "8b1f6c1e-3d0a-4a54-9a43-2f0f0b6f6c11"
-                      "recipients":
-                        "type": "integer"
-                        "example": 120
                     "required":
-                      - "id"
                       - "recipients"
                     "additionalProperties": false
                 "required":
@@ -25422,8 +25784,8 @@
                 "additionalProperties": false
               "example":
                 "data":
-                  "id": "8b1f6c1e-3d0a-4a54-9a43-2f0f0b6f6c11"
                   "recipients": 120
+                  "id": "8b1f6c1e-3d0a-4a54-9a43-2f0f0b6f6c11"
         "400":
           "description": "Invalid request"
           "content":
@@ -25571,13 +25933,7 @@
           "required": false
           "schema":
             "type": "string"
-            "enum":
-              - "24h"
-              - "7d"
-              - "30d"
-              - "90d"
-              - "1y"
-            "example": "24h"
+            "example": "7d or 2026-01-01..2026-01-31"
       "responses":
         "200":
           "description": "OK"
@@ -25650,13 +26006,7 @@
           "required": false
           "schema":
             "type": "string"
-            "enum":
-              - "24h"
-              - "7d"
-              - "30d"
-              - "90d"
-              - "1y"
-            "example": "24h"
+            "example": "7d or 2026-01-01..2026-01-31"
         -
           "name": "metric"
           "in": "query"
@@ -25664,12 +26014,14 @@
           "schema":
             "type": "string"
             "enum":
-              - "views"
               - "visitors"
+              - "pageViews"
               - "sessions"
-              - "errors"
               - "signups"
-            "example": "views"
+              - "submissions"
+              - "interviews"
+              - "errors"
+            "example": "visitors"
         -
           "name": "interval"
           "in": "query"
@@ -25752,13 +26104,7 @@
           "required": false
           "schema":
             "type": "string"
-            "enum":
-              - "24h"
-              - "7d"
-              - "30d"
-              - "90d"
-              - "1y"
-            "example": "24h"
+            "example": "7d or 2026-01-01..2026-01-31"
         -
           "name": "limit"
           "in": "query"
@@ -25838,13 +26184,7 @@
           "required": false
           "schema":
             "type": "string"
-            "enum":
-              - "24h"
-              - "7d"
-              - "30d"
-              - "90d"
-              - "1y"
-            "example": "24h"
+            "example": "7d or 2026-01-01..2026-01-31"
       "responses":
         "200":
           "description": "OK"
@@ -25917,13 +26257,7 @@
           "required": false
           "schema":
             "type": "string"
-            "enum":
-              - "24h"
-              - "7d"
-              - "30d"
-              - "90d"
-              - "1y"
-            "example": "24h"
+            "example": "7d or 2026-01-01..2026-01-31"
       "responses":
         "200":
           "description": "OK"
@@ -25996,13 +26330,7 @@
           "required": false
           "schema":
             "type": "string"
-            "enum":
-              - "24h"
-              - "7d"
-              - "30d"
-              - "90d"
-              - "1y"
-            "example": "24h"
+            "example": "7d or 2026-01-01..2026-01-31"
       "responses":
         "200":
           "description": "OK"
@@ -26075,13 +26403,7 @@
           "required": false
           "schema":
             "type": "string"
-            "enum":
-              - "24h"
-              - "7d"
-              - "30d"
-              - "90d"
-              - "1y"
-            "example": "24h"
+            "example": "7d or 2026-01-01..2026-01-31"
       "responses":
         "200":
           "description": "OK"
@@ -26209,13 +26531,7 @@
           "required": false
           "schema":
             "type": "string"
-            "enum":
-              - "24h"
-              - "7d"
-              - "30d"
-              - "90d"
-              - "1y"
-            "example": "24h"
+            "example": "7d or 2026-01-01..2026-01-31"
       "responses":
         "200":
           "description": "OK"
@@ -26343,13 +26659,7 @@
           "required": false
           "schema":
             "type": "string"
-            "enum":
-              - "24h"
-              - "7d"
-              - "30d"
-              - "90d"
-              - "1y"
-            "example": "24h"
+            "example": "7d or 2026-01-01..2026-01-31"
       "responses":
         "200":
           "description": "OK"
@@ -26422,13 +26732,7 @@
           "required": false
           "schema":
             "type": "string"
-            "enum":
-              - "24h"
-              - "7d"
-              - "30d"
-              - "90d"
-              - "1y"
-            "example": "24h"
+            "example": "7d or 2026-01-01..2026-01-31"
       "responses":
         "200":
           "description": "OK"
@@ -26654,7 +26958,7 @@
                 "error":
                   "code": "ERROR_CODE"
                   "message": "Rate limit reached"
-  "/admin/site/users/{id}/journey":
+  "/admin/users/{id}/journey":
     "get":
       "tags":
         - "Admin"

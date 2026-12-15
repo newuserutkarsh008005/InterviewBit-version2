@@ -18,16 +18,16 @@ export function VoiceRoom({ id, initial, role, level, startedAt, limits, speakFi
   const { room, voice, trouble, send, retry, dismissMove, busy } = live;
   const [now, setNow] = useState(Date.now());
   // A minimized window, or one on another workspace, must not keep speaking or listening.
-  const window_ = useWindowHidden(() => voice.stopAll());
+  const window_ = useWindowHidden(() => voice.stopAll(), () => voice.resume());
   const talking = room.stage !== "CODING" && !busy;
   // Space is push-to-talk when nothing is being typed in. In the coding room the editor owns the keyboard, so it is off there.
   useEffect(() => {
-    if (!talking) return;
+    if (!talking || voice.handsFree) return; // hands-free has no talk key; Space only talks in the hold-to-talk fallback
     const down = (e: KeyboardEvent) => { if (isTalkKey(e) && !isTypingTarget(e.target as HTMLElement) && window_.visible()) { e.preventDefault(); voice.startTalking(); } };
     const up = (e: KeyboardEvent) => { if (e.key === " " && !isTypingTarget(e.target as HTMLElement)) voice.stopTalking(); };
     document.addEventListener("keydown", down); document.addEventListener("keyup", up);
     return () => { document.removeEventListener("keydown", down); document.removeEventListener("keyup", up); };
-  }, [talking]);
+  }, [talking, voice.handsFree]);
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   const finish = async () => {
     try { onFinished((await finishVoiceInterview(id)).report); } catch (e) { throw new Error(voiceError(e)); }

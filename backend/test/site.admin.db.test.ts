@@ -23,12 +23,12 @@ async function signIn(role: "ADMIN" | "CANDIDATE") {
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000);
 
 describe("access", () => {
-  const paths = ["overview", "timeseries", "pages", "apps", "referrers", "geo", "devices", "realtime", "funnels", "retention", "performance", "performance/api", "errors", "errors/abcdef0123456789", `users/${randomUUID()}/journey`, "storage"];
+  const paths = ["overview", "timeseries", "pages", "apps", "referrers", "geo", "devices", "realtime", "funnels", "retention", "performance", "performance/api", "errors", "errors/abcdef0123456789", "storage"].map((p) => `site/${p}`).concat(`users/${randomUUID()}/journey`);
   it("refuses the signed-out and candidates on every route", async () => {
     const candidate = await signIn("CANDIDATE");
     for (const p of paths) {
-      expect((await request(app()).get(`/api/v1/admin/site/${p}`)).status, p).toBe(401);
-      expect((await candidate.get(`/admin/site/${p}`)).status, p).toBe(403);
+      expect((await request(app()).get(`/api/v1/admin/${p}`)).status, p).toBe(401);
+      expect((await candidate.get(`/admin/${p}`)).status, p).toBe(403);
     }
   });
 });
@@ -58,77 +58,88 @@ describe("with data", () => {
     await p.aiCallLog.createMany({ data: [{ feature: "voice", model: "m", ok: true, durationMs: 800 }, { feature: "voice", model: "m", ok: false, errorCode: "TIMEOUT", durationMs: 9000 }] });
   });
 
-  it("overview counts what happened and compares with the period before", async () => {
-    const { body } = await admin.get("/admin/site/overview?range=24h");
-    expect(body.data.source).toBe("raw");
-    expect(body.data.current).toMatchObject({ views: 4, visitors: 2, sessions: 2, newVisitors: 2, pagesPerSession: 2 });
-    expect(body.data.previous.views).toBe(0);
-    expect(body.data.change.views).toBeNull();
+  const sum = (points: Array<{ value: number }>) => points.reduce((n, p) => n + p.value, 0);
+  it("overview gives each number with the previous period beside it", async () => {
+    const { data } = (await admin.get("/admin/site/overview?range=24h")).body;
+    expect(data.source).toBe("raw");
+    expect(data.pageViews).toEqual({ value: 4, previous: 0 }); expect(data.visitors).toEqual({ value: 2, previous: 0 }); expect(data.sessions.value).toBe(2);
+    expect(data.pagesPerSession.value).toBe(2); expect(data).toMatchObject({ newVisitors: 2, returningVisitors: 0 });
+    expect(Object.keys(data)).toEqual(expect.arrayContaining(["avgDurationSec", "bounceRate"]));
   });
 
-  it("time series is zero-filled and totals match the overview", async () => {
-    const { body } = await admin.get("/admin/site/timeseries?range=24h&metric=views");
-    expect(body.data.interval).toBe("hour");
-    expect(body.data.points.length).toBeGreaterThanOrEqual(24);
-    expect(body.data.points.reduce((s: number, p: { value: number }) => s + p.value, 0)).toBe(4);
-    expect((await admin.get("/admin/site/timeseries?range=7d&metric=signups")).body.data.points.reduce((s: number, p: { value: number }) => s + p.value, 0)).toBe(1);
-    expect((await admin.get("/admin/site/timeseries?range=1y&metric=errors")).status).toBe(400);
+  it("time series is zero-filled, takes every metric the console offers and matches the overview", async () => {
+    const { body } = await admin.get("/admin/site/timeseries?range=24h&metric=pageViews");
+    expect(body.data.interval).toBe("hour"); expect(body.data.points.length).toBeGreaterThanOrEqual(24); expect(sum(body.data.points)).toBe(4);
+    expect(sum((await admin.get("/admin/site/timeseries?range=7d&metric=visitors")).body.data.points)).toBeGreaterThanOrEqual(2);
+    for (const metric of ["sessions", "signups", "submissions", "interviews", "errors"]) expect((await admin.get(`/admin/site/timeseries?range=7d&metric=${metric}`)).status, metric).toBe(200);
+    expect(sum((await admin.get("/admin/site/timeseries?range=7d&metric=errors")).body.data.points)).toBe(1);
+    // sign-ups come from real accounts, so they are counted even for people who opted out of analytics
+    expect(sum((await admin.get("/admin/site/timeseries?range=7d&metric=signups")).body.data.points)).toBeGreaterThanOrEqual(2);
+    const long = await admin.get("/admin/site/timeseries?range=1y&metric=errors");
+    expect(long.status).toBe(200); expect(long.body.data.clamped).toBe(true);
     expect((await admin.get("/admin/site/timeseries?range=nope")).status).toBe(400);
   });
 
-  it("ranks pages, apps, referrers, geography and devices", async () => {
-    const pages = (await admin.get("/admin/site/pages?range=7d")).body.data.items;
-    expect(pages[0]).toMatchObject({ route: "/home", views: 3, visitors: 2, avgTimeSec: 30 });
-    expect((await admin.get("/admin/site/apps?range=7d")).body.data.items[0]).toMatchObject({ app: "code-studio", opens: 1 });
-    expect((await admin.get("/admin/site/referrers")).body.data.items[0]).toMatchObject({ referrer: "(direct)" });
-    expect((await admin.get("/admin/site/geo")).body.data.items.map((i: { country: string }) => i.country).sort()).toEqual(["IN", "US"]);
-    const devices = (await admin.get("/admin/site/devices")).body.data;
-    expect(devices.devices.map((d: { name: string }) => d.name).sort()).toEqual(["desktop", "mobile"]);
+  it("accepts a custom date range and rejects a backwards or oversized one", async () => {
+    const day = (offset: number) => new Date(Date.now() - offset * 86_400_000).toISOString().slice(0, 10);
+    expect((await admin.get(`/admin/site/overview?range=${day(2)}..${day(0)}`)).body.data.pageViews.value).toBe(4);
+    expect((await admin.get(`/admin/site/overview?range=${day(0)}..${day(2)}`)).body.error.code).toBe("INVALID_RANGE");
+    expect((await admin.get(`/admin/site/overview?range=2020-01-01..${day(0)}`)).body.error.code).toBe("INVALID_RANGE");
+    expect((await admin.get(`/admin/site/overview?range=${day(5)}..${day(4)}`)).body.data.pageViews.value).toBe(0);
   });
 
-  it("clamps raw-only views and says so", async () => {
-    expect((await admin.get("/admin/site/geo?range=1y")).body.data.clamped).toBe(true);
-    expect((await admin.get("/admin/site/geo?range=7d")).body.data.clamped).toBe(false);
+  it("returns tables as plain lists with the columns the console shows", async () => {
+    const pages = (await admin.get("/admin/site/pages?range=7d")).body.data;
+    expect(pages[0]).toMatchObject({ route: "/home", views: 3, visitors: 2, avgDurationSec: 30, entryRate: expect.any(Number), exitRate: expect.any(Number) });
+    expect((await admin.get("/admin/site/apps?range=7d")).body.data[0]).toMatchObject({ app: "code-studio", opens: 1 });
+    expect((await admin.get("/admin/site/referrers")).body.data[0]).toMatchObject({ host: "(direct)" });
+    expect((await admin.get("/admin/site/geo")).body.data.map((i: { country: string }) => i.country).sort()).toEqual(["IN", "US"]);
+    const devices = (await admin.get("/admin/site/devices")).body.data;
+    expect(devices.filter((d: { kind: string }) => d.kind === "Device").map((d: { name: string }) => d.name).sort()).toEqual(["desktop", "mobile"]);
+    expect(devices.some((d: { kind: string }) => d.kind === "Browser")).toBe(true);
+  });
+
+  it("raw-only views use the retained events whatever range is asked for", async () => {
+    expect((await admin.get("/admin/site/geo?range=1y")).body.data.length).toBe(2);
   });
 
   it("realtime shows the last five minutes only", async () => {
     const { data } = (await admin.get("/admin/site/realtime")).body;
-    expect(data).toMatchObject({ activeVisitors: 1, pageViews: 1 });
-    expect(data.topRoutes[0]).toMatchObject({ route: "/home" });
+    expect(data.active).toBe(1); expect(data.pages[0]).toMatchObject({ route: "/home", visitors: 1 });
   });
 
-  it("funnel counts a visitor at a step only if the steps happened in order", async () => {
-    const f = (await admin.get("/admin/site/funnels")).body.data.funnels.signup;
-    expect(f.map((s: { visitors: number }) => s.visitors)).toEqual([2, 1, 1]);
-    expect(f[1]).toMatchObject({ fromPrevious: 0.5, fromFirst: 0.5 });
+  it("funnels list their steps, counting a visitor only if the steps happened in order", async () => {
+    const funnels = (await admin.get("/admin/site/funnels")).body.data;
+    const signup = funnels.find((f: { key: string }) => f.key === "signup");
+    expect(signup.steps.map((s: { count: number }) => s.count)).toEqual([2, 1, 1]); expect(signup.steps[1].label).toBe("Signed up");
   });
 
   it("retention groups visitors into weekly cohorts", async () => {
-    const { cohorts } = (await admin.get("/admin/site/retention")).body.data;
-    expect(cohorts.reduce((s: number, c: { size: number }) => s + c.size, 0)).toBe(2);
-    expect(cohorts[0].rate[0]).toBe(1);
+    const cohorts = (await admin.get("/admin/site/retention")).body.data;
+    expect(cohorts.reduce((n: number, c: { size: number }) => n + c.size, 0)).toBe(2);
+    expect(cohorts[0]).toMatchObject({ week: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), retained: expect.any(Array) }); expect(cohorts[0].retained[0]).toBe(cohorts[0].size);
   });
 
-  it("performance rates web vitals and API latency gives percentiles", async () => {
-    const perf = (await admin.get("/admin/site/performance?range=7d")).body.data;
-    const lcp = perf.site.find((s: { metric: string }) => s.metric === "LCP");
-    expect(lcp).toMatchObject({ samples: 4 }); expect(lcp.p75).toBeGreaterThan(2500); expect(lcp.rating).toBe("needs-improvement");
+  it("performance rates web vitals by page, and API latency gives percentiles", async () => {
+    const rows = (await admin.get("/admin/site/performance?range=7d")).body.data;
+    const lcp = rows.find((r: { metric: string; route: string }) => r.metric === "LCP" && r.route === "/home");
+    expect(lcp).toMatchObject({ samples: 4, rating: "needs-improvement" }); expect(lcp.p75).toBeGreaterThan(2500);
     const api = (await admin.get("/admin/site/performance/api?range=24h")).body.data;
-    expect(api.items[0]).toMatchObject({ route: "/api/v1/questions", count: 10, errorRate: 0.1, avgMs: 90 });
-    expect(api.items[0].p95).toBeGreaterThanOrEqual(api.items[0].p50);
-    expect(api.ai[0]).toMatchObject({ feature: "voice", calls: 2, failures: 1 });
+    expect(api[0]).toMatchObject({ route: "/api/v1/questions", method: "GET", count: 10, errorRate: 0.1 });
+    expect(api[0].p95).toBeGreaterThanOrEqual(api[0].p50);
   });
 
-  it("lists error groups and shows one", async () => {
-    expect((await admin.get("/admin/site/errors")).body.data.items[0]).toMatchObject({ message: "Boom", count: 1 });
-    expect((await admin.get("/admin/site/errors/0123456789abcdef")).body.data).toMatchObject({ message: "Boom" });
+  it("lists error groups for the range and shows one with its samples", async () => {
+    expect((await admin.get("/admin/site/errors?range=7d")).body.data[0]).toMatchObject({ hash: "0123456789abcdef", message: "Boom", count: 1 });
+    expect((await admin.get("/admin/site/errors/0123456789abcdef")).body.data).toMatchObject({ message: "Boom", samples: [] });
     expect((await admin.get("/admin/site/errors/not-a-hash")).status).toBe(404);
   });
 
-  it("shows one user's journey, and only theirs", async () => {
-    const { data } = (await admin.get(`/admin/site/users/${member.user.id}/journey`)).body;
-    expect(data.events.map((e: { name: string }) => e.name).sort()).toEqual(["first_submission", "signup"]);
-    expect((await admin.get("/admin/site/users/not-a-uuid/journey")).status).toBe(404);
+  it("shows one user's journey as a list, and only theirs", async () => {
+    const steps = (await admin.get(`/admin/users/${member.user.id}/journey`)).body.data;
+    expect(steps.map((e: { name: string }) => e.name).sort()).toEqual(["first_submission", "signup"]);
+    expect(steps[0]).toHaveProperty("at");
+    expect((await admin.get("/admin/users/not-a-uuid/journey")).status).toBe(404);
   });
 
   it("reads long ranges from the rollups, and agrees with the raw numbers", async () => {
@@ -137,9 +148,10 @@ describe("with data", () => {
     const raw = (await admin.get("/admin/site/overview?range=7d")).body.data;
     const rolled = (await admin.get("/admin/site/overview?range=90d")).body.data;
     expect(raw.source).toBe("raw"); expect(rolled.source).toBe("rollup");
-    expect(rolled.current.views).toBe(raw.current.views);
-    expect((await admin.get("/admin/site/pages?range=90d")).body.data.items[0]).toMatchObject({ route: "/home", views: 3 });
-    expect((await admin.get("/admin/site/performance?range=90d")).body.data.site.find((s: { metric: string }) => s.metric === "LCP").samples).toBe(4);
+    expect(rolled.pageViews.value).toBe(raw.pageViews.value);
+    expect((await admin.get("/admin/site/pages?range=90d")).body.data[0]).toMatchObject({ route: "/home", views: 3 });
+    expect((await admin.get("/admin/site/performance?range=90d")).body.data.find((r: { metric: string }) => r.metric === "LCP").samples).toBe(4);
+    expect(sum((await admin.get("/admin/site/timeseries?range=90d&metric=pageViews")).body.data.points)).toBe(4);
   });
 
   it("reports storage", async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createListener, createSpeaker, IDLE, levelFromBytes, listenError, nextPhase, shouldStopSpeaking, smooth, splitForSpeech, type PhaseEvent, type PhaseState } from "./engine.ts";
+import { shouldListen, worthSending, createListener, createSpeaker, IDLE, levelFromBytes, listenError, nextPhase, shouldStopSpeaking, smooth, splitForSpeech, type PhaseEvent, type PhaseState } from "./engine.ts";
 
 const run = (events: PhaseEvent[], from: PhaseState = IDLE) => events.reduce(nextPhase, from);
 
@@ -193,5 +193,28 @@ describe("speaker stream", () => {
     const old = speaker.stream({ onEnd: () => log.push("old end") });
     old.push("Old."); speaker.cancel(); old.push("Late."); old.end();
     expect(s.spoken).toHaveLength(1); expect(log).toEqual([]);
+  });
+});
+
+describe("hands-free listening", () => {
+  const base = { handsFree: true, micOn: true, halted: false, aiTurn: false, phase: "idle" as const, hidden: false };
+  it("listens on the candidate's turn, and keeps listening while they talk", () => {
+    expect(shouldListen(base)).toBe(true);
+    expect(shouldListen({ ...base, phase: "listening" })).toBe(true);
+  });
+  it("closes the microphone while the interviewer speaks or thinks, or when muted, hidden, stopped or not hands-free", () => {
+    for (const change of [{ aiTurn: true }, { phase: "speaking" as const }, { phase: "thinking" as const }, { micOn: false }, { hidden: true }, { halted: true }, { handsFree: false }])
+      expect(shouldListen({ ...base, ...change }), JSON.stringify(change)).toBe(false);
+  });
+  it("does not send a cough or a stray letter", () => {
+    expect(worthSending("")).toBe(false); expect(worthSending(" a ")).toBe(false); expect(worthSending("...")).toBe(false);
+    expect(worthSending("yes")).toBe(true); expect(worthSending("It runs in O(n)")).toBe(true);
+  });
+  it("prefers a natural voice for the language over a flat default", () => {
+    const voices = [{ lang: "en-IN", name: "Plain", default: true }, { lang: "en-IN", name: "Microsoft Neerja Online (Natural)" }, { lang: "en-US", name: "Eddy (compact)" }];
+    const spoken: Array<{ voice?: { name: string } }> = [];
+    const speaker = createSpeaker({ speak: (u: never) => spoken.push(u), cancel() {}, getVoices: () => voices }, (text) => ({ text, lang: "", rate: 1, onstart: null, onend: null, onerror: null }) as never);
+    speaker.speak("Hello there.");
+    expect(spoken[0]!.voice!.name).toBe("Microsoft Neerja Online (Natural)");
   });
 });

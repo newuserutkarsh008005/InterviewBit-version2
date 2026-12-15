@@ -17,11 +17,8 @@ import { telemetry } from "../telemetry/index.ts";
 import { useTelemetry } from "../telemetry/react.ts";
 
 type Device = { id: string; userAgent?: string | null; ipAddress?: string | null; createdAt: string; expiresAt: string };
-const PANES = [
-  { value: "profile", label: "Profile" }, { value: "appearance", label: "Appearance" }, { value: "wallpaper", label: "Wallpaper" },
-  { value: "editor", label: "Editor" }, { value: "dock", label: "Dock" }, { value: "data", label: "Data" }, { value: "privacy", label: "Privacy" }, { value: "account", label: "Account" },
-];
-export const PANE_IDS = PANES.map((pane) => pane.value);
+import { PANES, PANE_IDS } from "./settingsPanes.ts";
+export { PANE_IDS } from "./settingsPanes.ts";
 
 export default function Settings() {
   const { pane: routed } = useParams();

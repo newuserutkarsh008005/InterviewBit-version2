@@ -15,6 +15,49 @@ const order = [{ createdAt: "asc" as const }, { slug: "asc" as const }];
 type Row = Awaited<ReturnType<ReturnType<typeof fetcher>>>[number];
 const fetcher = (db: QuestionDb) => (where: object) => db.question.findMany({ where, include, orderBy: order });
 
+/*
+ * Reading the bank is the heaviest query in the app (every question with its taxonomy, companies and tests), and many screens ask for it at once.
+ * So the rows are kept in memory for a short time and shared by everyone who asks meanwhile.
+ *
+ * Why this cannot serve stale data from a change made through this server:
+ *  - The only code in this process that changes the bank is the admin questions router, which calls `invalidateQuestionCache()` once its
+ *    request has finished (so after the change is committed).
+ *  - A read that began before an invalidation can never be stored afterwards: stored results belong to a generation, and new reads use the new one.
+ *  - A failed read is never kept, and a read inside a transaction (which can see its own unsaved changes) never uses the cache.
+ * A change made by another process (the import and repair command-line tools, or another copy of the server) is seen after at most `ttlMs`.
+ */
+export const questionCache = {
+  /** How long rows are kept. Off while testing, because tests change the database directly. Set to 0 to turn the cache off. */
+  ttlMs: process.env.NODE_ENV === "test" ? 0 : 30_000
+};
+type Slot = { at: number; rows: Promise<Row[]> };
+type Store = { generation: number; slots: Map<string, Slot> };
+const stores = new WeakMap<object, Store>();
+let generation = 0;
+/** Forget everything kept. Call it after any change to questions, their tests, companies or taxonomy. */
+export function invalidateQuestionCache() { generation++; }
+
+function cachedRows(db: QuestionDb, where: object): Promise<Row[]> {
+  const read = () => fetcher(db)(where);
+  // A transaction object has no $transaction of its own; it may hold uncommitted changes, so it always reads the database.
+  if (questionCache.ttlMs <= 0 || !("$transaction" in db)) return read();
+  let store = stores.get(db);
+  if (!store || store.generation !== generation) { store = { generation, slots: new Map() }; stores.set(db, store); }
+  const key = JSON.stringify(where);
+  const kept = store.slots.get(key);
+  if (kept && Date.now() - kept.at < questionCache.ttlMs) return kept.rows;
+  const rows = read();
+  const mine = store;
+  mine.slots.set(key, { at: Date.now(), rows });
+  rows.catch(() => { if (mine.slots.get(key)?.rows === rows) mine.slots.delete(key); });
+  return rows;
+}
+/** Each caller gets its own copy, so one caller changing a record cannot change what the next one sees. */
+const rowsFor = async (db: QuestionDb, where: object): Promise<Row[]> => {
+  const rows = await cachedRows(db, where);
+  return questionCache.ttlMs > 0 && "$transaction" in db ? structuredClone(rows) : rows;
+};
+
 /** constraints is stored as a JSON string (see the importer); text that is not JSON is passed on unchanged rather than dropped. */
 function constraintsOf(stored: string): unknown {
   try { return JSON.parse(stored); } catch { return stored; }
@@ -85,18 +128,18 @@ export async function activeQuestions(db: QuestionDb, filter: QuestionFilter = {
     ...(filter.pattern && { Pattern: { slug: filter.pattern } }),
     ...(filter.search && { OR: [{ title: { contains: filter.search, mode: "insensitive" as const } }, { statement: { contains: filter.search, mode: "insensitive" as const } }] })
   };
-  const records = (await fetcher(db)(where)).map(toRecord);
+  const records = (await rowsFor(db, where)).map(toRecord);
   return filter.company ? records.filter((record) => companiesOf(record).includes(filter.company!)) : records;
 }
 
 export async function findActive(db: QuestionDb, slug: string): Promise<QuestionRecord | null> {
-  const row = (await fetcher(db)({ slug, status: PUBLISHED }))[0];
+  const row = (await rowsFor(db, { slug, status: PUBLISHED }))[0];
   return row ? toRecord(row) : null;
 }
 
 /** Every stored question whatever its status. Only for naming the topic of something a user already did; never for serving a question. */
 export async function readQuestions(db: QuestionDb): Promise<QuestionRecord[]> {
-  return (await fetcher(db)({})).map(toRecord);
+  return (await rowsFor(db, {})).map(toRecord);
 }
 
 export function taxonomyEntry(value: unknown, fallback?: unknown): { slug: string; name: string } {

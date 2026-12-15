@@ -9,6 +9,7 @@ import { z } from "zod";
 import type { PrismaClient } from "../../generated/prisma/client.js";
 import type { Environment } from "../../config/environment.js";
 import { fail, pageShape, parse } from "../../common/http.js";
+import { invalidateQuestionCache } from "./bank.js";
 import { actorOf, audited, type Tx } from "../admin/audit.js";
 import { AdminError, handler } from "../admin/errors.js";
 import { adminGuards } from "../admin/guard.js";
@@ -33,6 +34,15 @@ const fingerprint = (question: { functionName: string; signature: unknown; refer
 
 export function createAdminQuestionsRouter(prisma: PrismaClient, env: Environment) {
   const router = Router();
+  // Anything that may change a question, its tests or a company clears the shared question cache once the request is over, after it is committed.
+  router.use((req, res, next) => {
+    if (req.method !== "GET" && req.method !== "HEAD" && /^\/admin\/(questions|companies)(\/|$)/.test(req.path)) {
+      let cleared = false;
+      const clear = () => { if (!cleared) { cleared = true; invalidateQuestionCache(); } };
+      res.once("finish", clear); res.once("close", clear);
+    }
+    next();
+  });
   const { read, write } = adminGuards(prisma, env);
   const provider = new OnlineCompilerProvider({ baseUrl: env.ONLINECOMPILER_BASE_URL, apiKey: env.ONLINECOMPILER_API_KEY ?? "", timeoutMs: env.ONLINECOMPILER_REQUEST_TIMEOUT });
 

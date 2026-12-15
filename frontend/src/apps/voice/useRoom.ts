@@ -16,7 +16,9 @@ export function useRoom(id: string, initial: Room, options: { speakFirst?: boole
   const alive = useRef(true);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const submit = useRef<(text: string) => void>(() => {});
-  const voice = useVoiceEngine((text) => submit.current(text));
+  const voice = useVoiceEngine((text) => submit.current(text), id);
+  // Thinking aloud while coding has long pauses, so the answer is not cut off as quickly as in conversation.
+  voice.patience.current = room.stage === "CODING" ? 3200 : 1500;
 
   const deliver = useCallback(async (turn: { clientTurnId: string; text: string }, attempt: number) => {
     if (sending.current) return;

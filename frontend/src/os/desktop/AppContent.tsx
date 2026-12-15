@@ -1,30 +1,43 @@
 import { Component, lazy, memo, Suspense, type ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
-import Analytics from "../../apps/Analytics.tsx";
-import { Notebook, Snippets } from "../../apps/Collection.tsx";
 import Dashboard from "../../apps/Dashboard.tsx";
-import Explorer from "../../apps/Explorer.tsx";
-import Graph from "../../apps/Graph.tsx";
-import { Contest } from "../../apps/Labs.tsx";
-import Practice from "../../apps/Practice.tsx";
-import StressLab from "../../apps/StressLab.tsx";
-import CompanyLab from "../../apps/CompanyLab.tsx";
-import SkillDNA from "../../apps/SkillDNA.tsx";
-import Twin from "../../apps/Twin.tsx";
-import VoiceInterview from "../../apps/VoiceInterview.tsx";
-import DeepWork from "../../apps/DeepWork.tsx";
-import Visualizer from "../../apps/Visualizer.tsx";
-import Achievements from "../../apps/Achievements.tsx";
-import Monitor from "../../apps/Monitor.tsx";
-import Terminal from "../../apps/Terminal.tsx";
-import Constellation from "../../apps/Constellation.tsx";
-import Settings from "../../apps/Settings.tsx";
-import Studio from "../../apps/Studio.tsx";
-import InterviewApp from "../../apps/Interview.tsx";
 import { Button, EmptyState, Loading } from "../../ui";
 
+/*
+ * Every app except the home screen is fetched the first time it is opened, so the desktop appears after one small download instead of all of them.
+ * The ones people reach for first are fetched quietly once the page is idle, so opening them is still instant in practice.
+ */
+const Analytics = lazy(() => import("../../apps/Analytics.tsx"));
+const Explorer = lazy(() => import("../../apps/Explorer.tsx"));
+const Graph = lazy(() => import("../../apps/Graph.tsx"));
+const Practice = lazy(() => import("../../apps/Practice.tsx"));
+const StressLab = lazy(() => import("../../apps/StressLab.tsx"));
+const CompanyLab = lazy(() => import("../../apps/CompanyLab.tsx"));
+const SkillDNA = lazy(() => import("../../apps/SkillDNA.tsx"));
+const Twin = lazy(() => import("../../apps/Twin.tsx"));
+const VoiceInterview = lazy(() => import("../../apps/VoiceInterview.tsx"));
+const DeepWork = lazy(() => import("../../apps/DeepWork.tsx"));
+const Visualizer = lazy(() => import("../../apps/Visualizer.tsx"));
+const Achievements = lazy(() => import("../../apps/Achievements.tsx"));
+const Monitor = lazy(() => import("../../apps/Monitor.tsx"));
+const Terminal = lazy(() => import("../../apps/Terminal.tsx"));
+const Constellation = lazy(() => import("../../apps/Constellation.tsx"));
+const Settings = lazy(() => import("../../apps/Settings.tsx"));
+const Studio = lazy(() => import("../../apps/Studio.tsx"));
+const Notebook = lazy(() => import("../../apps/Collection.tsx").then((m) => ({ default: m.Notebook })));
+const Snippets = lazy(() => import("../../apps/Collection.tsx").then((m) => ({ default: m.Snippets })));
+const InterviewApp = lazy(() => import("../../apps/Interview.tsx"));
+
 /** Loaded only when someone opens it, so the charts library stays out of everyone else's download. */
+const Contest = lazy(() => import("../../apps/Contest.tsx"));
 const AdminConsole = lazy(() => import("../../apps/admin/AdminConsole.tsx"));
+
+/** Starts fetching the common apps when the browser is idle. Failures are ignored: opening the app later just tries again. */
+export function prefetchCommonApps(): () => void {
+  const fetchAll = () => { for (const load of [() => import("../../apps/Explorer.tsx"), () => import("../../apps/Studio.tsx"), () => import("../../apps/Analytics.tsx"), () => import("../../apps/Interview.tsx")]) void load().catch(() => {}); };
+  const idle = typeof requestIdleCallback === "function" ? requestIdleCallback(fetchAll, { timeout: 5000 }) : (setTimeout(fetchAll, 2500) as unknown as number);
+  return () => { if (typeof cancelIdleCallback === "function") cancelIdleCallback(idle); else clearTimeout(idle); };
+}
 
 /** One app failing must not take down the desktop and every other window's state. */
 class AppBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -40,6 +53,7 @@ class AppBoundary extends Component<{ children: ReactNode }, { failed: boolean }
 export const AppContent = memo(function AppContent({ path }: { path: string }) {
   return (
     <AppBoundary>
+      <Suspense fallback={<Loading label="Opening app" />}>
       <Routes location={path}>
         <Route path="/" element={<Dashboard />} />
         <Route path="/questions" element={<Explorer />} />
@@ -67,9 +81,9 @@ export const AppContent = memo(function AppContent({ path }: { path: string }) {
         <Route path="/skills" element={<SkillDNA />} />
         <Route path="/twin" element={<Twin />} />
         <Route path="/voice" element={<VoiceInterview />} />
-        <Route path="/admin" element={<Suspense fallback={<Loading label="Loading Admin Console" />}><AdminConsole /></Suspense>} />
-        <Route path="/admin/:section" element={<Suspense fallback={<Loading label="Loading Admin Console" />}><AdminConsole /></Suspense>} />
-        <Route path="/admin/:section/:sub" element={<Suspense fallback={<Loading label="Loading Admin Console" />}><AdminConsole /></Suspense>} />
+        <Route path="/admin" element={<AdminConsole />} />
+        <Route path="/admin/:section" element={<AdminConsole />} />
+        <Route path="/admin/:section/:sub" element={<AdminConsole />} />
         <Route path="/focus" element={<DeepWork />} />
         <Route path="/focus/:slug" element={<DeepWork />} />
         <Route path="/visualizer" element={<Visualizer />} />
@@ -81,6 +95,7 @@ export const AppContent = memo(function AppContent({ path }: { path: string }) {
         <Route path="/monitor" element={<Monitor />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </Suspense>
     </AppBoundary>
   );
 });

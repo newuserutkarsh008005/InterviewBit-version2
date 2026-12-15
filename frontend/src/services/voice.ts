@@ -8,6 +8,8 @@ export type VoiceStage = "INTRO" | "RESUME" | "ROLE" | "CODING" | "WRAPUP";
 
 export type VoiceConfig = {
   enabled: boolean;
+  /** A natural server-made voice for the interviewer. When absent or off, the browser's own voice is used. */
+  tts?: { enabled: boolean; maxCharacters: number };
   levels: VoiceLevel[];
   stages: VoiceStage[];
   limits: {
@@ -143,4 +145,14 @@ export function voiceError(error: unknown): string {
     return error.message;
   }
   return (error as Error)?.message || "The request failed.";
+}
+
+/** The interviewer's line as audio. Only the interviewer's own words are sent; the candidate's audio never leaves the browser. */
+export async function speakLine(id: string, text: string, signal?: AbortSignal): Promise<Blob> {
+  const response = await fetch(`/api/v1${base}/${encodeURIComponent(id)}/speak`, {
+    method: "POST", credentials: "include", signal,
+    headers: { "Content-Type": "application/json", "x-csrf-token": await csrfToken() }, body: JSON.stringify({ text: text.slice(0, 500) })
+  });
+  if (!response.ok) throw new Error(`speech ${response.status}`);
+  return response.blob();
 }

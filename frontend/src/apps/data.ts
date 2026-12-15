@@ -46,12 +46,13 @@ export function forget(prefix: string) {
 }
 
 async function allQuestions(): Promise<Question[]> {
+  // The client drops pagination totals, so ask for a few pages at once and stop at the first short one. Waiting for each page before asking for the next cost one full round trip per page.
+  const PAGE = 100, AHEAD = 2;
   const all: Question[] = [];
-  // the client drops pagination totals, so page until a short page
-  for (let page = 1; page <= 20; page++) {
-    const items = await api<Question[]>(`/questions?limit=100&page=${page}`);
-    all.push(...items.map(toQuestion));
-    if (items.length < 100) break;
+  for (let first = 1; first <= 20; first += AHEAD) {
+    const pages = await Promise.all(Array.from({ length: AHEAD }, (_, i) => api<Question[]>(`/questions?limit=${PAGE}&page=${first + i}`)));
+    for (const items of pages) all.push(...items.map(toQuestion));
+    if (pages.some((items) => items.length < PAGE)) break;
   }
   return all;
 }

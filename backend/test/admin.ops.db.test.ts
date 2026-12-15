@@ -35,7 +35,7 @@ afterAll(() => iso.drop());
 describe("access", () => {
   it("turns away the signed-out and candidates, and writes nothing", async () => {
     const candidate = await signIn("CANDIDATE"); const before = await audits();
-    for (const [method, path] of [["get", "/admin/ai/usage"], ["get", "/admin/failures"], ["get", "/admin/announcements"], ["post", "/admin/announcements/preview"], ["post", "/admin/announcements"]] as const) {
+    for (const [method, path] of [["get", "/admin/ai/usage"], ["get", "/admin/failures"], ["get", "/admin/announcements"], ["post", "/admin/announcements"]] as const) {
       expect((await request(app())[method](`/api/v1${path}`).send({})).status, path).toBe(401);
       expect((method === "get" ? await candidate.get(path) : await candidate.send(method, path, {})).status, path).toBe(403);
     }
@@ -74,6 +74,9 @@ describe("recording AI calls", () => {
     expect(data.totals.calls).toBeGreaterThanOrEqual(4); expect(data.totals.failures).toBeGreaterThanOrEqual(2);
     const voice = data.features.find((f: { feature: string }) => f.feature === "voice.turn");
     expect(voice.errors).toMatchObject({ PROVIDER_TIMEOUT: 1, PROVIDER_UNAVAILABLE: 1 });
+    expect(data.failuresByCode).toEqual(expect.arrayContaining([{ code: "PROVIDER_TIMEOUT", count: expect.any(Number) }]));
+    expect(data.days.length).toBeGreaterThan(0); expect(data.days[0]).toMatchObject({ day: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), calls: expect.any(Number) });
+    expect(data.voice).toMatchObject({ started: expect.any(Number), finished: expect.any(Number) });
     expect(JSON.stringify(data)).not.toMatch(/SECRET|PRIVATE/);
     expect((await admin.get("/admin/ai/usage?range=5y")).status).toBe(400);
   });
@@ -84,7 +87,8 @@ describe("failures", () => {
     const user = await iso.prisma.user.create({ data: { authSubject: `f|${randomUUID()}` } });
     await iso.prisma.aiEvaluation.create({ data: { kind: "PRACTICE", userId: user.id, evaluationVersion: "v1", promptVersion: "p1", status: "FAILED", failureCode: "PROVIDER_TIMEOUT", attempts: 2, result: { secret: "feedback text" } } as never });
     const { data } = (await admin.get("/admin/failures")).body;
-    expect(data.items[0]).toMatchObject({ failureCode: "PROVIDER_TIMEOUT", attempts: 2 });
+    expect(data.items[0]).toMatchObject({ kind: "ai_evaluation", failureCode: "PROVIDER_TIMEOUT", attempts: 2, summary: expect.stringContaining("PROVIDER_TIMEOUT") });
+    expect(data.items[0].ref).toBe(data.items[0].id);
     expect(data.byCode.PROVIDER_TIMEOUT).toBe(1);
     expect(JSON.stringify(data)).not.toContain("feedback text");
     expect((await admin.get("/admin/failures?code=NOPE")).body.data.total).toBe(0);
@@ -92,44 +96,52 @@ describe("failures", () => {
 });
 
 describe("announcements", () => {
-  it("previews the audience and sends only when the confirmed number matches, with one audit row", async () => {
-    const quiet = await signIn("CANDIDATE", { lastLoginAt: new Date(Date.now() - 100 * 86_400_000) }); const recent = await signIn("CANDIDATE", { lastLoginAt: new Date() });
-    const suspended = await signIn("CANDIDATE", { status: "SUSPENDED", lastLoginAt: new Date() });
-    const audience = { roles: ["CANDIDATE"], activeWithinDays: 7 };
-    const preview = (await admin.send("post", "/admin/announcements/preview", { audience })).body.data;
-    const expected = await iso.prisma.user.count({ where: { status: "ACTIVE", role: "CANDIDATE", lastLoginAt: { gte: new Date(Date.now() - 7 * 86_400_000) } } });
-    expect(preview.recipients).toBe(expected); expect(expected).toBeGreaterThanOrEqual(1);
+  const company = (slug: string) => ({ kind: "company", companySlug: slug });
+  const count = async (audience: object) => (await admin.send("post", "/admin/announcements", { title: "t", body: "b", audience, dryRun: true })).body.data.recipients;
+  it("counts the audience with dryRun and sends only when the expected number matches, with one audit row", async () => {
+    const a = await signIn("CANDIDATE"), b = await signIn("CANDIDATE"), gone = await signIn("CANDIDATE", { status: "SUSPENDED" }), other = await signIn("CANDIDATE");
+    await iso.prisma.userCompany.createMany({ data: [a, b, gone].map((p) => ({ userId: p.user.id, companySlug: "zz-fans" })) });
+    const audience = company("zz-fans");
     const before = await audits(); const notes = await iso.prisma.notification.count();
-    const wrong = await admin.send("post", "/admin/announcements", { title: "Maintenance", body: "Short downtime tonight", audience, confirmRecipients: expected + 5 });
-    expect(wrong.status).toBe(409); expect(wrong.body.error.code).toBe("RECIPIENT_COUNT_CHANGED"); expect(wrong.body.error.details.recipients).toBe(expected);
+    expect(await count(audience)).toBe(2);
     expect(await audits()).toBe(before); expect(await iso.prisma.notification.count()).toBe(notes);
-    const sent = await admin.send("post", "/admin/announcements", { title: "Maintenance", body: "Short downtime tonight", audience, confirmRecipients: expected });
-    expect(sent.status, JSON.stringify(sent.body)).toBe(201); expect(sent.body.data.recipients).toBe(expected);
+    const wrong = await admin.send("post", "/admin/announcements", { title: "Maintenance", body: "Short downtime tonight", audience, expectedRecipients: 7 });
+    expect(wrong.status).toBe(409); expect(wrong.body.error.code).toBe("RECIPIENT_COUNT_CHANGED"); expect(wrong.body.error.details.recipients).toBe(2);
+    expect(await audits()).toBe(before); expect(await iso.prisma.notification.count()).toBe(notes);
+    const sent = await admin.send("post", "/admin/announcements", { title: "Maintenance", body: "Short downtime tonight", audience, expectedRecipients: 2 });
+    expect(sent.status, JSON.stringify(sent.body)).toBe(201); expect(sent.body.data).toMatchObject({ recipients: 2, title: "Maintenance", audience });
     expect(await audits({ action: "announcement.send" })).toBe(1);
     const mine = await iso.prisma.notification.findMany({ where: { type: "ANNOUNCEMENT", data: { path: ["announcementId"], equals: sent.body.data.id } } });
-    expect(mine.length).toBe(expected);
-    expect(mine.some((n) => n.userId === recent.user.id)).toBe(true);
-    expect(mine.some((n) => n.userId === quiet.user.id || n.userId === suspended.user.id)).toBe(false);
-    expect((await admin.get("/admin/announcements")).body.data.items[0]).toMatchObject({ title: "Maintenance", recipients: expected });
+    expect(mine.map((n) => n.userId).sort()).toEqual([a.user.id, b.user.id].sort());
+    expect(mine.some((n) => n.userId === gone.user.id || n.userId === other.user.id)).toBe(false);
+    expect((await admin.get("/admin/announcements")).body.data.items[0]).toMatchObject({ title: "Maintenance", recipients: 2 });
+  });
+  it("reaches the registrants of a contest", async () => {
+    const p = await signIn("CANDIDATE"); const q = await signIn("CANDIDATE");
+    const contest = await iso.prisma.contest.create({ data: { slug: `an-${randomUUID().slice(0, 6)}`, title: "C", description: "", startsAt: new Date(Date.now() + 3600_000), endsAt: new Date(Date.now() + 7200_000), durationSec: 600, status: "PUBLISHED" } });
+    await iso.prisma.contestRegistration.create({ data: { contestId: contest.id, userId: p.user.id } });
+    expect(await count({ kind: "contest", contestId: contest.id })).toBe(1);
+    expect(q.user.id).toBeTruthy();
   });
   it("sends in batches larger than one page, and rolls everything back on failure", async () => {
-    const many = Array.from({ length: 1100 }, (_, i) => ({ authSubject: `bulk|${randomUUID()}|${i}`, role: "EMPLOYER" as const, email: `bulk${i}@example.test` }));
+    const many = Array.from({ length: 1100 }, (_, i) => ({ authSubject: `bulk|${randomUUID()}|${i}`, email: `bulk${i}@example.test` }));
     await iso.prisma.user.createMany({ data: many });
-    const audience = { roles: ["EMPLOYER"] };
-    const n = (await admin.send("post", "/admin/announcements/preview", { audience })).body.data.recipients; expect(n).toBe(1100);
+    await iso.prisma.userCompany.createMany({ data: (await iso.prisma.user.findMany({ where: { authSubject: { startsWith: "bulk|" } }, select: { id: true } })).map((u) => ({ userId: u.id, companySlug: "zz-bulk" })) });
+    const audience = company("zz-bulk");
+    const n = await count(audience); expect(n).toBe(1100);
     await iso.prisma.$executeRawUnsafe(`ALTER TABLE "Announcement" ADD CONSTRAINT zz_block CHECK ("title" <> 'Will fail') NOT VALID`);
     const before = await audits(); const notes = await iso.prisma.notification.count();
-    try { expect((await admin.send("post", "/admin/announcements", { title: "Will fail", body: "b", audience, confirmRecipients: n })).status).toBeGreaterThanOrEqual(500); }
+    try { expect((await admin.send("post", "/admin/announcements", { title: "Will fail", body: "b", audience, expectedRecipients: n })).status).toBeGreaterThanOrEqual(500); }
     finally { await iso.prisma.$executeRawUnsafe(`ALTER TABLE "Announcement" DROP CONSTRAINT zz_block`); }
     expect(await iso.prisma.notification.count()).toBe(notes); expect(await audits()).toBe(before);
-    const ok = await admin.send("post", "/admin/announcements", { title: "Will work", body: "b", audience, confirmRecipients: n });
+    const ok = await admin.send("post", "/admin/announcements", { title: "Will work", body: "b", audience, expectedRecipients: n });
     expect(ok.body.data.recipients).toBe(1100); expect(await iso.prisma.notification.count()).toBe(notes + 1100);
   });
   it("refuses an empty audience, invalid input and unknown fields", async () => {
-    const audience = { roles: ["INSTITUTION"] };
-    expect((await admin.send("post", "/admin/announcements", { title: "x", body: "y", audience, confirmRecipients: 0 })).body.error.code).toBe("NO_RECIPIENTS");
-    for (const bad of [{ title: "", body: "y", audience, confirmRecipients: 1 }, { title: "x", body: "y", audience: { roles: ["ROOT"] }, confirmRecipients: 1 }, { title: "x", body: "y", audience, confirmRecipients: 1, extra: 1 }, { title: "x", body: "y", audience }])
-      expect((await admin.send("post", "/admin/announcements", bad)).status).toBe(400);
+    expect((await admin.send("post", "/admin/announcements", { title: "x", body: "y", audience: company("zz-nobody"), expectedRecipients: 0 })).body.error.code).toBe("NO_RECIPIENTS");
+    const audience = { kind: "everyone" };
+    for (const bad of [{ title: "", body: "y", audience, expectedRecipients: 1 }, { title: "x", body: "y", audience: { kind: "bogus" }, expectedRecipients: 1 }, { title: "x", body: "y", audience, expectedRecipients: 1, extra: 1 }, { title: "x", body: "y", audience }, { title: "x", body: "y", audience: { kind: "contest", contestId: "nope" }, dryRun: true }])
+      expect((await admin.send("post", "/admin/announcements", bad)).status, JSON.stringify(bad)).toBe(400);
   });
 });
 

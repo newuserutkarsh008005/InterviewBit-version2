@@ -73,7 +73,7 @@ describe("reading", () => {
     const slug = bank.find((r) => r.referenceSolution?.python)!.slug;
     const detail = (await admin.get(`/admin/questions/${slug}`)).body.data;
     expect(detail.testCases.some((t: { hidden: boolean }) => t.hidden)).toBe(true);
-    expect(detail.referenceSolution.python).toBeTruthy();
+    expect(typeof detail.referenceSolution).toBe("string"); expect(detail.referenceSolutions.python).toBeTruthy();
     expect((await admin.get("/admin/questions/nope")).status).toBe(404);
     expect((await admin.get("/admin/questions?status=bogus")).status).toBe(400);
     const publicCopy = (await request(app()).get(`/api/v1/questions/${slug}`)).body;

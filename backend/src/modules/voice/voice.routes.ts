@@ -1,3 +1,4 @@
+import { z } from "zod";
 import express, { Router, type ErrorRequestHandler, type RequestHandler, type Response } from "express";
 import type { PrismaClient } from "../../generated/prisma/client.js";
 import type { Environment } from "../../config/environment.js";
@@ -7,6 +8,8 @@ import { cleanText, resumeTextFromPdf, ResumeError } from "./resume.js";
 import { codeEventBody, createBody, turnBody } from "./schema.js";
 import { withCallLog } from "../ai/call-log.js";
 import { settingsFor } from "../admin/settings.js";
+import { synthesize, ttsEnabled, TTS_MAX_CHARS } from "./tts.js";
+import { AiProviderError } from "../ai/gemini.provider.js";
 import { VoiceError, VoiceService } from "./voice.service.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -96,6 +99,27 @@ export function createVoiceRouter(
       const known = error instanceof VoiceError ? error : null;
       send({ type: "error", code: known?.code ?? "INTERNAL_ERROR", message: known?.message ?? "Something went wrong" });
       res.end();
+    }
+  });
+
+  /** The interviewer's line as speech. Only for the person's own open interview, and only the interviewer's words are sent. */
+  router.post("/:id/speak", auth, csrf, async (req, res) => {
+    const id = withId(res, req.params.id); if (!id) return;
+    const body = parse(res, z.strictObject({ text: z.string().trim().min(1).max(TTS_MAX_CHARS) }), req.body);
+    if (!body) return;
+    if (!ttsEnabled(env)) return void fail(res, 503, "TTS_DISABLED", "The interviewer's voice is not available");
+    const open = await prisma.voiceInterview.findFirst({ where: { id, userId: req.user!.id, status: "ACTIVE" }, select: { id: true } });
+    if (!open) return void fail(res, 404, "VOICE_SESSION_NOT_FOUND", "Interview not found");
+    const started = performance.now();
+    let via = "none";
+    const record = (ok: boolean, code: string | null) => { try { void Promise.resolve(prisma.aiCallLog.create({ data: { feature: "voice.tts", model: via, ok, errorCode: code, durationMs: Math.round(performance.now() - started) } })).catch(() => {}); } catch { /* logging never fails a call */ } };
+    try {
+      const made = await synthesize(env, body.text); via = made.via; const audio = made.audio;
+      record(true, null);
+      res.set({ "Content-Type": "audio/wav", "Cache-Control": "no-store", "Content-Length": String(audio.length) }).send(audio);
+    } catch (error) {
+      const code = error instanceof AiProviderError ? error.code : "UNKNOWN"; record(false, code);
+      fail(res, code === "PROVIDER_QUOTA" ? 429 : 502, "TTS_FAILED", "The interviewer's voice is unavailable right now");
     }
   });
 
