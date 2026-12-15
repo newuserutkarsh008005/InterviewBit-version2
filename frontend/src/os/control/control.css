@@ -1,0 +1,12 @@
+.os-menubar-panel.cc { width: min(22rem, calc(100vw - 1rem)); max-height: min(36rem, 76dvh); overflow: auto; align-items: stretch; }
+.cc-wallpaper { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--os-space-2); text-align: center; border: 1px solid var(--os-line); border-radius: var(--os-radius-sm); padding: var(--os-space-1); }
+.cc-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--os-space-2); }
+.cc-tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 3.25rem; padding: var(--os-space-2) var(--os-space-3); padding-right: 2.25rem; text-align: left; border: 1px solid var(--os-line-strong); border-radius: var(--os-radius-sm); background: var(--os-fill); color: var(--os-text); cursor: pointer; font: inherit; }
+.cc-tile:hover { background: var(--os-fill-active); }
+.cc-tile[aria-pressed="true"] { background: rgb(var(--os-ice-rgb) / 0.16); border-color: var(--os-ice); color: var(--os-text-strong); }
+.cc-tile-name { font-weight: 560; font-size: var(--os-text-sm); }
+.cc-tile-state { font-size: var(--os-text-xs); color: var(--os-text-muted); }
+.cc-tile[aria-pressed="true"] .cc-tile-state { color: var(--os-text); }
+.cc-icon { position: absolute; top: var(--os-space-2); right: var(--os-space-2); display: grid; place-items: center; opacity: 0.8; }
+.cc-slider { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--os-space-3); font-size: var(--os-text-sm); width: 100%; }
+.cc-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--os-space-2); }

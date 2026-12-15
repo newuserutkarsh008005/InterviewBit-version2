@@ -16,6 +16,12 @@ import { createReportRouter } from "../src/modules/reports/report.routes.js";
 import { createSubmissionRouter } from "../src/modules/submissions/submission.routes.js";
 import { openApiDocument, operations, toYaml } from "../src/modules/system/openapi.js";
 import { createSystemRouter } from "../src/modules/system/system.routes.js";
+import { createFocusRouter } from "../src/modules/focus/focus.routes.js";
+import { createContestRouter, createMyContestsRouter } from "../src/modules/contests/contest.routes.js";
+import { createCatalogRouter } from "../src/modules/catalog/catalog.routes.js";
+import { createNotificationRouter } from "../src/modules/notifications/notification.routes.js";
+import { createStressRouter } from "../src/modules/stress/stress.routes.js";
+import { createIntelligenceRouter } from "../src/modules/intelligence/intelligence.routes.js";
 import { createUserRouter } from "../src/modules/users/user.routes.js";
 
 const prisma = { $queryRaw: async () => { throw new Error("postgres://user:hunter2@host"); } } as never;
@@ -25,14 +31,18 @@ const mounted: Array<[string, express.Router]> = [
   ["", createSystemRouter(prisma, env)], ["/auth", createAuthRouter(prisma, env)], ["/users", createUserRouter(prisma, env)],
   ["/execution", createExecutionRouter(prisma, env)], ["/questions", createQuestionRouter(env, prisma)], ["/companies", createCompanyRouter(prisma, env)],
   ["/practice", createPracticeRouter(prisma, env)], ["/ai", createAiRouter(prisma, env)], ["/interviews", createInterviewRouter(prisma, env)],
-  ["/submissions", createSubmissionRouter(prisma, env)], ["/reports", createReportRouter(prisma, env)], ["", createAnalyticsRouter(prisma, env)]
+  ["/submissions", createSubmissionRouter(prisma, env)], ["/reports", createReportRouter(prisma, env)], ["", createAnalyticsRouter(prisma, env)],
+  ["/focus", createFocusRouter(prisma, env)], ["/contests", createContestRouter(prisma, env)], ["", createMyContestsRouter(prisma, env)],
+  ["", createCatalogRouter(prisma, env)], ["", createNotificationRouter(prisma, env)], ["", createStressRouter(prisma, env)], ["", createIntelligenceRouter(prisma, env)]
 ];
+// Served at the server root by the app itself, outside /api/v1.
+const ROOT_ONLY = ["/health/live", "/health/ready"];
 
 describe("API specification", () => {
   it("lists exactly the routes the server has", () => {
     const served = mounted.flatMap(([prefix, router]) => (router as any).stack.filter((layer: any) => layer.route).flatMap((layer: any) =>
-      Object.keys(layer.route.methods).map((method) => `${method} ${(prefix + layer.route.path).replace(/\/$/, "").replace(/:(\w+)/g, "{$1}")}`)));
-    const documented = operations.map((op) => `${op.method} ${op.path}`);
+      [layer.route.path].flat().flatMap((path: string) => Object.keys(layer.route.methods).map((method) => `${method} ${(prefix + path).replace(/\/$/, "").replace(/:(\w+)/g, "{$1}")}`))));
+    const documented = operations.filter((op) => !ROOT_ONLY.includes(op.path)).map((op) => `${op.method} ${op.path}`);
     expect(served.sort()).toEqual(documented.sort());
   });
 
@@ -66,6 +76,11 @@ describe("public system endpoints", () => {
     expect([response.status, response.body.data]).toEqual([503, { status: "degraded", database: "unavailable" }]);
     expect(response.text).not.toContain("hunter2");
     expect((await get("/health/execution")).body.data.status).toBe("disabled");
+    const ready = await request(app).get("/health/ready");
+    expect([ready.status, ready.body.status, ready.body.database]).toEqual([503, "down", { status: "down", latencyMs: null }]);
+    expect(ready.body.execution.status).toBe("not_configured");
+    expect(ready.text).not.toContain("hunter2");
+    expect((await request(app).get("/health/live")).body).toEqual({ status: "ok" });
   });
 
   it("publishes configuration without secrets", async () => {

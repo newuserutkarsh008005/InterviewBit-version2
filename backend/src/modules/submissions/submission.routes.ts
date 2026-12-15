@@ -163,6 +163,7 @@ export function createSubmissionRouter(prisma: PrismaClient, env: Environment) {
         }
       });
       try {
+        // Only an acceptance finishes a question here; otherwise it is rated when the question ends.
         await ratingService.handleSubmissionCompleted(completed);
       } catch {
         console.error("rating update failed for submission", completed.id);

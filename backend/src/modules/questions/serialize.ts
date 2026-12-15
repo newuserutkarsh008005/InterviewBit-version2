@@ -98,7 +98,7 @@ export function publicInterview(row: any, now = new Date()) {
       attempts: item.attempts,
       timeSpentSec: item.timeSpentSec,
       finalVerdict: item.finalVerdict,
-      ...(item.question && { question: { ...publicQuestion(item.question), visibleTests: visibleTests(item.question) } }),
+      ...(item.question && item.status !== "PENDING" && { question: { ...publicQuestion(item.question), visibleTests: visibleTests(item.question) } }),
       ...(item.submissions && { submissions: item.submissions.map(publicSubmission) })
     }))
   };

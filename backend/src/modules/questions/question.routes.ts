@@ -2,7 +2,8 @@ import { Router } from "express";
 import { z } from "zod";
 import type { PrismaClient } from "../../generated/prisma/client.js";
 import type { Environment } from "../../config/environment.js";
-import { fail, guards, paginate, pageShape, parse, isMissingSchema } from "../../common/http.js";
+import { fail, guards, paginate, pageShape, parse, isMissingSchema, runGuard, FeatureUnavailableError } from "../../common/http.js";
+import { loadAttempts, solveSummary } from "../analytics/activity.js";
 import { JUDGED_LANGUAGES } from "../execution/judge.js";
 import { activeQuestions, companiesOf, difficultyOf, filterQuestions, findActive, taxonomyOf, testsFromRecord } from "./bank.js";
 import { publicQuestion, publicSubmission, visibleTests } from "./serialize.js";
@@ -16,6 +17,7 @@ const querySchema = z.object({
   company: z.string().max(100).optional(),
   difficulty: z.enum(["EASY", "MEDIUM", "HARD"]).optional(),
   search: z.string().max(100).optional(),
+  status: z.enum(["solved", "attempted", "unsolved"]).optional(),
   sort: z.enum(["default", "title", "rating", "difficulty"]).default("default"),
   order: z.enum(["asc", "desc"]).default("asc"),
   ...pageShape
@@ -54,11 +56,18 @@ export function hierarchy(records: any[]) {
 
 export function createQuestionRouter(env: Environment, prisma?: PrismaClient) {
   const router = Router();
+  const auth = prisma ? guards(prisma, env).auth : undefined as never;
 
   router.get("/", async (req, res) => {
     const query = parse(res, querySchema, req.query);
     if (!query) return;
-    const matched = filterQuestions(await activeQuestions(), query);
+    let matched = filterQuestions(await activeQuestions(), query);
+    if (query.status) {
+      // Progress is personal, so this filter needs a signed-in user.
+      if (!prisma || !(await runGuard(auth, req, res))) return;
+      const { attempted, solved } = solveSummary(await loadAttempts(prisma, req.user!.id));
+      matched = matched.filter((record) => query.status === "solved" ? solved.has(record.slug) : query.status === "attempted" ? attempted.has(record.slug) && !solved.has(record.slug) : !attempted.has(record.slug));
+    }
     if (query.sort !== "default") matched.sort(compare[query.sort]!);
     if (query.order === "desc") matched.reverse();
     const page = paginate(matched, query.page, query.limit);
@@ -87,11 +96,27 @@ export function createQuestionRouter(env: Environment, prisma?: PrismaClient) {
         difficulties,
         rating: records.length ? { min: Math.min(...ratings), max: Math.max(...ratings) } : null,
         topics: hierarchy(records).map(({ slug, name, count }) => ({ slug, name, count })),
+        subtopics: hierarchy(records).flatMap((topic) => topic.subtopics.map(({ slug, name, count }) => ({ slug, name, count, topic: topic.slug }))),
+        patterns: hierarchy(records).flatMap((topic) => topic.patterns.map(({ slug, name, count }) => ({ slug, name, count, topic: topic.slug }))),
+        statuses: ["solved", "attempted", "unsolved"],
+        unsupported: ["tags", "hints", "solutions"],
         companies: [...new Set(records.flatMap(companiesOf))].sort(),
         languages: JUDGED_LANGUAGES,
         sortFields: querySchema.shape.sort.unwrap().options
       }
     });
+  });
+
+  /* Same pattern first, then same topic, then closest rating. Nothing else is implied about similarity. */
+  router.get("/:slug/similar", async (req, res) => {
+    const records = await activeQuestions();
+    const base = records.find((record) => record.slug === req.params.slug);
+    if (!base) return fail(res, 404, "QUESTION_NOT_FOUND", "Question not found");
+    const here = taxonomyOf(base);
+    const score = (record: any) => (taxonomyOf(record).pattern.slug === here.pattern.slug ? 2 : 0) + (taxonomyOf(record).topic.slug === here.topic.slug ? 1 : 0);
+    const similar = records.filter((record) => record.slug !== base.slug && score(record) > 0)
+      .sort((a, b) => score(b) - score(a) || Math.abs((a.rating ?? 0) - (base.rating ?? 0)) - Math.abs((b.rating ?? 0) - (base.rating ?? 0)) || a.slug.localeCompare(b.slug)).slice(0, 5);
+    res.json({ data: { basis: "same pattern, then same topic, then closest rating", items: similar.map((record) => ({ slug: record.slug, title: record.title, difficulty: difficultyOf(record), rating: record.rating ?? null, topic: taxonomyOf(record).topic, samePattern: taxonomyOf(record).pattern.slug === here.pattern.slug })) } });
   });
 
   router.get("/:slug", async (req, res) => {
@@ -101,7 +126,23 @@ export function createQuestionRouter(env: Environment, prisma?: PrismaClient) {
   });
 
   if (prisma) {
-    const { auth } = guards(prisma, env);
+    const { csrf } = guards(prisma, env);
+
+    router.post("/:slug/bookmark", auth, csrf, async (req, res) => {
+      const slug = String(req.params.slug);
+      if (!(await findActive(slug))) return fail(res, 404, "QUESTION_NOT_FOUND", "Question not found");
+      const userId = req.user!.id;
+      await prisma.bookmark.upsert({ where: { userId_questionSlug: { userId, questionSlug: slug } }, create: { userId, questionSlug: slug }, update: {} })
+        .catch((error) => { throw isMissingSchema(error) ? new FeatureUnavailableError("Bookmarks need a database migration that has not been applied") : error; });
+      res.status(201).json({ data: { slug, bookmarked: true } });
+    });
+
+    router.delete("/:slug/bookmark", auth, csrf, async (req, res) => {
+      const slug = String(req.params.slug);
+      await prisma.bookmark.deleteMany({ where: { userId: req.user!.id, questionSlug: slug } })
+        .catch((error) => { throw isMissingSchema(error) ? new FeatureUnavailableError("Bookmarks need a database migration that has not been applied") : error; });
+      res.json({ data: { slug, bookmarked: false } });
+    });
 
     /* Counts over all users, with no way to tell who submitted what. */
     router.get("/:slug/statistics", auth, async (req, res) => {

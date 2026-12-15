@@ -1,5 +1,6 @@
 /*
- * Unrated practice on the public question bank. Nothing here touches interviews, ratings or mastery.
+ * Practice on the public question bank. A practice question that is finished (accepted, or its session ended) is rated by
+ * rating-v1.0 like an interview question. Practice never touches interviews or the mastery tables.
  */
 import { Router } from "express";
 import { randomUUID } from "node:crypto";
@@ -9,10 +10,11 @@ import type { Environment } from "../../config/environment.js";
 import { fail, guards, isMissingSchema, pageShape, parse, FeatureUnavailableError } from "../../common/http.js";
 import { OnlineCompilerProvider, OnlineCompilerProviderError } from "../execution/onlinecompiler.provider.js";
 import { isJudgedLanguage, judge, toStoredVerdict, UnjudgeableQuestionError, type JudgeResult } from "../execution/judge.js";
-import { findActive, testsFromRecord } from "../questions/bank.js";
+import { activeQuestions, findActive, testsFromRecord } from "../questions/bank.js";
 import { publicSubmission } from "../questions/serialize.js";
 import { recommend } from "../intelligence/recommend.js";
 import { loadAttempts, solveSummary, streaks } from "../analytics/activity.js";
+import { RatingAndMasteryService } from "../intelligence/rating.service.js";
 
 const LANGUAGES = { python: "PYTHON", javascript: "JAVASCRIPT", c: "C", cpp: "CPP", java: "JAVA" } as const;
 const filterShape = {
@@ -44,6 +46,9 @@ export function createPracticeRouter(prisma: PrismaClient, env: Environment) {
   const provider = new OnlineCompilerProvider({
     baseUrl: env.ONLINECOMPILER_BASE_URL, apiKey: env.ONLINECOMPILER_API_KEY ?? "", timeoutMs: env.ONLINECOMPILER_REQUEST_TIMEOUT
   });
+  const ratings = new RatingAndMasteryService(prisma);
+  /** Rating is best effort here: it must not turn a judged submission or an ended session into an error. */
+  const rate = (work: () => Promise<unknown>) => work().catch((error) => console.error("practice rating failed", (error as { code?: string }).code ?? (error as Error).message));
   const notFound = (res: any) => fail(res, 404, "NOT_FOUND", "Practice record not found");
   router.param("id", (_req, res, next, id) => (z.string().uuid().safeParse(id).success ? next() : void notFound(res)));
 
@@ -82,11 +87,83 @@ export function createPracticeRouter(prisma: PrismaClient, env: Environment) {
     res.json({ data: publicSession(session) });
   });
 
-  router.post("/sessions/:id/end", auth, csrf, async (req, res) => {
-    const id = String(req.params.id);
-    if (!(await ownSession(req.user!.id, id))) return notFound(res);
-    await prisma.practiceSession.updateMany({ where: { id, userId: req.user!.id, status: "ACTIVE" }, data: { status: "ENDED", endedAt: new Date() } });
-    res.json({ data: publicSession(await ownSession(req.user!.id, id)) });
+  // A session begins ACTIVE when it is created, so there is no separate start. "end" completes it; "abandon" gives it up.
+  for (const [action, status] of [["end", "ENDED"], ["abandon", "ABANDONED"]] as const) {
+    router.post(`/sessions/:id/${action}`, auth, csrf, async (req, res) => {
+      const id = String(req.params.id);
+      if (!(await ownSession(req.user!.id, id))) return notFound(res);
+      const ended = await prisma.practiceSession.updateMany({ where: { id, userId: req.user!.id, status: "ACTIVE" }, data: { status, endedAt: new Date() } });
+      // Ending a session finishes the questions attempted in it. A repeated call finds them already rated.
+      if (ended.count) await rate(() => ratings.finalizePracticeSession(req.user!.id, id));
+      res.json({ data: publicSession(await ownSession(req.user!.id, id)) });
+    });
+  }
+
+  router.get("/sessions/:id/summary", auth, async (req, res) => {
+    const session = await ownSession(req.user!.id, String(req.params.id));
+    if (!session) return notFound(res);
+    const perQuestion = new Map<string, { questionSlug: string; runs: number; submissions: number; solved: boolean }>();
+    for (const row of session.submissions) {
+      const entry = perQuestion.get(row.questionSlug) ?? { questionSlug: row.questionSlug, runs: 0, submissions: 0, solved: false };
+      if (row.kind === "RUN") entry.runs++;
+      else if (row.status === "COMPLETED") { entry.submissions++; entry.solved ||= row.verdict === "ACCEPTED"; }
+      perQuestion.set(row.questionSlug, entry);
+    }
+    const official = session.submissions.filter((row) => row.kind === "SUBMIT" && row.status === "COMPLETED");
+    res.json({
+      data: {
+        id: session.id, status: session.status, filters: session.filters, startedAt: session.createdAt, endedAt: session.endedAt,
+        durationSec: Math.round(((session.endedAt ?? new Date()).getTime() - session.createdAt.getTime()) / 1000),
+        runs: session.submissions.filter((row) => row.kind === "RUN").length, officialSubmissions: official.length,
+        accepted: official.filter((row) => row.verdict === "ACCEPTED").length, questions: [...perQuestion.values()]
+      }
+    });
+  });
+
+  /* revision-v1.0: a solved question is due again INTERVALS[n] days after you last solved or revised it, where n is
+     how many revisions you have recorded (the last interval repeats). Fixed intervals; there is no forgetting model. */
+  const INTERVALS = [3, 7, 14, 30, 60];
+  router.get("/revision", auth, async (req, res) => {
+    const userId = req.user!.id;
+    const [attempts, records, revisions] = await Promise.all([loadAttempts(prisma, userId), activeQuestions(), stored(prisma.practiceRevision.findMany({ where: { userId } })).catch(() => [])]);
+    const titles = new Map(records.map((record) => [record.slug, record.title]));
+    const now = Date.now();
+    const queue = [...solveSummary(attempts).solved].filter((slug) => titles.has(slug)).map((slug) => {
+      const solvedAt = Math.max(...attempts.filter((row) => row.slug === slug && row.kind === "SUBMIT" && row.verdict === "ACCEPTED").map((row) => row.createdAt.getTime()));
+      const revision = revisions.find((row) => row.questionSlug === slug);
+      const last = Math.max(solvedAt, revision?.lastRevisedAt.getTime() ?? 0);
+      const count = revision?.count ?? 0;
+      const dueAt = last + INTERVALS[Math.min(count, INTERVALS.length - 1)]! * 86_400_000;
+      return { slug, title: titles.get(slug)!, revisions: count, lastActivityAt: new Date(last), dueAt: new Date(dueAt), overdueDays: Math.floor((now - dueAt) / 86_400_000) };
+    });
+    res.json({ data: { policy: "revision-v1.0", intervalsDays: INTERVALS, due: queue.filter((item) => item.dueAt.getTime() <= now).sort((a, b) => a.dueAt.getTime() - b.dueAt.getTime()), upcoming: queue.filter((item) => item.dueAt.getTime() > now).sort((a, b) => a.dueAt.getTime() - b.dueAt.getTime()) } });
+  });
+
+  // The path parameter is the question's slug.
+  router.post("/revision/:questionId", auth, csrf, async (req, res) => {
+    const slug = String(req.params.questionId);
+    const userId = req.user!.id;
+    if (!(await findActive(slug))) return fail(res, 404, "QUESTION_NOT_FOUND", "Question not found");
+    if (!solveSummary(await loadAttempts(prisma, userId)).solved.has(slug)) return fail(res, 409, "NOT_SOLVED", "Only solved questions can be revised");
+    const now = new Date();
+    const row = await stored(prisma.practiceRevision.upsert({ where: { userId_questionSlug: { userId, questionSlug: slug } }, create: { userId, questionSlug: slug, count: 1, lastRevisedAt: now }, update: { count: { increment: 1 }, lastRevisedAt: now } }));
+    res.status(201).json({ data: { slug, revisions: row.count, lastRevisedAt: row.lastRevisedAt } });
+  });
+
+  /* ---- practice settings: stored with preferences, under their own key ---- */
+  const settingsSchema = z.strictObject({ ...filterShape, sessionSize: z.number().int().min(1).max(20) }).partial();
+  router.get("/settings", auth, async (req, res) => {
+    const row = await stored(prisma.userPreference.findUnique({ where: { userId: req.user!.id } }));
+    res.json({ data: (row?.data as any)?.practiceSettings ?? {} });
+  });
+  router.put("/settings", auth, csrf, async (req, res) => {
+    const settings = parse(res, settingsSchema, req.body);
+    if (!settings) return;
+    const userId = req.user!.id;
+    const row = await stored(prisma.userPreference.findUnique({ where: { userId } }));
+    const data = { ...((row?.data as object) ?? {}), practiceSettings: settings };
+    await prisma.userPreference.upsert({ where: { userId }, create: { userId, data }, update: { data } });
+    res.json({ data: settings });
   });
 
   const submissionSchema = z.object({
@@ -160,6 +237,7 @@ export function createPracticeRouter(prisma: PrismaClient, env: Environment) {
         evaluatedAt: new Date()
       }
     });
+    if (kind === "SUBMIT" && verdict === "ACCEPTED") await rate(() => ratings.finalizePractice(userId, questionSlug, sessionId ?? null));
     res.json({
       data: {
         ...publicPractice(completed),

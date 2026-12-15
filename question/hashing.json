@@ -1,6 +1,6 @@
 [
   {
-    "slug": "two-sum",
+    "slug": "two-sum-hashing",
     "title": "Two Sum",
     "sourceUrl": "https://leetcode.com/problems/two-sum/",
     "statement": "Return indices of two distinct elements whose values sum to target. Exactly one pair exists.\n\nExample 1: nums=[2,7,11,15], target=9 -> [0,1].\nExample 2: nums=[3,2,4], target=6 -> [1,2].",
@@ -694,7 +694,7 @@
     }
   },
   {
-    "slug": "subarray-sum-equals-k",
+    "slug": "subarray-sum-equals-k-hashing",
     "title": "Subarray Sum Equals K",
     "sourceUrl": "https://leetcode.com/problems/subarray-sum-equals-k/",
     "statement": "Count non-empty contiguous subarrays whose sum equals k.\n\nExample 1: nums=[1,1,1], k=2 -> 2.\nExample 2: nums=[1,2,3], k=3 -> 2.",

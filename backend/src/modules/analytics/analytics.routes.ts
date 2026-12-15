@@ -3,10 +3,13 @@ import { Router } from "express";
 import { z } from "zod";
 import type { PrismaClient } from "../../generated/prisma/client.js";
 import type { Environment } from "../../config/environment.js";
-import { guards, paginate, pageShape, parse } from "../../common/http.js";
-import { activeQuestions, difficultyOf, readQuestions, taxonomyOf } from "../questions/bank.js";
+import { fail, guards, isMissingSchema, paginate, pageShape, parse } from "../../common/http.js";
+import { activeQuestions, difficultyOf } from "../questions/bank.js";
 import { learnerContext, recommend, WEAK_BELOW } from "../intelligence/recommend.js";
-import { breakdown, graded, loadAttempts, solveSummary, streaks } from "./activity.js";
+import { graded, loadAttempts, solveSummary, streaks } from "./activity.js";
+import { userGroups } from "./shared.js";
+import { ELO, FACTORS, FORMULA_VERSION, TRANSITION_VERSION, tierFor } from "../intelligence/rating/engine.js";
+import { BENCHMARK_VERSION } from "../intelligence/rating/benchmarks.js";
 
 export const RATING_POLICY = "rating-v1.0";
 /** A topic or pattern is a strength when at least this share of at least MIN_EVIDENCE attempted questions is solved. */
@@ -16,26 +19,27 @@ const MIN_EVIDENCE = 2;
 export function createAnalyticsRouter(prisma: PrismaClient, env: Environment) {
   const router = Router();
   const { auth } = guards(prisma, env);
-  const history = (userId: string) => prisma.userRatingHistory.findMany({
-    where: { userId }, orderBy: { createdAt: "asc" },
-    include: { InterviewQuestion: { select: { interviewId: true, question: { select: { slug: true, title: true, difficulty: true } } } } }
-  });
+  const include = { InterviewQuestion: { select: { interviewId: true, question: { select: { slug: true, title: true, difficulty: true } } } } };
+  const legacyColumns = { id: true, userId: true, interviewQuestionId: true, ratingBefore: true, ratingAfter: true, delta: true, policyVersion: true, reasons: true, createdAt: true } as const;
+  /** Oldest first. Before the 20261218000000 migration the newer columns do not exist, so fall back to the older ones. */
+  const history = async (userId: string): Promise<any[]> => {
+    const where = { userId }, orderBy = { createdAt: "asc" as const };
+    try { return await prisma.userRatingHistory.findMany({ where, orderBy, include }); }
+    catch (error) {
+      if (!isMissingSchema(error)) throw error;
+      return prisma.userRatingHistory.findMany({ where, orderBy, select: { ...legacyColumns, ...include } });
+    }
+  };
+  /** Rows written before rating-v1.0 was reconciled with the approved formula carry no engine block in their reasons. */
+  const isLegacy = (row: any) => !(row.reasons as any)?.engine;
   const publicChange = (row: any) => ({
     createdAt: row.createdAt, ratingBefore: row.ratingBefore, ratingAfter: row.ratingAfter, delta: row.delta,
-    policyVersion: row.policyVersion, reasons: row.reasons, interviewId: row.InterviewQuestion.interviewId,
-    question: row.InterviewQuestion.question
+    policyVersion: isLegacy(row) ? "legacy-pre-v1.0" : row.policyVersion, reasons: row.reasons,
+    source: row.sourceType ?? "INTERVIEW_QUESTION", performanceScore: row.performanceScore ?? null,
+    interviewId: row.InterviewQuestion?.interviewId ?? null,
+    question: row.InterviewQuestion?.question ?? (row.questionSlug ? { slug: row.questionSlug } : null)
   });
-  // Past attempts keep their topic even if a question is later unpublished.
-  const groups = async (userId: string) => {
-    const [attempts, records] = await Promise.all([loadAttempts(prisma, userId), readQuestions()]);
-    return {
-      attempts, records,
-      topics: breakdown(attempts, records, (record) => taxonomyOf(record).topic.slug),
-      subtopics: breakdown(attempts, records, (record) => taxonomyOf(record).subtopic.slug),
-      patterns: breakdown(attempts, records, (record) => taxonomyOf(record).pattern.slug),
-      difficulties: breakdown(attempts, records, difficultyOf)
-    };
-  };
+  const groups = (userId: string) => userGroups(prisma, userId);
 
   router.get("/ratings/current", auth, async (req, res) => {
     const rows = await history(req.user!.id);
@@ -50,6 +54,56 @@ export function createAnalyticsRouter(prisma: PrismaClient, env: Environment) {
     if (!query) return;
     const rows = (await history(req.user!.id)).reverse();
     res.json({ data: paginate(rows.map(publicChange), query.page, query.limit) });
+  });
+
+  /* Profile rating: the official deterministic rating, its tier and the latest changes. */
+  router.get("/ratings/me", auth, async (req, res) => {
+    const rows = await history(req.user!.id);
+    const rating = (req.user as any).rating as number;
+    const values = [rating, ...rows.flatMap((row) => [row.ratingBefore, row.ratingAfter])];
+    const last = rows.at(-1);
+    res.json({
+      data: {
+        rating, tier: tierFor(rating), startingRating: ELO.startRating, minimumRating: ELO.minRating, maximumRating: ELO.maxRating,
+        ratedQuestions: rows.length, highest: Math.max(...values), lowest: Math.min(...values), lastUpdatedAt: last?.createdAt ?? null,
+        formulaVersion: FORMULA_VERSION, transitionVersion: TRANSITION_VERSION, benchmarkVersion: BENCHMARK_VERSION,
+        recent: rows.slice(-10).reverse().map(publicChange)
+      }
+    });
+  });
+
+  /* Why one rating change was what it was: every factor with its value, weight, and whether it counted. */
+  router.get("/ratings/breakdown", auth, async (req, res) => {
+    const query = parse(res, z.object({ historyId: z.string().uuid().optional() }), req.query);
+    if (!query) return;
+    const rows = await history(req.user!.id);
+    const row = query.historyId ? rows.find((item) => item.id === query.historyId) : rows.at(-1);
+    if (query.historyId && !row) return fail(res, 404, "RATING_RECORD_NOT_FOUND", "Rating record not found");
+    if (!row) return void res.json({ data: null });
+
+    const reasons = row.reasons as any;
+    const legacy = isLegacy(row);
+    res.json({
+      data: {
+        historyId: row.id, createdAt: row.createdAt,
+        source: { type: row.sourceType ?? "INTERVIEW_QUESTION", interviewId: row.InterviewQuestion?.interviewId ?? null, question: row.InterviewQuestion?.question ?? (row.questionSlug ? { slug: row.questionSlug } : null) },
+        rating: { before: row.ratingBefore, after: row.ratingAfter, delta: row.delta, tier: tierFor(row.ratingAfter) },
+        performanceScore: legacy ? null : reasons.score.performanceScore,
+        formulaVersion: legacy ? "legacy-pre-v1.0" : reasons.engine.formula,
+        transitionVersion: legacy ? null : reasons.engine.transition,
+        benchmarkVersion: legacy ? null : reasons.engine.benchmarks,
+        // jsonb does not keep key order; list the factors in formula order.
+        factors: legacy ? null : Object.fromEntries(FACTORS.map((factor) => [factor, reasons.score.factors[factor]])),
+        unavailableFactors: legacy ? [] : reasons.score.unavailableFactors,
+        notApplicableFactors: legacy ? [] : reasons.score.notApplicableFactors,
+        gradedSubmissions: legacy ? null : reasons.score.gradedSubmissions,
+        bestAttempt: legacy ? null : { passedTests: reasons.score.bestAttempt.passedTests, totalTests: reasons.score.bestAttempt.totalTests, verdict: reasons.score.bestAttempt.verdict },
+        transition: legacy ? null : reasons.transition,
+        // Practice only: whether this was the question's baseline or an improvement over an earlier rated attempt.
+        practice: legacy ? null : reasons.practice ?? null,
+        note: legacy ? "This change was calculated before the approved rating-v1.0 formula was implemented, so it has no factor breakdown." : null
+      }
+    });
   });
 
   router.get("/mastery", auth, async (req, res) => {
@@ -115,6 +169,38 @@ export function createAnalyticsRouter(prisma: PrismaClient, env: Environment) {
     for (const row of graded(attempts)) { const entry = at(row.createdAt); entry.submissions++; if (row.verdict === "ACCEPTED") entry.accepted++; }
     for (const row of changes) at(row.createdAt).rating = row.ratingAfter;
     res.json({ data: { timezone: "UTC", days: [...days.values()].filter((entry) => entry.date >= since).sort((a, b) => a.date.localeCompare(b.date)) } });
+  });
+
+  /* Interview questions only: practice time is not recorded. */
+  router.get("/analytics/time", auth, async (req, res) => {
+    const rows = await prisma.interviewQuestion.findMany({ where: { interview: { userId: req.user!.id }, startedAt: { not: null } }, select: { status: true, timeSpentSec: true, attempts: true, question: { select: { difficulty: true } } } });
+    const average = (values: number[]) => values.length ? Math.round(values.reduce((sum, value) => sum + value, 0) / values.length) : null;
+    res.json({
+      data: {
+        source: "interview questions", questions: rows.length,
+        averageTimeSec: average(rows.map((row) => row.timeSpentSec)),
+        solvedAverageTimeSec: average(rows.filter((row) => row.status === "SOLVED").map((row) => row.timeSpentSec)),
+        byDifficulty: ["EASY", "MEDIUM", "HARD"].map((difficulty) => {
+          const items = rows.filter((row) => row.question.difficulty === difficulty);
+          return { difficulty, questions: items.length, solved: items.filter((row) => row.status === "SOLVED").length, averageTimeSec: average(items.map((row) => row.timeSpentSec)), averageAttempts: items.length ? Math.round((items.reduce((sum, row) => sum + row.attempts, 0) / items.length) * 100) / 100 : null };
+        })
+      }
+    });
+  });
+
+  router.get("/analytics/consistency", auth, async (req, res) => {
+    const query = parse(res, z.object({ weeks: z.coerce.number().int().min(1).max(52).default(8) }), req.query);
+    if (!query) return;
+    const official = graded(await loadAttempts(prisma, req.user!.id));
+    const day = 86_400_000, today = Math.floor(Date.now() / day);
+    const active = new Set(official.map((row) => Math.floor(row.createdAt.getTime() / day)));
+    const weeks = Array.from({ length: query.weeks }, (_, i) => {
+      const end = today - i * 7;
+      const days = Array.from({ length: 7 }, (_, d) => end - d);
+      return { endingOn: new Date(end * day).toISOString().slice(0, 10), activeDays: days.filter((value) => active.has(value)).length, submissions: official.filter((row) => days.includes(Math.floor(row.createdAt.getTime() / day))).length };
+    });
+    const longestGap = [...active].sort((a, b) => a - b).reduce((gap, value, index, all) => index ? Math.max(gap, value - all[index - 1]! - 1) : 0, 0);
+    res.json({ data: { timezone: "UTC", windowWeeks: query.weeks, activeDays: weeks.reduce((sum, week) => sum + week.activeDays, 0), possibleDays: query.weeks * 7, longestGapDays: active.size ? longestGap : null, weeks } });
   });
 
   router.get("/analytics/dashboard", auth, async (req, res) => {

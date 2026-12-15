@@ -31,6 +31,13 @@ export const guards = (prisma: PrismaClient, env: Environment) => ({
   csrf: requireCsrf(env.CSRF_SECRET || "development-csrf-secret-change-me") as RequestHandler
 });
 
+/** Runs an authentication guard inline. False means it already answered the request (401 and so on). */
+export function runGuard(guard: RequestHandler, req: Parameters<RequestHandler>[0], res: Response): Promise<boolean> {
+  return new Promise((resolve) => {
+    Promise.resolve(guard(req, res, () => resolve(true))).then(() => resolve(false), () => resolve(false));
+  });
+}
+
 /** True when a table or column from a not-yet-applied migration is missing. */
 export const isMissingSchema = (error: unknown) => ["P2021", "P2022"].includes((error as { code?: string })?.code ?? "");
 

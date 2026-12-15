@@ -1,3 +1,4 @@
+import { recordExecutionSuccess } from "./health.js";
 import type {
   OnlineCompilerRunResult,
   SupportedLanguage,
@@ -91,6 +92,7 @@ export class OnlineCompilerProvider {
         throw new OnlineCompilerProviderError("ONLINECOMPILER_REQUEST_FAILED", "OnlineCompiler request failed", 502);
       }
 
+      recordExecutionSuccess();
       return payload as T;
     } catch (error) {
       if (error instanceof OnlineCompilerProviderError) return Promise.reject(error);

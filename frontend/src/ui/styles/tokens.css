@@ -1,0 +1,151 @@
+/* Obsidian Glass tokens. Everything is scoped to .os so the existing app is untouched. */
+.os {
+  /* palette */
+  --os-bg: #07090b;
+  --os-bg-2: #11151a;
+  --os-glass-rgb: 23 28 34; /* #171c22 */
+  --os-silver: #c9d1d9;
+  --os-silver-rgb: 201 209 217;
+  --os-ice: #8fdceb;
+  --os-ice-rgb: 143 220 235;
+
+  /* text */
+  --os-text: var(--os-silver);
+  --os-text-strong: #eef2f5;
+  --os-text-muted: #8d99a6;
+  --os-text-on-ice: #06181d;
+
+  /* status */
+  --os-success: #93cfa9;
+  --os-warning: #e2c38a;
+  --os-danger: #ee9a92;
+
+  /* lines and fills */
+  --os-line: rgb(var(--os-silver-rgb) / 0.1);
+  --os-line-strong: rgb(var(--os-silver-rgb) / 0.2);
+  --os-edge: rgb(255 255 255 / 0.07); /* light catching the top edge */
+  --os-fill: rgb(var(--os-silver-rgb) / 0.06);
+  --os-fill-hover: rgb(var(--os-silver-rgb) / 0.11);
+  --os-fill-active: rgb(var(--os-ice-rgb) / 0.14);
+  --os-ice-hover: #abe6f1;
+  --os-input-bg: rgb(0 0 0 / 0.28);
+  --os-code-bg: #0b0e11;
+  --os-edge-bottom: rgb(0 0 0 / 0.35);
+  --os-scrim: rgb(0 0 0 / 0.55);
+
+  /* depth: 1 panel, 2 window, 3 floating. Higher is more opaque. */
+  --os-glass-1: rgb(var(--os-glass-rgb) / 0.55);
+  --os-glass-2: rgb(var(--os-glass-rgb) / 0.78);
+  --os-glass-3: rgb(var(--os-glass-rgb) / 0.92);
+  /* menus and popovers: a window's backdrop-filter stops their blur reaching the page, so near opaque */
+  --os-glass-menu: rgb(var(--os-glass-rgb) / 0.98);
+  --os-blur-1: 8px;
+  --os-blur-2: 14px;
+  --os-blur-3: 18px;
+  --os-shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);
+  --os-shadow-2: 0 18px 48px -16px rgb(0 0 0 / 0.65);
+  --os-shadow-3: 0 24px 56px -12px rgb(0 0 0 / 0.75);
+
+  /* type */
+  --os-font: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --os-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+  --os-text-xs: 0.75rem;
+  --os-text-sm: 0.8125rem;
+  --os-text-md: 0.875rem;
+  --os-text-lg: 1rem;
+  --os-text-xl: 1.25rem;
+  --os-text-2xl: clamp(1.5rem, 1.25rem + 0.9vw, 1.75rem);
+  --os-text-3xl: clamp(1.875rem, 1.4rem + 1.8vw, 2.5rem);
+
+  /* space (4px base) */
+  --os-space-1: 0.25rem;
+  --os-space-2: 0.5rem;
+  --os-space-3: 0.75rem;
+  --os-space-4: 1rem;
+  --os-space-5: 1.5rem;
+  --os-space-6: 2rem;
+  --os-space-7: 3rem;
+  --os-gutter: clamp(0.75rem, 3vw, 2.5rem);
+
+  /* shape: radius grows with the size of the surface */
+  --os-radius-xs: 5px;
+  --os-radius-sm: 8px;
+  --os-radius-md: 12px;
+  --os-radius-lg: 16px;
+  --os-radius-xl: 22px;
+
+  /* controls */
+  --os-control-h: 2.125rem;
+  --os-titlebar-h: 2.625rem;
+  --os-dock-icon: 2.75rem;
+
+  /* motion: only transform and opacity move */
+  --os-fast: 120ms;
+  --os-base: 180ms;
+  --os-slow: 280ms;
+  --os-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* layers */
+  --os-z-wallpaper: 0;
+  --os-z-window: 10;
+  --os-z-dock: 40;
+  --os-z-overlay: 60;
+}
+
+@media (pointer: coarse) {
+  .os { --os-control-h: 2.75rem; --os-titlebar-h: 3.25rem; }
+}
+@media (max-width: 640px) {
+  .os { --os-radius-xl: 16px; --os-dock-icon: 2.5rem; }
+}
+.os[data-glass="solid"] {
+  --os-glass-1: #12161b; --os-glass-2: #151a20; --os-glass-3: #1a2027; --os-glass-menu: #1a2027;
+  --os-blur-1: 0px; --os-blur-2: 0px; --os-blur-3: 0px;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .os {
+    --os-glass-1: #12161b; --os-glass-2: #151a20; --os-glass-3: #1a2027; --os-glass-menu: #1a2027;
+    --os-blur-1: 0px; --os-blur-2: 0px; --os-blur-3: 0px;
+  }
+}
+@media (prefers-contrast: more) {
+  .os { --os-text-muted: #b3bdc8; --os-line: rgb(201 209 217 / 0.3); --os-line-strong: rgb(201 209 217 / 0.55); }
+}
+
+/* Light theme: its own palette, not an inversion. Ink replaces silver, and the accent darkens to stay readable on pale glass. */
+.os[data-theme="light"] {
+  --os-bg: #eef1f4;
+  --os-bg-2: #f6f8fa;
+  --os-glass-rgb: 248 250 252;
+  --os-silver: #2a3641;
+  --os-silver-rgb: 30 41 52;
+  --os-ice: #0a6f82;
+  --os-ice-rgb: 10 111 130;
+  --os-ice-hover: #0c849a;
+  --os-text: #2a3641;
+  --os-text-strong: #0c141b;
+  --os-text-muted: #556270;
+  --os-text-on-ice: #ffffff;
+  --os-success: #1e7a47;
+  --os-warning: #8a5a00;
+  --os-danger: #b3261e;
+  --os-line: rgb(30 41 52 / 0.13);
+  --os-line-strong: rgb(30 41 52 / 0.26);
+  --os-edge: rgb(255 255 255 / 0.9);
+  --os-edge-bottom: rgb(30 41 52 / 0.08);
+  --os-fill: rgb(30 41 52 / 0.05);
+  --os-fill-hover: rgb(30 41 52 / 0.09);
+  --os-glass-1: rgb(var(--os-glass-rgb) / 0.62);
+  --os-glass-2: rgb(var(--os-glass-rgb) / 0.86);
+  --os-glass-3: rgb(var(--os-glass-rgb) / 0.95);
+  --os-glass-menu: rgb(var(--os-glass-rgb) / 0.99);
+  --os-shadow-1: 0 1px 2px rgb(20 30 40 / 0.12);
+  --os-shadow-2: 0 18px 44px -18px rgb(20 30 40 / 0.35);
+  --os-shadow-3: 0 24px 52px -14px rgb(20 30 40 / 0.38);
+  --os-input-bg: rgb(255 255 255 / 0.75);
+  --os-code-bg: #fbfcfd;
+  --os-scrim: rgb(20 30 40 / 0.35);
+  color-scheme: light;
+}
+.os[data-theme="light"][data-glass="solid"] { --os-glass-1: #f1f4f7; --os-glass-2: #f6f8fa; --os-glass-3: #fbfcfd; --os-glass-menu: #fbfcfd; }
+@media (prefers-reduced-transparency: reduce) { .os[data-theme="light"] { --os-glass-1: #f1f4f7; --os-glass-2: #f6f8fa; --os-glass-3: #fbfcfd; --os-glass-menu: #fbfcfd; } }

@@ -9,28 +9,38 @@ datasource db {
 }
 
 model User {
-  id                  String                @id @default(uuid()) @db.Uuid
-  authSubject         String                @unique
-  email               String?
-  name                String?               @map("displayName")
-  rating              Int                   @default(1200)
-  createdAt           DateTime              @default(now()) @db.Timestamptz(3)
-  updatedAt           DateTime              @updatedAt @db.Timestamptz(3)
-  avatarUrl           String?
-  role                UserRole              @default(CANDIDATE)
-  status              String                @default("ACTIVE")
-  lastLoginAt         DateTime?
-  identities          Identity[]
-  Interview           Interview?
-  refreshSessions     RefreshSession[]
-  revokedTokens       RevokedToken[]
-  UserPatternMastery  UserPatternMastery[]
-  UserRatingHistory   UserRatingHistory[]
-  UserSubtopicMastery UserSubtopicMastery[]
-  UserTopicMastery    UserTopicMastery[]
-  preference          UserPreference?
-  practiceSessions    PracticeSession[]
-  practiceSubmissions PracticeSubmission[]
+  id                   String                @id @default(uuid()) @db.Uuid
+  authSubject          String                @unique
+  email                String?
+  name                 String?               @map("displayName")
+  rating               Int                   @default(1200)
+  createdAt            DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime              @updatedAt @db.Timestamptz(3)
+  avatarUrl            String?
+  role                 UserRole              @default(CANDIDATE)
+  status               String                @default("ACTIVE")
+  lastLoginAt          DateTime?
+  identities           Identity[]
+  Interview            Interview?
+  refreshSessions      RefreshSession[]
+  revokedTokens        RevokedToken[]
+  UserPatternMastery   UserPatternMastery[]
+  UserRatingHistory    UserRatingHistory[]
+  UserSubtopicMastery  UserSubtopicMastery[]
+  UserTopicMastery     UserTopicMastery[]
+  preference           UserPreference?
+  practiceSessions     PracticeSession[]
+  practiceSubmissions  PracticeSubmission[]
+  bio                  String?
+  bookmarks            Bookmark[]
+  notifications        Notification[]
+  focusSessions        FocusSession[]
+  targetCompanies      UserCompany[]
+  revisions            PracticeRevision[]
+  deletionRequest      DataDeletionRequest?
+  contestRegistrations ContestRegistration[]
+  contestAttempts      ContestAttempt[]
+  contestSubmissions   ContestSubmission[]
 
   @@index([email])
   @@index([role, status])
@@ -295,19 +305,32 @@ model UserPatternMastery {
 }
 
 model UserRatingHistory {
-  id                  String            @id @default(uuid()) @db.Uuid
-  userId              String            @db.Uuid
-  interviewQuestionId String            @unique @db.Uuid
+  id                  String             @id @default(uuid()) @db.Uuid
+  userId              String             @db.Uuid
+  /// Set for rating events that came from an interview question; null for practice.
+  interviewQuestionId String?            @unique @db.Uuid
   ratingBefore        Int
   ratingAfter         Int
   delta               Int
   policyVersion       String
   reasons             Json
-  createdAt           DateTime          @default(now()) @db.Timestamptz(3)
-  InterviewQuestion   InterviewQuestion @relation(fields: [interviewQuestionId], references: [id])
-  User                User              @relation(fields: [userId], references: [id])
+  createdAt           DateTime           @default(now()) @db.Timestamptz(3)
+  /// Rows written before rating-v1.0 was reconciled are INTERVIEW_QUESTION rows with a null sourceKey.
+  sourceType          RatingSource       @default(INTERVIEW_QUESTION)
+  /// Idempotency key within (user, sourceType): the interview question id, or "<slug>:<practice session id or none>".
+  sourceKey           String?
+  questionSlug        String?
+  performanceScore    Float?
+  InterviewQuestion   InterviewQuestion? @relation(fields: [interviewQuestionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  User                User               @relation(fields: [userId], references: [id])
 
+  @@unique([userId, sourceType, sourceKey])
   @@index([userId, createdAt])
+}
+
+enum RatingSource {
+  INTERVIEW_QUESTION
+  PRACTICE_QUESTION
 }
 
 model Report {
@@ -451,4 +474,142 @@ model PracticeSubmission {
   @@unique([userId, idempotencyKey])
   @@index([userId, createdAt])
   @@index([questionSlug])
+}
+
+model Bookmark {
+  userId       String   @db.Uuid
+  questionSlug String
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, questionSlug])
+}
+
+model Notification {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  type      String
+  title     String
+  body      String
+  data      Json?
+  readAt    DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model FocusSession {
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @db.Uuid
+  status       String    @default("ACTIVE")
+  plannedSec   Int
+  actualSec    Int?
+  label        String?
+  questionSlug String?
+  startedAt    DateTime  @default(now()) @db.Timestamptz(3)
+  endedAt      DateTime? @db.Timestamptz(3)
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, startedAt])
+}
+
+model UserCompany {
+  userId      String   @db.Uuid
+  companySlug String
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, companySlug])
+}
+
+model PracticeRevision {
+  userId        String   @db.Uuid
+  questionSlug  String
+  count         Int      @default(0)
+  lastRevisedAt DateTime @db.Timestamptz(3)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, questionSlug])
+}
+
+/// A request only. Nothing is deleted until an operator processes it.
+model DataDeletionRequest {
+  userId      String   @id @db.Uuid
+  requestedAt DateTime @default(now()) @db.Timestamptz(3)
+  status      String   @default("PENDING")
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Contest {
+  id            String                @id @default(uuid()) @db.Uuid
+  slug          String                @unique
+  title         String
+  description   String
+  companySlug   String?
+  startsAt      DateTime              @db.Timestamptz(3)
+  endsAt        DateTime              @db.Timestamptz(3)
+  durationSec   Int
+  status        String                @default("DRAFT")
+  createdAt     DateTime              @default(now()) @db.Timestamptz(3)
+  problems      ContestProblem[]
+  registrations ContestRegistration[]
+  attempts      ContestAttempt[]
+  submissions   ContestSubmission[]
+
+  @@index([status, startsAt])
+}
+
+model ContestProblem {
+  contestId    String  @db.Uuid
+  position     Int
+  questionSlug String
+  points       Int
+  contest      Contest @relation(fields: [contestId], references: [id], onDelete: Cascade)
+
+  @@id([contestId, position])
+  @@unique([contestId, questionSlug])
+}
+
+model ContestRegistration {
+  contestId    String   @db.Uuid
+  userId       String   @db.Uuid
+  registeredAt DateTime @default(now()) @db.Timestamptz(3)
+  contest      Contest  @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([contestId, userId])
+}
+
+model ContestAttempt {
+  contestId  String    @db.Uuid
+  userId     String    @db.Uuid
+  startedAt  DateTime  @db.Timestamptz(3)
+  endsAt     DateTime  @db.Timestamptz(3)
+  finishedAt DateTime? @db.Timestamptz(3)
+  contest    Contest   @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([contestId, userId])
+}
+
+model ContestSubmission {
+  id             String           @id @default(uuid()) @db.Uuid
+  contestId      String           @db.Uuid
+  userId         String           @db.Uuid
+  questionSlug   String
+  language       Language
+  sourceCode     String
+  idempotencyKey String
+  status         SubmissionStatus @default(PENDING)
+  verdict        Verdict?
+  passedTests    Int?
+  totalTests     Int?
+  createdAt      DateTime         @default(now()) @db.Timestamptz(3)
+  evaluatedAt    DateTime?        @db.Timestamptz(3)
+  contest        Contest          @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([contestId, userId, idempotencyKey])
+  @@index([contestId, userId, createdAt])
 }

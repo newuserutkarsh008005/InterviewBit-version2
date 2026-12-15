@@ -2,30 +2,22 @@ import { Router } from "express";
 import type { PrismaClient } from "../../generated/prisma/client.js";
 import type { Environment } from "../../config/environment.js";
 import { JUDGED_LANGUAGES } from "../execution/judge.js";
-import { ONLINECOMPILER_COMPILERS, OnlineCompilerProvider } from "../execution/onlinecompiler.provider.js";
+import { ONLINECOMPILER_COMPILERS } from "../execution/onlinecompiler.provider.js";
+import { createExecutionProbe } from "../execution/health.js";
 import { openApiDocument, docsPage, toYaml } from "./openapi.js";
 
 export const API_VERSION = "1.0.0";
-const PROVIDER_CACHE_MS = 5 * 60_000;
 
 export function createSystemRouter(prisma: PrismaClient, env: Environment) {
   const router = Router();
-  const provider = new OnlineCompilerProvider({ baseUrl: env.ONLINECOMPILER_BASE_URL, apiKey: env.ONLINECOMPILER_API_KEY ?? "", timeoutMs: env.ONLINECOMPILER_REQUEST_TIMEOUT });
-  let checked: { at: number; status: string } | null = null;
+  const probe = createExecutionProbe(env);
 
   const database = async () => {
     try { await prisma.$queryRaw`SELECT 1`; return "ok"; } catch { return "unavailable"; }
   };
-  /* Asks for the public compiler list, so it uses no execution quota. Cached so it cannot be used to flood the provider. */
   const execution = async () => {
-    if (env.EXECUTION_PROVIDER !== "onlinecompiler") return "disabled";
-    if (!env.ONLINECOMPILER_API_KEY) return "unconfigured";
-    if (!checked || Date.now() - checked.at > PROVIDER_CACHE_MS) {
-      let status = "unavailable";
-      try { if ((await provider.verifySupportedLanguages()).length) status = "reachable"; } catch { /* unavailable */ }
-      checked = { at: Date.now(), status };
-    }
-    return checked.status;
+    const { status } = await probe();
+    return status === "not_configured" ? (env.EXECUTION_PROVIDER === "onlinecompiler" ? "unconfigured" : "disabled") : status === "unreachable" ? "unavailable" : "reachable";
   };
 
   router.get("/health", async (_req, res) => {

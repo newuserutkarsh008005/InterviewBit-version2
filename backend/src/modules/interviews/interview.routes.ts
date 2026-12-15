@@ -70,6 +70,29 @@ export function createInterviewRouter(prisma: PrismaClient, env: Environment) {
   };
 
   router.get("/:id/report", requireAuth(prisma, env), read((user, id) => detailedReport(service, user, id)));
+  // Content appears only for questions that have been reached; the rest are listed by position and status.
+  router.get("/:id/questions", requireAuth(prisma, env), read(async (user, id) => (await service.get(user, id))?.questions ?? null));
+
+  router.get("/:id/questions/:questionId", requireAuth(prisma, env), async (req, res) => {
+    const interview = await service.get(req.user!.id, String(req.params.id));
+    const item = interview?.questions.find((entry: any) => entry.id === String(req.params.questionId));
+    if (!item) return void res.status(404).json({ error: { code: "QUESTION_NOT_FOUND", message: "Question not found" } });
+    if (!("question" in item)) return void res.status(403).json({ error: { code: "QUESTION_NOT_REVEALED", message: "This question has not been reached yet" } });
+    res.json({ data: item });
+  });
+
+  /* The server's clock is the only clock: time spent paused is not counted. */
+  router.get("/:id/timer", requireAuth(prisma, env), read(async (user, id) => {
+    const interview = await service.get(user, id);
+    if (!interview) return null;
+    const running = interview.remainingSec !== null && interview.durationSec !== null;
+    return {
+      status: interview.status, durationSec: interview.durationSec, remainingSec: interview.remainingSec, expiresAt: interview.expiresAt,
+      elapsedSec: running ? interview.durationSec! - interview.remainingSec! : interview.questions.reduce((sum: number, item: any) => sum + item.timeSpentSec, 0),
+      paused: interview.status === "PAUSED", serverTime: new Date().toISOString()
+    };
+  }));
+
   router.get("/:id/summary", requireAuth(prisma, env), read((user, id) => service.summary(user, id)));
   router.get("/:id/stress", requireAuth(prisma, env), read((user, id) => service.stress(user, id)));
   router.get("/:id/active-question", requireAuth(prisma, env), read(async (user, id) => {

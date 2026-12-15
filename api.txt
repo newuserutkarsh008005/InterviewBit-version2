@@ -1,0 +1,356 @@
+# InterviewBit — Phase 4: Complete Backend API Development
+
+## Objective
+
+Build a complete, frontend-ready REST API for InterviewBit.
+
+The frontend will be developed separately. Do NOT implement, redesign, or modify frontend components, pages, styling, or frontend workflows.
+
+Your responsibility is to make the backend expose every API required to support the complete InterviewBit product.
+
+The backend should be independently usable through REST endpoints and documented API contracts.
+
+## 1. First: Audit the existing system
+
+Inspect:
+- All existing backend modules and routes.
+- Prisma schema and database relations.
+- Authentication and authorization.
+- Question bank and importer.
+- Practice runner and judging engine.
+- Interview lifecycle.
+- Adaptive selection and rating services.
+- Reports and analytics.
+- Existing frontend API calls, READ-ONLY, to understand current contracts.
+
+Inspect the current git branch and uncommitted changes. Preserve all existing work.
+
+Do not blindly merge origin/main or overwrite Phase 3.5 fixes.
+
+Create an API inventory showing:
+- Existing endpoint.
+- HTTP method.
+- Authentication requirement.
+- Request parameters/body.
+- Response structure.
+- Missing functionality.
+- Implementation status.
+
+## 2. Complete API modules
+
+Build and complete the following API domains.
+
+### A. Authentication and user
+
+- Google authentication.
+- Authentication callback and session handling.
+- Refresh access token.
+- Logout and refresh-token revocation.
+- Current authenticated user.
+- User profile retrieval and update.
+- User preferences.
+- Account statistics.
+
+Never introduce password authentication unless the architecture explicitly requires it.
+
+### B. Question bank
+
+- List questions.
+- Get question details.
+- Search questions.
+- Filter by difficulty.
+- Filter by topic, subtopic and pattern.
+- Pagination and sorting.
+- Get topic hierarchy.
+- Get subtopics and patterns.
+- Get question metadata.
+- Get supported languages.
+- Get question statistics where appropriate.
+
+Security: Never expose hidden test inputs, expected outputs, reference solutions, or interviewer-only metadata.
+
+### C. Practice module
+
+- Start practice session.
+- Retrieve practice session.
+- Fetch next recommended question.
+- Execute code using RUN.
+- Submit code using SUBMIT.
+- Retrieve submission status/details.
+- Retrieve practice history.
+- Retrieve question-specific attempt history.
+- Retrieve practice statistics.
+
+RUN must never update official ratings or solved status.
+
+### D. Interview module
+
+- Create interview.
+- Configure interview mode.
+- Retrieve interview details.
+- List interview history.
+- Start interview.
+- Pause interview.
+- Resume interview.
+- Get active question.
+- Move to next question.
+- Run code.
+- Submit code.
+- Abandon interview.
+- Complete interview.
+- Handle expiry.
+- Retrieve interview report.
+
+Ensure lifecycle transitions are validated and ownership is enforced.
+
+### E. Adaptive interview module
+
+Implement or expose:
+- Adaptive interview creation.
+- Difficulty selection based on rating.
+- Topic/subtopic/pattern weakness analysis.
+- Question selection.
+- Previous question history.
+- Avoid unnecessary question repetition.
+- Performance-based difficulty adjustment.
+- Recommended next question.
+- Adaptive session summary.
+
+Use existing deterministic rating and selection logic where available.
+
+Do not fabricate ML predictions or claim that a trained model exists.
+
+### F. Company preparation module
+
+Build APIs for:
+- Available companies.
+- Company details.
+- Company question collections.
+- Company-wise topic distribution.
+- Company-specific preparation sessions.
+- Company interview creation.
+- Company readiness score.
+- Topic-wise readiness.
+- Historical company preparation performance.
+
+Only return company data actually stored in the database.
+
+Do not invent company frequency statistics.
+
+### G. Stress interview module
+
+Build APIs for:
+- Stress interview configuration.
+- Timed interview creation.
+- Pressure score.
+- Recovery score.
+- Clutch score.
+- Panic score.
+- Time-management metrics.
+- Performance under time pressure.
+- Stress interview report.
+
+Scores must be based on documented, measurable behavioral signals.
+
+Do not label inferred behavior as cheating or a psychological diagnosis.
+
+### H. Rating and mastery
+
+Build APIs for:
+- Current rating.
+- Rating history.
+- Rating changes.
+- Topic mastery.
+- Subtopic mastery.
+- Pattern mastery.
+- Strengths and weaknesses.
+- Difficulty distribution.
+- Progress over time.
+- Recommended revision areas.
+
+Preserve the existing rating policy unless a genuine defect is demonstrated.
+
+### I. Dashboard and analytics
+
+Expose:
+- Dashboard summary.
+- Total questions attempted.
+- Unique questions solved.
+- Accuracy.
+- Current rating.
+- Rating progression.
+- Recent activity.
+- Topic performance.
+- Difficulty performance.
+- Practice streak, if supported by stored data.
+- Interview history.
+- Recent submissions.
+- Recommended areas to improve.
+
+All analytics must be calculated from actual records. Do not invent metrics.
+
+### J. Reports
+
+- Interview report.
+- Historical report list.
+- Report detail.
+- Topic breakdown.
+- Question-level results.
+- Time distribution.
+- Rating impact.
+- Performance summary.
+- Actionable recommendations supported by evidence.
+
+Report generation must be deterministic and idempotent.
+
+### K. System and configuration
+
+- API health.
+- Database health.
+- Execution-provider health.
+- Supported programming languages.
+- Public platform configuration.
+- API version information.
+
+Never expose secrets or internal infrastructure configuration.
+
+## 3. API architecture standards
+
+Apply consistent conventions:
+
+- RESTful routes.
+- Versioned prefix: `/api/v1`.
+- Consistent JSON response format.
+- Consistent error format.
+- Correct HTTP status codes.
+- Pagination.
+- Input validation using the existing validation approach.
+- Authentication middleware.
+- Resource ownership checks.
+- Role-based authorization where required.
+- Rate limiting for expensive operations.
+- Request logging without sensitive data.
+- Idempotency for official submissions.
+- Safe database transactions.
+- Consistent timestamps in ISO 8601.
+
+Do not introduce unnecessary dependencies or duplicate existing services.
+
+## 4. OpenAPI documentation
+
+Generate a complete OpenAPI 3.1 specification.
+
+Document every endpoint:
+- Summary and description.
+- HTTP method and route.
+- Authentication requirements.
+- Path/query parameters.
+- Request body schemas.
+- Successful response schemas.
+- Error response schemas.
+- Pagination.
+- Example requests and responses.
+
+Add Swagger UI or an equivalent documentation endpoint if compatible with the existing architecture.
+
+Suggested documentation location:
+`backend/docs/openapi.yaml`
+
+Also create:
+`backend/docs/API_CATALOG.md`
+
+The catalog should organize endpoints by module and clearly distinguish implemented, partially implemented, and unavailable features.
+
+## 5. Testing and verification
+
+Do not test after every small change. Implement the API domains in batches and then perform consolidated verification.
+
+Verify:
+- Authentication and ownership.
+- All API request/response schemas.
+- Pagination and filters.
+- Question security.
+- RUN versus SUBMIT.
+- Idempotency.
+- Interview lifecycle.
+- Adaptive selection.
+- Company preparation.
+- Stress analytics.
+- Rating and mastery.
+- Dashboard calculations.
+- Report generation.
+- Invalid input and missing resources.
+- Rate limits.
+- Database failures.
+- Unauthorized access.
+
+Use isolated fixtures and local test infrastructure.
+
+Do not mutate Neon production data during testing.
+
+## 6. Database rules
+
+- Preserve existing records.
+- No reset, truncate, bulk delete, or destructive schema changes.
+- Do not automatically publish draft questions.
+- Do not modify existing interviews.
+- Use additive migrations when required.
+- Preserve backward compatibility where possible.
+- Never run `prisma db push` against Neon.
+- Review migration SQL before applying anything.
+
+## 7. Existing limitations to address
+
+From Phase 3.5:
+- Only Python and JavaScript function wrappers are supported.
+- Six Python reference solutions are broken; repair them only after independently verifying the correct behavior.
+- Only 20 linked-list questions are currently eligible for interview selection.
+- Rating policy has limitations around repeat submissions.
+- The rate limit currently shares 20 requests per 15 minutes between RUN and SUBMIT.
+- Existing user interviews must remain untouched.
+
+Address these only where appropriate and document any policy decisions instead of silently changing behavior.
+
+## 8. Important git and security rules
+
+- Do not modify frontend files.
+- Do not push, commit, deploy, or merge without permission.
+- Preserve existing uncommitted changes.
+- Do not expose credentials.
+- No paid services or billing activation.
+- No Docker installation.
+- Do not replace OnlineCompiler.
+- Do not introduce an unverified AI model.
+
+## 9. Final acceptance criteria
+
+Phase 4 is complete when:
+
+1. Every planned API domain has an implementation or a clearly documented limitation.
+2. Existing endpoints remain backward-compatible where feasible.
+3. The API has consistent request and response contracts.
+4. OpenAPI documentation covers every implemented endpoint.
+5. Authentication and ownership are enforced.
+6. Hidden question data remains protected.
+7. All available backend tests, typechecks and builds pass.
+8. The API can be tested independently without a frontend.
+9. No existing Neon records have been damaged.
+10. The repository contains a complete API catalog.
+
+## 10. Final report
+
+Provide:
+- Complete endpoint inventory.
+- HTTP methods and routes.
+- Implemented versus unavailable APIs.
+- Request/response examples.
+- New database models or migrations.
+- New and modified files.
+- Tests and exact results.
+- Security findings.
+- Known limitations.
+- OpenAPI documentation location.
+- Git status.
+- Confirmation that no frontend files were modified and nothing was pushed or deployed.
+
+Work independently in batches. Do not ask for approval for ordinary implementation decisions. Stop before destructive database operations, paid services, or actions requiring unavailable credentials.

@@ -1,0 +1,34 @@
+.os-shell { flex: 1; min-height: 0; display: flex; flex-direction: column; animation: os-shell-in var(--os-slow) var(--os-ease); }
+@keyframes os-shell-in { from { opacity: 0; } }
+.os-stage { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; }
+.os .os-stage:focus-visible { outline-offset: -4px; }
+.os-desktop-hint { margin-top: auto; padding-bottom: var(--os-space-2); text-align: center; pointer-events: none; }
+.os .os-banner { position: absolute; top: var(--os-space-3); left: 50%; translate: -50% 0; z-index: 1; width: max-content; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--os-space-3);
+  max-width: calc(100% - 1rem); padding: var(--os-space-2) var(--os-space-3); font-size: var(--os-text-sm); background: var(--os-glass-menu); }
+.os dialog.os-dialog { margin: auto; width: min(26rem, calc(100vw - 2rem)); color: var(--os-text); background: var(--os-glass-menu); }
+.os dialog.os-dialog::backdrop { background: var(--os-scrim); }
+
+/* Existing pages keep their own light styling inside the window until they are redesigned. */
+.os .os-app { min-height: 100%; padding: 32px 40px; background: #f5f7fb; color: #172033; color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 1rem; -webkit-font-smoothing: auto; }
+.os .os-app :focus-visible { outline-color: #0b6b7d; }
+.os .os-app * { scrollbar-color: #b7c0cc transparent; }
+@media (max-width: 900px) { .os .os-app { padding: 20px; } }
+/* their purple accents, recoloured to a deep cyan that stays readable on light */
+.os .os-app .primary, .os .os-app .editor-toolbar button { background: #0b6b7d; color: #fff; }
+.os .os-app .editor-toolbar button:disabled { opacity: 0.5; }
+.os .os-app .secondary { background: #e2f1f4; color: #0a5a69; }
+/* their layouts follow the window's width, not just the screen's */
+@container (max-width: 860px) {
+  .os .os-app .workspace { grid-template-columns: minmax(0, 1fr); }
+  .os .os-app .grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .os .os-app .mode-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 520px) {
+  .os .os-app { padding: 16px; }
+  .os .os-app .grid article { padding: 14px; }
+  .os .os-app .grid article strong { font-size: 20px; overflow-wrap: anywhere; }
+  .os .os-app .mode-grid { grid-template-columns: minmax(0, 1fr); }
+  .os .os-app .page-header { flex-wrap: wrap; gap: 12px; }
+  .os .os-app .editor-toolbar { flex-wrap: wrap; }
+  .os .os-app .question-row { grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; }
+}

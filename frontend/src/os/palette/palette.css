@@ -1,0 +1,10 @@
+.os dialog.os-palette { width: min(36rem, calc(100vw - 1.5rem)); max-height: min(30rem, calc(100dvh - 4rem)); margin: 10dvh auto auto; padding: 0; overflow: hidden; color: var(--os-text); background: var(--os-glass-menu); }
+.os dialog.os-palette[open] { display: flex; flex-direction: column; }
+.os dialog.os-palette::backdrop { background: var(--os-scrim); }
+.os-palette-field { display: flex; align-items: center; gap: var(--os-space-3); padding: var(--os-space-3) var(--os-space-4); border-bottom: 1px solid var(--os-line); }
+.os .os-palette-field input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--os-text-strong); font: inherit; font-size: 1rem; }
+.os-palette ul { list-style: none; margin: 0; padding: var(--os-space-2); overflow: auto; }
+.os-palette li { display: flex; align-items: center; gap: var(--os-space-3); min-height: var(--os-control-h); padding: var(--os-space-1) var(--os-space-3); border-radius: var(--os-radius-sm); cursor: pointer; }
+.os-palette li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.os-palette li small { color: var(--os-text-muted); font-size: var(--os-text-xs); }
+.os-palette li[aria-selected="true"] { background: var(--os-fill-active); color: var(--os-text-strong); }

@@ -5,6 +5,17 @@ import { activeQuestions, companiesOf, taxonomyEntry, testsFromRecord } from "..
 import { learnerContext } from "../intelligence/recommend.js";
 import { explainChoice, rankQuestions, SELECTION_POLICY } from "../intelligence/selection.js";
 import { stressMetrics } from "./metrics.js";
+import { notify } from "../../common/notify.js";
+import { RatingAndMasteryService } from "../intelligence/rating.service.js";
+
+/** Rating history columns that exist on every database, including one that has not had the 20261218000000 migration. */
+export const HISTORY_SELECT = { select: { id: true, userId: true, interviewQuestionId: true, ratingBefore: true, ratingAfter: true, delta: true, policyVersion: true, reasons: true, createdAt: true } } as const;
+
+/** Rating must never block or fail a lifecycle change: a question that could not be rated now is rated when the report is built. */
+async function rate(prisma: PrismaClient, work: (ratings: RatingAndMasteryService) => Promise<unknown>) {
+  try { await work(new RatingAndMasteryService(prisma)); }
+  catch (error) { console.error("rating update failed", (error as { code?: string }).code ?? (error as Error).message); }
+}
 
 export type InterviewMode = "ADAPTIVE" | "COMPANY" | "STRESS";
 
@@ -24,13 +35,15 @@ const elapsed = (configuration: any, until: Date) =>
 const TX = { maxWait: 20_000, timeout: 20_000 };
 
 /** Moves an overdue running interview to EXPIRED. A paused or not-yet-started one cannot expire. */
-export async function expireIfOverdue<T extends { id: string; status: string; expiresAt: Date | null; configuration?: unknown }>(prisma: PrismaClient, interview: T): Promise<T> {
+export async function expireIfOverdue<T extends { id: string; status: string; expiresAt: Date | null; configuration?: unknown; userId?: string }>(prisma: PrismaClient, interview: T): Promise<T> {
   const now = new Date();
   if (interview.status !== "ACTIVE" || !interview.expiresAt || interview.expiresAt > now) return interview;
   const deadline = interview.expiresAt;
+  let expired = false;
   await prisma.$transaction(async (tx) => {
     const moved = await tx.interview.updateMany({ where: { id: interview.id, status: "ACTIVE" }, data: { status: "EXPIRED" } });
     if (!moved.count) return;
+    expired = true;
     const questions = await tx.interviewQuestion.findMany({ where: { interviewId: interview.id } });
     const current = currentOf(questions);
     for (const item of questions.filter((question) => !question.finishedAt)) {
@@ -43,6 +56,8 @@ export async function expireIfOverdue<T extends { id: string; status: string; ex
       });
     }
   }, TX);
+  if (expired) await rate(prisma, (ratings) => ratings.finalizeInterview(interview.id));
+  if (expired && interview.userId) await notify(prisma, interview.userId, { type: "INTERVIEW_EXPIRED", title: "Interview timed out", body: "Your interview ran out of time. The report is ready.", data: { interviewId: interview.id } });
   return { ...interview, status: "EXPIRED" };
 }
 
@@ -185,7 +200,7 @@ export class InterviewService {
     const interview = await this.load(userId, interviewId);
     if (!interview) return null;
     const questions = await this.prisma.interviewQuestion.findMany({
-      where: { interviewId }, orderBy: { position: "asc" }, include: { question: { select: { slug: true, title: true, difficulty: true } }, UserRatingHistory: true }
+      where: { interviewId }, orderBy: { position: "asc" }, include: { question: { select: { slug: true, title: true, difficulty: true } }, UserRatingHistory: HISTORY_SELECT }
     });
     return {
       interviewId, mode: interview.mode, status: interview.status,
@@ -238,11 +253,13 @@ export class InterviewService {
     const invalid = () => new InterviewError("INVALID_INTERVIEW_TRANSITION", `Cannot ${action} an interview that is ${interview.status.toLowerCase()}`);
     if (!allowed[action].includes(interview.status)) throw invalid();
 
+    let advancedFrom: string | null = null;
     await this.prisma.$transaction(async (tx) => {
       const questions = await tx.interviewQuestion.findMany({ where: { interviewId }, orderBy: { position: "asc" } });
       const current = currentOf(questions);
       const pending = questions.find((item) => item.status === "PENDING" && !item.finishedAt);
       const configuration = { ...((interview.configuration ?? {}) as Record<string, any>) };
+      if (action === "next" && current) advancedFrom = current.id;
       const spent = elapsed(configuration, now);
       const data: Record<string, any> = {};
 
@@ -295,6 +312,10 @@ export class InterviewService {
       }
     }, TX);
 
+    // The question the candidate just left, or every question once the interview is over, is now finished.
+    if (advancedFrom) await rate(this.prisma, (ratings) => ratings.finalizeInterviewQuestion(advancedFrom!));
+    if (action === "complete" || action === "abandon") await rate(this.prisma, (ratings) => ratings.finalizeInterview(interviewId));
+    if (action === "complete") await notify(this.prisma, userId, { type: "INTERVIEW_COMPLETED", title: "Interview completed", body: "Your report is ready.", data: { interviewId } });
     return this.get(userId, interviewId);
   }
 
@@ -313,11 +334,13 @@ export class InterviewService {
     }
     const stored = await this.prisma.report.findUnique({ where: { interviewId } });
     if (stored) return stored;
+    // Safety net: anything not rated when the interview ended (for example after a transient failure) is rated before the report reads it.
+    await rate(this.prisma, (ratings) => ratings.finalizeInterview(interviewId));
 
     const questions = await this.prisma.interviewQuestion.findMany({
       where: { interviewId },
       orderBy: { position: "asc" },
-      include: { question: { include: { topic: true } }, submissions: true, UserRatingHistory: true }
+      include: { question: { include: { topic: true } }, submissions: true, UserRatingHistory: HISTORY_SELECT }
     });
     const summary = buildReport(interview, questions);
     try {

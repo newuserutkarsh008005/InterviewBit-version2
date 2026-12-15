@@ -1,0 +1,28 @@
+.os-menubar { position: relative; z-index: var(--os-z-dock); flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--os-space-2);
+  min-height: calc(var(--os-control-h) + 4px); padding: env(safe-area-inset-top) var(--os-space-2) 0; background: var(--os-glass-2); border-bottom: 1px solid var(--os-line); }
+.os-menubar-menus, .os-menubar-status { display: flex; align-items: center; min-width: 0; }
+.os-menubar-status { flex: none; gap: 2px; }
+.os .os-menubar .os-button { height: var(--os-control-h); padding: 0 var(--os-space-3); border-radius: var(--os-radius-xs); }
+.os .os-menubar .os-button[data-icon-only="true"] { width: var(--os-control-h); padding: 0; }
+.os .os-menubar .os-menubar-system { font-weight: 650; color: var(--os-text-strong); }
+.os-menubar-app { padding: 0 var(--os-space-2); font-size: var(--os-text-sm); font-weight: 600; color: var(--os-ice); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.os-menubar-session { padding: 0 var(--os-space-2); font-size: var(--os-text-xs); color: var(--os-text-muted); white-space: nowrap; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
+.os-clock { display: flex; gap: var(--os-space-3); padding: 0 var(--os-space-2); font-size: var(--os-text-sm); color: var(--os-text-strong); white-space: nowrap; }
+.os .os-menubar .os-menubar-signin { color: var(--os-ice); }
+.os-menubar-panel { width: min(18rem, 80vw); }
+.os .os-menubar .os-menubar-workspace { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; display: block; }
+@media (max-width: 1100px) { .os-menubar-session, .os .os-menubar .os-menubar-workspace { display: none; } }
+@media (max-width: 520px) {
+  .os-clock-date { display: none; }
+  .os-menubar-app, .os-clock { padding: 0 var(--os-space-1); }
+  .os .os-menubar .os-button { padding: 0 var(--os-space-2); }
+  .os .os-menubar .os-button[data-icon-only="true"] { width: 2.25rem; padding: 0; }
+}
+/* smallest phones: narrower icon targets (still full height) keep the app name and Sign in whole */
+@media (max-width: 400px) {
+  .os-menubar { padding-inline: var(--os-space-1); gap: 0; }
+  .os .os-menubar .os-button { flex: none; padding: 0 0.375rem; }
+  .os .os-menubar .os-button[data-icon-only="true"] { width: 1.875rem; padding: 0; }
+  .os-menubar-app, .os-clock { padding: 0 2px; }
+  .os-menubar-status { gap: 0; }
+}

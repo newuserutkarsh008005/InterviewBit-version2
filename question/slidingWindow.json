@@ -513,7 +513,7 @@
       "javascript": "function findAnagrams(s, p) {\n}"
     },
     "referenceSolution": {
-      "python": "def findAnagrams(s, p):\n if len(p)>len(s):return []\n need=Counter(p);win=Counter();out=[];m=len(p)\n for i,ch in enumerate(s):\n  win[ch]+=1\n  if i>=m:\n   old=s[i-m];win[old]-=1\n   if win[old]==0:del win[old]\n  if win==need:out.append(i-m+1)\n return out",
+      "python": "from collections import Counter\ndef findAnagrams(s, p):\n if len(p)>len(s):return []\n need=Counter(p);win=Counter();out=[];m=len(p)\n for i,ch in enumerate(s):\n  win[ch]+=1\n  if i>=m:\n   old=s[i-m];win[old]-=1\n   if win[old]==0:del win[old]\n  if win==need:out.append(i-m+1)\n return out",
       "javascript": "function findAnagrams(s, p) {\n  if(p.length>s.length)return [];const need=new Map(),w=new Map(),out=[];for(const c of p)need.set(c,(need.get(c)||0)+1);for(let i=0;i<s.length;i++){w.set(s[i],(w.get(s[i])||0)+1);if(i>=p.length){let c=s[i-p.length],v=w.get(c)-1;if(v)w.set(c,v);else w.delete(c);}if(w.size===need.size&&[...need].every(([c,v])=>w.get(c)===v))out.push(i-p.length+1);}return out;\n}"
     },
     "expectedTimeComplexity": "O(n)",
@@ -722,7 +722,7 @@
       "javascript": "function minWindow(s, t) {\n}"
     },
     "referenceSolution": {
-      "python": "def minWindow(s, t):\n if not t or len(t)>len(s):return ''\n need=Counter(t);have=defaultdict(int);formed=0;required=len(need);l=0;best=(10**9,0,0)\n for r,ch in enumerate(s):\n  have[ch]+=1\n  if ch in need and have[ch]==need[ch]:formed+=1\n  while formed==required:\n   if r-l+1<best[0]:best=(r-l+1,l,r+1)\n   c=s[l];have[c]-=1\n   if c in need and have[c]<need[c]:formed-=1\n   l+=1\n return '' if best[0]==10**9 else s[best[1]:best[2]]",
+      "python": "from collections import Counter, defaultdict\ndef minWindow(s, t):\n if not t or len(t)>len(s):return ''\n need=Counter(t);have=defaultdict(int);formed=0;required=len(need);l=0;best=(10**9,0,0)\n for r,ch in enumerate(s):\n  have[ch]+=1\n  if ch in need and have[ch]==need[ch]:formed+=1\n  while formed==required:\n   if r-l+1<best[0]:best=(r-l+1,l,r+1)\n   c=s[l];have[c]-=1\n   if c in need and have[c]<need[c]:formed-=1\n   l+=1\n return '' if best[0]==10**9 else s[best[1]:best[2]]",
       "javascript": "function minWindow(s, t) {\n  if(!t||t.length>s.length)return '';const need=new Map(),w=new Map();for(const c of t)need.set(c,(need.get(c)||0)+1);let formed=0,l=0,best=[Infinity,0,0];for(let r=0;r<s.length;r++){let c=s[r];w.set(c,(w.get(c)||0)+1);if(need.has(c)&&w.get(c)===need.get(c))formed++;while(formed===need.size){if(r-l+1<best[0])best=[r-l+1,l,r+1];let x=s[l++];w.set(x,w.get(x)-1);if(need.has(x)&&w.get(x)<need.get(x))formed--;}}return best[0]===Infinity?'':s.slice(best[1],best[2]);\n}"
     },
     "expectedTimeComplexity": "O(n)",
@@ -1389,7 +1389,7 @@
       "javascript": "function totalFruit(fruits) {\n}"
     },
     "referenceSolution": {
-      "python": "def totalFruit(fruits):\n count=defaultdict(int);l=0;ans=0\n for r,x in enumerate(fruits):\n  count[x]+=1\n  while len(count)>2:\n   y=fruits[l];count[y]-=1\n   if count[y]==0:del count[y]\n   l+=1\n  ans=max(ans,r-l+1)\n return ans",
+      "python": "from collections import defaultdict\ndef totalFruit(fruits):\n count=defaultdict(int);l=0;ans=0\n for r,x in enumerate(fruits):\n  count[x]+=1\n  while len(count)>2:\n   y=fruits[l];count[y]-=1\n   if count[y]==0:del count[y]\n   l+=1\n  ans=max(ans,r-l+1)\n return ans",
       "javascript": "function totalFruit(fruits) {\n  const m=new Map();let l=0,a=0;for(let r=0;r<fruits.length;r++){m.set(fruits[r],(m.get(fruits[r])||0)+1);while(m.size>2){let x=fruits[l++],v=m.get(x)-1;if(v)m.set(x,v);else m.delete(x);}a=Math.max(a,r-l+1);}return a;\n}"
     },
     "expectedTimeComplexity": "O(n)",
@@ -3874,7 +3874,7 @@
       "javascript": "function subarraysWithKDistinct(nums, k) {\n}"
     },
     "referenceSolution": {
-      "python": "def subarraysWithKDistinct(nums, k):\n def at_most(k):\n  if k<0:return 0\n  c=defaultdict(int);l=ans=0\n  for r,x in enumerate(nums):\n   c[x]+=1\n   while len(c)>k:\n    y=nums[l];c[y]-=1\n    if c[y]==0:del c[y]\n    l+=1\n   ans+=r-l+1\n  return ans\n return at_most(k)-at_most(k-1)",
+      "python": "from collections import defaultdict\ndef subarraysWithKDistinct(nums, k):\n def at_most(k):\n  if k<0:return 0\n  c=defaultdict(int);l=ans=0\n  for r,x in enumerate(nums):\n   c[x]+=1\n   while len(c)>k:\n    y=nums[l];c[y]-=1\n    if c[y]==0:del c[y]\n    l+=1\n   ans+=r-l+1\n  return ans\n return at_most(k)-at_most(k-1)",
       "javascript": "function subarraysWithKDistinct(nums, k) {\n  function atMost(k){if(k<0)return 0;const m=new Map();let l=0,a=0;for(let r=0;r<nums.length;r++){m.set(nums[r],(m.get(nums[r])||0)+1);while(m.size>k){let x=nums[l++],v=m.get(x)-1;if(v)m.set(x,v);else m.delete(x);}a+=r-l+1;}return a;}return atMost(k)-atMost(k-1);\n}"
     },
     "expectedTimeComplexity": "O(n)",
@@ -4322,7 +4322,7 @@
       "javascript": "function maximumSubarraySum(nums, k) {\n}"
     },
     "referenceSolution": {
-      "python": "def maximumSubarraySum(nums, k):\n c=defaultdict(int);s=0;best=0\n for i,x in enumerate(nums):\n  c[x]+=1;s+=x\n  if i>=k:\n   y=nums[i-k];c[y]-=1;s-=y\n   if c[y]==0:del c[y]\n  if i>=k-1 and len(c)==k:best=max(best,s)\n return best",
+      "python": "from collections import defaultdict\ndef maximumSubarraySum(nums, k):\n c=defaultdict(int);s=0;best=0\n for i,x in enumerate(nums):\n  c[x]+=1;s+=x\n  if i>=k:\n   y=nums[i-k];c[y]-=1;s-=y\n   if c[y]==0:del c[y]\n  if i>=k-1 and len(c)==k:best=max(best,s)\n return best",
       "javascript": "function maximumSubarraySum(nums, k) {\n  const m=new Map();let s=0,b=0;for(let i=0;i<nums.length;i++){let x=nums[i];m.set(x,(m.get(x)||0)+1);s+=x;if(i>=k){let y=nums[i-k],v=m.get(y)-1;s-=y;if(v)m.set(y,v);else m.delete(y);}if(i>=k-1&&m.size===k)b=Math.max(b,s);}return b;\n}"
     },
     "expectedTimeComplexity": "O(n)",

@@ -5,12 +5,19 @@ import cookieParser from "cookie-parser";
 import passport from "passport";
 import { rateLimit } from "express-rate-limit";
 import pino from "pino";
+import { createExecutionProbe } from "./modules/execution/health.js";
 import { FeatureUnavailableError } from "./common/http.js";
 import { createSystemRouter } from "./modules/system/system.routes.js";
 import { createUserRouter } from "./modules/users/user.routes.js";
 import { createCompanyRouter } from "./modules/companies/company.routes.js";
 import { createPracticeRouter } from "./modules/practice/practice.routes.js";
 import { createReportRouter } from "./modules/reports/report.routes.js";
+import { createFocusRouter } from "./modules/focus/focus.routes.js";
+import { createContestRouter, createMyContestsRouter } from "./modules/contests/contest.routes.js";
+import { createCatalogRouter } from "./modules/catalog/catalog.routes.js";
+import { createNotificationRouter } from "./modules/notifications/notification.routes.js";
+import { createStressRouter } from "./modules/stress/stress.routes.js";
+import { createIntelligenceRouter } from "./modules/intelligence/intelligence.routes.js";
 import { createAnalyticsRouter } from "./modules/analytics/analytics.routes.js";
 import type { PrismaClient } from "./generated/prisma/client.js";
 import type { Environment } from "./config/environment.js";
@@ -58,6 +65,17 @@ export function createApp(prisma: PrismaClient, env: Environment) {
     }
   });
 
+  const probe = createExecutionProbe(env);
+  app.get("/health/live", (_req, res) => { res.json({ status: "ok" }); });
+  app.get("/health/ready", async (_req, res) => {
+    const started = Date.now();
+    let database: { status: "up" | "down"; latencyMs: number | null } = { status: "up", latencyMs: null };
+    try { await prisma.$queryRaw`SELECT 1`; database.latencyMs = Date.now() - started; } catch { database = { status: "down", latencyMs: null }; }
+    const execution = await probe();
+    const status = database.status === "down" ? "down" : execution.status === "unreachable" ? "degraded" : "ok";
+    res.status(status === "down" ? 503 : 200).json({ status, api: { status: "up" }, database, execution, checkedAt: new Date().toISOString() });
+  });
+
   const limiter = (limit: number) => rateLimit({
     windowMs: env.RATE_LIMIT_WINDOW_MS,
     limit,
@@ -75,7 +93,9 @@ export function createApp(prisma: PrismaClient, env: Environment) {
   app.use("/api/v1", general);
   app.use(["/api/v1/auth/google", "/api/v1/auth/refresh", "/api/v1/auth/logout"], signIn);
   // Only requests that run code count: reading history does not spend the quota.
-  app.post(["/api/v1/execution/run", "/api/v1/submissions", "/api/v1/practice/submissions"], execution);
+  app.post(["/api/v1/execution/run", "/api/v1/submissions", "/api/v1/practice/submissions", "/api/v1/contests/:id/submit"], execution);
+  // An export reads everything the account holds, so it is limited more tightly than ordinary reads.
+  app.get("/api/v1/users/me/export", limiter(Math.max(1, Math.min(5, max))));
 
   app.use("/api/v1", createSystemRouter(prisma, env));
   app.use("/api/v1/auth", createAuthRouter(prisma, env));
@@ -88,6 +108,13 @@ export function createApp(prisma: PrismaClient, env: Environment) {
   app.use("/api/v1/interviews", createInterviewRouter(prisma, env));
   app.use("/api/v1/submissions", createSubmissionRouter(prisma, env));
   app.use("/api/v1/reports", createReportRouter(prisma, env));
+  app.use("/api/v1/focus", createFocusRouter(prisma, env));
+  app.use("/api/v1/contests", createContestRouter(prisma, env));
+  app.use("/api/v1", createMyContestsRouter(prisma, env));
+  app.use("/api/v1", createCatalogRouter(prisma, env));
+  app.use("/api/v1", createNotificationRouter(prisma, env));
+  app.use("/api/v1", createStressRouter(prisma, env));
+  app.use("/api/v1", createIntelligenceRouter(prisma, env));
   app.use("/api/v1", createAnalyticsRouter(prisma, env));
 
   app.use((_req, res) => {

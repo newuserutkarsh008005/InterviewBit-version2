@@ -31,35 +31,52 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 |---|---|---|
 | Authentication and users | Implemented | Google only; no password authentication. |
 | Question bank | Implemented | 20 questions are active (all linked list); 140 drafts stay unpublished. |
-| Practice | Implemented, **needs migration** | `20261216000000_add_practice_and_preferences`. Until applied: sessions, submissions and preferences answer 503 `FEATURE_UNAVAILABLE`; history-based figures use interview data only. |
+| Practice, preferences | Implemented, **needs migration** | `20261216000000_add_practice_and_preferences`. Until applied: sessions, submissions and preferences answer 503 `FEATURE_UNAVAILABLE`; history-based figures use interview data only. |
+| Rating history sources | Implemented, **needs migration** | `20261218000000_rating_history_sources` (additive: optional `interviewQuestionId`, new `sourceType`, `sourceKey`, `questionSlug`, `performanceScore`). |
+| Bookmarks, notifications, focus, contests, revision queue, target companies, data export and deletion request | Implemented, **needs migration** | `20261217000000_add_platform_features` (new tables and one nullable `User.bio` column). Until applied these answer 503 `FEATURE_UNAVAILABLE`; interviews and submissions are unaffected and simply store no notification. |
+| Topics, patterns, knowledge graph | Implemented | Only `CONTAINS` and `USES_PATTERN` relations exist in the data. Prerequisite and related-pattern endpoints are not offered. |
+| Contests | Implemented | `contest-v1.0` (see policies). Contests are created by an ADMIN; none exist until one is. |
+| Skill DNA | Implemented | `skilldna-v1.0`: ratios over your own records, each with its evidence count and confidence. Hint use and complexity choices are not recorded and are reported as not measured. |
 | Interviews | Implemented | |
 | Adaptive | Implemented | Deterministic `selection-v2` and `rating-v1.0`. No trained model. |
 | Company preparation | **Partial: no data** | Built from a `companies` array on question records. No question has one, so lists are empty and company pages answer 404. A COMPANY interview without `companySlug` draws from the whole active bank. |
 | Stress | Implemented | `stress-v1.0`, timing counts only. Pauses made before this version are not recorded, so their time counts as used. |
-| Rating and mastery | Implemented | |
+| Rating and mastery | Implemented, **needs migration for practice rating** | `rating-v1.0` and `elo-v1.0` per [RATING_V1_SPECIFICATION.md](specifications/RATING_V1_SPECIFICATION.md); see [RATING_API.md](api/RATING_API.md). Needs `20261218000000_rating_history_sources`; until it is applied, interview rating works as before and practice is not rated. |
 | Analytics and reports | Implemented | Computed on request from stored rows. |
 | AI assistance | Existing, not re-verified | Needs `AI_PROVIDER` and a key; disabled answers 503. |
 
 ## Not available
 
+- See [ROUTE_STATUS.md](ROUTE_STATUS.md) for every route in the product specification, with its status.
+- Hints, public solutions, interview experiences, announcements, avatar upload, pattern prerequisites.
+- AI tutor endpoints, algorithm visualizer, career readiness, project lab, interview replay and multiplayer (excluded from this phase).
 - Password accounts, admin question management, company frequency data, leaderboards, notifications.
 - Judging in C, C++ and Java (raw runs only).
 - Swagger UI (not added, to avoid a dependency); use `/api/v1/docs` or load the YAML into any OpenAPI viewer.
 
 ## Policies
 
-- **Rating:** the first graded SUBMIT of each interview question sets its rating change; later submissions do not.
-  Practice is unrated. Mastery tables update at the same moment as rating.
-- **Practice and interview results** both count towards solved, accuracy, streak and weak areas. Because practice is
-  unrated and repeatable, a question can be practised before it appears in an interview.
+- **Rating (`rating-v1.0`, `elo-v1.0`):** one rating change per **finished question**, from its best result across all
+  graded submissions. A question finishes when it is accepted, when the interview moves past it, completes, is abandoned or
+  expires, or (practice) when its session ends. Interview and practice, in every mode, count; contests do not. A repeated practice question is rated again only when its score beats the best earlier one by 10 points (`practice-improvement-v1.1`), and then only the improvement is credited, rounded once on the cumulative total. Each change is
+  at most 30 points; the rating stays between 400 and 3000. Interview mastery tables update at the same moment; practice does not
+  update them. Rows written before the approved formula was implemented are kept and reported as `legacy-pre-v1.0`.
+  Tiers: Beginner 400-999, Intermediate 1000-1399, Advanced 1400-1799, Expert 1800-2299, Elite 2300-3000. The time, runtime and
+  memory factors have no benchmarks yet and are excluded (listed in the breakdown) with the other weights scaled up.
+- **Practice and interview results** both count towards solved, accuracy, streak and weak areas, and both now contribute to rating.
 - **Selection (`selection-v2`):** unseen questions first, then weak topics and patterns (solved below 60%), then
   closest rating, then slug. STRESS aims at the lowest rating instead.
+- **Reveal rule:** an interview shows a question's content only once it has been reached; later questions appear as position and status. `GET /interviews/{id}/questions/{questionId}` answers 403 `QUESTION_NOT_REVEALED` until then.
+- **Contests (`contest-v1.0`):** a problem is solved by your first accepted submission during your attempt. Score is the sum of solved points. Penalty is whole minutes from your start to each acceptance, plus 5 minutes per earlier graded failure on that problem (compile and internal errors excluded). Rank is score, then lower penalty, then earlier last acceptance, then user id. Your timer is the contest's `durationSec`, capped at its end, and a result that arrives after your deadline does not count. Contests do not change your rating.
+- **Revision (`revision-v1.0`):** a solved question is due 3, 7, 14, 30 then 60 days after you last solved or revised it. There is no forgetting model.
+- **Notifications** are created when an interview completes or expires, when a rating changes, and when a contest attempt is finished.
+- **Data deletion** only records a request; an operator must process it.
 - **Rate limits** per IP per window (default 15 minutes): 600 requests overall; 100 for sign-in, refresh and logout;
-  100 for AI; 20 shared by everything that runs code (interview, practice and ad-hoc runs).
+  100 for AI; 5 for the data export; 20 shared by everything that runs code (interview, practice, contest and ad-hoc runs).
 - **Streaks and daily progress** use UTC days.
 - The limits above are held in memory: they reset on restart and are not shared between server instances.
 
-## Endpoint inventory (79)
+## Endpoint inventory (157)
 
 ### System
 
@@ -74,6 +91,8 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 | GET | `/openapi.json` | no | no | none | 200: This specification as JSON | none |
 | GET | `/openapi.yaml` | no | no | none | 200: This specification as YAML | none |
 | GET | `/docs` | no | no | none | 200: Readable endpoint list | none |
+| GET | `/health/live` | no | no | none | 200: Liveness | none |
+| GET | `/health/ready` | no | no | none | 200: Readiness: API, database and execution | 503 |
 
 ### Authentication
 
@@ -97,16 +116,24 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 | Method | Path (under `/api/v1`) | Sign-in | CSRF | Input | Success | Errors |
 |---|---|---|---|---|---|---|
 | GET | `/users/me` | yes | no | none | 200: Profile | 401 429 |
-| PATCH | `/users/me` | yes | yes | name?, avatarUrl? | 200: Update profile | 400 401 403 429 |
+| PATCH | `/users/me` | yes | yes | name?, bio?, avatarUrl? | 200: Update profile | 400 401 403 429 |
 | GET | `/users/me/preferences` | yes | no | none | 200: Preferences | 401 429 503 |
 | PATCH | `/users/me/preferences` | yes | yes | language?, theme?, editorFontSize?, defaultDurationSec?, weeklyGoal? | 200: Update preferences | 400 401 403 429 503 |
 | GET | `/users/me/statistics` | yes | no | none | 200: Account statistics | 401 429 |
+| DELETE | `/users/me/avatar` | yes | yes | none | 200: Remove the avatar | 401 403 429 |
+| PUT | `/users/me/preferences` | yes | yes | language?, theme?, editorFontSize?, defaultDurationSec?, weeklyGoal? | 200: Replace preferences | 400 401 403 429 503 |
+| GET | `/users/me/bookmarks` | yes | no | ?page, ?limit | 200: Bookmarked questions | 401 429 503 |
+| GET | `/users/me/companies` | yes | no | none | 200: Target companies | 401 429 503 |
+| PUT | `/users/me/companies` | yes | yes | companies | 200: Replace target companies | 400 401 403 422 429 503 |
+| GET | `/users/me/export` | yes | no | none | 200: Download everything stored about you | 401 429 |
+| DELETE | `/users/me/data` | yes | yes | none | 202: Request deletion of your data | 401 403 429 503 |
+| GET | `/users/me/activity` | yes | no | ?page, ?limit | 200: Recent account activity | 401 429 |
 
 ### Question bank
 
 | Method | Path (under `/api/v1`) | Sign-in | CSRF | Input | Success | Errors |
 |---|---|---|---|---|---|---|
-| GET | `/questions` | no | no | ?topic, ?subtopic, ?pattern, ?company, ?difficulty, ?search, ?sort, ?order, ?page, ?limit | 200: List, search, filter and sort questions | 400 429 |
+| GET | `/questions` | no | no | ?topic, ?subtopic, ?pattern, ?company, ?difficulty, ?status, ?search, ?sort, ?order, ?page, ?limit | 200: List, search, filter and sort questions | 400 429 |
 | GET | `/questions/topics` | no | no | none | 200: Topic hierarchy | 429 |
 | GET | `/questions/subtopics` | no | no | ?topic | 200: Subtopics | 429 |
 | GET | `/questions/patterns` | no | no | ?topic | 200: Patterns | 429 |
@@ -114,6 +141,9 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 | GET | `/questions/{slug}` | no | no | none | 200: Question details | 404 429 |
 | GET | `/questions/{slug}/statistics` | yes | no | none | 200: Submission counts for a question | 401 404 429 |
 | GET | `/questions/{slug}/attempts` | yes | no | ?page, ?limit | 200: Your submissions for a question | 401 429 |
+| GET | `/questions/{slug}/similar` | no | no | none | 200: Similar questions | 404 429 |
+| POST | `/questions/{slug}/bookmark` | yes | yes | none | 201: Bookmark a question | 401 403 404 429 503 |
+| DELETE | `/questions/{slug}/bookmark` | yes | yes | none | 200: Remove a bookmark | 401 403 429 503 |
 
 ### Execution
 
@@ -135,6 +165,12 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 | GET | `/practice/submissions` | yes | no | ?page, ?limit, ?questionSlug, ?sessionId, ?kind | 200: Practice submissions | 401 429 503 |
 | GET | `/practice/submissions/{id}` | yes | no | none | 200: Practice submission status and details | 401 404 429 503 |
 | GET | `/practice/statistics` | yes | no | none | 200: Practice statistics | 401 429 |
+| POST | `/practice/sessions/{id}/abandon` | yes | yes | none | 200: Abandon a practice session | 401 403 404 429 503 |
+| GET | `/practice/sessions/{id}/summary` | yes | no | none | 200: Practice session summary | 401 404 429 503 |
+| GET | `/practice/revision` | yes | no | none | 200: Revision queue | 401 429 |
+| POST | `/practice/revision/{questionId}` | yes | yes | none | 201: Record a revision (questionId is the question's slug) | 401 403 404 409 429 503 |
+| GET | `/practice/settings` | yes | no | none | 200: Practice settings | 401 429 503 |
+| PUT | `/practice/settings` | yes | yes | topic?, subtopic?, pattern?, company?, difficulty?, sessionSize? | 200: Replace practice settings | 400 401 403 429 503 |
 
 ### Interviews
 
@@ -151,6 +187,9 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 | POST | `/interviews/{id}/complete` | yes | yes | none | 200: Complete interview | 401 403 404 409 429 |
 | POST | `/interviews/{id}/abandon` | yes | yes | none | 200: Abandon interview | 401 403 404 409 429 |
 | GET | `/interviews/{id}/summary` | yes | no | none | 200: Adaptive session summary | 401 404 429 |
+| GET | `/interviews/{id}/questions` | yes | no | none | 200: Question sequence | 401 404 429 |
+| GET | `/interviews/{id}/questions/{questionId}` | yes | no | none | 200: One interview question | 401 403 404 429 |
+| GET | `/interviews/{id}/timer` | yes | no | none | 200: Authoritative timer | 401 404 429 |
 
 ### Reports
 
@@ -160,6 +199,7 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 | GET | `/interviews/{id}/stress` | yes | no | none | 200: Stress and time measures of a finished interview | 401 404 409 429 |
 | GET | `/reports` | yes | no | ?page, ?limit | 200: Finished interviews and their reports | 401 429 |
 | GET | `/reports/{interviewId}` | yes | no | none | 200: Report detail | 401 404 409 429 |
+| POST | `/reports/{interviewId}/export` | yes | yes | format? | 200: Download a report | 400 401 403 404 409 429 |
 
 ### Submissions
 
@@ -174,6 +214,8 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 | Method | Path (under `/api/v1`) | Sign-in | CSRF | Input | Success | Errors |
 |---|---|---|---|---|---|---|
 | GET | `/ratings/current` | yes | no | none | 200: Current rating | 401 429 |
+| GET | `/ratings/me` | yes | no | none | 200: Profile rating, tier and recent changes | 401 429 |
+| GET | `/ratings/breakdown` | yes | no | ?historyId | 200: Factor-level breakdown of a rating change | 400 401 404 429 |
 | GET | `/ratings/history` | yes | no | ?page, ?limit | 200: Rating changes, newest first | 401 429 |
 | GET | `/mastery` | yes | no | ?level | 200: Mastery by topic, subtopic or pattern | 401 429 |
 | GET | `/mastery/insights` | yes | no | none | 200: Strengths, weaknesses and revision areas | 401 429 |
@@ -186,6 +228,8 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 | GET | `/analytics/topics` | yes | no | none | 200: Performance by topic, subtopic and pattern | 401 429 |
 | GET | `/analytics/difficulty` | yes | no | none | 200: Difficulty distribution | 401 429 |
 | GET | `/analytics/progress` | yes | no | ?days | 200: Activity and rating by day | 401 429 |
+| GET | `/analytics/time` | yes | no | none | 200: Time spent on interview questions | 401 429 |
+| GET | `/analytics/consistency` | yes | no | ?weeks | 200: Weekly activity | 401 429 |
 
 ### Adaptive
 
@@ -209,3 +253,84 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 |---|---|---|---|---|---|---|
 | POST | `/ai/explain` | yes | no | kind, context?, question? | 200: Explain an error or concept | 400 401 429 502 503 |
 | POST | `/ai/review` | yes | no | language, sourceCode, statement? | 200: Review code | 400 401 429 502 503 |
+
+### Notifications
+
+| Method | Path (under `/api/v1`) | Sign-in | CSRF | Input | Success | Errors |
+|---|---|---|---|---|---|---|
+| GET | `/activity` | yes | no | ?page, ?limit | 200: Activity feed (same data as /users/me/activity) | 401 429 |
+| GET | `/notifications` | yes | no | ?page, ?limit, ?unread | 200: Notifications | 401 429 503 |
+| GET | `/notifications/unread-count` | yes | no | none | 200: Unread count | 401 429 503 |
+| POST | `/notifications/read-all` | yes | yes | none | 200: Mark all read | 401 403 429 503 |
+| PATCH | `/notifications/{id}/read` | yes | yes | none | 200: Mark one read | 401 403 404 429 503 |
+| DELETE | `/notifications/{id}` | yes | yes | none | 200: Delete a notification | 401 403 404 429 503 |
+
+### Topics and knowledge graph
+
+| Method | Path (under `/api/v1`) | Sign-in | CSRF | Input | Success | Errors |
+|---|---|---|---|---|---|---|
+| GET | `/topics` | no | no | none | 200: All topics with their subtopics and patterns | 429 |
+| GET | `/topics/{slug}` | no | no | none | 200: Topic details | 404 429 |
+| GET | `/topics/{slug}/subtopics` | no | no | none | 200: A topic's subtopics | 404 429 |
+| GET | `/topics/{slug}/questions` | no | no | ?page, ?limit | 200: Questions in a topic | 404 429 |
+| GET | `/patterns` | no | no | none | 200: All patterns | 429 |
+| GET | `/patterns/{slug}` | no | no | none | 200: Pattern details | 404 429 |
+| GET | `/patterns/{slug}/questions` | no | no | ?page, ?limit | 200: Questions using a pattern | 404 429 |
+| GET | `/knowledge-graph` | no | no | ?questions | 200: The stored taxonomy as nodes and edges | 429 |
+| GET | `/knowledge-graph/user` | yes | no | none | 200: The graph with your mastery | 401 429 |
+| GET | `/knowledge-graph/path` | yes | no | none | 200: Recommended learning path | 401 429 |
+| GET | `/knowledge-graph/nodes/{id}` | no | no | none | 200: Node details | 404 429 |
+| GET | `/knowledge-graph/nodes/{id}/neighbors` | no | no | none | 200: Connected nodes | 404 429 |
+
+### Contests
+
+| Method | Path (under `/api/v1`) | Sign-in | CSRF | Input | Success | Errors |
+|---|---|---|---|---|---|---|
+| GET | `/contests` | no | no | ?page, ?limit, ?phase, ?company | 200: Published contests | 429 503 |
+| GET | `/contests/upcoming` | no | no | ?page, ?limit | 200: Upcoming contests | 429 503 |
+| GET | `/contests/active` | no | no | ?page, ?limit | 200: Contests running now | 429 503 |
+| GET | `/contests/{id}` | no | no | none | 200: Contest details (id or slug) | 404 429 503 |
+| POST | `/contests` | yes | yes | slug, title, description?, companySlug?, startsAt, endsAt, durationSec, problems | 201: Create a draft contest (ADMIN) | 400 401 403 409 422 429 |
+| POST | `/contests/{id}/publish` | yes | yes | none | 200: Publish a draft (ADMIN) | 401 403 404 409 429 |
+| POST | `/contests/{id}/register` | yes | yes | none | 201: Register | 401 403 404 409 429 |
+| DELETE | `/contests/{id}/register` | yes | yes | none | 200: Cancel registration (before it starts) | 401 403 404 409 429 |
+| POST | `/contests/{id}/start` | yes | yes | none | 201: Start your attempt | 401 403 404 409 429 |
+| GET | `/contests/{id}/attempt` | yes | no | none | 200: Your attempt | 401 404 429 |
+| GET | `/contests/{id}/problems` | yes | no | none | 200: Contest problems | 401 403 404 429 |
+| POST | `/contests/{id}/submit` | yes | yes | questionSlug, language, sourceCode, idempotencyKey? | 200: Submit a solution | 400 401 403 404 409 422 429 502 503 |
+| POST | `/contests/{id}/finish` | yes | yes | none | 200: Finish your attempt early | 401 403 404 429 |
+| GET | `/contests/{id}/leaderboard` | yes | no | ?page, ?limit | 200: Leaderboard | 401 404 429 |
+| GET | `/contests/{id}/result` | yes | no | none | 200: Your result | 401 404 409 429 |
+| GET | `/users/me/contests` | yes | no | ?page, ?limit | 200: Your contest history | 401 429 503 |
+
+### Stress
+
+| Method | Path (under `/api/v1`) | Sign-in | CSRF | Input | Success | Errors |
+|---|---|---|---|---|---|---|
+| GET | `/stress/config` | no | no | none | 200: Stress session configuration and metric definitions | 429 |
+| GET | `/stress/analytics` | yes | no | none | 200: Stress measures across sessions | 401 429 |
+| GET | `/analytics/pressure` | yes | no | none | 200: Same as /stress/analytics | 401 429 |
+
+### Skill DNA
+
+| Method | Path (under `/api/v1`) | Sign-in | CSRF | Input | Success | Errors |
+|---|---|---|---|---|---|---|
+| GET | `/intelligence/profile` | yes | no | none | 200: Overall profile | 401 429 |
+| GET | `/intelligence/skill-dna` | yes | no | none | 200: Signals with evidence and confidence | 401 429 |
+| GET | `/intelligence/topics` | yes | no | none | 200: Topic mastery with confidence | 401 429 |
+| GET | `/intelligence/patterns` | yes | no | none | 200: Pattern mastery with confidence | 401 429 |
+| GET | `/intelligence/weaknesses` | yes | no | none | 200: Weaknesses | 401 429 |
+| GET | `/intelligence/strengths` | yes | no | none | 200: Strengths | 401 429 |
+| GET | `/intelligence/trends` | yes | no | ?weeks | 200: Weekly accuracy and rating | 401 429 |
+| GET | `/intelligence/insights` | yes | no | none | 200: Statements generated from your numbers | 401 429 |
+
+### Focus
+
+| Method | Path (under `/api/v1`) | Sign-in | CSRF | Input | Success | Errors |
+|---|---|---|---|---|---|---|
+| GET | `/focus/sessions` | yes | no | ?page, ?limit, ?status | 200: Focus history | 401 429 503 |
+| POST | `/focus/sessions` | yes | yes | plannedSec, label?, questionSlug? | 201: Start a focus session | 400 401 403 404 409 429 503 |
+| GET | `/focus/sessions/{id}` | yes | no | none | 200: Focus session | 401 404 429 503 |
+| POST | `/focus/sessions/{id}/complete` | yes | yes | none | 200: Complete a focus session | 401 403 404 409 429 503 |
+| POST | `/focus/sessions/{id}/abandon` | yes | yes | none | 200: Abandon a focus session | 401 403 404 409 429 503 |
+| GET | `/focus/analytics` | yes | no | ?days | 200: Focus statistics | 401 429 503 |

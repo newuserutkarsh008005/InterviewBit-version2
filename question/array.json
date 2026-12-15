@@ -4480,7 +4480,7 @@
     }
   },
   {
-    "slug": "search-insert-position",
+    "slug": "search-insert-position-arrays",
     "title": "Search Insert Position",
     "sourceUrl": "https://leetcode.com/problems/search-insert-position/",
     "statement": "Given a sorted array of distinct integers and a target, return its index if found. Otherwise return the index where it would be inserted to keep the array sorted.\n\nExample 1: nums=[1,3,5,6], target=5 -> 2.\nExample 2: nums=[1,3,5,6], target=2 -> 1.",

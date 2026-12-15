@@ -1,0 +1,12 @@
+.os-diagnostics { position: absolute; z-index: 0; top: var(--os-space-3); right: var(--os-space-3); bottom: var(--os-space-3); width: 17rem; overflow: auto; padding: var(--os-space-4); display: flex; flex-direction: column; gap: var(--os-space-2); font-size: var(--os-text-sm); }
+.os-diagnostics h2 { margin: 0; font-size: var(--os-text-md); color: var(--os-text-strong); }
+.os-diagnostics h3 { margin: var(--os-space-3) 0 0; font-size: var(--os-text-xs); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--os-text-muted); }
+.os-diagnostics p { margin: 0; }
+.os-diagnostics dl { margin: 0; }
+.os-diagnostics dl > div { display: grid; grid-template-columns: 1fr; padding: var(--os-space-2) 0; border-bottom: 1px solid var(--os-line); }
+.os-diagnostics dt { font-size: var(--os-text-xs); color: var(--os-text-muted); }
+.os-diagnostics dd { margin: 0; font-family: var(--os-mono); font-size: var(--os-text-sm); color: var(--os-text-strong); overflow-wrap: anywhere; }
+.os-diagnostics [data-available="false"] dd { color: var(--os-text-muted); font-family: var(--os-font); }
+.os-diagnostics small { font-size: 0.6875rem; color: var(--os-text-muted); }
+/* a side panel needs room beside the windows; phones and small tablets use System Monitor instead */
+@media (max-width: 1100px) { .os-diagnostics { display: none; } }

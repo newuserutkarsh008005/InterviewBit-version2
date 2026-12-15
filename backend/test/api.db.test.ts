@@ -95,7 +95,7 @@ describe("new API", () => {
     expect(await c.call("get", "/analytics/dashboard")).toMatchObject({ questionsAttempted: 0, accuracy: null, streak: { current: 0 } });
   });
 
-  it("runs a practice session without touching the rating", async () => {
+  it("runs a practice session, rating the finished question once", async () => {
     const session = await a.call("post", "/practice/sessions", { body: { difficulty: "EASY" }, status: 201 });
     const slug = session.recommendation.questions[0].slug;
     const send = (body: object, status = 200) => a.call("post", "/practice/submissions", { body: { questionSlug: slug, sessionId: session.id, language: "python", sourceCode: solve(slug), ...body }, status });
@@ -124,17 +124,22 @@ describe("new API", () => {
     }
     expect((await a.call("post", "/practice/sessions/{id}/end", { path: `/practice/sessions/${session.id}/end` })).status).toBe("ENDED");
     await send({ kind: "RUN" }, 409);
-    expect(await a.call("get", "/ratings/current")).toMatchObject({ rating: 1200, ratedQuestions: 0 });
+    // Accepting the question finished it, so it was rated then; ending the session did not rate it a second time.
+    const current = await a.call("get", "/ratings/current");
+    expect(current).toMatchObject({ ratedQuestions: 1 });
+    expect(current.rating).toBeGreaterThan(1200);
+    expect((await a.call("get", "/ratings/history")).items[0]).toMatchObject({ source: "PRACTICE_QUESTION", interviewId: null, question: { slug }, delta: current.rating - 1200 });
   });
 
   it("covers a company stress-free interview end to end, then reports on it", async () => {
     await a.call("post", "/interviews", { body: { mode: "COMPANY", companySlug: "nobody" }, status: 422 });
     let interview = await a.call("post", "/interviews", { body: { mode: "COMPANY", companySlug: "fixture-co", durationSec: 600 }, status: 201 });
-    expect(interview.questions.map((q: any) => q.question.slug).sort()).toEqual([...TAGGED].sort());
+    expect(interview.questions.every((q: any) => !("question" in q))).toBe(true);
     const path = (suffix: string) => ({ path: `/interviews/${interview.id}${suffix}` });
     await a.call("get", "/interviews/{id}/active-question", { ...path("/active-question"), status: 404 });
     await a.call("post", "/interviews/{id}/start", path("/start"));
     const active = await a.call("get", "/interviews/{id}/active-question", path("/active-question"));
+    expect(TAGGED).toContain(active.question.question.slug);
     await a.call("post", "/interviews/{id}/pause", path("/pause"));
     await a.call("post", "/interviews/{id}/resume", path("/resume"));
     const slug = active.question.question.slug;
@@ -179,7 +184,9 @@ describe("new API", () => {
     expect(dashboard.accuracy).toBe(0.5);
     expect(statistics.questionsSolved).toBe(dashboard.questionsSolved);
     const history = await a.call("get", "/ratings/history");
-    expect(history.total).toBe(1);
+    // One practice question (earlier test) and one interview question.
+    expect(history.total).toBe(2);
+    expect(history.items.map((item: any) => item.source).sort()).toEqual(["INTERVIEW_QUESTION", "PRACTICE_QUESTION"]);
     expect((await a.call("get", "/ratings/current")).rating).toBe(history.items[0].ratingAfter);
     expect((await a.call("get", "/mastery", { path: "/mastery?level=pattern" })).items).toHaveLength(1);
     const insights = await a.call("get", "/mastery/insights");

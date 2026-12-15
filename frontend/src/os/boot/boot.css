@@ -1,0 +1,34 @@
+/* The boot screen is always black, in either theme: it is the machine starting, not a window. */
+.os-boot { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden; background: #000; color-scheme: dark;
+  --os-ice: #8fdceb; --os-ice-rgb: 143 220 235; --os-text-strong: #eef2f5; --os-text-muted: #8d99a6; --os-text: #c9d1d9; --os-line-strong: rgb(201 209 217 / 0.2); --os-fill-hover: rgb(201 209 217 / 0.11);
+  transition: opacity 460ms var(--os-ease); }
+.os-boot[data-leaving] { opacity: 0; pointer-events: none; }
+.os-boot-rain { position: absolute; inset: 0; width: 100%; height: 100%; }
+.os-boot-identity { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--os-space-4); padding: var(--os-space-6) var(--os-space-7); border-radius: var(--os-radius-xl);
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.88), rgb(0 0 0 / 0.55) 70%, transparent); }
+.os-boot[data-kind="none"] .os-boot-identity { background: none; }
+.os-boot-mark { width: 4.5rem; height: 4.5rem; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.os-boot-mark rect { stroke: var(--os-line-strong); stroke-width: 1.5; }
+.os-boot-mark path { stroke: var(--os-ice); stroke-width: 3; }
+.os-boot-name { margin: 0; font-size: var(--os-text-xl); font-weight: 540; letter-spacing: -0.015em; color: var(--os-text-strong); }
+.os-boot-log { margin: 0; padding: 0; list-style: none; width: 18rem; min-height: 7.5rem; font-family: var(--os-mono); font-size: var(--os-text-xs); color: var(--os-text-muted); }
+.os-boot-log li { display: flex; gap: var(--os-space-2); animation: os-boot-type 220ms var(--os-ease) both; }
+.os-boot-log li span { width: 1ch; color: var(--os-ice); }
+.os-boot-log li[data-current] { color: var(--os-text-strong); }
+.os-boot-line { width: 18rem; max-width: 70vw; height: 2px; border-radius: 2px; overflow: hidden; background: var(--os-fill-hover); }
+.os-boot-line span { display: block; height: 100%; background: var(--os-ice); transform-origin: left; transition: transform 120ms linear; }
+.os-boot-status { min-height: 1.25rem; margin: 0; }
+.os .os-boot-skip { position: absolute; right: var(--os-space-4); bottom: max(var(--os-space-4), env(safe-area-inset-bottom)); color: var(--os-text); }
+
+/* first visit: the mark draws itself over the rain */
+.os-boot[data-kind="first"] .os-boot-mark rect, .os-boot[data-kind="first"] .os-boot-mark path { stroke-dasharray: 1; animation: os-boot-draw 900ms 250ms var(--os-ease) both; }
+.os-boot[data-kind="first"] .os-boot-mark path { animation-delay: 500ms; }
+.os-boot[data-kind="first"] .os-boot-name { animation: os-boot-rise 600ms 700ms var(--os-ease) both; }
+.os-boot[data-kind="returning"] .os-boot-identity { animation: os-boot-rise 350ms var(--os-ease) both; }
+.os-boot[data-kind="none"] { transition: none; }
+.os-boot[data-kind="none"] .os-boot-line { visibility: hidden; }
+
+@keyframes os-boot-draw { from { stroke-dashoffset: 1; opacity: 0; } 10% { opacity: 1; } to { stroke-dashoffset: 0; } }
+@keyframes os-boot-rise { from { opacity: 0; transform: translateY(6px); } }
+@keyframes os-boot-type { from { opacity: 0; transform: translateX(-4px); } }
+@media (max-width: 520px) { .os-boot-identity { padding: var(--os-space-5) var(--os-space-4); } .os-boot-log, .os-boot-line { width: 15rem; } }

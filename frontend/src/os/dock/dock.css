@@ -1,0 +1,41 @@
+/* arrangement: the dock takes its own strip on whichever side it is on, so it never covers a window */
+.os-work { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; position: relative; overflow: clip; }
+.os-work[data-side="right"] { flex-direction: row; }
+.os-work[data-side="left"] { flex-direction: row-reverse; }
+.os-work > .os-stage { min-width: 0; }
+/* auto-hide still reserves a gutter for its reveal strip, so the strip never lies over a window or its resize edges */
+.os-work[data-autohide] { --os-dock-gutter: 10px; }
+.os-work[data-autohide][data-side="bottom"] { padding-bottom: calc(var(--os-dock-gutter) + env(safe-area-inset-bottom)); }
+.os-work[data-autohide][data-side="left"] { padding-left: calc(var(--os-dock-gutter) + env(safe-area-inset-left)); }
+.os-work[data-autohide][data-side="right"] { padding-right: calc(var(--os-dock-gutter) + env(safe-area-inset-right)); }
+@media (pointer: coarse) { .os-work[data-autohide] { --os-dock-gutter: 24px; } }
+.os-desktop-dock[data-side="left"], .os-desktop-dock[data-side="right"] { flex-direction: column; align-items: center; padding: var(--os-space-2) var(--os-space-3); }
+.os-desktop-dock[data-side="left"] { padding-left: max(var(--os-space-3), env(safe-area-inset-left)); }
+.os-desktop-dock[data-side="right"] { padding-right: max(var(--os-space-3), env(safe-area-inset-right)); }
+
+/* auto-hide: the strip is lifted out of the layout and slides off its edge */
+.os-desktop-dock[data-autohide] { position: absolute; pointer-events: none; }
+.os-desktop-dock[data-autohide][data-side="bottom"] { inset: auto 0 0 0; }
+.os-desktop-dock[data-autohide][data-side="left"] { inset: 0 auto 0 0; justify-content: center; }
+.os-desktop-dock[data-autohide][data-side="right"] { inset: 0 0 0 auto; justify-content: center; }
+.os-desktop-dock[data-autohide] .os-dock { pointer-events: auto; transition: transform var(--os-slow) var(--os-ease); }
+.os-desktop-dock[data-autohide][data-side="bottom"] .os-dock { transform: translateY(calc(100% + 2rem)); }
+.os-desktop-dock[data-autohide][data-side="left"] .os-dock { transform: translateX(calc(-100% - 2rem)); }
+.os-desktop-dock[data-autohide][data-side="right"] .os-dock { transform: translateX(calc(100% + 2rem)); }
+.os-desktop-dock[data-autohide][data-shown] .os-dock, .os-desktop-dock[data-autohide]:has(.os-dock :focus-visible) .os-dock { transform: none; }
+
+/* the handle is the pointer's reveal edge and touch's button */
+.os .os-dock-handle { position: absolute; pointer-events: auto; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.os-dock-handle::after { content: ""; position: absolute; border-radius: 999px; background: var(--os-line-strong); }
+.os-desktop-dock[data-side="bottom"] .os-dock-handle { left: 25%; right: 25%; bottom: env(safe-area-inset-bottom); height: var(--os-dock-gutter); }
+.os-desktop-dock[data-side="bottom"] .os-dock-handle::after { left: calc(50% - 2rem); width: 4rem; bottom: 2px; height: 4px; }
+.os-desktop-dock:not([data-side="bottom"]) .os-dock-handle { top: 25%; bottom: 25%; width: var(--os-dock-gutter); }
+.os-desktop-dock:not([data-side="bottom"]) .os-dock-handle::after { top: calc(50% - 2rem); height: 4rem; width: 4px; }
+.os-desktop-dock[data-side="left"] .os-dock-handle { left: env(safe-area-inset-left); }
+.os-desktop-dock[data-side="left"] .os-dock-handle::after { left: 2px; }
+.os-desktop-dock[data-side="right"] .os-dock-handle { right: env(safe-area-inset-right); }
+.os-desktop-dock[data-side="right"] .os-dock-handle::after { right: 2px; }
+.os-desktop-dock[data-shown] .os-dock-handle::after { opacity: 0; }
+
+.os-slider { display: flex; flex-direction: column; gap: var(--os-space-1); width: 100%; font-size: var(--os-text-sm); }
+.os-slider input { width: 100%; min-height: var(--os-control-h); accent-color: var(--os-ice); }

@@ -1,0 +1,1 @@
+export type Question = { slug: string; title: string; difficulty: string; rating: number; topic: { name: string; slug?: string }; subtopic?: { name: string }; statement: string; constraints?: string[]; starterCode?: Record<string, string>; visibleTests?: Array<{ stdin: string; category: string }> };

@@ -35,5 +35,22 @@ export function createReportRouter(prisma: PrismaClient, env: Environment) {
     res.json({ data: report });
   });
 
+  /* The report as a download. JSON is the whole report; CSV is the question results. */
+  router.post("/:interviewId/export", auth, guards(prisma, env).csrf, async (req, res) => {
+    const body = parse(res, z.strictObject({ format: z.enum(["json", "csv"]).default("json") }), req.body);
+    if (!body) return;
+    const id = String(req.params.interviewId);
+    if (!z.string().uuid().safeParse(id).success) return fail(res, 404, "INTERVIEW_NOT_FOUND", "Interview not found");
+    const report = await detailedReport(service, req.user!.id, id);
+    if (!report) return fail(res, 404, "INTERVIEW_NOT_FOUND", "Interview not found");
+    const filename = `interviewbit-report-${id}.${body.format}`;
+    res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+    if (body.format === "json") return void res.json({ data: report });
+    const cell = (value: unknown) => /^[=+\-@\t\r]/.test(String(value ?? "")) ? `'${value}` : String(value ?? "");
+    const rows = [["position", "slug", "title", "difficulty", "status", "attempts", "timeSpentSec", "finalVerdict"],
+      ...(report.summary as any).questions.map((item: any) => ["position", "slug", "title", "difficulty", "status", "attempts", "timeSpentSec", "finalVerdict"].map((key) => item[key]))];
+    res.type("text/csv").send(rows.map((row) => row.map((value: unknown) => `"${cell(value).replace(/"/g, '""')}"`).join(",")).join("\n") + "\n");
+  });
+
   return router;
 }
