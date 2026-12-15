@@ -65,6 +65,10 @@ export class RatingAndMasteryService {
       await this.updateMastery(tx, "pattern", input.userId, input.questionPatternId, solved, input.attempts, input.runtimeMs);
 
       return { ratingUpdated: true, history };
+    }, { maxWait: 20_000, timeout: 20_000 }).catch((error: { code?: string }) => {
+      // Another submission for this question recorded the rating first; this transaction rolled back.
+      if (error.code === "P2002") return { ratingUpdated: false, history: null };
+      throw error;
     });
   }
 
@@ -78,6 +82,7 @@ export class RatingAndMasteryService {
 
     const acceptedVerdicts = ["ACCEPTED"] as const;
     const verdict = String(submission.verdict || "INTERNAL_ERROR") as EvaluationInput["verdict"];
+    if (submission.kind === "RUN" || verdict === "INTERNAL_ERROR") return { ratingUpdated: false };
     return this.evaluate({
       userId: submission.userId,
       interviewQuestionId: interviewQuestion.id,

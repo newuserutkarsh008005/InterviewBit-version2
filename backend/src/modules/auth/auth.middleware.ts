@@ -17,7 +17,13 @@ export function requireAuth(prisma: PrismaClient, env: {
         return;
       }
 
-      const claims = verifyAccessToken(env, token);
+      let claims;
+      try {
+        claims = verifyAccessToken(env, token);
+      } catch {
+        res.status(401).json({ error: { code: "INVALID_ACCESS_TOKEN", message: "Access token is invalid or expired" } });
+        return;
+      }
       const revoked = await prisma.revokedToken.findUnique({ where: { tokenHash: hashToken(token) } });
       if (revoked && revoked.expiresAt > new Date()) {
         res.status(401).json({ error: { code: "TOKEN_REVOKED", message: "Access token has been revoked" } });
@@ -39,7 +45,7 @@ export function requireAuth(prisma: PrismaClient, env: {
       req.user = user;
       next();
     } catch {
-      res.status(401).json({ error: { code: "INVALID_ACCESS_TOKEN", message: "Access token is invalid or expired" } });
+      res.status(503).json({ error: { code: "AUTH_UNAVAILABLE", message: "Could not verify the session; try again" } });
     }
   };
 }

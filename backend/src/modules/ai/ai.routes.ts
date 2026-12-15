@@ -35,8 +35,8 @@ export function createAiRouter(prisma: PrismaClient, env: Environment) {
       const prompt = `Provide a concise, evidence-grounded explanation for a coding interview. Feedback type: ${parsed.data.kind}. Question: ${parsed.data.question}. Execution/context: ${parsed.data.context}. Never claim code verdict correctness beyond the supplied execution evidence.`;
       const result = await provider.generate(prompt);
       res.json({ data: { kind: parsed.data.kind, explanation: result.text, deterministicVerdict: false } });
-    } catch (error) {
-      res.status(502).json({ error: { code: "AI_PROVIDER_FAILURE", message: error instanceof Error ? error.message : "AI provider unavailable" } });
+    } catch {
+      res.status(502).json({ error: { code: "AI_PROVIDER_FAILURE", message: "AI provider unavailable" } });
     }
   });
 
@@ -55,8 +55,8 @@ export function createAiRouter(prisma: PrismaClient, env: Environment) {
       const prompt = `Review this ${parsed.data.language} solution for readability, correctness risks, complexity, and optimization. Problem: ${parsed.data.statement}. Code:\n${parsed.data.sourceCode}\nReturn a structured summary with risk, complexity, and suggestions. Do not report a pass/fail verdict.`;
       const result = await provider.generate(prompt);
       res.json({ data: { review: result.text, verdictSource: "deterministic-execution-only" } });
-    } catch (error) {
-      res.status(502).json({ error: { code: "AI_PROVIDER_FAILURE", message: error instanceof Error ? error.message : "AI provider unavailable" } });
+    } catch {
+      res.status(502).json({ error: { code: "AI_PROVIDER_FAILURE", message: "AI provider unavailable" } });
     }
   });
 

@@ -1,5 +1,6 @@
 import { Router, type RequestHandler } from "express";
 import passport from "passport";
+import { z } from "zod";
 import type { PrismaClient } from "../../generated/prisma/client.js";
 import type { Environment } from "../../config/environment.js";
 import { AuthService } from "./auth.service.js";
@@ -8,6 +9,9 @@ import { randomSecret, signState, verifySignedState, hashToken } from "./crypto.
 import { secureCookieOptions, csrfTokenMiddleware, requireCsrf } from "../../middleware/security.js";
 import { requireAuth, requireRole, requireOwnership } from "./auth.middleware.js";
 import { verifyAccessToken } from "./tokens.js";
+import { publicUser } from "../users/user.routes.js";
+
+const isUuid = (value: string) => z.string().uuid().safeParse(value).success;
 
 export function createAuthRouter(prisma: PrismaClient, env: Environment) {
   const router = Router();
@@ -49,7 +53,7 @@ export function createAuthRouter(prisma: PrismaClient, env: Environment) {
     res.clearCookie("oauth_state", cookieOptions);
     passport.authenticate("google", { session: false, failureMessage: false }, async (error, user) => {
       if (error) {
-        res.status(401).json({ error: { code: "GOOGLE_AUTH_FAILED", message: error.message || "Google authentication failed" } });
+        res.status(401).json({ error: { code: "GOOGLE_AUTH_FAILED", message: "Google authentication failed" } });
         return;
       }
       if (!user) {
@@ -82,9 +86,13 @@ export function createAuthRouter(prisma: PrismaClient, env: Environment) {
       res.cookie("refresh_token", rotated.refreshToken, { ...cookieOptions, maxAge: env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000 });
       res.json({ data: { expiresIn: env.JWT_ACCESS_TTL_SECONDS } });
     } catch (error) {
+      const code = error instanceof Error ? error.message : "";
+      if (!["INVALID_REFRESH_TOKEN", "REFRESH_TOKEN_REUSE_DETECTED", "ACCOUNT_UNAVAILABLE"].includes(code)) {
+        res.status(503).json({ error: { code: "AUTH_UNAVAILABLE", message: "Could not refresh the session; try again" } });
+        return;
+      }
       res.clearCookie("access_token", cookieOptions);
       res.clearCookie("refresh_token", cookieOptions);
-      const code = error instanceof Error ? error.message : "REFRESH_FAILED";
       res.status(401).json({ error: { code, message: "Refresh token is invalid or revoked" } });
     }
   });
@@ -109,7 +117,7 @@ export function createAuthRouter(prisma: PrismaClient, env: Environment) {
   });
 
   router.get("/me", requireAuth(prisma, env), (req, res) => {
-    res.json({ data: req.user });
+    res.json({ data: publicUser(req.user) });
   });
 
   router.get("/sessions", requireAuth(prisma, env), async (req, res) => {
@@ -117,7 +125,8 @@ export function createAuthRouter(prisma: PrismaClient, env: Environment) {
   });
 
   router.delete("/sessions/:sessionId", requireAuth(prisma, env), requireCsrf(env.CSRF_SECRET || "development-csrf-secret-change-me"), async (req, res) => {
-    const revoked = await auth.revokeSessionById(req.user!.id, req.params.sessionId);
+    const sessionId = String(req.params.sessionId);
+    const revoked = isUuid(sessionId) && await auth.revokeSessionById(req.user!.id, sessionId);
     res.status(revoked ? 200 : 404).json(revoked ? { data: { revoked: true } } : { error: { code: "SESSION_NOT_FOUND", message: "Session not found" } });
   });
 
@@ -129,7 +138,7 @@ export function createAuthRouter(prisma: PrismaClient, env: Environment) {
   });
 
   router.get("/users/me", requireAuth(prisma, env), (req, res) => {
-    res.json({ data: req.user });
+    res.json({ data: publicUser(req.user) });
   });
 
   router.patch("/users/:id/role", requireAuth(prisma, env), requireRole("ADMIN"), requireCsrf(env.CSRF_SECRET || "development-csrf-secret-change-me"), async (req, res) => {
@@ -138,13 +147,17 @@ export function createAuthRouter(prisma: PrismaClient, env: Environment) {
       res.status(400).json({ error: { code: "INVALID_ROLE", message: "Role is not valid" } });
       return;
     }
-    const user = await prisma.user.update({ where: { id: req.params.id }, data: { role } });
+    const id = String(req.params.id);
+    if (!isUuid(id) || !(await prisma.user.findUnique({ where: { id } }))) return void res.status(404).json({ error: { code: "NOT_FOUND", message: "User not found" } });
+    const user = await prisma.user.update({ where: { id }, data: { role } });
     res.json({ data: { id: user.id, role: user.role } });
   });
 
   router.get("/users/:id", requireAuth(prisma, env), requireOwnership((req) => String(req.params.id)), async (req, res) => {
-    const user = await prisma.user.findUnique({ where: { id: req.params.id } });
-    res.json({ data: user });
+    const id = String(req.params.id);
+    const user = isUuid(id) ? await prisma.user.findUnique({ where: { id } }) : null;
+    if (!user) return void res.status(404).json({ error: { code: "NOT_FOUND", message: "User not found" } });
+    res.json({ data: publicUser(user) });
   });
 
   return router;

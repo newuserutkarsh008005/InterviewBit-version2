@@ -20,63 +20,16 @@ describe("OnlineCompiler provider", () => {
     expect(JSON.parse(String(options.body))).toEqual({ compiler: "python-3.14", code: "print(2)", input: "" });
   });
 
-  it("normalizes wrong answers from run-tests", async () => {
-    const provider = {
-      runTests: vi.fn().mockResolvedValue({ verdict: "wrong_answer", score: 50, passed: 1, total: 2, compile_error: null,
-        tests: [
-          { verdict: "accepted", hidden: false, output: "3\n", error: "", exit_code: 0 },
-          { verdict: "wrong_answer", hidden: true, output: "4\n", error: "", exit_code: 0 }
-        ] })
-    };
-    const service = new ExecutionService(provider as unknown as OnlineCompilerProvider);
-    const result = await service.evaluateHidden({
-      language: "python", sourceCode: "print()", testCases: [
-        { position: 1, stdin: "1 2", expectedOutput: "3", hidden: true },
-        { position: 2, stdin: "2 3", expectedOutput: "5", hidden: true }
-      ]
-    });
-    expect(result.verdict).toBe("Wrong Answer");
-    expect(result.passed).toBe(1);
+  it("does not call a successful run a compilation error because of warnings", async () => {
+    const provider = { run: vi.fn().mockResolvedValue({ status: "success", exit_code: 0, output: "1", error: "warning: compiled with gcc" }) };
+    const [result] = await new ExecutionService(provider as unknown as OnlineCompilerProvider).runVisible({ language: "cpp", sourceCode: "x", stdin: "" });
+    expect(result?.verdict).toBe("Accepted");
   });
 
-  it("normalizes compilation errors", async () => {
-    const provider = { runTests: vi.fn().mockResolvedValue({ verdict: "compilation_error", score: 0, passed: 0, total: 1,
-      compile_error: "SyntaxError: invalid syntax", tests: [{ verdict: "compilation_error", hidden: false, error: "SyntaxError: invalid syntax" }] }) };
-    const service = new ExecutionService(provider as unknown as OnlineCompilerProvider);
-    const result = await service.evaluateHidden({ language: "python", sourceCode: "bad", testCases: [{ position: 1, stdin: "", expectedOutput: "", hidden: true }] });
-    expect(result.verdict).toBe("Compilation Error");
-  });
-
-  it("normalizes runtime and timeout results", async () => {
-    const provider = { runTests: vi.fn().mockResolvedValue({ verdict: "runtime_error", score: 0, passed: 0, total: 2,
-      compile_error: null, tests: [{ verdict: "runtime_error", hidden: false, exit_code: 1, error: "Traceback" }, { verdict: "time_limit_exceeded", hidden: false, exit_code: 124, error: "" }] }) };
-    const service = new ExecutionService(provider as unknown as OnlineCompilerProvider);
-    const result = await service.evaluateHidden({ language: "python", sourceCode: "bad", testCases: [{ position: 1, stdin: "", expectedOutput: "", hidden: true }, { position: 2, stdin: "", expectedOutput: "", hidden: true }] });
-    expect(result.results[0]?.verdict).toBe("Runtime Error");
-    expect(result.results[1]?.verdict).toBe("Time Limit Exceeded");
-  });
-
-  it("passes hidden flag through to provider (Bug 1 regression)", async () => {
-    const provider = {
-      runTests: vi.fn().mockResolvedValue({ verdict: "accepted", score: 100, passed: 3, total: 3, compile_error: null,
-        tests: [
-          { verdict: "accepted", hidden: false, output: "3\n", error: "", exit_code: 0 },
-          { verdict: "accepted", hidden: true, output: "5\n", error: "", exit_code: 0 },
-          { verdict: "accepted", hidden: true, output: "7\n", error: "", exit_code: 0 }
-        ] })
-    };
-    const service = new ExecutionService(provider as unknown as OnlineCompilerProvider);
-    await service.evaluateHidden({
-      language: "python", sourceCode: "print()", testCases: [
-        { position: 1, stdin: "1 2", expectedOutput: "3", hidden: false },
-        { position: 2, stdin: "2 3", expectedOutput: "5", hidden: true },
-        { position: 3, stdin: "3 4", expectedOutput: "7", hidden: true }
-      ]
-    });
-    const passedTests = provider.runTests.mock.calls[0]![0].tests;
-    expect(passedTests[0].hidden).toBe(false);
-    expect(passedTests[1].hidden).toBe(true);
-    expect(passedTests[2].hidden).toBe(true);
+  it("does not repeat the provider's error text", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: "account secret-detail" }), { status: 400 })));
+    const provider = new OnlineCompilerProvider({ baseUrl: "https://api.onlinecompiler.io", apiKey: "k", timeoutMs: 1000 });
+    await expect(provider.run({ language: "python", sourceCode: "", stdin: "" })).rejects.toThrow("OnlineCompiler request failed");
   });
 
   it("distinguishes invalid credentials", async () => {

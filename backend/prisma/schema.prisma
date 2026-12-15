@@ -28,6 +28,9 @@ model User {
   UserRatingHistory   UserRatingHistory[]
   UserSubtopicMastery UserSubtopicMastery[]
   UserTopicMastery    UserTopicMastery[]
+  preference          UserPreference?
+  practiceSessions    PracticeSession[]
+  practiceSubmissions PracticeSubmission[]
 
   @@index([email])
   @@index([role, status])
@@ -399,4 +402,53 @@ enum Verdict {
   TIME_LIMIT_EXCEEDED
   MEMORY_LIMIT_EXCEEDED
   INTERNAL_ERROR
+}
+
+model UserPreference {
+  userId    String   @id @db.Uuid
+  data      Json
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Unrated practice. Kept apart from interviews so it can never change a rating or block an interview.
+model PracticeSession {
+  id          String               @id @default(uuid()) @db.Uuid
+  userId      String               @db.Uuid
+  status      String               @default("ACTIVE")
+  filters     Json
+  createdAt   DateTime             @default(now()) @db.Timestamptz(3)
+  endedAt     DateTime?            @db.Timestamptz(3)
+  user        User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  submissions PracticeSubmission[]
+
+  @@index([userId, createdAt])
+}
+
+model PracticeSubmission {
+  id             String           @id @default(uuid()) @db.Uuid
+  userId         String           @db.Uuid
+  sessionId      String?          @db.Uuid
+  questionSlug   String
+  kind           SubmissionKind
+  language       Language
+  sourceCode     String
+  idempotencyKey String
+  status         SubmissionStatus @default(PENDING)
+  verdict        Verdict?
+  passedTests    Int?
+  totalTests     Int?
+  runtimeMs      Int?
+  memoryKb       Int?
+  stdout         String?
+  stderr         String?
+  compileOutput  String?
+  createdAt      DateTime         @default(now()) @db.Timestamptz(3)
+  evaluatedAt    DateTime?        @db.Timestamptz(3)
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session        PracticeSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, createdAt])
+  @@index([questionSlug])
 }

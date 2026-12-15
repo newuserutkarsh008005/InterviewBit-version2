@@ -1,100 +1,143 @@
 import { Router } from "express";
-import fs from "node:fs/promises";
-import path from "node:path";
 import { z } from "zod";
+import type { PrismaClient } from "../../generated/prisma/client.js";
 import type { Environment } from "../../config/environment.js";
+import { fail, guards, paginate, pageShape, parse, isMissingSchema } from "../../common/http.js";
+import { JUDGED_LANGUAGES } from "../execution/judge.js";
+import { activeQuestions, companiesOf, difficultyOf, filterQuestions, findActive, taxonomyOf, testsFromRecord } from "./bank.js";
+import { publicQuestion, publicSubmission, visibleTests } from "./serialize.js";
+
+export { readQuestions } from "./bank.js";
 
 const querySchema = z.object({
-  topic: z.string().optional(),
+  topic: z.string().max(100).optional(),
+  subtopic: z.string().max(100).optional(),
+  pattern: z.string().max(100).optional(),
+  company: z.string().max(100).optional(),
   difficulty: z.enum(["EASY", "MEDIUM", "HARD"]).optional(),
   search: z.string().max(100).optional(),
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(20)
+  sort: z.enum(["default", "title", "rating", "difficulty"]).default("default"),
+  order: z.enum(["asc", "desc"]).default("asc"),
+  ...pageShape
 });
 
-async function readQuestions() {
-  const directory = path.resolve(process.cwd(), "../question");
-  const files = (await fs.readdir(directory)).filter((file) => file.endsWith(".json"));
-  const questions = [];
-  for (const file of files) {
-    const parsed = JSON.parse(await fs.readFile(path.join(directory, file), "utf8"));
-    if (Array.isArray(parsed)) questions.push(...parsed);
+const RANK: Record<string, number> = { EASY: 1, MEDIUM: 2, HARD: 3 };
+const compare: Record<string, (a: any, b: any) => number> = {
+  title: (a, b) => a.title.localeCompare(b.title),
+  rating: (a, b) => (a.rating ?? 0) - (b.rating ?? 0),
+  difficulty: (a, b) => RANK[difficultyOf(a)]! - RANK[difficultyOf(b)]!
+};
+
+const present = (question: any) => ({ ...publicQuestion(question), visibleTests: visibleTests(question) });
+
+/** topic -> subtopics and patterns, with how many active questions each holds. */
+export function hierarchy(records: any[]) {
+  type Node = { slug: string; name: string; count: number };
+  const topics = new Map<string, Node & { subtopics: Map<string, Node>; patterns: Map<string, Node> }>();
+  const bump = <T extends Node>(map: Map<string, T>, entry: { slug: string; name: string }, make: () => T) => {
+    const node = map.get(entry.slug) ?? make();
+    node.count++;
+    map.set(entry.slug, node);
+    return node;
+  };
+  for (const record of records) {
+    const taxonomy = taxonomyOf(record);
+    const topic = bump(topics, taxonomy.topic, () => ({ ...taxonomy.topic, count: 0, subtopics: new Map(), patterns: new Map() }));
+    bump(topic.subtopics, taxonomy.subtopic, () => ({ ...taxonomy.subtopic, count: 0 }));
+    bump(topic.patterns, taxonomy.pattern, () => ({ ...taxonomy.pattern, count: 0 }));
   }
-  return questions;
+  const bySlug = (a: Node, b: Node) => a.slug.localeCompare(b.slug);
+  return [...topics.values()].sort(bySlug).map((topic) => ({
+    ...topic, subtopics: [...topic.subtopics.values()].sort(bySlug), patterns: [...topic.patterns.values()].sort(bySlug)
+  }));
 }
 
-export function createQuestionRouter(env: Environment) {
+export function createQuestionRouter(env: Environment, prisma?: PrismaClient) {
   const router = Router();
 
   router.get("/", async (req, res) => {
-    const parsed = querySchema.safeParse(req.query);
-    if (!parsed.success) {
-      res.status(400).json({ error: { code: "INVALID_QUERY", message: "Invalid question filters", details: parsed.error.issues } });
-      return;
-    }
+    const query = parse(res, querySchema, req.query);
+    if (!query) return;
+    const matched = filterQuestions(await activeQuestions(), query);
+    if (query.sort !== "default") matched.sort(compare[query.sort]!);
+    if (query.order === "desc") matched.reverse();
+    const page = paginate(matched, query.page, query.limit);
+    res.json({ data: page.items.map(present), pagination: { page: page.page, limit: page.limit, total: page.total } });
+  });
 
-    const all = await readQuestions();
-    const active = all.filter((question: any) => question.status === "active");
-    const filtered = active.filter((question: any) => {
-      const topicMatch = !parsed.data.topic || question.topic?.slug === parsed.data.topic;
-      const difficultyMatch = !parsed.data.difficulty || question.difficulty?.toUpperCase() === parsed.data.difficulty;
-      const searchMatch = !parsed.data.search || `${question.title} ${question.statement}`.toLowerCase().includes(parsed.data.search.toLowerCase());
-      return topicMatch && difficultyMatch && searchMatch;
+  router.get("/topics", async (_req, res) => { res.json({ data: hierarchy(await activeQuestions()) }); });
+
+  for (const level of ["subtopics", "patterns"] as const) {
+    router.get(`/${level}`, async (req, res) => {
+      const query = parse(res, z.object({ topic: z.string().max(100).optional() }), req.query);
+      if (!query) return;
+      const topics = hierarchy(await activeQuestions()).filter((topic) => !query.topic || topic.slug === query.topic);
+      res.json({ data: topics.flatMap((topic) => topic[level].map((item) => ({ ...item, topic: topic.slug }))) });
     });
-    const offset = (parsed.data.page - 1) * parsed.data.limit;
-    const items = filtered.slice(offset, offset + parsed.data.limit).map((question: any) => ({
-      slug: question.slug,
-      title: question.title,
-      difficulty: question.difficulty,
-      rating: question.rating,
-      rarity: question.rarity,
-      topic: question.topic,
-      subtopic: question.subtopic,
-      pattern: question.pattern,
-      statement: question.statement,
-      constraints: question.constraints,
-      signature: question.signature,
-      starterCode: question.starterCode,
-      expectedTimeComplexity: question.expectedTimeComplexity,
-      expectedSpaceComplexity: question.expectedSpaceComplexity,
-      concepts: question.concepts,
-      prerequisites: question.prerequisites,
-      edgeCaseConcepts: question.edgeCaseConcepts,
-      testCases: question.testCases?.filter((testCase: any) => testCase.visibility !== "HIDDEN" && testCase.category !== "HIDDEN").map((testCase: any) => ({ position: testCase.position, category: testCase.category, stdin: testCase.stdin ?? testCase.input, expectedOutput: undefined }))
-    }));
+  }
 
-    res.json({ data: items, pagination: { page: parsed.data.page, limit: parsed.data.limit, total: filtered.length } });
+  router.get("/metadata", async (_req, res) => {
+    const records = await activeQuestions();
+    const difficulties: Record<string, number> = { EASY: 0, MEDIUM: 0, HARD: 0 };
+    for (const record of records) difficulties[difficultyOf(record)]!++;
+    const ratings = records.map((record) => record.rating ?? 1200);
+    res.json({
+      data: {
+        total: records.length,
+        difficulties,
+        rating: records.length ? { min: Math.min(...ratings), max: Math.max(...ratings) } : null,
+        topics: hierarchy(records).map(({ slug, name, count }) => ({ slug, name, count })),
+        companies: [...new Set(records.flatMap(companiesOf))].sort(),
+        languages: JUDGED_LANGUAGES,
+        sortFields: querySchema.shape.sort.unwrap().options
+      }
+    });
   });
 
   router.get("/:slug", async (req, res) => {
-    const all = await readQuestions();
-    const question = all.find((item: any) => item.slug === req.params.slug && item.status === "active");
-    if (!question) {
-      res.status(404).json({ error: { code: "QUESTION_NOT_FOUND", message: "Question not found" } });
-      return;
-    }
-    const safe = {
-      slug: question.slug,
-      title: question.title,
-      difficulty: question.difficulty,
-      rating: question.rating,
-      topic: question.topic,
-      subtopic: question.subtopic,
-      pattern: question.pattern,
-      statement: question.statement,
-      constraints: question.constraints,
-      signature: question.signature,
-      starterCode: question.starterCode,
-      expectedTimeComplexity: question.expectedTimeComplexity,
-      expectedSpaceComplexity: question.expectedSpaceComplexity,
-      concepts: question.concepts,
-      prerequisites: question.prerequisites,
-      edgeCaseConcepts: question.edgeCaseConcepts,
-      visibleTests: question.testCases?.filter((testCase: any) => testCase.visibility !== "HIDDEN" && testCase.category !== "HIDDEN")
-        .map((testCase: any) => ({ position: testCase.position, category: testCase.category, stdin: testCase.stdin ?? testCase.input }))
-    };
-    res.json({ data: safe });
+    const question = await findActive(String(req.params.slug));
+    if (!question) return fail(res, 404, "QUESTION_NOT_FOUND", "Question not found");
+    res.json({ data: present(question) });
   });
+
+  if (prisma) {
+    const { auth } = guards(prisma, env);
+
+    /* Counts over all users, with no way to tell who submitted what. */
+    router.get("/:slug/statistics", auth, async (req, res) => {
+      const slug = String(req.params.slug);
+      const record = await findActive(slug);
+      if (!record) return fail(res, 404, "QUESTION_NOT_FOUND", "Question not found");
+      const where = { kind: "SUBMIT" as const, status: "COMPLETED" as const };
+      const interview = await prisma.codeSubmission.groupBy({ by: ["verdict"], where: { ...where, interviewQuestion: { question: { slug } } }, _count: true });
+      const practice = await prisma.practiceSubmission.groupBy({ by: ["verdict"], where: { ...where, questionSlug: slug }, _count: true })
+        .catch((error) => { if (isMissingSchema(error)) return []; throw error; });
+      const verdicts: Record<string, number> = {};
+      for (const row of [...interview, ...practice]) if (row.verdict) verdicts[row.verdict] = (verdicts[row.verdict] ?? 0) + row._count;
+      const submissions = Object.values(verdicts).reduce((sum, value) => sum + value, 0);
+      res.json({
+        data: {
+          slug, submissions, verdicts, acceptanceRate: submissions ? (verdicts.ACCEPTED ?? 0) / submissions : null,
+          testCases: { total: testsFromRecord(record).length, visible: testsFromRecord(record).filter((test: any) => !test.isHidden).length }
+        }
+      });
+    });
+
+    router.get("/:slug/attempts", auth, async (req, res) => {
+      const query = parse(res, z.object(pageShape), req.query);
+      if (!query) return;
+      const slug = String(req.params.slug);
+      const userId = req.user!.id;
+      const interview = await prisma.codeSubmission.findMany({ where: { userId, interviewQuestion: { question: { slug } } } });
+      const practice = await prisma.practiceSubmission.findMany({ where: { userId, questionSlug: slug } })
+        .catch((error) => { if (isMissingSchema(error)) return []; throw error; });
+      const items = [
+        ...interview.map((row) => ({ ...publicSubmission(row), source: "interview" })),
+        ...practice.map((row) => ({ ...publicSubmission(row), source: "practice" }))
+      ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+      res.json({ data: paginate(items, query.page, query.limit) });
+    });
+  }
 
   return router;
 }

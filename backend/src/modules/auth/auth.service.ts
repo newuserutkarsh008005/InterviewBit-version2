@@ -145,10 +145,12 @@ export class AuthService {
     const expiresAt = new Date(Date.now() + this.env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000);
 
     const rotated = await this.prisma.$transaction(async (tx) => {
-      const revoked = await tx.refreshSession.update({
-        where: { id: current.id },
+      // Conditional, so two concurrent refreshes of one token cannot both rotate it.
+      const revoked = await tx.refreshSession.updateMany({
+        where: { id: current.id, revokedAt: null },
         data: { revokedAt: new Date() }
       });
+      if (revoked.count !== 1) throw new Error("REFRESH_TOKEN_REUSE_DETECTED");
       const replacement = await tx.refreshSession.create({
         data: {
           userId: user.id,
@@ -160,11 +162,11 @@ export class AuthService {
         }
       });
       await tx.refreshSession.update({
-        where: { id: revoked.id },
+        where: { id: current.id },
         data: { replacedById: replacement.id }
       });
       return replacement;
-    });
+    }, { maxWait: 20_000, timeout: 20_000 });
 
     const accessToken = signAccessToken(this.env, { sub: user.id, role: user.role, sid: rotated.id });
     return { accessToken, refreshToken: newRaw, session: rotated };

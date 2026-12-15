@@ -1,6 +1,4 @@
 import { Router } from "express";
-import fs from "node:fs/promises";
-import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { PrismaClient } from "../../generated/prisma/client.js";
@@ -8,34 +6,13 @@ import type { Environment } from "../../config/environment.js";
 import { requireAuth } from "../auth/auth.middleware.js";
 import { requireCsrf } from "../../middleware/security.js";
 import { OnlineCompilerProvider, OnlineCompilerProviderError } from "../execution/onlinecompiler.provider.js";
-import { ExecutionService } from "../execution/execution.service.js";
+import { isJudgedLanguage, judge, toStoredVerdict, UnjudgeableQuestionError, type JudgeResult } from "../execution/judge.js";
 import { RatingAndMasteryService } from "../intelligence/rating.service.js";
+import { expireIfOverdue } from "../interviews/interview.service.js";
+import { publicSubmission } from "../questions/serialize.js";
 
-async function findQuestionRecord(slug: string) {
-  const directory = path.resolve(process.cwd(), "../question");
-  const files = (await fs.readdir(directory)).filter((name) => name.endsWith(".json"));
-  for (const file of files) {
-    const records = JSON.parse(await fs.readFile(path.join(directory, file), "utf8"));
-    const record = records.find((item: any) => item.slug === slug);
-    if (record) return record;
-  }
-  return null;
-}
-
-function stdinForTest(args: unknown): string {
-  if (typeof args === "string") return args;
-  if (Array.isArray(args)) {
-    if (args.length === 1) {
-      const single = args[0];
-      if (Array.isArray(single)) return single.map((value) => String(value)).join(" ");
-      return typeof single === "string" ? single : String(single);
-    }
-    return args.map((value) => Array.isArray(value) ? value.join(" ") : String(value)).join("\n");
-  }
-  if (args == null) return "";
-  if (typeof args === "object") return JSON.stringify(args);
-  return String(args);
-}
+const fail = (res: any, status: number, code: string, message: string) => res.status(status).json({ error: { code, message } });
+const LANGUAGES = { python: "PYTHON", javascript: "JAVASCRIPT", c: "C", cpp: "CPP", java: "JAVA" } as const;
 
 export function createSubmissionRouter(prisma: PrismaClient, env: Environment) {
   const router = Router();
@@ -44,168 +21,181 @@ export function createSubmissionRouter(prisma: PrismaClient, env: Environment) {
     apiKey: env.ONLINECOMPILER_API_KEY ?? "",
     timeoutMs: env.ONLINECOMPILER_REQUEST_TIMEOUT
   });
-  const executions = new ExecutionService(provider);
   const ratingService = new RatingAndMasteryService(prisma);
+
+  const schema = z.object({
+    interviewQuestionId: z.string().uuid(),
+    kind: z.enum(["RUN", "SUBMIT"]),
+    language: z.enum(["c", "cpp", "java", "python", "javascript"]),
+    sourceCode: z.string().min(1).refine((code) => Buffer.byteLength(code, "utf8") <= env.ONLINECOMPILER_MAX_SOURCE_BYTES, "Source code is too large"),
+    idempotencyKey: z.string().min(1).max(200).optional()
+  });
 
   router.post("/", requireAuth(prisma, env), requireCsrf(env.CSRF_SECRET || "development-csrf-secret-change-me"), async (req, res) => {
     if (env.EXECUTION_PROVIDER !== "onlinecompiler") {
-      res.status(503).json({ error: { code: "EXECUTION_PROVIDER_DISABLED", message: "OnlineCompiler execution is not enabled" } });
+      fail(res, 503, "EXECUTION_PROVIDER_DISABLED", "OnlineCompiler execution is not enabled");
       return;
     }
-
-    const schema = z.object({
-      interviewQuestionId: z.string().uuid(),
-      kind: z.enum(["RUN", "SUBMIT"]),
-      language: z.enum(["c", "cpp", "java", "python", "javascript"]),
-      sourceCode: z.string().min(1).max(env.ONLINECOMPILER_MAX_SOURCE_BYTES),
-      stdin: z.string().max(env.ONLINECOMPILER_MAX_STDIN_LENGTH).default(""),
-      idempotencyKey: z.string().min(1).max(200).optional()
-    });
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: { code: "INVALID_SUBMISSION", message: "Invalid submission request", details: parsed.error.issues } });
       return;
     }
+    const { kind, language, sourceCode, idempotencyKey } = parsed.data;
 
     const interviewQuestion = await prisma.interviewQuestion.findUnique({
       where: { id: parsed.data.interviewQuestionId },
-      include: { interview: true, question: true }
+      include: { interview: true, question: { include: { testCases: { orderBy: { position: "asc" } } } } }
     });
     if (!interviewQuestion || interviewQuestion.interview.userId !== req.user!.id) {
-      res.status(404).json({ error: { code: "INTERVIEW_QUESTION_NOT_FOUND", message: "Interview question not found" } });
+      fail(res, 404, "INTERVIEW_QUESTION_NOT_FOUND", "Interview question not found");
       return;
     }
 
-    // --- Lifecycle validation BEFORE execution (Bug 2 fix) ---
-    if (interviewQuestion.interview.status !== "ACTIVE") {
-      res.status(409).json({ error: { code: "INTERVIEW_NOT_ACTIVE", message: "Start the interview before submitting code" } });
-      return;
-    }
-    if (interviewQuestion.interview.expiresAt && interviewQuestion.interview.expiresAt <= new Date()) {
-      res.status(409).json({ error: { code: "INTERVIEW_EXPIRED", message: "The interview timer has expired" } });
-      return;
-    }
-
-    if (parsed.data.idempotencyKey) {
-      const existing = await prisma.codeSubmission.findFirst({
-        where: { interviewQuestionId: interviewQuestion.id, idempotencyKey: parsed.data.idempotencyKey }
-      });
+    // A repeated request gets the stored outcome, even if the interview has since ended.
+    if (idempotencyKey) {
+      const existing = await prisma.codeSubmission.findFirst({ where: { interviewQuestionId: interviewQuestion.id, idempotencyKey } });
       if (existing) {
-        res.json({ data: existing });
+        if (existing.sourceCode !== sourceCode || existing.kind !== kind || existing.language !== LANGUAGES[language]) {
+          fail(res, 409, "IDEMPOTENCY_KEY_REUSED", "This idempotency key was used for a different submission");
+          return;
+        }
+        if (existing.status === "RUNNING") {
+          fail(res, 409, "DUPLICATE_SUBMISSION", "A submission is already in progress");
+          return;
+        }
+        res.json({ data: publicSubmission(existing) });
         return;
       }
     }
 
-    const languageMap: Record<string, "PYTHON" | "JAVASCRIPT" | "C" | "CPP" | "JAVA"> = {
-      python: "PYTHON", javascript: "JAVASCRIPT", c: "C", cpp: "CPP", java: "JAVA"
-    };
+    const interview = await expireIfOverdue(prisma, interviewQuestion.interview);
+    if (interview.status === "EXPIRED" || (interview.status === "ACTIVE" && interview.expiresAt && interview.expiresAt <= new Date())) {
+      fail(res, 409, "INTERVIEW_EXPIRED", "The interview timer has expired");
+      return;
+    }
+    if (interview.status !== "ACTIVE") {
+      fail(res, 409, "INTERVIEW_NOT_ACTIVE", "Start the interview before submitting code");
+      return;
+    }
+    if (interviewQuestion.finishedAt || interviewQuestion.status === "PENDING") {
+      fail(res, 409, "QUESTION_NOT_ACTIVE", "This is not the current question");
+      return;
+    }
+    if (!isJudgedLanguage(language)) {
+      fail(res, 400, "UNSUPPORTED_LANGUAGE", "Interview questions are judged in Python and JavaScript only");
+      return;
+    }
+
+    const all = interviewQuestion.question.testCases;
+    const tests = kind === "RUN" ? all.filter((test) => test.isHidden === false) : all;
+    if (!tests.length || tests.length > env.ONLINECOMPILER_MAX_TEST_CASES) {
+      fail(res, 422, "QUESTION_NOT_JUDGEABLE", "This question cannot be judged right now");
+      return;
+    }
 
     let pending;
     try {
       pending = await prisma.codeSubmission.create({
         data: {
-          id: randomUUID(), interviewQuestionId: interviewQuestion.id, kind: parsed.data.kind as any,
-          idempotencyKey: parsed.data.idempotencyKey ?? randomUUID(), language: languageMap[parsed.data.language] as any,
-          sourceCode: parsed.data.sourceCode, status: "RUNNING", userId: req.user!.id,
-          passedTests: 0, totalTests: 0
+          id: randomUUID(), interviewQuestionId: interviewQuestion.id, kind,
+          idempotencyKey: idempotencyKey ?? randomUUID(), language: LANGUAGES[language],
+          sourceCode, status: "RUNNING", userId: req.user!.id, passedTests: 0, totalTests: 0
         }
       });
-    } catch {
-      res.status(409).json({ error: { code: "DUPLICATE_SUBMISSION", message: "A submission is already in progress" } });
-      return;
-    }
-
-    let verdict = "INTERNAL_ERROR";
-    let passedTests = 0;
-    let totalTests = 0;
-    let stdout: string | null = null;
-    let stderr: string | null = null;
-    let compileOutput: string | null = null;
-    let runtimeMs: number | null = null;
-    let memoryKb: number | null = null;
-    let diagnostics: any = null;
-    let providerStatus = "success";
-
-    try {
-      if (parsed.data.kind === "RUN") {
-        const raw = await executions.runVisible({ language: parsed.data.language as any, sourceCode: parsed.data.sourceCode, stdin: parsed.data.stdin });
-        const result = raw[0];
-        if (result) {
-          verdict = result.verdict === "Accepted" ? "ACCEPTED" : result.verdict === "Wrong Answer" ? "WRONG_ANSWER" : result.verdict === "Compilation Error" ? "COMPILATION_ERROR" : result.verdict === "Runtime Error" ? "RUNTIME_ERROR" : result.verdict === "Time Limit Exceeded" ? "TIME_LIMIT_EXCEEDED" : "INTERNAL_ERROR";
-          stdout = result.stdout || null; stderr = result.stderr || null; compileOutput = result.exception;
-          runtimeMs = result.executionTime; memoryKb = result.memoryUsed; providerStatus = result.providerStatus;
-        }
-      } else {
-        const questionRecord = await findQuestionRecord(interviewQuestion.question.slug);
-        const tests = (questionRecord?.testCases ?? []).map((test: any, index: number) => ({
-          position: test.position ?? index + 1,
-          stdin: stdinForTest(test.args ?? test.stdin ?? test.input ?? ""),
-          expectedOutput: test.expected == null ? "" : typeof test.expected === "string" ? test.expected : String(test.expected),
-          hidden: test.isHidden !== false
-        })).slice(0, env.ONLINECOMPILER_MAX_TEST_CASES);
-        const evaluated = await executions.evaluateHidden({ language: parsed.data.language as any, sourceCode: parsed.data.sourceCode, testCases: tests });
-        passedTests = evaluated.passed; totalTests = evaluated.total;
-        verdict = evaluated.verdict === "Accepted" ? "ACCEPTED" : evaluated.verdict === "Wrong Answer" ? "WRONG_ANSWER" : evaluated.verdict === "Compilation Error" ? "COMPILATION_ERROR" : evaluated.verdict === "Runtime Error" ? "RUNTIME_ERROR" : evaluated.verdict === "Time Limit Exceeded" ? "TIME_LIMIT_EXCEEDED" : "INTERNAL_ERROR";
-        const first = evaluated.results[0];
-        stdout = first?.stdout || null; stderr = first?.stderr || null; compileOutput = first?.exception ?? null;
-        runtimeMs = first?.executionTime ?? null; memoryKb = first?.memoryUsed ?? null; providerStatus = first?.providerStatus ?? "success";
-        diagnostics = { results: evaluated.results.map((result, index) => {
-          const isHidden = tests[index]?.hidden !== false;
-          return { position: tests[index]?.position, verdict: result.verdict, passed: result.passed, ...(isHidden ? {} : { stdout: result.stdout, stderr: result.stderr }) };
-        }) };
-      }
     } catch (error) {
-      // Failure recovery: mark RUNNING submission as FAILED so it doesn't stay stuck
-      await prisma.codeSubmission.update({ where: { id: pending.id }, data: { status: "FAILED", verdict: "INTERNAL_ERROR" as any, evaluatedAt: new Date() } }).catch(() => {});
-      if (error instanceof OnlineCompilerProviderError) {
-        res.status(error.statusCode).json({ error: { code: error.code, message: error.message } });
-        return;
-      }
-      res.status(502).json({ error: { code: "SUBMISSION_EXECUTION_FAILED", message: "Submission execution failed" } });
+      if ((error as { code?: string }).code !== "P2002") throw error;
+      fail(res, 409, "DUPLICATE_SUBMISSION", "A submission is already in progress");
+      return;
+    }
+    const markFailed = () => prisma.codeSubmission
+      .update({ where: { id: pending.id }, data: { status: "FAILED", verdict: "INTERNAL_ERROR", evaluatedAt: new Date() } })
+      .catch(() => {});
+
+    let result: JudgeResult;
+    try {
+      result = await judge(provider, { language, sourceCode, question: interviewQuestion.question, tests });
+    } catch (error) {
+      await markFailed();
+      if (error instanceof OnlineCompilerProviderError) fail(res, error.statusCode, error.code, error.message);
+      else if (error instanceof UnjudgeableQuestionError) fail(res, 422, "QUESTION_NOT_JUDGEABLE", "This question cannot be judged right now");
+      else fail(res, 502, "SUBMISSION_EXECUTION_FAILED", "Submission execution failed");
       return;
     }
 
-    // Revalidate interview state before persisting results
-    const freshInterview = await prisma.interview.findUnique({ where: { id: interviewQuestion.interview.id } });
-    if (!freshInterview || freshInterview.status !== "ACTIVE" || (freshInterview.expiresAt && freshInterview.expiresAt <= new Date())) {
-      await prisma.codeSubmission.update({ where: { id: pending.id }, data: { status: "FAILED", verdict: "INTERNAL_ERROR" as any, evaluatedAt: new Date() } }).catch(() => {});
-      res.status(409).json({ error: { code: "INTERVIEW_STATE_CHANGED", message: "Interview is no longer active" } });
+    // The interview may have been paused, ended or timed out while the code ran.
+    const fresh = await prisma.interview.findUnique({ where: { id: interview.id } });
+    if (!fresh || fresh.status !== "ACTIVE" || (fresh.expiresAt && fresh.expiresAt <= new Date())) {
+      await markFailed();
+      fail(res, 409, "INTERVIEW_STATE_CHANGED", "Interview is no longer active");
       return;
     }
+
+    const verdict = toStoredVerdict(result.verdict);
+    const graded = verdict !== "INTERNAL_ERROR";
+    // Only a RUN stores program output: it has seen nothing but visible tests.
+    const run = kind === "RUN";
+    const output = run
+      ? result.tests.map((test) => `Test ${test.position}: ${test.verdict}${"actual" in test ? ` -> ${JSON.stringify(test.actual)}` : ""}${test.error ? ` (${test.error})` : ""}`).join("\n")
+      : null;
 
     const completed = await prisma.codeSubmission.update({
       where: { id: pending.id },
       data: {
-        status: verdict === "INTERNAL_ERROR" ? "FAILED" : "COMPLETED", verdict: verdict as any,
-        passedTests, totalTests, stdout, stderr, compileOutput, runtimeMs, memoryKb,
-        diagnostics, providerStatus, executionTime: runtimeMs, memoryUsed: memoryKb, evaluatedAt: new Date()
+        status: graded ? "COMPLETED" : "FAILED", verdict,
+        passedTests: result.passed, totalTests: result.total,
+        stdout: output, stderr: run ? result.stderr || null : null,
+        compileOutput: run && verdict === "COMPILATION_ERROR" ? result.stderr : null,
+        runtimeMs: result.runtimeMs, memoryKb: result.memoryKb, executionTime: result.runtimeMs, memoryUsed: result.memoryKb,
+        diagnostics: { results: result.tests.map(({ position, hidden, verdict: outcome }) => ({ position, hidden, verdict: outcome })) },
+        providerStatus: "success", evaluatedAt: new Date()
       }
     });
 
-    await prisma.interviewQuestion.update({
-      where: { id: interviewQuestion.id },
-      data: {
-        attempts: { increment: 1 },
-        status: verdict === "ACCEPTED" ? "SOLVED" : "IN_PROGRESS",
-        submittedAt: new Date(), finalVerdict: verdict
+    // A RUN is practice and an internal error is our fault: neither is an attempt.
+    if (kind === "SUBMIT" && graded) {
+      await prisma.interviewQuestion.update({
+        where: { id: interviewQuestion.id },
+        data: {
+          attempts: { increment: 1 },
+          status: verdict === "ACCEPTED" || interviewQuestion.status === "SOLVED" ? "SOLVED" : "IN_PROGRESS",
+          submittedAt: new Date(), finalVerdict: interviewQuestion.status === "SOLVED" ? "ACCEPTED" : verdict
+        }
+      });
+      try {
+        await ratingService.handleSubmissionCompleted(completed);
+      } catch {
+        console.error("rating update failed for submission", completed.id);
       }
-    });
-
-    if (parsed.data.kind === "SUBMIT") {
-      await ratingService.handleSubmissionCompleted(completed);
     }
 
-    res.json({ data: completed });
+    res.json({
+      data: {
+        ...publicSubmission(completed),
+        tests: result.tests.filter((test) => !test.hidden).map(({ position, verdict: outcome, actual }) => ({ position, verdict: outcome, ...(run && { actual }) }))
+      }
+    });
   });
 
   router.get("/", requireAuth(prisma, env), async (req, res) => {
-    const page = Math.max(1, Number(req.query.page || 1));
-    const limit = Math.min(100, Math.max(1, Number(req.query.limit || 20)));
+    const page = Math.max(1, Math.trunc(Number(req.query.page)) || 1);
+    const limit = Math.min(100, Math.max(1, Math.trunc(Number(req.query.limit)) || 20));
+    const filter = z.object({ interviewId: z.string().uuid().optional(), interviewQuestionId: z.string().uuid().optional(), kind: z.enum(["RUN", "SUBMIT"]).optional() }).safeParse(req.query);
+    if (!filter.success) return void fail(res, 400, "INVALID_REQUEST", "Invalid request");
+    const { interviewId, interviewQuestionId, kind } = filter.data;
+    const where = { userId: req.user!.id, interviewQuestionId, kind, ...(interviewId && { interviewQuestion: { interviewId } }) };
     const [items, total] = await Promise.all([
-      prisma.codeSubmission.findMany({ where: { userId: req.user!.id }, orderBy: { createdAt: "desc" }, skip: (page - 1) * limit, take: limit }),
-      prisma.codeSubmission.count({ where: { userId: req.user!.id } })
+      prisma.codeSubmission.findMany({ where, orderBy: { createdAt: "desc" }, skip: (page - 1) * limit, take: limit }),
+      prisma.codeSubmission.count({ where })
     ]);
-    res.json({ data: { items, page, limit, total } });
+    res.json({ data: { items: items.map(publicSubmission), page, limit, total } });
+  });
+
+  router.get("/:id", requireAuth(prisma, env), async (req, res) => {
+    const id = String(req.params.id);
+    const row = z.string().uuid().safeParse(id).success ? await prisma.codeSubmission.findFirst({ where: { id, userId: req.user!.id } }) : null;
+    if (!row) return void fail(res, 404, "SUBMISSION_NOT_FOUND", "Submission not found");
+    res.json({ data: publicSubmission(row) });
   });
 
   return router;

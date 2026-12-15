@@ -1,6 +1,5 @@
 import type {
   OnlineCompilerRunResult,
-  OnlineCompilerTestsResult,
   SupportedLanguage,
 } from "./types.js";
 
@@ -35,26 +34,6 @@ export class OnlineCompilerProvider {
       compiler,
       code: options.sourceCode,
       input: options.stdin
-    });
-  }
-
-  async runTests(options: {
-    language: SupportedLanguage;
-    sourceCode: string;
-    tests: Array<{ input: string; expectedOutput: string; hidden: boolean }>;
-  }) {
-    const compiler = this.compilerFor(options.language);
-    return this.request<OnlineCompilerTestsResult>("/api/run-tests/", {
-      compiler,
-      code: options.sourceCode,
-      tests: options.tests.map((test) => ({
-        input: test.input,
-        expected_output: test.expectedOutput,
-        hidden: test.hidden
-      })),
-      checker: "trim",
-      scoring: "all_or_nothing",
-      stop_on_failure: false
     });
   }
 
@@ -108,10 +87,8 @@ export class OnlineCompilerProvider {
         throw new OnlineCompilerProviderError("ONLINECOMPILER_UNAVAILABLE", "OnlineCompiler execution service is unavailable", 503);
       }
       if (!response.ok) {
-        const message = typeof payload === "object" && payload !== null && "error" in payload
-          ? String((payload as { error?: unknown }).error ?? "OnlineCompiler request failed")
-          : "OnlineCompiler request failed";
-        throw new OnlineCompilerProviderError("ONLINECOMPILER_REQUEST_FAILED", message, 502);
+        // The provider's own message stays here: it can describe our request or account.
+        throw new OnlineCompilerProviderError("ONLINECOMPILER_REQUEST_FAILED", "OnlineCompiler request failed", 502);
       }
 
       return payload as T;

@@ -1,5 +1,5 @@
 import { OnlineCompilerProvider } from "./onlinecompiler.provider.js";
-import type { ExecutionResult, ExecutionVerdict, SupportedLanguage, TestCase } from "./types.js";
+import type { ExecutionResult, ExecutionVerdict, SupportedLanguage } from "./types.js";
 
 function normalizeOutput(output: string | null | undefined): string {
   return (output ?? "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").trimEnd();
@@ -16,10 +16,11 @@ function normalizeRunVerdict(result: {
   if (exitCode === 124) return "Time Limit Exceeded";
   if (exitCode === 137) return "Memory Limit Exceeded";
   if (exitCode === 153) return "Runtime Error";
-  if (/syntax|compile|compilation|cannot find symbol|undefined reference|gcc|g\+\+|javac|java: .*error/i.test(errorText)) {
+  // Success first: warnings on stderr are not a compilation failure.
+  if (result.status === "success" && exitCode === 0) return "Accepted";
+  if (/syntaxerror|indentationerror|taberror|compil|cannot find symbol|undefined reference|javac|: error:/i.test(errorText)) {
     return "Compilation Error";
   }
-  if (result.status === "success" && exitCode === 0) return "Accepted";
   if (typeof exitCode === "number" && exitCode !== 0) return "Runtime Error";
   if (result.status === "error") return "Runtime Error";
   return "Internal Error";
@@ -42,59 +43,5 @@ export class ExecutionService {
       providerStatus: "success" as const,
       limitRemaining: null
     } satisfies ExecutionResult];
-  }
-
-  async evaluateHidden(options: { language: SupportedLanguage; sourceCode: string; testCases: TestCase[] }) {
-    if (options.testCases.length === 0) {
-      return { verdict: "Accepted" as ExecutionVerdict, passed: 0, total: 0, results: [] as ExecutionResult[] };
-    }
-
-    const judged = await this.provider.runTests({
-      language: options.language,
-      sourceCode: options.sourceCode,
-      tests: options.testCases.map((test) => ({
-        input: test.stdin,
-        expectedOutput: test.expectedOutput,
-        hidden: test.hidden
-      }))
-    });
-
-    const results = judged.tests.map((test, index) => {
-      const verdict: ExecutionVerdict = test.verdict === "accepted"
-        ? "Accepted"
-        : test.verdict === "wrong_answer" ? "Wrong Answer"
-        : test.verdict === "compilation_error" ? "Compilation Error"
-        : test.verdict === "runtime_error" ? "Runtime Error"
-        : test.verdict === "time_limit_exceeded" ? "Time Limit Exceeded"
-        : test.verdict === "memory_limit_exceeded" ? "Memory Limit Exceeded"
-        : test.verdict === "output_limit_exceeded" ? "Runtime Error"
-        : test.verdict === "internal_error" ? "Internal Error"
-        : "Internal Error";
-      return {
-        verdict,
-        stdout: test.output ?? "",
-        stderr: test.error ?? "",
-        exception: test.error ?? judged.compile_error,
-        executionTime: test.time ? Math.round(Number(test.time) * 1000) : null,
-        memoryUsed: test.memory ? Number(test.memory) : null,
-        passed: verdict === "Accepted",
-        providerStatus: "success" as const,
-        limitRemaining: null
-      } satisfies ExecutionResult;
-    });
-
-    const passed = judged.passed;
-    const firstFailure = judged.verdict;
-    const overall: ExecutionVerdict = firstFailure === "accepted"
-      ? "Accepted"
-      : firstFailure === "wrong_answer" ? "Wrong Answer"
-      : firstFailure === "compilation_error" ? "Compilation Error"
-      : firstFailure === "runtime_error" ? "Runtime Error"
-      : firstFailure === "time_limit_exceeded" ? "Time Limit Exceeded"
-      : firstFailure === "memory_limit_exceeded" ? "Memory Limit Exceeded"
-      : firstFailure === "internal_error" ? "Internal Error"
-      : results.find((result) => !result.passed)?.verdict ?? "Internal Error";
-
-    return { verdict: overall, passed, total: judged.total, results };
   }
 }

@@ -3,309 +3,141 @@ import express from "express";
 import request from "supertest";
 import { randomUUID } from "node:crypto";
 import { createSubmissionRouter } from "../src/modules/submissions/submission.routes.js";
-import type { Environment } from "../src/config/environment.js";
+import { hasRuntimes, localProvider } from "./helpers/local-provider.js";
 
-// --- Mocks ---
-
-// Mock requireAuth to inject a fake user
 vi.mock("../src/modules/auth/auth.middleware.js", () => ({
-  requireAuth: () => (_req: any, _res: any, next: any) => {
-    _req.user = { id: "user-1" };
-    next();
-  }
+  requireAuth: () => (req: any, _res: any, next: any) => { req.user = { id: "user-1" }; next(); }
 }));
+vi.mock("../src/middleware/security.js", () => ({ requireCsrf: () => (_req: any, _res: any, next: any) => next() }));
 
-// Mock CSRF to pass through
-vi.mock("../src/middleware/security.js", () => ({
-  requireCsrf: () => (_req: any, _res: any, next: any) => next()
+const run = vi.fn();
+vi.mock("../src/modules/execution/onlinecompiler.provider.js", () => ({
+  OnlineCompilerProviderError: class extends Error { constructor(public code: string, message: string, public statusCode = 502) { super(message); } },
+  OnlineCompilerProvider: class { run = run; }
 }));
+const rating = vi.fn();
+vi.mock("../src/modules/intelligence/rating.service.js", () => ({ RatingAndMasteryService: class { handleSubmissionCompleted = rating; } }));
 
-// Mock fs to return question records with test cases
-vi.mock("node:fs/promises", () => ({
-  default: {
-    readdir: vi.fn().mockResolvedValue(["questions.json"]),
-    readFile: vi.fn().mockResolvedValue(JSON.stringify([{
-      slug: "two-sum",
-      testCases: [
-        { position: 1, args: "1 2", expected: "3", isHidden: false },
-        { position: 2, args: "3 4", expected: "7", isHidden: true },
-        { position: 3, args: "5 6", expected: "11", isHidden: true }
-      ]
-    }]))
-  }
-}));
+const env = { EXECUTION_PROVIDER: "onlinecompiler", ONLINECOMPILER_MAX_SOURCE_BYTES: 2000, ONLINECOMPILER_MAX_TEST_CASES: 100 } as never;
+const questionId = randomUUID();
+const interview = () => ({ id: randomUUID(), userId: "user-1", status: "ACTIVE", expiresAt: new Date(Date.now() + 3_600_000), configuration: {} });
+const testCases = [
+  { position: 1, args: [1], expected: [1], isHidden: false },
+  { position: 2, args: [8675309], expected: [8675309], isHidden: true }
+];
 
-// Mock OnlineCompilerProvider
-const mockRunCodeSync = vi.fn();
-const mockRunTests = vi.fn();
-vi.mock("../src/modules/execution/onlinecompiler.provider.js", () => {
-  class OnlineCompilerProviderError extends Error {
-    constructor(public code: string, message: string, public statusCode = 502) {
-      super(message);
-    }
-  }
-  class MockOnlineCompilerProvider {
-    runCodeSync = mockRunCodeSync;
-    runTests = mockRunTests;
-    constructor(_opts: any) {}
-  }
-  return {
-    OnlineCompilerProvider: MockOnlineCompilerProvider,
-    OnlineCompilerProviderError
-  };
-});
-
-// Mock ExecutionService
-const mockRunVisible = vi.fn();
-const mockEvaluateHidden = vi.fn();
-vi.mock("../src/modules/execution/execution.service.js", () => {
-  class MockExecutionService {
-    runVisible = mockRunVisible;
-    evaluateHidden = mockEvaluateHidden;
-    constructor(_provider: any) {}
-  }
-  return { ExecutionService: MockExecutionService };
-});
-
-// Mock RatingAndMasteryService
-const mockHandleSubmissionCompleted = vi.fn().mockResolvedValue({ ratingUpdated: false });
-vi.mock("../src/modules/intelligence/rating.service.js", () => {
-  class MockRatingAndMasteryService {
-    handleSubmissionCompleted = mockHandleSubmissionCompleted;
-    constructor(_prisma: any) {}
-  }
-  return { RatingAndMasteryService: MockRatingAndMasteryService };
-});
-
-// --- Prisma mock factory ---
-function createMockPrisma(overrides: any = {}) {
-  return {
-    interviewQuestion: {
-      findUnique: overrides.interviewQuestionFindUnique ?? vi.fn(),
-      update: overrides.interviewQuestionUpdate ?? vi.fn().mockResolvedValue({})
-    },
+function setup(overrides: { item?: any; interview?: any } = {}) {
+  const current = { ...interview(), ...overrides.interview };
+  const item = { id: questionId, status: "IN_PROGRESS", finishedAt: null, interview: current,
+    question: { slug: "fixture", functionName: "f", signature: { returns: "integer[]" }, testCases }, ...overrides.item };
+  const rows = new Map<string, any>();
+  const prisma = {
+    interviewQuestion: { findUnique: vi.fn().mockResolvedValue(item), update: vi.fn() },
+    interview: { findUnique: vi.fn().mockResolvedValue(current) },
     codeSubmission: {
-      create: overrides.codeSubmissionCreate ?? vi.fn(),
-      update: overrides.codeSubmissionUpdate ?? vi.fn().mockResolvedValue({}),
-      findFirst: overrides.codeSubmissionFindFirst ?? vi.fn().mockResolvedValue(null),
-      findMany: vi.fn().mockResolvedValue([]),
-      count: vi.fn().mockResolvedValue(0)
-    },
-    interview: {
-      findUnique: overrides.interviewFindUnique ?? vi.fn()
+      findFirst: vi.fn(async ({ where }: any) => [...rows.values()].find((row) => row.idempotencyKey === where.idempotencyKey) ?? null),
+      create: vi.fn(async ({ data }: any) => {
+        if ([...rows.values()].some((row) => row.idempotencyKey === data.idempotencyKey)) throw Object.assign(new Error("unique"), { code: "P2002" });
+        rows.set(data.id, data); return data;
+      }),
+      update: vi.fn(async ({ where, data }: any) => { const row = { ...rows.get(where.id), ...data }; rows.set(where.id, row); return row; })
     }
-  } as any;
+  };
+  const app = express().use(express.json()).use("/submissions", createSubmissionRouter(prisma as never, env));
+  const send = (body: Record<string, unknown> = {}) => request(app).post("/submissions")
+    .send({ interviewQuestionId: questionId, kind: "SUBMIT", language: "python", sourceCode: "def f(a):\n    return [a]", ...body });
+  return { send, prisma, rows };
 }
 
-const baseEnv: Environment = {
-  PORT: 3000,
-  NODE_ENV: "test",
-  DATABASE_URL: "",
-  CSRF_SECRET: "test-secret",
-  JWT_ACCESS_SECRET: "test",
-  JWT_REFRESH_SECRET: "test",
-  GOOGLE_CLIENT_ID: "",
-  GOOGLE_CLIENT_SECRET: "",
-  EXECUTION_PROVIDER: "onlinecompiler",
-  ONLINECOMPILER_BASE_URL: "http://localhost:9999",
-  ONLINECOMPILER_API_KEY: "test-key",
-  ONLINECOMPILER_REQUEST_TIMEOUT: 30000,
-  ONLINECOMPILER_MAX_SOURCE_BYTES: 65536,
-  ONLINECOMPILER_MAX_STDIN_LENGTH: 10000,
-  ONLINECOMPILER_MAX_TEST_CASES: 100,
-  FRONTEND_URL: "http://localhost:5173",
-  LOG_LEVEL: "silent"
-} as any;
+beforeEach(() => { vi.clearAllMocks(); run.mockImplementation(localProvider.run); });
 
-function buildApp(prisma: any, env = baseEnv) {
-  const app = express();
-  app.use(express.json());
-  app.use("/submissions", createSubmissionRouter(prisma, env));
-  return app;
-}
-
-const validBody = {
-  interviewQuestionId: randomUUID(),
-  kind: "RUN",
-  language: "python",
-  sourceCode: "print(1)"
-};
-
-const activeInterview = {
-  id: randomUUID(),
-  userId: "user-1",
-  status: "ACTIVE",
-  expiresAt: new Date(Date.now() + 3600_000)
-};
-
-const expiredInterview = {
-  ...activeInterview,
-  expiresAt: new Date(Date.now() - 1000)
-};
-
-const completedInterview = {
-  ...activeInterview,
-  status: "COMPLETED"
-};
-
-const interviewQuestion = {
-  id: validBody.interviewQuestionId,
-  interview: activeInterview,
-  question: { slug: "two-sum" }
-};
-
-// --- Tests ---
-
-describe("Submission routes", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("rejects RUN for expired interviews before calling OnlineCompiler", async () => {
-    const prisma = createMockPrisma({
-      interviewQuestionFindUnique: vi.fn().mockResolvedValue({
-        ...interviewQuestion,
-        interview: expiredInterview
-      })
-    });
-    const app = buildApp(prisma);
-
-    const res = await request(app).post("/submissions").send(validBody);
-
-    expect(res.status).toBe(409);
-    expect(res.body.error.code).toBe("INTERVIEW_EXPIRED");
-    expect(mockRunVisible).not.toHaveBeenCalled();
-    expect(mockEvaluateHidden).not.toHaveBeenCalled();
+describe("refusals before any code runs", () => {
+  it.each([
+    ["another user's interview", { interview: { userId: "user-2" } }, 404, "INTERVIEW_QUESTION_NOT_FOUND"],
+    ["a completed interview", { interview: { status: "COMPLETED" } }, 409, "INTERVIEW_NOT_ACTIVE"],
+    ["a paused interview", { interview: { status: "PAUSED" } }, 409, "INTERVIEW_NOT_ACTIVE"],
+    ["an expired interview", { interview: { status: "EXPIRED" } }, 409, "INTERVIEW_EXPIRED"],
+    ["a closed question", { item: { finishedAt: new Date() } }, 409, "QUESTION_NOT_ACTIVE"],
+    ["a question not yet reached", { item: { status: "PENDING" } }, 409, "QUESTION_NOT_ACTIVE"],
+    ["a question without tests", { item: { question: { slug: "x", functionName: "f", signature: {}, testCases: [] } } }, 422, "QUESTION_NOT_JUDGEABLE"]
+  ])("rejects %s", async (_name, overrides, status, code) => {
+    const { send, prisma } = setup(overrides);
+    const response = await send();
+    expect([response.status, response.body.error.code]).toEqual([status, code]);
+    expect(run).not.toHaveBeenCalled();
     expect(prisma.codeSubmission.create).not.toHaveBeenCalled();
   });
 
-  it("rejects SUBMIT for completed interviews before calling OnlineCompiler", async () => {
-    const prisma = createMockPrisma({
-      interviewQuestionFindUnique: vi.fn().mockResolvedValue({
-        ...interviewQuestion,
-        interview: completedInterview
-      })
-    });
-    const app = buildApp(prisma);
-
-    const res = await request(app).post("/submissions").send({ ...validBody, kind: "SUBMIT" });
-
-    expect(res.status).toBe(409);
-    expect(res.body.error.code).toBe("INTERVIEW_NOT_ACTIVE");
-    expect(mockRunVisible).not.toHaveBeenCalled();
-    expect(mockEvaluateHidden).not.toHaveBeenCalled();
-    expect(prisma.codeSubmission.create).not.toHaveBeenCalled();
+  it("limits source size in UTF-8 bytes, not characters", async () => {
+    const { send } = setup();
+    expect((await send({ sourceCode: "é".repeat(1001) })).status).toBe(400);
   });
 
-  it("hidden test inputs and expected outputs never appear in candidate responses", async () => {
-    const submissionId = randomUUID();
-    const prisma = createMockPrisma({
-      interviewQuestionFindUnique: vi.fn().mockResolvedValue(interviewQuestion),
-      codeSubmissionCreate: vi.fn().mockResolvedValue({ id: submissionId }),
-      codeSubmissionUpdate: vi.fn().mockImplementation(({ data }) => Promise.resolve({ id: submissionId, ...data })),
-      interviewFindUnique: vi.fn().mockResolvedValue(activeInterview)
-    });
-    const app = buildApp(prisma);
+  it("judges only Python and JavaScript", async () => {
+    const { send } = setup();
+    expect((await send({ language: "java" })).body.error.code).toBe("UNSUPPORTED_LANGUAGE");
+  });
+});
 
-    // Mock ExecutionService.evaluateHidden to return results for 3 test cases
-    mockEvaluateHidden.mockResolvedValue({
-      passed: 2, total: 3, verdict: "Wrong Answer",
-      results: [
-        { verdict: "Accepted", passed: true, stdout: "3\n", stderr: "", exception: null, executionTime: 10, memoryUsed: 100, providerStatus: "success" },
-        { verdict: "Accepted", passed: true, stdout: "7\n", stderr: "", exception: null, executionTime: 10, memoryUsed: 100, providerStatus: "success" },
-        { verdict: "Wrong Answer", passed: false, stdout: "wrong\n", stderr: "debug-info", exception: null, executionTime: 10, memoryUsed: 100, providerStatus: "success" }
-      ]
-    });
-
-    const res = await request(app).post("/submissions").send({ ...validBody, kind: "SUBMIT" });
-
-    expect(res.status).toBe(200);
-    const diagnostics = res.body.data.diagnostics;
-    expect(diagnostics).toBeDefined();
-    expect(diagnostics.results).toHaveLength(3);
-
-    // Position 1 is visible (isHidden: false) — should include stdout/stderr
-    expect(diagnostics.results[0].stdout).toBe("3\n");
-    expect(diagnostics.results[0].stderr).toBe("");
-
-    // Position 2 is hidden (isHidden: true) — must NOT include stdout/stderr
-    expect(diagnostics.results[1]).not.toHaveProperty("stdout");
-    expect(diagnostics.results[1]).not.toHaveProperty("stderr");
-
-    // Position 3 is hidden (isHidden: true) — must NOT include stdout/stderr
-    expect(diagnostics.results[2]).not.toHaveProperty("stdout");
-    expect(diagnostics.results[2]).not.toHaveProperty("stderr");
+describe.skipIf(!hasRuntimes)("RUN and SUBMIT", () => {
+  it("RUN uses visible tests only and is not an attempt", async () => {
+    const { send, prisma } = setup();
+    const { body } = await send({ kind: "RUN" });
+    expect(body.data).toMatchObject({ verdict: "ACCEPTED", totalTests: 1, tests: [{ position: 1, verdict: "Accepted", actual: [1] }] });
+    expect(run.mock.calls[0]![0].stdin).toBe("[[1]]");
+    expect(prisma.interviewQuestion.update).not.toHaveBeenCalled();
+    expect(rating).not.toHaveBeenCalled();
   });
 
-  it("provider failure changes RUNNING to FAILED", async () => {
-    const submissionId = randomUUID();
-    const prisma = createMockPrisma({
-      interviewQuestionFindUnique: vi.fn().mockResolvedValue(interviewQuestion),
-      codeSubmissionCreate: vi.fn().mockResolvedValue({ id: submissionId }),
-      codeSubmissionUpdate: vi.fn().mockResolvedValue({ id: submissionId, status: "FAILED" })
-    });
-    const app = buildApp(prisma);
-
-    // Import the error class dynamically to match the mock
-    const { OnlineCompilerProviderError } = await import("../src/modules/execution/onlinecompiler.provider.js");
-    mockRunVisible.mockRejectedValue(new OnlineCompilerProviderError("PROVIDER_ERROR", "Service unavailable", 503));
-
-    const res = await request(app).post("/submissions").send(validBody);
-
-    expect(res.status).toBe(503);
-    // Verify codeSubmission.update was called with FAILED status
-    expect(prisma.codeSubmission.update).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: { id: submissionId },
-        data: expect.objectContaining({ status: "FAILED", verdict: "INTERNAL_ERROR" })
-      })
-    );
+  it("SUBMIT runs every test and leaks nothing about hidden ones", async () => {
+    const { send, prisma } = setup();
+    const { body } = await send({ sourceCode: "import sys\ndef f(a):\n    print(a)\n    print(a, file=sys.stderr)\n    return [a]" });
+    expect(body.data).toMatchObject({ verdict: "ACCEPTED", passedTests: 2, totalTests: 2, stdout: "Passed 2 of 2 tests", stderr: null });
+    expect(body.data.tests).toEqual([{ position: 1, verdict: "Accepted" }]);
+    expect(JSON.stringify(body)).not.toContain("8675309");
+    expect(body.data).not.toHaveProperty("diagnostics");
+    expect(prisma.interviewQuestion.update).toHaveBeenCalledOnce();
+    expect(rating).toHaveBeenCalledOnce();
   });
 
-  it("concurrent duplicate submissions do not cause duplicate rating updates", async () => {
-    const submissionId = randomUUID();
-    const prisma = createMockPrisma({
-      interviewQuestionFindUnique: vi.fn().mockResolvedValue(interviewQuestion),
-      // First create succeeds, second throws (simulating unique constraint violation)
-      codeSubmissionCreate: vi.fn()
-        .mockResolvedValueOnce({ id: submissionId })
-        .mockRejectedValueOnce(new Error("Unique constraint failed")),
-      codeSubmissionUpdate: vi.fn().mockImplementation(({ data }) => Promise.resolve({ id: submissionId, ...data })),
-      interviewFindUnique: vi.fn().mockResolvedValue(activeInterview)
-    });
-    const app = buildApp(prisma);
+  it("does not leak a hidden input through an error message", async () => {
+    const { send } = setup();
+    const { body } = await send({ sourceCode: "def f(a):\n    if a > 1:\n        raise ValueError(a)\n    return [a]" });
+    expect(body.data.verdict).toBe("RUNTIME_ERROR");
+    expect(JSON.stringify(body)).not.toContain("8675309");
+  });
 
-    mockEvaluateHidden.mockResolvedValue({
-      passed: 1, total: 1, verdict: "Accepted",
-      results: [
-        { verdict: "Accepted", passed: true, stdout: "3\n", stderr: "", exception: null, executionTime: 10, memoryUsed: 100, providerStatus: "success" }
-      ]
-    });
+  it("returns the same result for a repeated key and runs once", async () => {
+    const { send } = setup();
+    const first = await send({ idempotencyKey: "k" });
+    const second = await send({ idempotencyKey: "k" });
+    expect(second.body.data.id).toBe(first.body.data.id);
+    expect(run).toHaveBeenCalledOnce();
+    expect(rating).toHaveBeenCalledOnce();
+    expect((await send({ idempotencyKey: "k", sourceCode: "other" })).body.error.code).toBe("IDEMPOTENCY_KEY_REUSED");
+  });
 
-    const idempotencyKey = randomUUID();
-    const body = { ...validBody, kind: "SUBMIT", idempotencyKey };
-
-    // Fire two concurrent requests
-    const [res1, res2] = await Promise.all([
-      request(app).post("/submissions").send(body),
-      request(app).post("/submissions").send(body)
-    ]);
-
-    // One should succeed, one should get 409
-    const statuses = [res1.status, res2.status].sort();
+  it("runs concurrent duplicates once", async () => {
+    const { send } = setup();
+    const statuses = (await Promise.all([send({ idempotencyKey: "c" }), send({ idempotencyKey: "c" })])).map((r) => r.status).sort();
     expect(statuses).toEqual([200, 409]);
-
-    // Rating service should be called at most once
-    expect(mockHandleSubmissionCompleted).toHaveBeenCalledTimes(1);
+    expect(run).toHaveBeenCalledOnce();
   });
 
-  it("rejects when execution provider is disabled", async () => {
-    const prisma = createMockPrisma();
-    const app = buildApp(prisma, { ...baseEnv, EXECUTION_PROVIDER: "none" } as any);
+  it("does not count an incomplete provider result as an attempt", async () => {
+    const { send, prisma } = setup();
+    run.mockResolvedValue({ status: "success", output: "" });
+    const { body } = await send();
+    expect(body.data).toMatchObject({ verdict: "INTERNAL_ERROR", status: "FAILED" });
+    expect(prisma.interviewQuestion.update).not.toHaveBeenCalled();
+    expect(rating).not.toHaveBeenCalled();
+  });
 
-    const res = await request(app).post("/submissions").send(validBody);
-
-    expect(res.status).toBe(503);
-    expect(res.body.error.code).toBe("EXECUTION_PROVIDER_DISABLED");
+  it("marks the row FAILED when the provider fails", async () => {
+    const { send, rows } = setup();
+    const { OnlineCompilerProviderError } = await import("../src/modules/execution/onlinecompiler.provider.js");
+    run.mockRejectedValue(new OnlineCompilerProviderError("ONLINECOMPILER_TIMEOUT", "timed out", 504));
+    expect((await send()).status).toBe(504);
+    expect([...rows.values()][0]).toMatchObject({ status: "FAILED", verdict: "INTERNAL_ERROR" });
   });
 });
