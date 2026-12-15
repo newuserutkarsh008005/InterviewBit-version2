@@ -1,4 +1,4 @@
-import { Component, memo, type ReactNode } from "react";
+import { Component, lazy, memo, Suspense, type ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import Analytics from "../../apps/Analytics.tsx";
 import { Notebook, Snippets } from "../../apps/Collection.tsx";
@@ -11,6 +11,7 @@ import StressLab from "../../apps/StressLab.tsx";
 import CompanyLab from "../../apps/CompanyLab.tsx";
 import SkillDNA from "../../apps/SkillDNA.tsx";
 import Twin from "../../apps/Twin.tsx";
+import VoiceInterview from "../../apps/VoiceInterview.tsx";
 import DeepWork from "../../apps/DeepWork.tsx";
 import Visualizer from "../../apps/Visualizer.tsx";
 import Achievements from "../../apps/Achievements.tsx";
@@ -20,7 +21,10 @@ import Constellation from "../../apps/Constellation.tsx";
 import Settings from "../../apps/Settings.tsx";
 import Studio from "../../apps/Studio.tsx";
 import InterviewApp from "../../apps/Interview.tsx";
-import { Button, EmptyState } from "../../ui";
+import { Button, EmptyState, Loading } from "../../ui";
+
+/** Loaded only when someone opens it, so the charts library stays out of everyone else's download. */
+const AdminConsole = lazy(() => import("../../apps/admin/AdminConsole.tsx"));
 
 /** One app failing must not take down the desktop and every other window's state. */
 class AppBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -62,6 +66,10 @@ export const AppContent = memo(function AppContent({ path }: { path: string }) {
         <Route path="/stress" element={<StressLab />} />
         <Route path="/skills" element={<SkillDNA />} />
         <Route path="/twin" element={<Twin />} />
+        <Route path="/voice" element={<VoiceInterview />} />
+        <Route path="/admin" element={<Suspense fallback={<Loading label="Loading Admin Console" />}><AdminConsole /></Suspense>} />
+        <Route path="/admin/:section" element={<Suspense fallback={<Loading label="Loading Admin Console" />}><AdminConsole /></Suspense>} />
+        <Route path="/admin/:section/:sub" element={<Suspense fallback={<Loading label="Loading Admin Console" />}><AdminConsole /></Suspense>} />
         <Route path="/focus" element={<DeepWork />} />
         <Route path="/focus/:slug" element={<DeepWork />} />
         <Route path="/visualizer" element={<Visualizer />} />

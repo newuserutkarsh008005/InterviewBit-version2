@@ -52,6 +52,14 @@ export const environmentSchema = z.object({
   // The live assistant (/ai/explain, /ai/review) answers a person who is waiting, so it may use a faster model and has its own timeout.
   AI_ASSISTANT_MODEL: z.string().optional().or(z.literal("")),
   AI_ASSISTANT_REQUEST_TIMEOUT: z.coerce.number().int().min(1000).max(300000).default(60000),
+  // Voice interviews: an AI interviewer that speaks with a candidate about their resume and a target role, then watches live coding.
+  VOICE_INTERVIEWS_ENABLED: z.enum(["true", "false"]).default("true"),
+  VOICE_SESSIONS_PER_USER_PER_DAY: z.coerce.number().int().min(0).default(3),
+  VOICE_MAX_TURNS: z.coerce.number().int().min(4).max(500).default(30),
+  VOICE_RESUME_PDF_BYTES: z.coerce.number().int().min(10_000).max(20_000_000).default(5_242_880),
+  VOICE_MAX_AI_CALLS: z.coerce.number().int().min(4).max(1000).default(120),
+  VOICE_RESUME_MAX_CHARS: z.coerce.number().int().min(1000).max(100000).default(20000),
+  VOICE_NUDGE_MIN_INTERVAL_SEC: z.coerce.number().int().min(5).max(600).default(45),
   AI_EVALUATIONS_ENABLED: z.enum(["true", "false"]).default("true"),
   AI_EVALUATIONS_PER_USER_PER_DAY: z.coerce.number().int().min(0).default(5),
   AI_EVALUATIONS_GLOBAL_PER_DAY: z.coerce.number().int().min(0).default(100),

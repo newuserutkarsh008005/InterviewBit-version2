@@ -76,7 +76,7 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 - **Streaks and daily progress** use UTC days.
 - The limits above are held in memory: they reset on restart and are not shared between server instances.
 
-## Endpoint inventory (178)
+## Endpoint inventory (246)
 
 ### System
 
@@ -268,6 +268,22 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 | PATCH | `/notifications/{id}/read` | yes | yes | none | 200: Mark one read | 401 403 404 429 503 |
 | DELETE | `/notifications/{id}` | yes | yes | none | 200: Delete a notification | 401 403 404 429 503 |
 
+### Voice interview
+
+| Method | Path (under `/api/v1`) | Sign-in | CSRF | Input | Success | Errors |
+|---|---|---|---|---|---|---|
+| GET | `/voice-interviews/config` | yes | no | none | 200: Availability, limits and the consent text | 401 429 |
+| GET | `/voice-interviews/active` | yes | no | none | 200: The interview in progress, if any | 401 429 |
+| POST | `/voice-interviews/resume` | yes | yes | none | 200: Read the text of a PDF resume | 400 401 403 429 |
+| POST | `/voice-interviews` | yes | yes | targetRole, level, jobDescription?, resumeText, consent | 201: Start an interview | 400 401 403 409 429 502 503 |
+| GET | `/voice-interviews/{id}` | yes | no | none | 200: An interview and its transcript | 401 404 429 |
+| POST | `/voice-interviews/{id}/turns` | yes | yes | clientTurnId, text | 200: Send the candidate's answer | 400 401 403 404 409 429 502 503 |
+| POST | `/voice-interviews/{id}/turns/stream` | yes | yes | clientTurnId, text | 200: Send the candidate's answer and hear the reply as it is written | 400 401 403 404 409 429 502 503 |
+| POST | `/voice-interviews/{id}/code-events` | yes | yes | event, language, sourceCode | 200: Send live code to the interviewer | 400 401 403 404 409 429 |
+| POST | `/voice-interviews/{id}/finish` | yes | yes | none | 200: End the interview and get the report | 401 403 404 409 429 |
+| GET | `/voice-interviews/{id}/report` | yes | no | none | 200: A finished interview's report | 401 404 409 429 |
+| DELETE | `/voice-interviews/{id}` | yes | yes | none | 200: Delete an interview with its transcript and report | 401 403 429 |
+
 ### Topics and knowledge graph
 
 | Method | Path (under `/api/v1`) | Sign-in | CSRF | Input | Success | Errors |
@@ -293,6 +309,7 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 | GET | `/contests/upcoming` | no | no | ?page, ?limit | 200: Upcoming contests | 429 503 |
 | GET | `/contests/active` | no | no | ?page, ?limit | 200: Contests running now | 429 503 |
 | GET | `/contests/{id}` | no | no | none | 200: Contest details (id or slug) | 404 429 503 |
+| POST | `/contests/from-company` | yes | yes | companySlug, title?, slug?, startsAt, endsAt, durationSec, problemCount?, publish?, dryRun? | 201: Create a company contest from the company data (ADMIN) | 400 401 403 404 409 422 429 |
 | POST | `/contests` | yes | yes | slug, title, description?, companySlug?, startsAt, endsAt, durationSec, problems | 201: Create a draft contest (ADMIN) | 400 401 403 409 422 429 |
 | POST | `/contests/{id}/publish` | yes | yes | none | 200: Publish a draft (ADMIN) | 401 403 404 409 429 |
 | POST | `/contests/{id}/register` | yes | yes | none | 201: Register | 401 403 404 409 429 |
@@ -346,6 +363,67 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 | GET | `/admin/ai/config` | yes | no | none | 200: Effective AI settings and usage (read-only) | 401 403 429 |
 | GET | `/admin/evaluations/{id}` | yes | no | none | 200: Inspect an AI evaluation's metadata | 401 403 404 429 |
 | POST | `/admin/evaluations/{id}/retry` | yes | yes | none | 200: Retry a failed AI evaluation | 401 403 404 409 429 503 |
+| GET | `/admin/settings` | yes | no | none | 200: Runtime switches and where each value comes from | 401 403 429 |
+| PUT | `/admin/settings/{key}` | yes | yes | value, reason? | 200: Change a runtime switch | 400 401 403 404 429 |
+| GET | `/admin/audit` | yes | no | ?page, ?limit, ?actor, ?action, ?targetType, ?targetId, ?from, ?to | 200: Search the audit trail | 400 401 403 429 |
+| GET | `/admin/audit/export` | yes | no | ?actor, ?action, ?targetType, ?from, ?to | 200: Export the audit trail as CSV | 400 401 403 |
+| GET | `/admin/users` | yes | no | ?page, ?limit, ?search, ?role, ?status, ?sort | 200: Search users | 400 401 403 429 |
+| GET | `/admin/users/{id}` | yes | no | none | 200: Inspect one user | 401 403 404 429 |
+| PATCH | `/admin/users/{id}/role` | yes | yes | role, reason | 200: Change a user's role | 400 401 403 404 409 429 |
+| POST | `/admin/users/{id}/suspend` | yes | yes | reason | 200: Suspend a user | 400 401 403 404 409 429 |
+| POST | `/admin/users/{id}/restore` | yes | yes | reason | 200: Restore a suspended user | 400 401 403 404 409 429 |
+| GET | `/admin/contests` | yes | no | ?page, ?limit, ?status, ?phase, ?search | 200: List contests of every status | 400 401 403 429 |
+| GET | `/admin/contests/{id}` | yes | no | none | 200: One contest with its problems and counts | 401 403 404 429 |
+| GET | `/admin/contests/{id}/registrations` | yes | no | ?page, ?limit | 200: Registrations | 401 403 404 429 |
+| GET | `/admin/contests/{id}/leaderboard` | yes | no | ?page, ?limit | 200: Full leaderboard including disqualified entrants | 401 403 404 429 |
+| GET | `/admin/contests/{id}/flags` | yes | no | none | 200: Abuse signals | 401 403 404 429 |
+| PATCH | `/admin/contests/{id}` | yes | yes | title?, description?, slug?, companySlug?, startsAt?, endsAt?, durationSec? | 200: Edit a draft contest | 400 401 403 404 409 422 429 |
+| PUT | `/admin/contests/{id}/problems` | yes | yes | problems | 200: Replace and order a draft's problems | 400 401 403 404 409 422 429 |
+| DELETE | `/admin/contests/{id}` | yes | yes | reason | 200: Delete a draft contest | 400 401 403 404 409 429 |
+| POST | `/admin/contests/{id}/publish` | yes | yes | none | 200: Publish a draft contest | 401 403 404 409 422 429 |
+| POST | `/admin/contests/{id}/cancel` | yes | yes | reason | 200: Cancel a published contest | 400 401 403 404 409 429 |
+| POST | `/admin/contests/{id}/disqualify` | yes | yes | userId, reason | 201: Disqualify a participant | 400 401 403 404 409 429 |
+| POST | `/admin/contests/{id}/reinstate` | yes | yes | userId, reason | 200: Reinstate a disqualified participant | 400 401 403 404 429 |
+| GET | `/admin/questions` | yes | no | ?page, ?limit, ?search, ?status, ?difficulty, ?topic, ?company | 200: Search questions of every status | 400 401 403 429 |
+| GET | `/admin/questions/{slug}` | yes | no | none | 200: One question with every test and the reference solution | 401 403 404 429 |
+| PATCH | `/admin/questions/{slug}` | yes | yes | title?, statement?, constraints?, difficulty?, rating?, rarity?, expectedTimeComplexity?, expectedSpaceComplexity?, interviewerIntent?, concepts?, commonMistakes?, edgeCaseConcepts? | 200: Edit a question's text and metadata | 400 401 403 404 429 |
+| PUT | `/admin/questions/{slug}/tests` | yes | yes | tests, reason | 200: Replace a question's tests | 400 401 403 404 409 429 |
+| PUT | `/admin/questions/{slug}/reference` | yes | yes | solutions, reason | 200: Replace the reference solution | 400 401 403 404 429 |
+| POST | `/admin/questions/{slug}/validate` | yes | yes | none | 200: Run the reference solution against every test | 401 403 404 422 429 502 503 |
+| POST | `/admin/questions/{slug}/publish` | yes | yes | none | 200: Publish a question | 401 403 404 409 429 |
+| POST | `/admin/questions/{slug}/unpublish` | yes | yes | reason | 200: Return a question to draft | 400 401 403 404 409 429 |
+| POST | `/admin/questions/{slug}/archive` | yes | yes | reason | 200: Archive a question | 400 401 403 404 409 429 |
+| GET | `/admin/companies` | yes | no | ?page, ?limit, ?search | 200: Search companies | 400 401 403 429 |
+| GET | `/admin/companies/{slug}` | yes | no | none | 200: One company with its questions | 401 403 404 429 |
+| PATCH | `/admin/companies/{slug}` | yes | yes | name, reason? | 200: Rename a company | 400 401 403 404 409 429 |
+| GET | `/admin/imports` | yes | no | ?page, ?limit, ?kind | 200: Import history | 400 401 403 429 |
+| GET | `/admin/ai/usage` | yes | no | ?range | 200: AI and voice usage | 400 401 403 429 |
+| GET | `/admin/failures` | yes | no | ?page, ?limit, ?code | 200: Failed AI evaluations | 400 401 403 429 |
+| POST | `/admin/announcements/preview` | yes | yes | audience | 200: Count who an announcement would reach | 400 401 403 429 |
+| POST | `/admin/announcements` | yes | yes | title, body, audience, confirmRecipients | 201: Send an in-app announcement | 400 401 403 409 422 429 |
+| GET | `/admin/announcements` | yes | no | ?page, ?limit | 200: Past announcements | 401 403 429 |
+| GET | `/admin/site/overview` | yes | no | ?range | 200: Visitors, sessions and views with the previous period | 400 401 403 429 |
+| GET | `/admin/site/timeseries` | yes | no | ?range, ?metric, ?interval | 200: A metric over time | 400 401 403 429 |
+| GET | `/admin/site/pages` | yes | no | ?range, ?limit | 200: Top pages | 400 401 403 429 |
+| GET | `/admin/site/apps` | yes | no | ?range | 200: App usage | 400 401 403 429 |
+| GET | `/admin/site/referrers` | yes | no | ?range | 200: Where visitors came from | 400 401 403 429 |
+| GET | `/admin/site/geo` | yes | no | ?range | 200: Visitors by country | 400 401 403 429 |
+| GET | `/admin/site/devices` | yes | no | ?range | 200: Devices, browsers and systems | 400 401 403 429 |
+| GET | `/admin/site/realtime` | yes | no | none | 200: Activity in the last five minutes | 401 403 429 |
+| GET | `/admin/site/funnels` | yes | no | ?range | 200: Signup, voice interview and contest funnels | 400 401 403 429 |
+| GET | `/admin/site/retention` | yes | no | none | 200: Weekly visitor retention | 401 403 429 |
+| GET | `/admin/site/performance` | yes | no | ?range | 200: Core Web Vitals | 400 401 403 429 |
+| GET | `/admin/site/performance/api` | yes | no | ?range | 200: API latency and AI call timing | 400 401 403 429 |
+| GET | `/admin/site/errors` | yes | no | ?page, ?limit, ?route, ?sort | 200: Grouped browser errors | 400 401 403 429 |
+| GET | `/admin/site/errors/{hash}` | yes | no | none | 200: One error group | 401 403 404 429 |
+| GET | `/admin/site/users/{id}/journey` | yes | no | none | 200: One user's recent activity | 401 403 404 429 |
+| GET | `/admin/site/storage` | yes | no | none | 200: Size of every analytics table and the retention limits | 401 403 429 |
+
+### Site analytics
+
+| Method | Path (under `/api/v1`) | Sign-in | CSRF | Input | Success | Errors |
+|---|---|---|---|---|---|---|
+| POST | `/telemetry/events` | no | no | visitorId?, sessionId?, events | 204: Send analytics events | 413 429 |
 
 ### Skill DNA
 

@@ -4,6 +4,7 @@ import { listInterviews, openInterview, type InterviewMode } from "../services/l
 import type { Question } from "../pages/types.ts";
 import { useShell } from "./context.ts";
 import { toQuestion } from "./normalize.ts";
+import { trackFeature } from "../telemetry/index.ts";
 
 /*
  * One small cache for server data. Several apps read the same lists, and the backend's rate limits are
@@ -100,5 +101,6 @@ export const useQuestion = (slug: string | null | undefined) =>
 export async function beginInterview(body: { mode: InterviewMode; durationSec?: number; companySlug?: string }) {
   const id = await openInterview(body, async () => (await listInterviews()).items.find(isOpen));
   forget("history:");
+  trackFeature("interview_started");
   return id;
 }

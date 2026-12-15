@@ -5,13 +5,14 @@ import type { Environment } from "../../config/environment.js";
 import { requireAuth } from "../auth/auth.middleware.js";
 import { guards } from "../../common/http.js";
 import { createAiProvider } from "./gemini.provider.js";
+import { withCallLog } from "./call-log.js";
 
 export function createAiRouter(prisma: PrismaClient, env: Environment) {
   const router = Router();
   // These calls spend AI quota, so a page on another site must not be able to trigger them with a signed-in user's cookie.
   const { csrf } = guards(prisma, env);
   // A person is waiting for these answers: their own model and timeout, no hidden model switch.
-  const provider = createAiProvider({ ...env, AI_MODEL: env.AI_ASSISTANT_MODEL || env.AI_MODEL }, { timeoutMs: env.AI_ASSISTANT_REQUEST_TIMEOUT });
+  const provider = withCallLog(createAiProvider({ ...env, AI_MODEL: env.AI_ASSISTANT_MODEL || env.AI_MODEL }, { timeoutMs: env.AI_ASSISTANT_REQUEST_TIMEOUT }), prisma, "assistant");
 
   const explainSchema = z.object({
     kind: z.enum(["compiler", "runtime", "wrong-answer", "complexity", "concept", "hint"]),

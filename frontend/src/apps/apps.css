@@ -19,6 +19,8 @@
 .os-native [data-level="medium"] { color: var(--os-warning); }
 .os-native [data-level="hard"] { color: var(--os-danger); }
 .os .os-native select, .os .os-native textarea, .os .os-native input:not([type="range"], [type="radio"], [type="search"]) { border: 1px solid var(--os-line-strong); border-radius: var(--os-radius-sm); background: var(--os-input-bg); color: var(--os-text-strong); font: inherit; padding: var(--os-space-1) var(--os-space-2); min-height: var(--os-control-h); min-width: 0; }
+/* An input inside the shared field wrapper is drawn by the wrapper: no second box, padding or height of its own */
+.os .os-native .os-field .os-input-wrap input { border: 0; border-radius: 0; background: transparent; padding: 0; min-height: 0; }
 .os .os-native option { background: var(--os-bg-2); }
 .app-select { display: flex; align-items: center; gap: var(--os-space-2); font-size: var(--os-text-sm); }
 .app-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--os-space-3); }
@@ -198,6 +200,7 @@
 .lab-dial strong { font-family: var(--os-mono); font-size: var(--os-text-3xl); color: var(--os-text-strong); }
 .lab-dial span, .lab-dial small { font-size: var(--os-text-xs); color: var(--os-text-muted); }
 .lab-dial[data-kind="stress"] { border: 2px dashed var(--os-warning); }
+.lab-note { max-width: 32rem; margin: 0; }
 
 .monitor { display: flex; flex-direction: column; gap: var(--os-space-5); }
 .monitor-status { display: grid; grid-template-columns: auto 1fr; gap: 0 var(--os-space-3); align-items: center; }

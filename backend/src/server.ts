@@ -4,6 +4,8 @@ import * as Sentry from "@sentry/node";
 import { loadEnvironment } from "./config/environment.js";
 import { createPrismaClient } from "./config/database.js";
 import { createApp } from "./app.js";
+import { startMaintenance } from "./modules/site/maintenance.js";
+import type { ApiMetrics } from "./modules/site/api-metrics.js";
 import { startEvaluationWorker } from "./modules/ai/evaluation/evaluation.routes.js";
 
 const env = loadEnvironment();
@@ -21,6 +23,8 @@ if (env.SENTRY_BACKEND_DSN) {
 }
 
 const stopWorker = startEvaluationWorker(prisma, env, (message) => logger.info(message));
+const stopMaintenance = env.JOB_PROCESSING_ENABLED === "true" ? startMaintenance(prisma, (message) => logger.info(message)) : () => undefined;
+const stopMetrics = (app.locals.apiMetrics as ApiMetrics).start();
 
 server.listen(env.PORT, () => {
   logger.info({ port: env.PORT }, "InterviewBit API started");
@@ -29,6 +33,8 @@ server.listen(env.PORT, () => {
 async function shutdown(signal: string) {
   logger.info({ signal }, "Graceful shutdown started");
   stopWorker();
+  stopMaintenance();
+  await stopMetrics().catch(() => undefined);
   server.close(async () => {
     await prisma.$disconnect();
     process.exit(0);

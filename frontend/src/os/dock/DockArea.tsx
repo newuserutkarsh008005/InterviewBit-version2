@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ContextMenu, Dock, Kbd, SegmentedControl, Switch, type DockItem, type DockSide, type MenuEntry } from "../../ui";
-import { APPS } from "../desktop/apps.ts";
+import { useShell } from "../../apps/context.ts";
+import { APPS, visibleApps } from "../desktop/apps.ts";
 import { Dialog } from "../desktop/Dialog.tsx";
 import { moveItem } from "../../ui/dockMath.ts";
 import type { Action, State, Win } from "../wm/state.ts";
@@ -50,7 +51,8 @@ export function DockArea({ settings, update, side, state, focused, mobile, openA
   }, [settings.autoHide, shown]);
 
   // pinned apps plus whatever is running; everything else is found through search
-  let apps = settings.order.map((id) => APPS.find((app) => app.id === id)!).filter((app) => settings.pinned.includes(app.id) || state.windows.some((w) => w.appId === app.id));
+  const offered = visibleApps(useShell().user);
+  let apps = settings.order.map((id) => APPS.find((app) => app.id === id)!).filter((app) => offered.includes(app) && (settings.pinned.includes(app.id) || state.windows.some((w) => w.appId === app.id)));
   if (mobile && apps.length > PHONE_SLOTS) {
     const front = apps.find((app) => app.id === focused?.appId);
     const first = apps.slice(0, PHONE_SLOTS);

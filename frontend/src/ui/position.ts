@@ -21,3 +21,15 @@ export function place(floating: HTMLElement, anchor: HTMLElement, prefer: "below
   floating.style.top = `${Math.max(EDGE, Math.min(top, window.innerHeight - height - EDGE))}px`;
   floating.style.left = `${Math.max(EDGE, Math.min(left, window.innerWidth - width - EDGE))}px`;
 }
+
+/**
+ * Where a submenu goes: beside the item it belongs to, on the right if it fits, otherwise on the left, otherwise pushed inside the
+ * screen. Its first item lines up with the trigger, and it never leaves the viewport.
+ */
+export function besideAnchor(anchor: { left: number; right: number; top: number }, width: number, height: number, viewportWidth: number, viewportHeight: number, gap = 2, edge = EDGE) {
+  const right = anchor.right + gap;
+  const left = anchor.left - gap - width;
+  const x = right + width <= viewportWidth - edge ? right : left >= edge ? left : viewportWidth - width - edge;
+  const y = Math.min(anchor.top - 4, viewportHeight - height - edge);
+  return { left: Math.max(edge, x), top: Math.max(edge, y) };
+}

@@ -4,10 +4,14 @@ import type { PrismaClient } from "../../../generated/prisma/client.js";
 import type { Environment } from "../../../config/environment.js";
 import { fail, guards } from "../../../common/http.js";
 import { createAiProvider, type AiProvider } from "../gemini.provider.js";
+import { withCallLog } from "../call-log.js";
 import { AiEvaluationError, AiEvaluationService, publicEvaluation } from "./evaluation.service.js";
 
 /** The provider for background jobs: a long timeout, and no retries inside the call because the job itself is retried with a delay. */
-export const evaluationProvider = (env: Environment) => createAiProvider(env, { timeoutMs: env.AI_EVALUATION_REQUEST_TIMEOUT, maxRetries: 0 });
+export const evaluationProvider = (env: Environment, prisma?: PrismaClient) => {
+  const provider = createAiProvider(env, { timeoutMs: env.AI_EVALUATION_REQUEST_TIMEOUT, maxRetries: 0 });
+  return prisma ? withCallLog(provider, prisma, "evaluation") : provider;
+};
 
 /** Starts work on the next due job without making the request wait. A free host may sleep between requests, so reading is also a trigger. */
 export function kick(service: AiEvaluationService) {
@@ -15,7 +19,7 @@ export function kick(service: AiEvaluationService) {
   setImmediate(() => { service.processNext().catch(() => undefined); });
 }
 
-export function createEvaluationRouter(prisma: PrismaClient, env: Environment, provider: AiProvider | null = evaluationProvider(env)) {
+export function createEvaluationRouter(prisma: PrismaClient, env: Environment, provider: AiProvider | null = evaluationProvider(env, prisma)) {
   const router = Router();
   const { auth, csrf } = guards(prisma, env);
   const service = new AiEvaluationService(prisma, env, provider);
@@ -72,7 +76,7 @@ export function createEvaluationRouter(prisma: PrismaClient, env: Environment, p
 
 /** The in-process poller, started by the server when JOB_PROCESSING_ENABLED is true. Returns a function that stops it. */
 export function startEvaluationWorker(prisma: PrismaClient, env: Environment, log: (message: string) => void = () => undefined) {
-  const service = new AiEvaluationService(prisma, env, evaluationProvider(env));
+  const service = new AiEvaluationService(prisma, env, evaluationProvider(env, prisma));
   if (env.JOB_PROCESSING_ENABLED !== "true" || !service.available) return () => undefined;
   let stopped = false;
   let timer: NodeJS.Timeout | undefined;

@@ -1,9 +1,13 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { Button, ContextMenu, Kbd, SCENE_IDS, SCENES, Wallpaper, type MenuEntry } from "../../ui";
 import { BootScreen } from "../boot/BootScreen.tsx";
 import { bootKind, type BootKind } from "../boot/bootKind.ts";
 import { MenuBar, type MenuGroup } from "../menubar/MenuBar.tsx";
+import { Tour } from "../guide/Tour.tsx";
+import { TelemetryNotice } from "../../telemetry/Notice.tsx";
+import { observeWindows, startTelemetry } from "../../telemetry/index.ts";
+import { fileItems, launcherItems, viewItems, windowItems, workspaceItems } from "../menubar/menus.ts";
 import { loadPreferences, savePreferences, type Preferences } from "../session/preferences.ts";
 import { signInUrl, signOut } from "../session/session.ts";
 import { useSession } from "../session/useSession.ts";
@@ -15,7 +19,7 @@ import { MissionControl } from "../wm/MissionControl.tsx";
 import { focused, MAX_WORKSPACES, type Action } from "../wm/state.ts";
 import { useWindowManager } from "../wm/useWindowManager.ts";
 import { AppContent } from "./AppContent.tsx";
-import { APPS, appForPath, DESKTOP_PATH } from "./apps.ts";
+import { APPS, appForPath, canOpen, DESKTOP_PATH, visibleApps } from "./apps.ts";
 import { Dialog } from "./Dialog.tsx";
 import { ShellContext, type Shell } from "../../apps/context.ts";
 import { forget } from "../../apps/data.ts";
@@ -63,7 +67,7 @@ export function Desktop() {
   const [prefs, setPrefs] = useState(loadPreferences);
   const [boot, setBoot] = useState<{ kind: BootKind; run: number } | null>(() => ({ kind: initialBoot(prefs.visited), run: 0 }));
   const [context, setContext] = useState<{ x: number; y: number } | null>(null);
-  const [dialog, setDialog] = useState<"about" | "help" | null>(null);
+  const [dialog, setDialog] = useState<"about" | "help" | "tour" | null>(null);
   const [discarding, setDiscarding] = useState<string[] | null>(null);
   const [notice, setNotice] = useState("");
   const [expired, setExpired] = useState(false);
@@ -110,6 +114,9 @@ export function Desktop() {
 
   const current = focused(state);
   const app = APPS.find((entry) => entry.id === current?.appId);
+  // Measuring starts after first paint and is off entirely if the person has turned it off. It can never break the desktop.
+  useEffect(() => startTelemetry(), []);
+  useEffect(() => observeWindows(state.windows, current?.path), [state.windows]);
   const workspace = state.workspaces.find((ws) => ws.id === state.active)!;
 
   // The address bar follows the focused window. These replacements are marked so they are not read back as navigation.
@@ -241,8 +248,10 @@ export function Desktop() {
   const lastPaths = useRef(new Map<string, string>());
   for (const win of state.windows) lastPaths.current.set(`${owner}:${win.appId}`, win.path);
 
+  const apps = useMemo(() => visibleApps(user), [user?.role]);
   const openApp = (id: string) => {
     const target = APPS.find((entry) => entry.id === id)!;
+    if (!canOpen(target, user)) return;
     const existing = state.windows.find((win) => win.appId === id);
     if (existing) actAndFocus({ type: "focus", id: existing.id });
     else { wantsFocus.current = true; navigate(lastPaths.current.get(`${owner}:${id}`) ?? target.path); }
@@ -266,7 +275,7 @@ export function Desktop() {
   const togglePopover = (id: string) => { const el = document.getElementById(id) as (HTMLElement & { togglePopover?: () => void }) | null; el?.togglePopover?.(); };
   const frontWindow = () => focused(windowsNow());
   const host: Host = {
-    apps: APPS,
+    apps,
     running: () => { const now = windowsNow(); const front = focused(now); return now.windows.map((w) => ({ appId: w.appId, workspace: w.workspaceId, focused: w.id === front?.id, minimized: w.minimized })); },
     focusedApp: () => frontWindow()?.appId ?? null,
     openApp: (id, path) => { if (path) { wantsFocus.current = true; navigate(path); } else openApp(id); },
@@ -306,7 +315,6 @@ export function Desktop() {
     openDockSettings: () => setDockSettingsOpen(true), signIn, signOut: requestSignOut, sessionEnded: signedOutHere,
   };
 
-  const appItems: MenuEntry[] = APPS.map((entry) => ({ label: entry.label, icon: entry.id === app?.id ? "check" : entry.icon, onSelect: () => openApp(entry.id) }));
   const appearance: MenuEntry[] = [
     { label: prefs.glass === "glass" ? "Use solid surfaces" : "Use glass surfaces", icon: "maximize", onSelect: () => update({ glass: prefs.glass === "glass" ? "solid" : "glass" }) },
     { label: theme === "dark" ? "Use light theme" : "Use dark theme", icon: "monitor", onSelect: () => updateLook({ theme: theme === "dark" ? "light" : "dark" }) },
@@ -324,30 +332,15 @@ export function Desktop() {
     ],
   };
   const groups: MenuGroup[] = [
-    { label: "File", items: [...APPS.map((entry): MenuEntry => ({ label: `Open ${entry.label}`, icon: entry.icon, onSelect: () => openApp(entry.id) })), { type: "separator" }, { label: "Close window", icon: "close", disabled: !current, onSelect: () => actAndFocus({ type: "close", id: current!.id }) }] },
+    { label: "File", items: fileItems({ apps, current, act: actAndFocus, openApp }) },
     { label: "Edit", items: [{ label: "Copy page link", onSelect: () => void navigator.clipboard?.writeText(window.location.href).then(() => setNotice("Link copied."), () => setNotice("The browser blocked copying.")) }] },
-    { label: "View", items: [
-      ...appearance,
-      { label: dock.autoHide ? "Keep dock visible" : "Hide dock automatically", onSelect: () => updateDock({ autoHide: !dock.autoHide }) },
-      { label: "Dock settings", icon: "settings", onSelect: () => setDockSettingsOpen(true) },
-      { label: prefs.clock24 ? "Use 12-hour clock" : "Use 24-hour clock", onSelect: () => update({ clock24: !prefs.clock24 }) },
-      { label: "Toggle full screen", disabled: !document.fullscreenEnabled, onSelect: toggleFullscreen },
+    { label: "View", items: viewItems({ appearance, dockAutoHide: dock.autoHide, setDockAutoHide: (autoHide) => updateDock({ autoHide }), openDockSettings: () => setDockSettingsOpen(true), clock24: prefs.clock24, setClock24: (clock24) => update({ clock24 }), canFullscreen: document.fullscreenEnabled, toggleFullscreen }) },
+    { label: "Window", items: windowItems({ apps, state, current, mobile, snaps: SNAPS, openApp, act: actAndFocus, showDesktop }) },
+    { label: "Workspace", items: workspaceItems({ state, current, openOverview: () => setOverview(true), act: actAndFocus }) },
+    { label: "Help", items: [
+      { label: "Site tour", icon: "overview", onSelect: () => setDialog("tour") },
+      { label: "Using the desktop", onSelect: () => setDialog("help") },
     ] },
-    { label: "Window", items: [
-      { label: "Minimize", icon: "minimize", disabled: !current, onSelect: () => actAndFocus({ type: "minimize", id: current!.id }) },
-      { label: current?.mode === "maximized" ? "Restore size" : "Maximize", icon: current?.mode === "maximized" ? "restore" : "maximize", disabled: !current || mobile, onSelect: () => actAndFocus({ type: "toggleMaximize", id: current!.id }) },
-      ...(mobile ? [] : SNAPS.map(([mode, name]): MenuEntry => ({ label: `Snap to ${name}`, disabled: !current, onSelect: () => actAndFocus({ type: "setMode", id: current!.id, mode }) }))),
-      { label: "Show desktop", icon: "workspace", disabled: !current, onSelect: showDesktop },
-      { type: "separator" }, ...appItems,
-    ] },
-    { label: "Workspace", items: [
-      { label: "Mission Control", icon: "overview", onSelect: () => setOverview(true) },
-      { label: "New workspace", disabled: state.workspaces.length >= MAX_WORKSPACES, onSelect: () => actAndFocus({ type: "addWorkspace" }) },
-      { type: "separator" },
-      ...state.workspaces.map((ws): MenuEntry => ({ label: `Switch to ${ws.name}`, icon: ws.id === state.active ? "check" : undefined, disabled: ws.id === state.active, onSelect: () => actAndFocus({ type: "switch", workspaceId: ws.id }) })),
-      ...(current && state.workspaces.length > 1 ? [{ type: "separator" } as const, ...state.workspaces.filter((ws) => ws.id !== state.active).map((ws): MenuEntry => ({ label: `Move window to ${ws.name}`, onSelect: () => actAndFocus({ type: "move", id: current.id, workspaceId: ws.id }) }))] : []),
-    ] },
-    { label: "Help", items: [{ label: "Using the desktop", onSelect: () => setDialog("help") }] },
   ];
 
   const status = session.status === "signedIn" ? session.user.name || session.user.email || "Signed in"
@@ -400,7 +393,7 @@ export function Desktop() {
           </div>
           {bounds && <MissionControl open={overview} state={state} bounds={bounds} mobile={mobile} act={act} onClose={() => setOverview(false)}
             onPick={(action) => { setOverview(false); actAndFocus(action); }} />}
-          <ContextMenu label="Desktop" at={context} onClose={closeContext} items={[...appItems, { type: "separator" }, { label: "Mission Control", icon: "overview", onSelect: () => setOverview(true) }, { label: "New workspace", disabled: state.workspaces.length >= MAX_WORKSPACES, onSelect: () => actAndFocus({ type: "addWorkspace" }) }, ...appearance]} />
+          <ContextMenu label="Desktop" at={context} onClose={closeContext} items={[...launcherItems(apps, { currentId: app?.id, open: openApp }), { type: "separator" }, { label: "Mission Control", icon: "overview", onSelect: () => setOverview(true) }, { label: "New workspace", disabled: state.workspaces.length >= MAX_WORKSPACES, onSelect: () => actAndFocus({ type: "addWorkspace" }) }, ...appearance]} />
           <Palette open={searching} onClose={() => setSearching(false)} />
           <Toasts />
           <Dialog title="You have unsubmitted code" open={discarding !== null} onClose={() => setDiscarding(null)}
@@ -422,6 +415,8 @@ export function Desktop() {
             </dl>
             <p className="os-small">⌘ works in place of Ctrl on a Mac.</p>
           </Dialog>
+          <TelemetryNotice hidden={boot !== null} openPrivacy={() => host.openApp("settings", "/settings/privacy")} />
+          <Tour open={dialog === "tour"} onClose={() => setDialog(null)} openApp={openApp} />
           <Dialog title="Using the desktop" open={dialog === "help"} onClose={() => setDialog(null)}>
             <p className="os-body">Drag a title bar to move a window. Drop it on a side to fill half, in a corner for a quarter, or at the top to maximize.</p>
             <p className="os-body">With a title bar focused: arrows move, Shift and arrows resize, Enter maximizes.</p>

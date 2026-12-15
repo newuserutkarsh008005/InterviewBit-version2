@@ -3,6 +3,7 @@ import path from "node:path";
 import { loadEnvironment } from "../../config/environment.js";
 import { createPrismaClient } from "../../config/database.js";
 import { insertQuestions, named, validate } from "./import.js";
+import { recordImport } from "../admin/imports.js";
 
 async function main() {
   // Insert-only. Existing questions are never updated.
@@ -33,7 +34,9 @@ async function main() {
       throw new Error(`Nothing was written. ${existing.size} slugs already exist:\n${[...existing].sort().join("\n")}\nUse --skip-existing to insert only the others.`);
     }
 
+    const startedAt = new Date();
     inserted = await insertQuestions(prisma, records, existing);
+    await recordImport(prisma, { kind: "questions", folderName: "question", startedAt, summary: { inserted, skippedExisting: existing.size, files: files.length } });
     console.log(`Inserted ${inserted} questions, skipped ${existing.size} existing`);
   } finally {
     await prisma.$disconnect();

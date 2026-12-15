@@ -49,6 +49,13 @@
       "source": "emilkowalski/skills",
       "sourceType": "github"
     },
+    "brag-slim": {
+      "commit": "06379432a9243c951dfcc051153be18d2d261044",
+      "computedHash": "dfdaf2ec5dd2f10efbb169350b228b58fb5cab03d2f2079e26cbbba5e0fea0e7",
+      "skillPath": "skills/brag-slim/SKILL.md",
+      "source": "latent-spaces/brag",
+      "sourceType": "github"
+    },
     "break-ui": {
       "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "computedHash": "4ce1a737ed6910504c4288d89229c1c55e2d14ee0928fa64f872bace1498a04f",

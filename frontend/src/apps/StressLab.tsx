@@ -33,7 +33,8 @@ export default function StressLab() {
         <div className="lab">
           {open && <p className="app-notice">You have an open {open.mode.toLowerCase()} session. <Link to={`/interviews/${open.id}`}>Resume it</Link> before starting another.</p>}
           <div className="lab-dial" data-kind="stress"><span>Time on the clock</span><strong>{length}<small> min</small></strong>
-            {config.data && <small>{config.data.questionsPerSession} problems. {config.data.selection}.</small>}</div>
+            {config.data && <small>{config.data.questionsPerSession} problems</small>}</div>
+          {config.data?.selection && <p className="app-muted lab-note">How problems are chosen: {config.data.selection.replace(/\.$/, "")}.</p>}
           <SegmentedControl label="Session length" value={length} onChange={setLength} options={lengths.map((m) => ({ value: String(m), label: `${m} min` }))} />
           <Button variant="primary" disabled={busy} onClick={() => void create()}>{busy ? "Creating…" : "Create stress session"}</Button>
           <p className="app-muted">The clock starts when you press Start inside the session. Measures describe submission timing only, not your mind or character.</p>

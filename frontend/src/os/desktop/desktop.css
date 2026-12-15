@@ -39,3 +39,22 @@
 .os-shortcuts { margin: 0; display: flex; flex-direction: column; }
 .os-shortcuts > div { display: flex; align-items: center; justify-content: space-between; gap: var(--os-space-3); padding: var(--os-space-2) 0; border-bottom: 1px solid var(--os-line); font-size: var(--os-text-sm); }
 .os-shortcuts dd { margin: 0; display: inline-flex; gap: 2px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* site tour */
+.os dialog.os-dialog[data-wide] { width: min(44rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); }
+.os-tour { display: grid; grid-template-columns: 11rem 1fr; gap: var(--os-space-4); min-height: 0; }
+.os-tour-nav { display: flex; flex-direction: column; gap: 2px; overflow: auto; max-height: 60dvh; }
+.os-tour-nav button { text-align: left; }
+.os-tour-body { display: flex; flex-direction: column; gap: var(--os-space-3); min-width: 0; max-height: 60dvh; overflow: auto; }
+.os-tour-apps { display: flex; flex-direction: column; gap: var(--os-space-3); list-style: none; margin: 0; padding: 0; }
+.os-tour-app { display: grid; gap: var(--os-space-1); padding: var(--os-space-3); border-radius: var(--os-radius-md, 0.5rem); background: var(--os-fill-hover); }
+.os-tour-app h4 { display: flex; align-items: center; gap: var(--os-space-2); margin: 0; }
+.os-tour-points { margin: 0; padding-left: 1.2em; display: grid; gap: var(--os-space-2); }
+.os-tour-progress { color: var(--os-text-muted); font-size: var(--os-text-xs); }
+@media (max-width: 600px) { .os-tour { grid-template-columns: 1fr; } .os-tour-nav { flex-direction: row; overflow-x: auto; max-height: none; } .os-tour-nav button { white-space: nowrap; } }
+
+/* first-visit privacy notice: a small card above the dock, never a blocking dialog */
+.os .os-notice { position: fixed; left: var(--os-space-4); bottom: 6.5rem; z-index: 40; width: min(24rem, calc(100vw - 2rem)); padding: var(--os-space-4); display: grid; gap: var(--os-space-2); color: var(--os-text); background: var(--os-glass-menu); }
+.os .os-notice h2 { margin: 0; }
+.os .os-notice p { margin: 0; }
+@media (max-width: 520px) { .os .os-notice { left: var(--os-space-2); bottom: 5.5rem; } }

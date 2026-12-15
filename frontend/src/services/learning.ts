@@ -153,8 +153,9 @@ export const listSubmissions = (source: "interview" | "practice", page = 1) =>
   api<Page<Submission>>(source === "practice" ? `/practice/submissions?limit=25&page=${page}` : `/submissions?limit=25&page=${page}`);
 
 /* ---------- companies ---------- */
-export type CompanyRow = { slug: string; questionCount: number };
-export type CompanyProfile = { slug: string; questionCount: number; difficulties: Record<string, number>; topics: Node[] };
+/** `name` is what the server stores for display; older servers may omit it. */
+export type CompanyRow = { slug: string; name?: string; questionCount: number };
+export type CompanyProfile = { slug: string; name?: string; questionCount: number; difficulties: Record<string, number>; topics: Node[] };
 export type Readiness = { slug: string; definition: string; total: number; attempted: number; solved: number; score: number; topics: Array<{ topic: string; total: number; attempted: number; solved: number; score: number }> };
 export const listCompanies = async () => asList<CompanyRow>(await api("/companies"));
 export const getCompany = (slug: string) => api<CompanyProfile>(`/companies/${encodeURIComponent(slug)}`);

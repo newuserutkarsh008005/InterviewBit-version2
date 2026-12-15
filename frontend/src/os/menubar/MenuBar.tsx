@@ -40,7 +40,7 @@ export function MenuBar({ system, groups, appName, status, hour24, onSignIn, wor
         <strong className="os-menubar-app">{appName}</strong>
         {compact ? (
           <Menu label="Menus" icon="more" iconOnly variant="quiet"
-            items={groups.flatMap((group, i) => (i ? [{ type: "separator" as const }, ...group.items] : group.items))} />
+            items={groups.map((group): MenuEntry => ({ type: "submenu", label: group.label, items: group.items }))} />
         ) : (
           groups.map((group) => <Menu key={group.label} label={group.label} items={group.items} variant="quiet" chevron={false} />)
         )}

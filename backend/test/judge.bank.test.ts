@@ -1,6 +1,9 @@
 // Every question's own reference solutions, through the real harness and comparison, in both languages.
 import { describe, expect, it } from "vitest";
-import { judge, JUDGED_LANGUAGES } from "../src/modules/execution/judge.js";
+import { judge } from "../src/modules/execution/judge.js";
+
+// Reference solutions are stored for Python and JavaScript only; C, C++ and Java are covered by judge.native.test.ts.
+const JUDGED_LANGUAGES = ["python", "javascript"] as const;
 import { bank, testsOf } from "./helpers/bank.js";
 import { hasRuntimes, localProvider } from "./helpers/local-provider.js";
 

@@ -32,3 +32,9 @@
 .os-empty p { max-width: 42ch; }
 @keyframes os-pulse { from { opacity: 0.4; } to { opacity: 1; } }
 @keyframes os-spin { to { transform: rotate(360deg); } }
+
+/* section labels and submenus inside menus */
+.os-menu-heading { padding: var(--os-space-2) var(--os-space-3) var(--os-space-1); font-size: var(--os-text-xs); letter-spacing: 0.04em; color: var(--os-text-muted); user-select: none; }
+.os-menu-heading:first-child { padding-top: var(--os-space-1); }
+.os-menu-item[data-submenu="true"]::after { content: "›"; margin-left: auto; padding-left: var(--os-space-3); color: var(--os-text-muted); font-size: 1.1em; }
+.os-menu-item[data-submenu="true"][aria-expanded="true"] { background: var(--os-fill-hover); color: var(--os-text-strong); }

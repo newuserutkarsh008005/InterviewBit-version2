@@ -27,6 +27,13 @@ import { createNotificationRouter } from "../src/modules/notifications/notificat
 import { createStressRouter } from "../src/modules/stress/stress.routes.js";
 import { createIntelligenceRouter } from "../src/modules/intelligence/intelligence.routes.js";
 import { createUserRouter } from "../src/modules/users/user.routes.js";
+import { createAdminCoreRouter } from "../src/modules/admin/admin.core.routes.js";
+import { createSiteAdminRouter } from "../src/modules/site/site.routes.js";
+import { createAdminContestsRouter } from "../src/modules/contests/admin.contests.routes.js";
+import { createAdminQuestionsRouter } from "../src/modules/questions/admin.questions.routes.js";
+import { createAdminOpsRouter } from "../src/modules/admin/ops.routes.js";
+import { createTelemetryRouter } from "../src/modules/site/telemetry.routes.js";
+import { createVoiceRouter } from "../src/modules/voice/voice.routes.js";
 
 const prisma = { $queryRaw: async () => { throw new Error("postgres://user:hunter2@host"); } } as never;
 const env = loadEnvironment({ NODE_ENV: "test", CSRF_SECRET: "c", JWT_ACCESS_SECRET: "j", RATE_LIMIT_MAX_REQUESTS: "2" });
@@ -34,8 +41,8 @@ const env = loadEnvironment({ NODE_ENV: "test", CSRF_SECRET: "c", JWT_ACCESS_SEC
 const mounted: Array<[string, express.Router]> = [
   ["", createSystemRouter(prisma, env)], ["/auth", createAuthRouter(prisma, env)], ["/users", createUserRouter(prisma, env)],
   ["/execution", createExecutionRouter(prisma, env)], ["/questions", createQuestionRouter(env, prisma)], ["/companies", createCompanyRouter(prisma, env)],
-  ["/practice", createPracticeRouter(prisma, env)], ["/ai", createAiRouter(prisma, env)], ["/interviews", createInterviewRouter(prisma, env)], ["/interviews", createBehaviourRouter(prisma, env)], ["", createEvaluationRouter(prisma, env, null)], ["", createLeaderboardRouter(prisma, env)], ["", createAdminRouter(prisma, env)],
-  ["/submissions", createSubmissionRouter(prisma, env)], ["/reports", createReportRouter(prisma, env)], ["", createAnalyticsRouter(prisma, env)],
+  ["/practice", createPracticeRouter(prisma, env)], ["/ai", createAiRouter(prisma, env)], ["/interviews", createInterviewRouter(prisma, env)], ["/interviews", createBehaviourRouter(prisma, env)], ["", createEvaluationRouter(prisma, env, null)], ["", createLeaderboardRouter(prisma, env)], ["", createAdminRouter(prisma, env)], ["", createAdminCoreRouter(prisma, env)], ["", createSiteAdminRouter(prisma, env)], ["", createAdminContestsRouter(prisma, env)], ["", createAdminQuestionsRouter(prisma, env)], ["", createAdminOpsRouter(prisma, env)],
+  ["/submissions", createSubmissionRouter(prisma, env)], ["/voice-interviews", createVoiceRouter(prisma, env, null, null)], ["/telemetry", createTelemetryRouter(prisma, env)], ["/reports", createReportRouter(prisma, env)], ["", createAnalyticsRouter(prisma, env)],
   ["/focus", createFocusRouter(prisma, env)], ["/contests", createContestRouter(prisma, env)], ["", createMyContestsRouter(prisma, env)],
   ["", createCatalogRouter(prisma, env)], ["", createNotificationRouter(prisma, env)], ["", createStressRouter(prisma, env)], ["", createIntelligenceRouter(prisma, env)]
 ];

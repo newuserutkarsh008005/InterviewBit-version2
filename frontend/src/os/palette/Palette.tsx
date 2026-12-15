@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useShell } from "../../apps/context.ts";
 import { Icon, Kbd, type IconName } from "../../ui";
 import { useSearchable } from "../commands/useSearchable.ts";
-import { APPS } from "../desktop/apps.ts";
+import { visibleApps } from "../desktop/apps.ts";
 import { readAllNotes, setNotifyPrefs, useNotifications } from "../notify/store.ts";
 import { buildActions } from "./actions.ts";
 import { loadRecents, pushRecent, saveRecents } from "./recents.ts";
@@ -45,7 +45,7 @@ function Search({ onClose }: Props) {
     const topics = new Map<string, string>();
     for (const q of data.questions) if (q.topic) topics.set(q.topic.slug, q.topic.name);
     return [
-      ...APPS.map((app): Entry => ({ id: `app:${app.id}`, label: app.label, hint: "App", keywords: app.about, icon: app.icon, run: () => host.openApp(app.id), group: "Apps", shortcut: app.key ? ["Ctrl", "Alt", "Shift", String(app.key)] : undefined })),
+      ...visibleApps(shell.user).map((app): Entry => ({ id: `app:${app.id}`, label: app.label, hint: "App", keywords: app.about, icon: app.icon, run: () => host.openApp(app.id), group: "Apps", shortcut: app.key ? ["Ctrl", "Alt", "Shift", String(app.key)] : undefined })),
       ...actions,
       ...[...topics].flatMap(([slug, name]): Entry[] => [
         { id: `topic:${slug}`, label: name, hint: "Topic", keywords: `browse problems ${slug}`, icon: "problems", run: () => host.go(`/questions/by/topic/${slug}`), group: "Topics" },

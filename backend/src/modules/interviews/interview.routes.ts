@@ -13,7 +13,7 @@ import { evaluationProvider, kick } from "../ai/evaluation/evaluation.routes.js"
 export function createInterviewRouter(prisma: PrismaClient, env: Environment) {
   const router = Router();
   const service = new InterviewService(prisma, timeoutExecutor(env));
-  const evaluations = new AiEvaluationService(prisma, env, evaluationProvider(env));
+  const evaluations = new AiEvaluationService(prisma, env, evaluationProvider(env, prisma));
   /**
    * Opening the report of a finished interview is what starts its AI evaluation (one per interview; the daily caps and the kill switch still
    * apply). It never delays or fails the report: every problem here, including a spent budget or AI being off, is ignored.

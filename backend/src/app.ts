@@ -31,9 +31,14 @@ import { createAdminRouter } from "./modules/admin/admin.routes.js";
 import { createInterviewRouter } from "./modules/interviews/interview.routes.js";
 import { createBehaviourRouter } from "./modules/behaviour/behaviour.routes.js";
 import { createSubmissionRouter } from "./modules/submissions/submission.routes.js";
+import { createVoiceRouter } from "./modules/voice/voice.routes.js";
+import { createTelemetryRouter } from "./modules/site/telemetry.routes.js";
+import { ApiMetrics } from "./modules/site/api-metrics.js";
 
 export function createApp(prisma: PrismaClient, env: Environment) {
   const app = express();
+  const metrics = new ApiMetrics(prisma);
+  app.locals.apiMetrics = metrics;
   app.disable("x-powered-by");
   app.use(helmet());
   app.use(cors({
@@ -43,6 +48,7 @@ export function createApp(prisma: PrismaClient, env: Environment) {
   app.use(express.json({ limit: "1mb" }));
   app.use(cookieParser());
   app.use(passport.initialize());
+  app.use(metrics.middleware());
 
   const logger = pino({ level: env.NODE_ENV === "test" ? "silent" : env.LOG_LEVEL });
   app.use((req, res, next) => {
@@ -94,10 +100,18 @@ export function createApp(prisma: PrismaClient, env: Environment) {
   // Shared by everything that runs code, to stay within the execution provider's free quota.
   const execution = limiter(Math.max(1, Math.min(20, max)));
 
+  // Analytics beacons are small and frequent, so they have their own ceiling and never use up a person's general allowance.
+  app.use("/api/v1/telemetry", limiter(max * 3), createTelemetryRouter(prisma, env));
+  // Administrator writes are rare and powerful, so they have their own ceiling on top of the general one.
+  const adminWrites = limiter(Math.max(1, max * 2));
+  app.use("/api/v1/admin", (req, res, next) => (req.method === "GET" || req.method === "HEAD" ? next() : adminWrites(req, res, next)));
   app.use("/api/v1", general);
   // Event batches are small and frequent, so they get their own ceiling (one batch every few seconds for a long session), on top of the general one.
   app.post("/api/v1/interviews/:id/behavior-events", limiter(max * 3));
   // Asking for an AI evaluation spends a paid or quota-limited call, so the requests that can start one are limited tightly.
+  // Every voice turn, reaction and report spends AI quota. Code events are frequent, so they get a higher ceiling.
+  app.post(["/api/v1/voice-interviews", "/api/v1/voice-interviews/:id/turns", "/api/v1/voice-interviews/:id/turns/stream", "/api/v1/voice-interviews/:id/finish"], limiter(Math.max(1, Math.min(60, max * 2))));
+  app.post("/api/v1/voice-interviews/:id/code-events", limiter(max * 3));
   app.post(["/api/v1/interviews/:id/ai-evaluation/retry", "/api/v1/questions/:slug/ai-analysis"], limiter(Math.max(1, Math.min(10, max))));
   app.use(["/api/v1/auth/google", "/api/v1/auth/refresh", "/api/v1/auth/logout"], signIn);
   // Only requests that run code count: reading history does not spend the quota.
@@ -116,6 +130,7 @@ export function createApp(prisma: PrismaClient, env: Environment) {
   app.use("/api/v1/interviews", createInterviewRouter(prisma, env));
   app.use("/api/v1/interviews", createBehaviourRouter(prisma, env));
   app.use("/api/v1/submissions", createSubmissionRouter(prisma, env));
+  app.use("/api/v1/voice-interviews", createVoiceRouter(prisma, env));
   app.use("/api/v1/reports", createReportRouter(prisma, env));
   app.use("/api/v1/focus", createFocusRouter(prisma, env));
   app.use("/api/v1/contests", createContestRouter(prisma, env));

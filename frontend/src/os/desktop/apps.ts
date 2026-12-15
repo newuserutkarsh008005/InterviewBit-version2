@@ -6,6 +6,8 @@ export type AppEntry = {
   about: string;
   /** Digit for Ctrl+Alt+Shift shortcuts. */
   key?: number;
+  /** Offered only to this role. This is a convenience: the server decides what the role may do. */
+  requires?: "ADMIN";
 };
 
 /* The one list of applications: windows, dock, menus and search all read it. */
@@ -25,15 +27,22 @@ export const APPS: ReadonlyArray<AppEntry> = [
   { id: "stress", label: "Stress Lab", icon: "stress", path: "/stress", prefixes: ["/stress"], about: "Pressure sessions and timing measures" },
   { id: "skills", label: "Skill DNA", icon: "skills", path: "/skills", prefixes: ["/skills"], about: "Mastery, accuracy, speed, strengths and a skill map" },
   { id: "twin", label: "Developer Twin", icon: "twin", path: "/twin", prefixes: ["/twin"], about: "Your habits and recurring mistakes, measured and inferred" },
+  { id: "voice", label: "Voice Interview", icon: "tutor", path: "/voice", prefixes: ["/voice"], about: "Mock interview by voice: an AI interviewer asks about your resume, then watches you code. Needs a microphone or typing" },
   { id: "focus", label: "Deep Work", icon: "focus", path: "/focus", prefixes: ["/focus"], about: "A distraction-free focus session on one task" },
   { id: "visualizer", label: "Algorithm Visualizer", icon: "visualizer", path: "/visualizer", prefixes: ["/visualizer"], about: "Step through sorting, search, lists, stacks, queues and trees" },
   { id: "achievements", label: "Achievements", icon: "trophy", path: "/achievements", prefixes: ["/achievements"], about: "Streaks, milestones and progress" },
   { id: "constellation", label: "Knowledge Constellation", icon: "constellation", path: "/constellation", prefixes: ["/constellation"], about: "Topics, patterns and how they connect, with your mastery and path" },
   { id: "terminal", label: "Terminal", icon: "terminal", path: "/terminal", prefixes: ["/terminal"], about: "Commands for the desktop: open, search, practice, theme, workspaces" },
+  { id: "admin", label: "Admin Console", icon: "sliders", path: "/admin", prefixes: ["/admin"], requires: "ADMIN", about: "Run the product: contests, questions, users, companies, AI and voice, announcements, failures, audit log and site analytics" },
   { id: "monitor", label: "System Monitor", icon: "monitor", path: "/monitor", prefixes: ["/monitor"], about: "Open windows, focus, editor and run activity, service health" },
 ];
 
 export const DESKTOP_PATH = "/desktop";
+
+/** Whether this person is offered the app. Only a signed-in ADMIN is offered an admin app; the server still checks every request. */
+export const canOpen = (app: AppEntry, user: { role?: string } | null | undefined) => !app.requires || (app.requires === "ADMIN" && user?.role === "ADMIN");
+/** The registry as this person should see it in launchers, menus, search, the dock and the terminal. */
+export const visibleApps = (user: { role?: string } | null | undefined): ReadonlyArray<AppEntry> => APPS.filter((app) => canOpen(app, user));
 
 export function appForPath(pathname: string) {
   if (pathname === "/") return APPS[0];

@@ -69,7 +69,16 @@ export const schemas: Record<string, Schema> = {
     topic: slugName, subtopic: slugName, statement: str("Reverse the list."), constraints: arr(any()), signature: any("Parameter description"),
     parameters: arr(str("values")), returns: nil(str("number[]")), inputFormat: nil(str("The function takes 2 parameters, in this order: values, k.")),
     starterCode: map(str()), generatedStarters: arr(str("cpp")),
+    "company?": obj({ frequency: nil({ type: "number", example: 75 }), recency: nil(one("LAST_30_DAYS", "LAST_3_MONTHS", "LAST_6_MONTHS", "OLDER")) }),
     "visibleTests?": arr(obj({ position: int(), "category?": str("NORMAL"), stdin: str("[[1,2,3]]"), input: any("Sample input by parameter name, or null"), expected: any("Expected output of this visible sample, or null") }))
+  }),
+  VoiceReport: obj({
+    version: str("voice-report-v1"), status: one("COMPLETED", "PARTIAL"), summary: str(),
+    scores: obj({ communication: nil(int(4)), technicalKnowledge: nil(int(3)), problemSolving: nil(int(4)), coding: nil(int(5)), overall: nil({ type: "number", example: 4 }) }),
+    assessments: nil(obj({ communication: str(), technicalReasoning: str() })), strengths: arr(str()), concerns: arr(str()), resumeObservations: arr(str()),
+    evidenceQuality: obj({ level: one("SUFFICIENT", "LIMITED", "INSUFFICIENT"), notes: arr(str()) }),
+    codingResults: obj({ question: nil(any()), attempts: arr(any()) }), candidateTurns: int(),
+    transcript: arr(obj({ position: int(), speaker: one("AI", "CANDIDATE"), stage: str(), text: str(), at: time() }))
   }),
   Submission: obj({
     ...submissionShape, interviewQuestionId: uuid(), "source?": one("interview", "practice"),
@@ -242,9 +251,9 @@ export const operations: Operation[] = [
   mine("/analytics/progress", "Analytics", "Activity and rating by day", obj({ timezone: str("UTC"), days: arr(obj({ date: str("2026-01-15"), submissions: int(), accepted: int(), rating: nil(int(1212)) })) }), { query: { days: int(30) } }),
   mine("/recommendations", "Adaptive", "Recommended questions and focus areas", recommendation),
 
-  get("/companies", "Company preparation", "Companies with stored questions", arr(obj({ slug: str("acme"), questionCount: int() })), { description: "The question files currently carry no company tags, so this list is empty." }),
-  get("/companies/{slug}", "Company preparation", "Company details and topic distribution", obj({ slug: str("acme"), questionCount: int(), difficulties: map(int()), topics: arr(obj({ slug: str(), name: str(), count: int() })) }), { errors: [404] }),
-  get("/companies/{slug}/questions", "Company preparation", "Company question collection", listOf("Question"), { query: pageParams, errors: [404] }),
+  get("/companies", "Company preparation", "Companies with stored questions", arr(obj({ slug: str("google"), name: str("Google"), questionCount: int() })), { description: "Built from the company-wise question lists imported into the database. A company appears once at least one of its questions is in the bank." }),
+  get("/companies/{slug}", "Company preparation", "Company details and topic distribution", obj({ slug: str("acme"), name: str("Acme"), questionCount: int(), difficulties: map(int()), topics: arr(obj({ slug: str(), name: str(), count: int() })) }), { errors: [404] }),
+  get("/companies/{slug}/questions", "Company preparation", "Company question collection", listOf("Question"), { query: pageParams, description: "Most often asked first. Each question also carries company (frequency and recency) for this company.", errors: [404] }),
   mine("/companies/{slug}/readiness", "Company preparation", "Readiness, overall and by topic", obj({ slug: str("acme"), definition: str(), total: int(10), attempted: int(4), solved: int(3), score: int(30), topics: arr(obj({ topic: str(), total: int(), attempted: int(), solved: int(), score: int() })) }), { errors: [404] }),
   mine("/companies/{slug}/history", "Company preparation", "Past company interviews", arr(obj({ interviewId: uuid(), status: one(...STATUS), createdAt: time(), questions: int(3), solved: int(1) }))),
 
@@ -285,6 +294,48 @@ operations.push(
   write("post", "/questions/{slug}/bookmark", "Question bank", "Bookmark a question", obj({ slug: str(), bookmarked: bool() }), { status: 201, errors: [404, 503] }),
   write("delete", "/questions/{slug}/bookmark", "Question bank", "Remove a bookmark", obj({ slug: str(), bookmarked: bool(false) }), { errors: [503] }),
 
+  // Voice interview: an AI interviewer that talks with a candidate about their resume and a target role, then watches live coding.
+  mine("/voice-interviews/config", "Voice interview", "Availability, limits and the consent text", obj({
+    enabled: bool(), levels: arr(one("junior", "mid", "senior")), stages: arr(one("INTRO", "RESUME", "ROLE", "CODING", "WRAPUP")),
+    limits: obj({ resumeCharacters: int(20000), jobDescriptionCharacters: int(8000), answerCharacters: int(2000), sourceCodeCharacters: int(20000), dailySessions: int(3), maxTurns: int(30), resumePdfBytes: int(5242880), reactionMinIntervalSec: int(45) }),
+    consentVersion: str("voice-consent-v1"), consentText: str()
+  }), { description: "maxTurns is the most answers a candidate can give in one interview." }),
+  mine("/voice-interviews/active", "Voice interview", "The interview in progress, if any", obj({ active: bool(), session: nil(obj({ id: uuid(), stage: one("INTRO", "RESUME", "ROLE", "CODING"), status: one("ACTIVE"), targetRole: str("Backend Engineer"), startedAt: time() })) })),
+  write("post", "/voice-interviews/resume", "Voice interview", "Read the text of a PDF resume", obj({ text: str("Senior engineer at Acme"), pages: int(2), truncated: bool(false) }), {
+    description: "The request body is the PDF itself with Content-Type: application/pdf. Nothing is stored: the file is read in memory and dropped.",
+    errors: [400]
+  }),
+  write("post", "/voice-interviews", "Voice interview", "Start an interview", obj({ id: uuid(), stage: one("INTRO"), turn: obj({ position: int(1), text: str("Welcome. Please introduce yourself.") }), speak: bool() }), {
+    status: 201, description: "Sends the resume text and job text to the AI provider, so consent must be true. 409 VOICE_SESSION_ACTIVE carries details.sessionId.",
+    body: obj({ targetRole: str("Backend Engineer"), level: one("junior", "mid", "senior"), "jobDescription?": str(), resumeText: str("Four years of backend work"), consent: bool() }), errors: [400, 409, 429, 502, 503]
+  }),
+  mine("/voice-interviews/{id}", "Voice interview", "An interview and its transcript", obj({
+    id: uuid(), status: one("ACTIVE", "FINISHED", "ABANDONED"), stage: one("INTRO", "RESUME", "ROLE", "CODING", "WRAPUP"), targetRole: str(), level: one("junior", "mid", "senior"),
+    startedAt: time(), finishedAt: nil(time()), turns: arr(obj({ position: int(), speaker: one("AI", "CANDIDATE"), stage: one("INTRO", "RESUME", "ROLE", "CODING", "WRAPUP"), text: str(), at: time() })),
+    question: nil(ref("Question")), readyToFinish: bool(false), resumeChars: int(4210)
+  }), { description: "The resume text is never returned, only its length.", errors: [404] }),
+  write("post", "/voice-interviews/{id}/turns", "Voice interview", "Send the candidate's answer", obj({
+    turn: obj({ position: int(), text: str() }), stage: one("INTRO", "RESUME", "ROLE", "CODING"), stageChanged: bool(false), question: nil(ref("Question")), readyToFinish: bool(false), replayed: bool(false)
+  }), {
+    description: "Repeating a request with the same clientTurnId returns the original reply (replayed: true). A failed AI call leaves the conversation unchanged. question is set when the stage becomes CODING. The server decides every stage change.",
+    body: obj({ clientTurnId: str("a-unique-id-per-answer"), text: str("We used a retry queue.") }), errors: [400, 404, 409, 502, 503]
+  }),
+  write("post", "/voice-interviews/{id}/turns/stream", "Voice interview", "Send the candidate's answer and hear the reply as it is written", obj({
+    turn: obj({ position: int(), text: str() }), stage: one("INTRO", "RESUME", "ROLE", "CODING"), stageChanged: bool(false), question: nil(ref("Question")), readyToFinish: bool(false), replayed: bool(false)
+  }), {
+    description: "Same request and rules as POST /voice-interviews/{id}/turns, answered as server-sent events (Content-Type: text/event-stream): data lines of {type:'sentence', text} as each sentence is ready, then {type:'done', data} with the body shown here, or {type:'error', code, message}. Errors before the first event are ordinary JSON errors. The schema shown is the body of the done event.",
+    body: obj({ clientTurnId: str("a-unique-id-per-answer"), text: str("We used a retry queue.") }), errors: [400, 404, 409, 502, 503]
+  }),
+  write("post", "/voice-interviews/{id}/code-events", "Voice interview", "Send live code to the interviewer", obj({ reaction: nil(str()) }), {
+    description: "Coding stage only. The server keeps the latest code, decides whether to react, and reacts at most once per reactionMinIntervalSec. A null reaction means silence.",
+    body: obj({ event: one("edit", "run", "stuck"), language: one("python", "javascript", "cpp", "java", "c"), sourceCode: str("def f():\n    pass") }), errors: [400, 404, 409]
+  }),
+  write("post", "/voice-interviews/{id}/finish", "Voice interview", "End the interview and get the report", obj({ report: ref("VoiceReport") }), {
+    description: "Builds the report once; repeating returns the same one. The resume text, job text and code are deleted.", errors: [404, 409]
+  }),
+  mine("/voice-interviews/{id}/report", "Voice interview", "A finished interview's report", obj({ report: ref("VoiceReport") }), { errors: [404, 409] }),
+  write("delete", "/voice-interviews/{id}", "Voice interview", "Delete an interview with its transcript and report", obj({ deleted: bool() }), { description: "Safe to repeat. Deleting does not return the day's session allowance." }),
+
   get("/topics", "Topics and knowledge graph", "All topics with their subtopics and patterns", arr(obj({ slug: str(), name: str(), count: int(), subtopics: arr(obj({ slug: str(), name: str(), count: int() })), patterns: arr(obj({ slug: str(), name: str(), count: int() })) }))),
   get("/topics/{slug}", "Topics and knowledge graph", "Topic details", obj({ slug: str(), name: str(), count: int(), subtopics: arr(obj({ slug: str(), name: str(), count: int() })), patterns: arr(obj({ slug: str(), name: str(), count: int() })), difficulties: map(int()) }), { errors: [404] }),
   get("/topics/{slug}/subtopics", "Topics and knowledge graph", "A topic's subtopics", arr(obj({ slug: str(), name: str(), count: int() })), { errors: [404] }),
@@ -302,6 +353,10 @@ operations.push(
   get("/contests/upcoming", "Contests", "Upcoming contests", paged(contestSummary), { query: pageParams, errors: [503] }),
   get("/contests/active", "Contests", "Contests running now", paged(contestSummary), { query: pageParams, errors: [503] }),
   get("/contests/{id}", "Contests", "Contest details (id or slug)", obj({ ...contestSummary.properties, policy: str("contest-v1.0") }), { errors: [404, 503] }),
+  write("post", "/contests/from-company", "Contests", "Create a company contest from the company data (ADMIN)", obj({ ...contestSummary.properties, selection: arr(obj({ position: int(1), slug: str(), title: str(), difficulty: one("EASY", "MEDIUM", "HARD"), points: int(100), frequency: nil(int(75)), recency: str("LAST_6_MONTHS") })) }), {
+    status: 201, description: "Picks problems from the questions the company asks most often, a mix of easy, medium and hard ordered easy to hard, never the same problem twice. A draft unless publish is true. selection shows what was chosen and why. With dryRun true nothing is written (not even an audit row) and the response is 200 with {dryRun, slugAvailable, contest, selection}.",
+    body: obj({ companySlug: str("google"), "title?": str(), "slug?": str("google-2026-01-15"), startsAt: time(), endsAt: time(), durationSec: int(5400), "problemCount?": int(5), "publish?": bool(false), "dryRun?": bool(false) }), errors: [400, 401, 403, 404, 409, 422]
+  }),
   write("post", "/contests", "Contests", "Create a draft contest (ADMIN)", contestSummary, { status: 201, body: obj({ slug: str("spring-open"), title: str(), "description?": str(), "companySlug?": str(), startsAt: time(), endsAt: time(), durationSec: int(5400), problems: arr(obj({ questionSlug: str("reverse-linked-list"), "points?": int(100) })) }), errors: [400, 403, 409, 422] }),
   write("post", "/contests/{id}/publish", "Contests", "Publish a draft (ADMIN)", contestSummary, { errors: [403, 404, 409] }),
   write("post", "/contests/{id}/register", "Contests", "Register", obj({ registered: bool() }), { status: 201, errors: [404, 409] }),
@@ -371,6 +426,75 @@ operations.push(
   mine("/admin/ai/config", "Admin", "Effective AI settings and usage (read-only)", map(any()), { description: "Administrators only. Shows whether a key is configured and the provider host, never the key or full address.", errors: [403] }),
   mine("/admin/evaluations/{id}", "Admin", "Inspect an AI evaluation's metadata", adminEvaluation, { description: "Administrators only. Bookkeeping only: never the candidate's code or the AI's text.", errors: [403, 404] }),
   write("post", "/admin/evaluations/{id}/retry", "Admin", "Retry a failed AI evaluation", adminEvaluation, { description: "Administrators only. FAILED evaluations only; does not spend the user's daily budget or retry allowance. The action is written to the server log with the administrator's id.", errors: [403, 404, 409, 503] }),
+  // Administration core: runtime switches, the audit trail, users.
+  mine("/admin/settings", "Admin", "Runtime switches and where each value comes from", arr(obj({ key: str("contests_enabled"), description: str(), value: bool(true), source: one("override", "environment"), updatedAt: nil(time()), updatedBy: nil(uuid()) })), { description: "Administrators only. `source` says whether the value is an administrator's override or the environment default.", errors: [403] }),
+  write("put", "/admin/settings/{key}", "Admin", "Change a runtime switch", obj({ key: str("contests_enabled"), value: bool(false), source: str("override") }), { description: "Administrators only. Writes exactly one audit record in the same transaction.", body: obj({ value: bool(false), "reason?": str("Maintenance window") }), errors: [400, 403, 404] }),
+  mine("/admin/audit", "Admin", "Search the audit trail", paged(obj({ id: uuid(), actorId: nil(uuid()), actorLabel: str("admin@example.com"), action: str("user.role.change"), targetType: str("user"), targetId: nil(str()), summary: str(), before: nil(any()), after: nil(any()), reason: nil(str()), createdAt: time() })), { description: "Administrators only. Append-only. Filters: actor, action (prefix), targetType, targetId, from, to.", query: { ...pageParams, actor: uuid(), action: str("user."), targetType: str("user"), targetId: str(), from: time(), to: time() }, errors: [400, 403] }),
+  get("/admin/audit/export", "Admin", "Export the audit trail as CSV", any(), { auth: true, raw: "text/csv", description: "Administrators only. Up to 5,000 rows, newest first; cells that could run as spreadsheet formulas are neutralised.", query: { actor: uuid(), action: str("user."), targetType: str("user"), from: time(), to: time() }, errors: [400, 403] }),
+  mine("/admin/users", "Admin", "Search users", paged(obj({ id: uuid(), email: nil(str()), displayName: nil(str()), role: one("CANDIDATE", "ADMIN", "INSTITUTION", "EMPLOYER"), status: str("ACTIVE"), rating: nil(int()), createdAt: time(), lastLoginAt: nil(time()) })), { description: "Administrators only. Never returns credentials, tokens or resume text.", query: { ...pageParams, search: str("jane"), role: one("CANDIDATE", "ADMIN", "INSTITUTION", "EMPLOYER"), status: str("ACTIVE"), sort: one("createdAt", "lastLoginAt", "rating") }, errors: [400, 403] }),
+  mine("/admin/users/{id}", "Admin", "Inspect one user", any(), { description: "Administrators only. Counts, active session count, recent submissions and the administrative history for this user. No tokens or secrets.", errors: [403, 404] }),
+  write("patch", "/admin/users/{id}/role", "Admin", "Change a user's role", any(), { description: "Administrators only. You cannot change your own role, and the last active administrator cannot be demoted (409 LAST_ADMIN). A reason is required.", body: obj({ role: one("CANDIDATE", "ADMIN", "INSTITUTION", "EMPLOYER"), reason: str("Promoted to help moderate contests") }), errors: [400, 403, 404, 409] }),
+  write("post", "/admin/users/{id}/suspend", "Admin", "Suspend a user", any(), { description: "Administrators only. Revokes the user's sessions. You cannot suspend yourself or the last active administrator. A reason is required.", body: obj({ reason: str("Repeated abuse of the code runner") }), errors: [400, 403, 404, 409] }),
+  write("post", "/admin/users/{id}/restore", "Admin", "Restore a suspended user", any(), { description: "Administrators only. A reason is required.", body: obj({ reason: str("Appeal accepted") }), errors: [400, 403, 404, 409] }),
+
+  // Site analytics.
+  write("post", "/telemetry/events", "Site analytics", "Send analytics events", any(), {
+    auth: false, csrf: false, status: 204, raw: "text/plain",
+    description: "Public, with its own rate limit. At most 20 events and 8 KB per request, in a fixed schema (pageview, pageleave, app_open, app_close, feature, vital, error, api). `text/plain` bodies are accepted for navigator.sendBeacon. No IP address, query string, search text, form content, source code or interview answer is stored; Do Not Track and Global Privacy Control drop the visitor and session identifiers. Always answers 204 for a well-formed request, whether or not it was kept.",
+    body: obj({ "visitorId?": uuid(), "sessionId?": uuid(), events: arr(obj({ type: one("pageview", "pageleave", "app_open", "app_close", "feature", "vital", "error", "api"), "route?": str("/problems/two-sum"), "app?": str("code-studio"), "name?": str("signup"), "durationMs?": int(1200), "metric?": one("LCP", "INP", "CLS", "FCP", "TTFB"), "value?": num(1800), "message?": str() })) }), errors: [413, 429]
+  }),
+  // Contest manager.
+  mine("/admin/contests", "Admin", "List contests of every status", any(), { description: "Administrators only. Drafts and cancelled contests included, with registration and attempt counts.", query: { ...pageParams, status: one("DRAFT", "PUBLISHED", "CANCELLED"), phase: one("upcoming", "active", "ended"), search: str() }, errors: [400, 403] }),
+  mine("/admin/contests/{id}", "Admin", "One contest with its problems and counts", any(), { description: "Administrators only. Each problem shows its question's title, difficulty and publication status.", errors: [403, 404] }),
+  mine("/admin/contests/{id}/registrations", "Admin", "Registrations", any(), { description: "Administrators only.", query: pageParams, errors: [403, 404] }),
+  mine("/admin/contests/{id}/leaderboard", "Admin", "Full leaderboard including disqualified entrants", any(), { description: "Administrators only. Disqualified entrants are listed with rank null and their reason. Never any source code.", query: pageParams, errors: [403, 404] }),
+  mine("/admin/contests/{id}/flags", "Admin", "Abuse signals", any(), { description: "Administrators only. Identical code from different people and bursts of submissions. Signals for review, not findings; source code is never returned.", errors: [403, 404] }),
+  write("patch", "/admin/contests/{id}", "Admin", "Edit a draft contest", any(), { description: "Administrators only. Drafts only (409 CONTEST_NOT_DRAFT otherwise). Audited.", body: obj({ "title?": str(), "description?": str(), "slug?": str(), "companySlug?": nil(str()), "startsAt?": time(), "endsAt?": time(), "durationSec?": int(5400) }), errors: [400, 403, 404, 409, 422] }),
+  write("put", "/admin/contests/{id}/problems", "Admin", "Replace and order a draft's problems", any(), { description: "Administrators only. The order of the list is the order of the contest. Drafts only. Audited.", body: obj({ problems: arr(obj({ questionSlug: str("reverse-linked-list"), "points?": int(100) })) }), errors: [400, 403, 404, 409, 422] }),
+  write("delete", "/admin/contests/{id}", "Admin", "Delete a draft contest", obj({ deleted: bool(true) }), { description: "Administrators only. The only hard delete in the system, and only for drafts. A reason is required and the deleted contest is recorded in the audit trail.", body: obj({ reason: str("Created by mistake") }), errors: [400, 403, 404, 409] }),
+  write("post", "/admin/contests/{id}/publish", "Admin", "Publish a draft contest", any(), { description: "Administrators only. Checks the window and that every question is still published with tests. Audited.", errors: [403, 404, 409, 422] }),
+  write("post", "/admin/contests/{id}/cancel", "Admin", "Cancel a published contest", obj({ cancelled: bool(true), notified: int(2) }), { description: "Administrators only. A reason is required. Everyone registered or who started is notified in the same transaction as the cancellation. A contest that has ended cannot be cancelled.", body: obj({ reason: str("Judge outage during the window") }), errors: [400, 403, 404, 409] }),
+  write("post", "/admin/contests/{id}/disqualify", "Admin", "Disqualify a participant", obj({ disqualified: bool(true) }), { status: 201, description: "Administrators only. A reason is required; the person is removed from standings and results and notified.", body: obj({ userId: uuid(), reason: str("Copied another entrant's code") }), errors: [400, 403, 404, 409] }),
+  write("post", "/admin/contests/{id}/reinstate", "Admin", "Reinstate a disqualified participant", obj({ disqualified: bool(false) }), { description: "Administrators only. A reason is required.", body: obj({ userId: uuid(), reason: str("Reviewed on appeal") }), errors: [400, 403, 404] }),
+
+  // Question and company manager.
+  mine("/admin/questions", "Admin", "Search questions of every status", any(), { description: "Administrators only. Each item says whether the reference solution has been validated: never, passed, failed or stale (the question changed since).", query: { ...pageParams, search: str(), status: one("DRAFT", "PUBLISHED", "ARCHIVED"), difficulty: one("EASY", "MEDIUM", "HARD"), topic: str("linked-list"), company: str("google") }, errors: [400, 403] }),
+  mine("/admin/questions/{slug}", "Admin", "One question with every test and the reference solution", any(), { description: "Administrators only, and the only route that returns hidden tests and the reference solution. Also lists live or upcoming contests that use it.", errors: [403, 404] }),
+  write("patch", "/admin/questions/{slug}", "Admin", "Edit a question's text and metadata", any(), { description: "Administrators only. A fixed list of fields; status, slug, tests and the solution have their own routes. Audited.", body: obj({ "title?": str(), "statement?": str(), "constraints?": arr(str()), "difficulty?": one(...DIFFICULTY), "rating?": int(1200), "rarity?": one("COMMON", "UNCOMMON", "RARE"), "expectedTimeComplexity?": str("O(n)"), "expectedSpaceComplexity?": str("O(1)"), "interviewerIntent?": str(), "concepts?": arr(str()), "commonMistakes?": arr(str()), "edgeCaseConcepts?": arr(str()) }), errors: [400, 403, 404] }),
+  write("put", "/admin/questions/{slug}/tests", "Admin", "Replace a question's tests", any(), { description: "Administrators only. Refused with 409 QUESTION_IN_USE while a published contest that has not ended uses the question. The audit record keeps counts, never test contents. The question must be validated again before it can be published.", body: obj({ tests: arr(obj({ args: arr(any()), expected: any(), "isHidden?": bool(true), "category?": one("NORMAL", "EDGE", "BOUNDARY", "CORNER", "STRESS", "RANDOM") })), reason: str("Added boundary cases") }), errors: [400, 403, 404, 409] }),
+  write("put", "/admin/questions/{slug}/reference", "Admin", "Replace the reference solution", any(), { description: "Administrators only. Solutions by language. The audit record keeps the languages, never the code.", body: obj({ solutions: map(str("def solve(values):\n    return values")), reason: str("Fixed an off-by-one") }), errors: [400, 403, 404] }),
+  write("post", "/admin/questions/{slug}/validate", "Admin", "Run the reference solution against every test", any(), { description: "Administrators only. Judges each language of the reference solution against all tests, hidden ones included, with the real judge. Nothing is recorded if the code runner fails (502).", errors: [403, 404, 422, 502, 503] }),
+  write("post", "/admin/questions/{slug}/publish", "Admin", "Publish a question", any(), { description: "Administrators only. Needs a passing, current validation (409 VALIDATION_REQUIRED, with details.validation saying never, stale or failed).", errors: [403, 404, 409] }),
+  write("post", "/admin/questions/{slug}/unpublish", "Admin", "Return a question to draft", any(), { description: "Administrators only. A reason is required. Refused while a live or upcoming contest uses it.", body: obj({ reason: str("Statement has an error") }), errors: [400, 403, 404, 409] }),
+  write("post", "/admin/questions/{slug}/archive", "Admin", "Archive a question", any(), { description: "Administrators only. A reason is required. Refused while a live or upcoming contest uses it.", body: obj({ reason: str("Retired") }), errors: [400, 403, 404, 409] }),
+  mine("/admin/companies", "Admin", "Search companies", any(), { description: "Administrators only.", query: { ...pageParams, search: str("goo") }, errors: [400, 403] }),
+  mine("/admin/companies/{slug}", "Admin", "One company with its questions", any(), { description: "Administrators only. Up to 200 questions, most often asked first.", errors: [403, 404] }),
+  write("patch", "/admin/companies/{slug}", "Admin", "Rename a company", obj({ slug: str("google"), name: str("Google") }), { description: "Administrators only. Changes the display name only; the slug stays. A later company import does not overwrite it.", body: obj({ name: str("Google"), "reason?": str() }), errors: [400, 403, 404, 409] }),
+  mine("/admin/imports", "Admin", "Import history", any(), { description: "Administrators only. One row per company or question import run from the command line.", query: { ...pageParams, kind: one("companies", "questions") }, errors: [400, 403] }),
+
+  // Operations.
+  mine("/admin/ai/usage", "Admin", "AI and voice usage", any(), { description: "Administrators only. Calls, failures, timing and tokens by feature, failure codes, a daily series and voice session counts. Counts and timings only: prompts and answers are never stored.", query: { range: one("24h", "7d", "30d", "90d") }, errors: [400, 403] }),
+  mine("/admin/failures", "Admin", "Failed AI evaluations", any(), { description: "Administrators only. Newest first, with failure codes counted. Retry one with POST /admin/evaluations/{id}/retry. Never includes results.", query: { ...pageParams, code: str("PROVIDER_TIMEOUT") }, errors: [400, 403] }),
+  write("post", "/admin/announcements/preview", "Admin", "Count who an announcement would reach", obj({ recipients: int(120), max: int(100000) }), { description: "Administrators only. Only active users are ever included. Writes nothing.", body: obj({ audience: obj({ "roles?": arr(one("CANDIDATE", "ADMIN", "INSTITUTION", "EMPLOYER")), "activeWithinDays?": int(30) }) }), errors: [400, 403] }),
+  write("post", "/admin/announcements", "Admin", "Send an in-app announcement", obj({ id: uuid(), recipients: int(120) }), { status: 201, description: "Administrators only. confirmRecipients must equal the current audience size (409 RECIPIENT_COUNT_CHANGED otherwise). Everyone is notified, and the announcement and its audit record are written, in one transaction.", body: obj({ title: str("Scheduled maintenance"), body: str("The site will be read-only for ten minutes tonight."), audience: obj({ "roles?": arr(one("CANDIDATE", "ADMIN", "INSTITUTION", "EMPLOYER")), "activeWithinDays?": int(30) }), confirmRecipients: int(120) }), errors: [400, 403, 409, 422] }),
+  mine("/admin/announcements", "Admin", "Past announcements", any(), { description: "Administrators only.", query: pageParams, errors: [403] }),
+
+  mine("/admin/site/overview", "Admin", "Visitors, sessions and views with the previous period", any(), { description: "Administrators only. Ranges up to 30 days are exact (raw events); longer ones read daily rollups and say `source: rollup`.", query: { range: one("24h", "7d", "30d", "90d", "1y") }, errors: [400, 403] }),
+  mine("/admin/site/timeseries", "Admin", "A metric over time", any(), { description: "Administrators only. `errors` and `signups` are limited to the 30 days of raw events (400 RANGE_TOO_LONG beyond).", query: { range: one("24h", "7d", "30d", "90d", "1y"), metric: one("views", "visitors", "sessions", "errors", "signups"), interval: one("hour", "day") }, errors: [400, 403] }),
+  mine("/admin/site/pages", "Admin", "Top pages", any(), { description: "Administrators only.", query: { range: one("24h", "7d", "30d", "90d", "1y"), limit: int(20) }, errors: [400, 403] }),
+  mine("/admin/site/apps", "Admin", "App usage", any(), { description: "Administrators only.", query: { range: one("24h", "7d", "30d", "90d", "1y") }, errors: [400, 403] }),
+  mine("/admin/site/referrers", "Admin", "Where visitors came from", any(), { description: "Administrators only. Limited to the 30 days of raw events; `clamped` says when the range was shortened.", query: { range: one("24h", "7d", "30d", "90d", "1y") }, errors: [400, 403] }),
+  mine("/admin/site/geo", "Admin", "Visitors by country", any(), { description: "Administrators only. Country only, from the host's edge header. No address is stored.", query: { range: one("24h", "7d", "30d", "90d", "1y") }, errors: [400, 403] }),
+  mine("/admin/site/devices", "Admin", "Devices, browsers and systems", any(), { description: "Administrators only.", query: { range: one("24h", "7d", "30d", "90d", "1y") }, errors: [400, 403] }),
+  mine("/admin/site/realtime", "Admin", "Activity in the last five minutes", any(), { description: "Administrators only.", errors: [403] }),
+  mine("/admin/site/funnels", "Admin", "Signup, voice interview and contest funnels", any(), { description: "Administrators only. A visitor counts at a step only if the earlier steps happened first.", query: { range: one("24h", "7d", "30d", "90d", "1y") }, errors: [400, 403] }),
+  mine("/admin/site/retention", "Admin", "Weekly visitor retention", any(), { description: "Administrators only. Cohorts are the week a visitor was first seen within the retained raw events.", errors: [403] }),
+  mine("/admin/site/performance", "Admin", "Core Web Vitals", any(), { description: "Administrators only. 75th percentile per metric and page, rated with Google's thresholds. From a 25% sample of sessions.", query: { range: one("24h", "7d", "30d", "90d", "1y") }, errors: [400, 403] }),
+  mine("/admin/site/performance/api", "Admin", "API latency and AI call timing", any(), { description: "Administrators only. p50, p95 and p99 per route template, from histograms.", query: { range: one("24h", "7d", "30d", "90d", "1y") }, errors: [400, 403] }),
+  mine("/admin/site/errors", "Admin", "Grouped browser errors", any(), { description: "Administrators only.", query: { ...pageParams, route: str("/home"), sort: one("lastSeen", "count") }, errors: [400, 403] }),
+  mine("/admin/site/errors/{hash}", "Admin", "One error group", any(), { description: "Administrators only.", errors: [403, 404] }),
+  mine("/admin/site/users/{id}/journey", "Admin", "One user's recent activity", any(), { description: "Administrators only. Only events recorded while the user was signed in, within the 30 days of raw events.", errors: [403, 404] }),
+  mine("/admin/site/storage", "Admin", "Size of every analytics table and the retention limits", any(), { description: "Administrators only.", errors: [403] }),
   mine("/interviews/{id}/stress/metrics", "Stress", "The five independent Stress scores", stressScores, {
     description: "STRESS interviews that have finished (COMPLETED or EXPIRED) and whose final code has been judged. Calculated once by the server and stored: later reads return the same numbers under the same scoringVersion. Each score is 0 to 100 or null without evidence; panicScore is lower-is-better, the rest higher-is-better. There is no combined Stress Index, and none of them affects the rating. 409 REPORT_NOT_AVAILABLE until finished and judged; 409 NOT_A_STRESS_INTERVIEW for other modes. persisted is false only when the table is not available.",
     errors: [404, 409]

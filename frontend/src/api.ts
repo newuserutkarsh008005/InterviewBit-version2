@@ -11,14 +11,34 @@ export class ApiError extends Error {
 /** Fired when a request found the session expired and it could not be renewed. */
 export const SESSION_ENDED = "ibos:session-ended";
 
+/** What a request looked like from outside, for measuring. It carries no body, headers or response data. */
+export type ApiCall = { path: string; method: string; status: number; durationMs: number };
+let observer: ((call: ApiCall) => void) | null = null;
+/** Sets who is told about each request (one observer). Returns a function that removes it. An observer can never change or break a request. */
+export function observeApi(fn: (call: ApiCall) => void): () => void {
+  observer = fn;
+  return () => { if (observer === fn) observer = null; };
+}
+const tell = (path: string, method: string, status: number, startedAt: number) => {
+  try { observer?.({ path, method, status, durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt }); } catch { /* measuring never breaks a request */ }
+};
+
 /** One request, no session renewal. Use `api` unless you are handling the session itself. */
 export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const { headers, ...rest } = options;
-  const response = await fetch(`/api/v1${path}`, {
-    ...rest,
-    credentials: "include",
-    headers: { "Content-Type": "application/json", ...(headers || {}) }
-  });
+  const startedAt = globalThis.performance?.now?.() ?? Date.now();
+  let response: Response;
+  try {
+    response = await fetch(`/api/v1${path}`, {
+      ...rest,
+      credentials: "include",
+      headers: { "Content-Type": "application/json", ...(headers || {}) }
+    });
+  } catch (error) {
+    tell(path, rest.method ?? "GET", 0, startedAt);
+    throw error;
+  }
+  tell(path, rest.method ?? "GET", response.status, startedAt);
   const body = await response.json().catch(() => null);
   if (!response.ok) throw new ApiError(body?.error?.message || `Request failed (${response.status})`, response.status, body?.error?.code);
   return body.data as T;

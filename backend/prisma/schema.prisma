@@ -9,16 +9,16 @@ datasource db {
 }
 
 model User {
-  id                   String                 @id @default(uuid()) @db.Uuid
-  authSubject          String                 @unique
+  id                   String                    @id @default(uuid()) @db.Uuid
+  authSubject          String                    @unique
   email                String?
-  name                 String?                @map("displayName")
-  rating               Int                    @default(1200)
-  createdAt            DateTime               @default(now()) @db.Timestamptz(3)
-  updatedAt            DateTime               @updatedAt @db.Timestamptz(3)
+  name                 String?                   @map("displayName")
+  rating               Int                       @default(1200)
+  createdAt            DateTime                  @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime                  @updatedAt @db.Timestamptz(3)
   avatarUrl            String?
-  role                 UserRole               @default(CANDIDATE)
-  status               String                 @default("ACTIVE")
+  role                 UserRole                  @default(CANDIDATE)
+  status               String                    @default("ACTIVE")
   lastLoginAt          DateTime?
   identities           Identity[]
   Interview            Interview?
@@ -45,6 +45,8 @@ model User {
   contestRegistrations ContestRegistration[]
   contestAttempts      ContestAttempt[]
   contestSubmissions   ContestSubmission[]
+  voiceInterviews      VoiceInterview[]
+  disqualifications    ContestDisqualification[]
 
   @@index([email])
   @@index([role, status])
@@ -172,6 +174,8 @@ model Question {
   Subtopic                Subtopic            @relation(fields: [subtopicId, topicId], references: [id, topicId])
   topic                   Topic               @relation(fields: [topicId], references: [id])
   testCases               QuestionTestCase[]
+  companies               QuestionCompany[]
+  validation              QuestionValidation?
 
   @@index([status, rating])
   @@index([topicId])
@@ -551,20 +555,21 @@ model DataDeletionRequest {
 }
 
 model Contest {
-  id            String                @id @default(uuid()) @db.Uuid
-  slug          String                @unique
-  title         String
-  description   String
-  companySlug   String?
-  startsAt      DateTime              @db.Timestamptz(3)
-  endsAt        DateTime              @db.Timestamptz(3)
-  durationSec   Int
-  status        String                @default("DRAFT")
-  createdAt     DateTime              @default(now()) @db.Timestamptz(3)
-  problems      ContestProblem[]
-  registrations ContestRegistration[]
-  attempts      ContestAttempt[]
-  submissions   ContestSubmission[]
+  id                String                    @id @default(uuid()) @db.Uuid
+  slug              String                    @unique
+  title             String
+  description       String
+  companySlug       String?
+  startsAt          DateTime                  @db.Timestamptz(3)
+  endsAt            DateTime                  @db.Timestamptz(3)
+  durationSec       Int
+  status            String                    @default("DRAFT")
+  createdAt         DateTime                  @default(now()) @db.Timestamptz(3)
+  problems          ContestProblem[]
+  registrations     ContestRegistration[]
+  attempts          ContestAttempt[]
+  submissions       ContestSubmission[]
+  disqualifications ContestDisqualification[]
 
   @@index([status, startsAt])
 }
@@ -747,4 +752,306 @@ model LeaderboardPreference {
   leaderboardNameKey String?  @unique
   updatedAt          DateTime @updatedAt @db.Timestamptz(3)
   user               User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+}
+
+/// An AI-led, voice-assisted interview built from a resume and a target role. The resume text is kept only while the session is
+/// open: it is cleared (set to null) when the session finishes, is abandoned, or is deleted.
+model VoiceInterview {
+  id             String      @id @default(uuid()) @db.Uuid
+  userId         String      @db.Uuid
+  status         VoiceStatus @default(ACTIVE)
+  stage          VoiceStage  @default(INTRO)
+  targetRole     String
+  level          String
+  jobDescription String?
+  resumeText     String?
+  consentAt      DateTime    @db.Timestamptz(3)
+  consentVersion String
+  questionSlug   String?
+  language       String?
+  code           String?
+  codeUpdatedAt  DateTime?   @db.Timestamptz(3)
+  lastNudgeAt    DateTime?   @db.Timestamptz(3)
+  aiCalls        Int         @default(0)
+  notes          Json        @default("[]")
+  report         Json?
+  createdAt      DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime    @updatedAt @db.Timestamptz(3)
+  finishedAt     DateTime?   @db.Timestamptz(3)
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  turns          VoiceTurn[]
+
+  @@index([userId, status])
+  @@index([userId, createdAt])
+}
+
+model VoiceTurn {
+  id           String         @id @default(uuid()) @db.Uuid
+  interviewId  String         @db.Uuid
+  position     Int
+  speaker      VoiceSpeaker
+  stage        VoiceStage
+  text         String
+  /// Set by the client on a candidate turn so a retried request is recognised and answered with the original result.
+  clientTurnId String?
+  createdAt    DateTime       @default(now()) @db.Timestamptz(3)
+  interview    VoiceInterview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+
+  @@unique([interviewId, position])
+  @@unique([interviewId, clientTurnId])
+}
+
+enum VoiceStatus {
+  ACTIVE
+  FINISHED
+  ABANDONED
+}
+
+enum VoiceStage {
+  INTRO
+  RESUME
+  ROLE
+  CODING
+  WRAPUP
+}
+
+enum VoiceSpeaker {
+  AI
+  CANDIDATE
+}
+
+/// A company that has asked questions from the bank. `slug` is the same value UserCompany.companySlug and company interviews use.
+model Company {
+  id        String            @id @default(uuid()) @db.Uuid
+  slug      String            @unique
+  name      String
+  createdAt DateTime          @default(now()) @db.Timestamptz(3)
+  questions QuestionCompany[]
+}
+
+/// One company asking one question. `frequency` is the frequency score from the source list (0 to 100, 100 = most often asked),
+/// and `recency` is the shortest reported window the question appears in.
+model QuestionCompany {
+  companyId  String         @db.Uuid
+  questionId String         @db.Uuid
+  frequency  Float?
+  recency    CompanyRecency
+  company    Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  question   Question       @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@id([companyId, questionId])
+  @@index([questionId])
+}
+
+enum CompanyRecency {
+  LAST_30_DAYS
+  LAST_3_MONTHS
+  LAST_6_MONTHS
+  OLDER
+}
+
+/// Append-only record of what an administrator did. No route updates or deletes rows. actorId is a plain column (no foreign key), so the
+/// record outlives the account; actorLabel is who they were at the time ("cli" for the terminal command).
+model AdminAuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @db.Uuid
+  actorLabel String
+  action     String
+  targetType String
+  targetId   String?
+  summary    String
+  before     Json?
+  after      Json?
+  reason     String?
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@index([targetType, targetId])
+  @@index([actorId, createdAt])
+}
+
+/// Runtime switches an administrator can flip. The environment is the default; a row here overrides it for the few keys the code allows.
+model AppSetting {
+  key       String   @id
+  value     Json
+  updatedBy String?  @db.Uuid
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
+
+/// One AI provider call: which feature, how long, whether it worked. Never the prompt or the reply.
+model AiCallLog {
+  id           String   @id @default(uuid()) @db.Uuid
+  feature      String
+  model        String
+  ok           Boolean
+  errorCode    String?
+  durationMs   Int
+  inputTokens  Int?
+  outputTokens Int?
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@index([feature, createdAt])
+}
+
+/// One run of an import command (questions or companies), so the admin can see when the data was last loaded.
+model ImportRun {
+  id          String    @id @default(uuid()) @db.Uuid
+  kind        String
+  startedBy   String
+  folderName  String
+  companies   Int
+  links       Int
+  ignoredRows Int
+  startedAt   DateTime  @db.Timestamptz(3)
+  finishedAt  DateTime? @db.Timestamptz(3)
+  summary     Json?
+
+  @@index([kind, startedAt])
+}
+
+model Announcement {
+  id         String   @id @default(uuid()) @db.Uuid
+  title      String
+  body       String
+  audience   Json
+  createdBy  String   @db.Uuid
+  recipients Int
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt])
+}
+
+/// A participant removed from a contest's standings by an administrator. Their submissions are kept.
+model ContestDisqualification {
+  contestId      String   @db.Uuid
+  userId         String   @db.Uuid
+  reason         String
+  disqualifiedBy String   @db.Uuid
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  contest        Contest  @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([contestId, userId])
+}
+
+/// Raw first-party site events, kept 30 days. No IP address, no query string, no user-entered text. visitorId is null for Do Not Track.
+model SiteEvent {
+  id           BigInt   @id @default(autoincrement())
+  ts           DateTime @default(now()) @db.Timestamptz(3)
+  visitorId    String?
+  sessionId    String?
+  userId       String?  @db.Uuid
+  type         String
+  route        String?
+  app          String?
+  name         String?
+  referrerHost String?
+  country      String?  @db.VarChar(2)
+  device       String?
+  browser      String?
+  os           String?
+  durationMs   Int?
+  metric       String?
+  value        Float?
+  payload      Json?
+
+  @@index([ts])
+  @@index([type, ts])
+  @@index([visitorId, ts])
+  @@index([sessionId, ts])
+}
+
+model SiteDaily {
+  day             DateTime @id @db.Date
+  visitors        Int
+  newVisitors     Int
+  sessions        Int
+  views           Int
+  bounces         Int
+  totalDurationMs BigInt
+}
+
+model SitePageDaily {
+  day             DateTime @db.Date
+  route           String
+  views           Int
+  visitors        Int
+  sessions        Int
+  entries         Int
+  exits           Int
+  totalDurationMs BigInt
+
+  @@id([day, route])
+}
+
+model SiteAppDaily {
+  day             DateTime @db.Date
+  app             String
+  opens           Int
+  visitors        Int
+  totalDurationMs BigInt
+
+  @@id([day, app])
+}
+
+/// Web vitals per day, route and metric as a histogram, so a percentile can be read without keeping every sample.
+model WebVitalDaily {
+  day     DateTime @db.Date
+  route   String
+  metric  String
+  samples Int
+  buckets Int[]
+
+  @@id([day, route, metric])
+}
+
+model ApiMetricMinute {
+  minute  DateTime @db.Timestamptz(3)
+  method  String
+  route   String
+  count   Int
+  errors  Int
+  sumMs   Float
+  buckets Int[]
+
+  @@id([minute, method, route])
+}
+
+model ApiMetricHourly {
+  hour    DateTime @db.Timestamptz(3)
+  method  String
+  route   String
+  count   Int
+  errors  Int
+  sumMs   Float
+  buckets Int[]
+
+  @@id([hour, method, route])
+}
+
+model ClientErrorGroup {
+  hash      String   @id
+  message   String
+  route     String?
+  firstSeen DateTime @db.Timestamptz(3)
+  lastSeen  DateTime @db.Timestamptz(3)
+  count     Int
+  samples   Json
+
+  @@index([lastSeen])
+}
+
+/// The result of running a question's reference solution against all of its tests with the real judge. `testsHash` fingerprints the tests,
+/// signature and solution that were checked, so a later edit makes the result stale and the question must be validated again before it is published.
+model QuestionValidation {
+  questionId  String   @id @db.Uuid
+  ok          Boolean
+  testsHash   String
+  passed      Int
+  total       Int
+  results     Json
+  validatedBy String?  @db.Uuid
+  validatedAt DateTime @default(now()) @db.Timestamptz(3)
+  question    Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
 }

@@ -13,11 +13,13 @@ import { useShell } from "./context.ts";
 import { focusKey } from "./focus/store.ts";
 import { day, send, useResource, useViewState } from "./data.ts";
 import { App, Resource } from "./parts.tsx";
+import { telemetry } from "../telemetry/index.ts";
+import { useTelemetry } from "../telemetry/react.ts";
 
 type Device = { id: string; userAgent?: string | null; ipAddress?: string | null; createdAt: string; expiresAt: string };
 const PANES = [
   { value: "profile", label: "Profile" }, { value: "appearance", label: "Appearance" }, { value: "wallpaper", label: "Wallpaper" },
-  { value: "editor", label: "Editor" }, { value: "dock", label: "Dock" }, { value: "data", label: "Data" }, { value: "account", label: "Account" },
+  { value: "editor", label: "Editor" }, { value: "dock", label: "Dock" }, { value: "data", label: "Data" }, { value: "privacy", label: "Privacy" }, { value: "account", label: "Account" },
 ];
 export const PANE_IDS = PANES.map((pane) => pane.value);
 
@@ -32,7 +34,7 @@ export default function Settings() {
       <SegmentedControl label="Section" value={pane} onChange={choose} options={PANES} />
       <div className="settings">
         {pane === "profile" ? <Profile /> : pane === "appearance" ? <Appearance /> : pane === "wallpaper" ? <Wallpapers /> : pane === "editor" ? <EditorSettings />
-          : pane === "dock" ? <Dock /> : pane === "data" ? <Data /> : <Account />}
+          : pane === "dock" ? <Dock /> : pane === "data" ? <Data /> : pane === "privacy" ? <Privacy /> : <Account />}
       </div>
     </App>
   );
@@ -231,5 +233,36 @@ function Account() {
         : <Button variant="danger" onClick={() => setConfirming(true)}>End all sessions</Button>}
       <p className="app-muted" role="status">{message}</p>
     </>
+  );
+}
+
+/** What is measured, whether it is on, and how to turn it off. The choice is kept in this browser only. */
+function Privacy() {
+  const { consent, mode, summary } = useTelemetry();
+  const [message, setMessage] = useState("");
+  return (
+    <section className="os-stack" aria-label="Privacy">
+      <h2>Privacy</h2>
+      <Switch label="Share anonymous usage and performance data" checked={consent.choice === "on"} onChange={(on) => { telemetry.setChoice(on ? "on" : "off"); setMessage(""); }} />
+      <p className="app-muted" role="status">{summary}</p>
+      <h3>What is measured</h3>
+      <ul className="app-muted">
+        <li>Which pages and apps are opened, and for how long.</li>
+        <li>How fast pages load and respond, and which requests fail.</li>
+        <li>Errors in the page, without anything you typed.</li>
+        <li>A few product events, such as starting an interview.</li>
+        <li>Your country, browser and screen size, in broad terms, and the site that sent you here.</li>
+      </ul>
+      <h3>What is never collected</h3>
+      <ul className="app-muted">
+        <li>Your IP address, source code, resume text, interview answers, search text or anything typed into a form.</li>
+        <li>Full web addresses with their query strings, or anything said in a voice interview.</li>
+      </ul>
+      <p className="app-muted">The visitor id is a random number kept in this browser and replaced every 13 months. It is not made from anything about you. If you are signed in, the server can link activity to your account for support.</p>
+      <div className="os-row">
+        <Button disabled={mode === "off"} onClick={() => { telemetry.resetIdentity(); setMessage("Anonymous id forgotten. A new one is made if measuring continues."); }}>Forget my anonymous id</Button>
+        {message && <span role="status" className="app-muted">{message}</span>}
+      </div>
+    </section>
   );
 }

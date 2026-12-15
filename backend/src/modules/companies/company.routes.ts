@@ -1,6 +1,6 @@
 /*
- * Company preparation, built only from the `companies` tags on question records. There are no frequency figures
- * and nothing is inferred: with no company data stored for any question, every list here is empty.
+ * Company preparation, built from the stored company-question links (Company / QuestionCompany). Nothing is inferred:
+ * a company with no stored question has no page, and a question no company is known to ask appears in no list.
  */
 import { Router } from "express";
 import type { PrismaClient } from "../../generated/prisma/client.js";
@@ -18,9 +18,12 @@ export function createCompanyRouter(prisma: PrismaClient, env: Environment) {
   const unknown = (res: any) => fail(res, 404, "COMPANY_NOT_FOUND", "No stored questions for this company");
 
   router.get("/", async (_req, res) => {
-    const counts = new Map<string, number>();
-    for (const record of await activeQuestions(prisma)) for (const slug of companiesOf(record)) counts.set(slug, (counts.get(slug) ?? 0) + 1);
-    res.json({ data: [...counts].map(([slug, questionCount]) => ({ slug, questionCount })).sort((a, b) => a.slug.localeCompare(b.slug)) });
+    const found = new Map<string, { name: string; questionCount: number }>();
+    for (const record of await activeQuestions(prisma)) for (const link of record.companyDetails ?? []) {
+      const entry = found.get(link.slug) ?? { name: link.name, questionCount: 0 };
+      entry.questionCount++; found.set(link.slug, entry);
+    }
+    res.json({ data: [...found].map(([slug, entry]) => ({ slug, ...entry })).sort((a, b) => a.slug.localeCompare(b.slug)) });
   });
 
   router.get("/:slug", async (req, res) => {
@@ -29,7 +32,8 @@ export function createCompanyRouter(prisma: PrismaClient, env: Environment) {
     if (!records.length) return unknown(res);
     const difficulties: Record<string, number> = {};
     for (const record of records) difficulties[difficultyOf(record)] = (difficulties[difficultyOf(record)] ?? 0) + 1;
-    res.json({ data: { slug, questionCount: records.length, difficulties, topics: hierarchy(records).map(({ slug: topic, name, count }) => ({ slug: topic, name, count })) } });
+    const name = records[0]!.companyDetails?.find((link) => link.slug === slug)?.name ?? slug;
+    res.json({ data: { slug, name, questionCount: records.length, difficulties, topics: hierarchy(records).map(({ slug: topic, name, count }) => ({ slug: topic, name, count })) } });
   });
 
   router.get("/:slug/questions", async (req, res) => {
@@ -37,7 +41,11 @@ export function createCompanyRouter(prisma: PrismaClient, env: Environment) {
     if (!query) return;
     const records = await questionsOf(String(req.params.slug));
     if (!records.length) return unknown(res);
-    res.json({ data: paginate(records.map(publicQuestion), query.page, query.limit) });
+    const slug = String(req.params.slug);
+    // Most often asked first, so a short session starts with what this company is most likely to ask.
+    const asked = (record: (typeof records)[number]) => record.companyDetails?.find((link) => link.slug === slug);
+    const ranked = [...records].sort((a, b) => (asked(b)?.frequency ?? 0) - (asked(a)?.frequency ?? 0));
+    res.json({ data: paginate(ranked.map((record) => ({ ...publicQuestion(record), company: { frequency: asked(record)?.frequency ?? null, recency: asked(record)?.recency ?? null } })), query.page, query.limit) });
   });
 
   router.get("/:slug/readiness", auth, async (req, res) => {

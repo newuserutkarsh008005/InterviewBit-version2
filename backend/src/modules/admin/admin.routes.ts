@@ -1,7 +1,9 @@
 /*
  * Administration: read-only views of the effective configuration, and inspection and retry of AI evaluations. Administrators only (UserRole ADMIN).
- * Settings are environment variables and versioned constants in code (decision D10), so nothing here changes a setting: a change is a redeploy.
- * There is therefore no audit table; the one action, an evaluation retry, is written to the server log with the administrator's id.
+ * Settings are environment variables and versioned constants in code (decision D10). The one exception is the short list of runtime switches in
+ * settings.ts (voice interviews, contests, site analytics): the environment is their default and an administrator may override them there.
+ * Every administrator write, including an evaluation retry, is recorded in the audit log (audit.ts). The other admin routes live beside this file:
+ * admin.core (switches, audit log, users), admin.contests, admin.questions, admin.companies, admin.operations.
  */
 import { Router } from "express";
 import { z } from "zod";
@@ -9,6 +11,12 @@ import type { PrismaClient } from "../../generated/prisma/client.js";
 import type { Environment } from "../../config/environment.js";
 import { fail, guards } from "../../common/http.js";
 import { requireRole } from "../auth/auth.middleware.js";
+import { actorOf, audited } from "./audit.js";
+import { createAdminCoreRouter } from "./admin.core.routes.js";
+import { createAdminOpsRouter } from "./ops.routes.js";
+import { createAdminContestsRouter } from "../contests/admin.contests.routes.js";
+import { createAdminQuestionsRouter } from "../questions/admin.questions.routes.js";
+import { createSiteAdminRouter } from "../site/site.routes.js";
 import { AiEvaluationError, AiEvaluationService } from "../ai/evaluation/evaluation.service.js";
 import { evaluationProvider } from "../ai/evaluation/evaluation.routes.js";
 import { INTERVIEW_EVALUATION_VERSION, PRACTICE_EVALUATION_VERSION, PROMPT_VERSION } from "../ai/evaluation/schema.js";
@@ -24,7 +32,7 @@ export function createAdminRouter(prisma: PrismaClient, env: Environment, log: (
   const router = Router();
   const { auth, csrf } = guards(prisma, env);
   const admin = [auth, requireRole("ADMIN")];
-  const evaluations = new AiEvaluationService(prisma, env, evaluationProvider(env));
+  const evaluations = new AiEvaluationService(prisma, env, evaluationProvider(env, prisma));
 
   router.get("/admin/stress/config", ...admin, (_req, res) => {
     res.json({
@@ -77,8 +85,15 @@ export function createAdminRouter(prisma: PrismaClient, env: Environment, log: (
     const found = idOk(String(req.params.id)) ? await evaluations.adminRetry(String(req.params.id)) : null;
     if (!found) return void fail(res, 404, "EVALUATION_NOT_FOUND", "Evaluation not found");
     log({ event: "admin.evaluation.retry", adminId: req.user!.id, evaluationId: found.id });
+    await audited(prisma, actorOf(req), { action: "evaluation.retry", targetType: "ai_evaluation", targetId: found.id, summary: `Retried AI evaluation ${found.id}` }, async () => undefined);
     res.json({ data: found });
   }));
+
+  router.use(createAdminCoreRouter(prisma, env));
+  router.use(createSiteAdminRouter(prisma, env));
+  router.use(createAdminContestsRouter(prisma, env));
+  router.use(createAdminQuestionsRouter(prisma, env));
+  router.use(createAdminOpsRouter(prisma, env));
 
   return router;
 }

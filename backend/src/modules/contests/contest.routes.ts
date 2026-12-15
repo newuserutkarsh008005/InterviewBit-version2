@@ -7,10 +7,14 @@ import { fail, guards, isMissingSchema, pageShape, parse, FeatureUnavailableErro
 import { requireRole } from "../auth/auth.middleware.js";
 import { OnlineCompilerProvider, OnlineCompilerProviderError } from "../execution/onlinecompiler.provider.js";
 import { isJudgedLanguage, judge, toStoredVerdict, UnjudgeableQuestionError } from "../execution/judge.js";
-import { findActive, testsFromRecord } from "../questions/bank.js";
+import { activeQuestions, findActive, testsFromRecord } from "../questions/bank.js";
 import { publicQuestion, visibleTests } from "../questions/serialize.js";
 import { notify } from "../../common/notify.js";
 import { CONTEST_POLICY, standings } from "./scoring.js";
+import { pickProblems } from "./company-picker.js";
+import { contestProblem } from "./contest.rules.js";
+import { actorOf, audited, type Tx } from "../admin/audit.js";
+import { settingsFor } from "../admin/settings.js";
 
 const LANGUAGES = { python: "PYTHON", javascript: "JAVASCRIPT", c: "C", cpp: "CPP", java: "JAVA" } as const;
 const stored = <T>(work: PromiseLike<T>): Promise<T> => Promise.resolve(work).catch((error) => {
@@ -35,6 +39,12 @@ export function createContestRouter(prisma: PrismaClient, env: Environment) {
   const { auth, csrf } = guards(prisma, env);
   const provider = new OnlineCompilerProvider({ baseUrl: env.ONLINECOMPILER_BASE_URL, apiKey: env.ONLINECOMPILER_API_KEY ?? "", timeoutMs: env.ONLINECOMPILER_REQUEST_TIMEOUT });
   const notFound = (res: any) => fail(res, 404, "CONTEST_NOT_FOUND", "Contest not found");
+  const settings = settingsFor(prisma, env);
+  /** The administrator can switch contest participation off at runtime; reading the list stays available. */
+  const open = async (_req: any, res: any, next: any) => {
+    try { if (await settings.bool("contests_enabled")) return next(); } catch { return next(); }
+    fail(res, 503, "CONTESTS_DISABLED", "Contests are paused right now");
+  };
 
   /** A contest by id or slug. Drafts are visible to administrators only. */
   const find = async (ref: string, user?: { role: string }) => {
@@ -79,16 +89,7 @@ export function createContestRouter(prisma: PrismaClient, env: Environment) {
     companySlug: z.string().max(100).optional(), startsAt: z.coerce.date(), endsAt: z.coerce.date(), durationSec: z.number().int().min(300).max(28_800),
     problems: z.array(problemShape).min(1).max(20)
   });
-  const check = async (body: z.infer<typeof contestShape>) => {
-    if (body.endsAt <= body.startsAt) return "endsAt must be after startsAt";
-    if (body.durationSec > (body.endsAt.getTime() - body.startsAt.getTime()) / 1000) return "durationSec cannot exceed the contest window";
-    if (new Set(body.problems.map((item) => item.questionSlug)).size !== body.problems.length) return "A question can appear only once";
-    for (const { questionSlug } of body.problems) {
-      const record = await findActive(prisma, questionSlug);
-      if (!record || !testsFromRecord(record).length) return `Question ${questionSlug} is not available for judging`;
-    }
-    return null;
-  };
+  const check = (body: z.infer<typeof contestShape>) => contestProblem(prisma, body);
 
   router.post("/", auth, requireRole("ADMIN"), csrf, async (req, res) => {
     const body = parse(res, contestShape, req.body);
@@ -97,11 +98,56 @@ export function createContestRouter(prisma: PrismaClient, env: Environment) {
     if (problem) return fail(res, 422, "INVALID_CONTEST", problem);
     try {
       const { problems, ...rest } = body;
-      const created = await prisma.contest.create({
-        data: { id: randomUUID(), ...rest, problems: { create: problems.map((item, index) => ({ position: index + 1, ...item })) } },
-        include: { problems: true }
-      });
+      const created = await audited(prisma, actorOf(req), (made) => ({ action: "contest.create", targetType: "contest", targetId: made.id, summary: `Created draft contest ${made.slug}`, after: { slug: made.slug, title: made.title, problems: made.problems.length } }),
+        (tx: Tx) => tx.contest.create({
+          data: { id: randomUUID(), ...rest, problems: { create: problems.map((item, index) => ({ position: index + 1, ...item })) } },
+          include: { problems: true }
+        }));
       res.status(201).json({ data: publicContest(created) });
+    } catch (error) {
+      if ((error as { code?: string }).code === "P2002") return fail(res, 409, "CONTEST_SLUG_TAKEN", "A contest with this slug exists");
+      throw error;
+    }
+  });
+
+  /** A contest for one company, with problems chosen from the company data: a mix of difficulties, most often asked first. Created as a draft unless `publish` is true. */
+  const fromCompany = z.strictObject({
+    companySlug: z.string().min(1).max(100), title: z.string().trim().min(1).max(200).optional(), slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).max(100).optional(),
+    startsAt: z.coerce.date(), endsAt: z.coerce.date(), durationSec: z.number().int().min(300).max(28_800), problemCount: z.number().int().min(2).max(10).default(5),
+    publish: z.boolean().default(false), dryRun: z.boolean().default(false)
+  });
+  router.post("/from-company", auth, requireRole("ADMIN"), csrf, async (req, res) => {
+    const body = parse(res, fromCompany, req.body);
+    if (!body) return;
+    const records = await activeQuestions(prisma, { company: body.companySlug });
+    const name = records[0]?.companyDetails?.find((item) => item.slug === body.companySlug)?.name;
+    if (!name) return fail(res, 404, "COMPANY_NOT_FOUND", "No stored questions for this company");
+    const picks = pickProblems(records, body.companySlug, body.problemCount);
+    if (picks.length < body.problemCount) return fail(res, 422, "NOT_ENOUGH_QUESTIONS", `${name} has only ${picks.length} judgeable questions stored, fewer than the ${body.problemCount} requested`);
+    const day = body.startsAt.toISOString().slice(0, 10);
+    const contest = {
+      slug: body.slug ?? `${body.companySlug}-${day}`, title: body.title ?? `${name} contest, ${day}`,
+      description: `${picks.length} problems from the questions ${name} asks most often, from easy to hard.`,
+      companySlug: body.companySlug, startsAt: body.startsAt, endsAt: body.endsAt, durationSec: body.durationSec,
+      problems: picks.map((item) => ({ questionSlug: item.slug, points: item.points }))
+    };
+    const problem = await check(contest);
+    if (problem) return fail(res, 422, "INVALID_CONTEST", problem);
+    if (body.publish && body.endsAt <= new Date()) return fail(res, 409, "CONTEST_ENDED", "The contest window has already passed");
+    const selection = picks.map((item, index) => ({ position: index + 1, ...item }));
+    // A preview writes nothing, not even an audit row: it shows exactly what a real request with the same body would create.
+    if (body.dryRun) {
+      const taken = await prisma.contest.findUnique({ where: { slug: contest.slug }, select: { id: true } });
+      return void res.json({ data: { dryRun: true, slugAvailable: !taken, contest: { slug: contest.slug, title: contest.title, description: contest.description, companySlug: contest.companySlug, startsAt: contest.startsAt, endsAt: contest.endsAt, durationSec: contest.durationSec, status: body.publish ? "PUBLISHED" : "DRAFT" }, selection } });
+    }
+    try {
+      const { problems, ...rest } = contest;
+      const created = await audited(prisma, actorOf(req), (made) => ({ action: "contest.create", targetType: "contest", targetId: made.id, summary: `Created ${made.status.toLowerCase()} contest ${made.slug} from ${body.companySlug}`, after: { slug: made.slug, status: made.status, problems: made.problems.map((p) => p.questionSlug) } }),
+        (tx: Tx) => tx.contest.create({
+          data: { id: randomUUID(), ...rest, status: body.publish ? "PUBLISHED" : "DRAFT", problems: { create: problems.map((item, index) => ({ position: index + 1, ...item })) } },
+          include: { problems: true }
+        }));
+      res.status(201).json({ data: { ...publicContest(created), selection } });
     } catch (error) {
       if ((error as { code?: string }).code === "P2002") return fail(res, 409, "CONTEST_SLUG_TAKEN", "A contest with this slug exists");
       throw error;
@@ -113,7 +159,8 @@ export function createContestRouter(prisma: PrismaClient, env: Environment) {
     if (!contest) return notFound(res);
     if (contest.status !== "DRAFT") return fail(res, 409, "CONTEST_NOT_DRAFT", "Only a draft can be published");
     if (contest.endsAt <= new Date()) return fail(res, 409, "CONTEST_ENDED", "The contest window has already passed");
-    const published = await prisma.contest.update({ where: { id: contest.id }, data: { status: "PUBLISHED" }, include: { problems: true } });
+    const published = await audited(prisma, actorOf(req), { action: "contest.publish", targetType: "contest", targetId: contest.id, summary: `Published contest ${contest.slug}`, before: { status: "DRAFT" }, after: { status: "PUBLISHED" } },
+      (tx: Tx) => tx.contest.update({ where: { id: contest.id }, data: { status: "PUBLISHED" }, include: { problems: true } }));
     res.json({ data: publicContest(published) });
   });
 
@@ -121,7 +168,7 @@ export function createContestRouter(prisma: PrismaClient, env: Environment) {
   const registration = (contestId: string, userId: string) => prisma.contestRegistration.findUnique({ where: { contestId_userId: { contestId, userId } } });
   const attemptOf = (contestId: string, userId: string) => prisma.contestAttempt.findUnique({ where: { contestId_userId: { contestId, userId } } });
 
-  router.post("/:id/register", auth, csrf, async (req, res) => {
+  router.post("/:id/register", auth, csrf, open, async (req, res) => {
     const contest = await find(String(req.params.id));
     if (!contest) return notFound(res);
     if (phaseOf(contest) === "ended") return fail(res, 409, "CONTEST_ENDED", "This contest has ended");
@@ -138,7 +185,7 @@ export function createContestRouter(prisma: PrismaClient, env: Environment) {
     res.json({ data: { registered: false } });
   });
 
-  router.post("/:id/start", auth, csrf, async (req, res) => {
+  router.post("/:id/start", auth, csrf, open, async (req, res) => {
     const contest = await find(String(req.params.id));
     if (!contest) return notFound(res);
     const userId = req.user!.id;
@@ -180,7 +227,7 @@ export function createContestRouter(prisma: PrismaClient, env: Environment) {
     res.json({ data: problems });
   });
 
-  router.post("/:id/submit", auth, csrf, async (req, res) => {
+  router.post("/:id/submit", auth, csrf, open, async (req, res) => {
     if (env.EXECUTION_PROVIDER !== "onlinecompiler") return fail(res, 503, "EXECUTION_PROVIDER_DISABLED", "OnlineCompiler execution is not enabled");
     const body = parse(res, z.object({
       questionSlug: z.string().min(1).max(200), language: z.enum(["python", "javascript", "c", "cpp", "java"]),
@@ -249,7 +296,7 @@ export function createContestRouter(prisma: PrismaClient, env: Environment) {
 
   const board = async (contest: any) => {
     const [attempts, subs] = await Promise.all([
-      prisma.contestAttempt.findMany({ where: { contestId: contest.id }, select: { userId: true, startedAt: true, user: { select: { name: true } } } }),
+      prisma.contestAttempt.findMany({ where: { contestId: contest.id, user: { disqualifications: { none: { contestId: contest.id } } } }, select: { userId: true, startedAt: true, user: { select: { name: true } } } }),
       prisma.contestSubmission.findMany({ where: { contestId: contest.id }, select: { userId: true, questionSlug: true, status: true, verdict: true, createdAt: true } })
     ]);
     const names = new Map(attempts.map((item) => [item.userId, item.user.name]));
@@ -272,7 +319,8 @@ export function createContestRouter(prisma: PrismaClient, env: Environment) {
     if (!attempt) return fail(res, 404, "ATTEMPT_NOT_FOUND", "You have not started this contest");
     if (!attemptOver(attempt)) return fail(res, 409, "RESULT_NOT_AVAILABLE", "Finish your attempt to see the result");
     const rows = await board(contest);
-    const mine = rows.find((row) => row.userId === req.user!.id)!;
+    const mine = rows.find((row) => row.userId === req.user!.id);
+    if (!mine) return fail(res, 403, "DISQUALIFIED", "You were disqualified from this contest");
     res.json({
       data: {
         policy: CONTEST_POLICY, rank: mine.rank, participants: rows.length, score: mine.score, solved: mine.solved, penaltyMin: mine.penaltyMin,
@@ -304,11 +352,11 @@ export function createMyContestsRouter(prisma: PrismaClient, env: Environment) {
       let result = null;
       if (attempt && attemptOver(attempt)) {
         const [all, subs] = await Promise.all([
-          prisma.contestAttempt.findMany({ where: { contestId: row.contestId }, select: { userId: true, startedAt: true } }),
+          prisma.contestAttempt.findMany({ where: { contestId: row.contestId, user: { disqualifications: { none: { contestId: row.contestId } } } }, select: { userId: true, startedAt: true } }),
           prisma.contestSubmission.findMany({ where: { contestId: row.contestId }, select: { userId: true, questionSlug: true, status: true, verdict: true, createdAt: true } })
         ]);
-        const mine = standings(row.contest.problems, all, subs).find((item) => item.userId === req.user!.id)!;
-        result = { rank: mine.rank, participants: all.length, score: mine.score, solved: mine.solved };
+        const mine = standings(row.contest.problems, all, subs).find((item) => item.userId === req.user!.id);
+        result = mine ? { rank: mine.rank, participants: all.length, score: mine.score, solved: mine.solved } : { disqualified: true };
       }
       items.push({ contest: publicContest(row.contest), registeredAt: row.registeredAt, attempt: attempt ? attemptState(attempt) : null, result });
     }

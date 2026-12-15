@@ -10,7 +10,7 @@ import type { PrismaClient } from "../../generated/prisma/client.js";
 /** A client or an open transaction: both expose `question`. */
 export type QuestionDb = Pick<PrismaClient, "question">;
 
-const include = { topic: true, Subtopic: true, Pattern: true, testCases: { orderBy: { position: "asc" as const } } };
+const include = { topic: true, Subtopic: true, Pattern: true, testCases: { orderBy: { position: "asc" as const } }, companies: { include: { company: true } } };
 const order = [{ createdAt: "asc" as const }, { slug: "asc" as const }];
 type Row = Awaited<ReturnType<ReturnType<typeof fetcher>>>[number];
 const fetcher = (db: QuestionDb) => (where: object) => db.question.findMany({ where, include, orderBy: order });
@@ -18,6 +18,14 @@ const fetcher = (db: QuestionDb) => (where: object) => db.question.findMany({ wh
 /** constraints is stored as a JSON string (see the importer); text that is not JSON is passed on unchanged rather than dropped. */
 function constraintsOf(stored: string): unknown {
   try { return JSON.parse(stored); } catch { return stored; }
+}
+
+export type CompanyLink = { slug: string; name: string; frequency: number | null; recency: string };
+
+function companyLinks(row: Row): CompanyLink[] {
+  return ((row as any).companies ?? [])
+    .map((link: any): CompanyLink => ({ slug: String(link.company.slug), name: String(link.company.name), frequency: link.frequency as number | null, recency: String(link.recency) }))
+    .sort((a: CompanyLink, b: CompanyLink) => (b.frequency ?? 0) - (a.frequency ?? 0) || a.slug.localeCompare(b.slug));
 }
 
 export function toRecord(row: Row) {
@@ -53,6 +61,9 @@ export function toRecord(row: Row) {
     failureModes: row.failureModes,
     difficultyDimensions: row.difficultyDimensions,
     resources: row.resources,
+    // Company slugs, most often asked first. Each also carries how often and how recently the company asked it.
+    companies: companyLinks(row).map((link: { slug: string }) => link.slug),
+    companyDetails: companyLinks(row),
     testCases: row.testCases.map((test) => ({ position: test.position, category: test.category, isHidden: test.isHidden, args: test.args, expected: test.expected }))
   };
 }
@@ -63,7 +74,7 @@ export const PUBLISHED = "PUBLISHED" as const;
 
 /**
  * Published questions in a stable order (import order, then slug). The structural filters run in the database;
- * `company` is applied here because no company data is stored (see companiesOf).
+ * `company` is applied here, on the records' company slugs.
  */
 export async function activeQuestions(db: QuestionDb, filter: QuestionFilter = {}): Promise<QuestionRecord[]> {
   const where = {
@@ -108,7 +119,7 @@ export function taxonomyOf(record: any) {
 }
 
 export const difficultyOf = (record: any) => String(record.difficulty || "MEDIUM").toUpperCase();
-/** Company tags are optional data on a question record. Nothing is inferred when they are absent. */
+/** The slugs of the companies that have asked this question (Company / QuestionCompany). Empty when none are stored. */
 export const companiesOf = (record: any): string[] => Array.isArray(record.companies) ? record.companies.map(String) : [];
 
 export const testsFromRecord = (record: any) => (record.testCases ?? []).map((test: any, index: number) => ({

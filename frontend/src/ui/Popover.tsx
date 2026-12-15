@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode 
 import { Button, type ButtonProps } from "./Button";
 import { Icon, type IconName } from "./icons";
 import { Kbd } from "./controls";
-import { place } from "./position";
+import { besideAnchor, place } from "./position";
 
 type TriggerProps = Pick<ButtonProps, "variant" | "icon" | "className"> & {
   label: string;
@@ -66,24 +66,116 @@ export function Popover({ label, children, variant, icon, iconOnly, className, i
 
 export type MenuEntry =
   | { type?: "item"; label: string; icon?: IconName; shortcut?: string; danger?: boolean; disabled?: boolean; onSelect: () => void }
-  | { type: "separator" };
+  | { type: "separator" }
+  /** A small label above the items that follow it. Not selectable. */
+  | { type: "heading"; label: string }
+  /** An item that opens a nested menu. */
+  | { type: "submenu"; label: string; icon?: IconName; disabled?: boolean; items: MenuEntry[] };
 
-const focusFirst = (node: HTMLDivElement) => node.querySelector<HTMLElement>("[role=menuitem]:not(:disabled)")?.focus();
+const ITEMS = "[role=menuitem]:not(:disabled)";
+/** The items of this menu only, not those of a submenu that happens to sit inside it in the page. */
+const itemsOf = (menu: HTMLElement) => Array.from(menu.querySelectorAll<HTMLElement>(ITEMS)).filter((node) => node.closest("[role=menu]") === menu);
+
+const focusFirst = (node: HTMLElement) => itemsOf(node)[0]?.focus();
+
+const HOVER_OPEN_MS = 120;
+const HOVER_CLOSE_MS = 280;
+
+type Sub = Extract<MenuEntry, { type: "submenu" }>;
+type Opened = { index: number; how: "hover" | "click" | "key" } | null;
+
+/** One submenu: a trigger item, and its panel in the top layer so the parent's scrolling and clipping cannot cut it off. */
+function SubMenu({ item, opened, how, hoverOpen, open, keep, hideSoon, closeNow, close }: {
+  item: Sub; opened: boolean; how?: "hover" | "click" | "key"; hoverOpen: () => void; open: (how: "click" | "key") => void; keep: () => void; hideSoon: () => void; closeNow: () => void; close: () => void;
+}) {
+  const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const node = panel.current, anchor = trigger.current;
+    if (!node || !anchor) return;
+    if (!opened) { if (node.matches(":popover-open")) node.hidePopover(); return; }
+    if (!node.matches(":popover-open")) node.showPopover();
+    const spot = besideAnchor(anchor.getBoundingClientRect(), node.offsetWidth, node.offsetHeight, window.innerWidth, window.innerHeight);
+    node.style.left = `${spot.left}px`; node.style.top = `${spot.top}px`;
+    if (how === "key") focusFirst(node);
+    // A tap or click anywhere else closes it. It is not light-dismissed, because it must stay open while the pointer crosses to it.
+    const outside = (event: PointerEvent) => { if (!node.contains(event.target as Node) && !anchor.contains(event.target as Node)) closeNow(); };
+    window.addEventListener("pointerdown", outside, true);
+    return () => window.removeEventListener("pointerdown", outside, true);
+  }, [opened, how]);
+
+  // When the menu it belongs to closes, it goes too.
+  useEffect(() => {
+    const parent = panel.current?.closest<HTMLElement>("[role=menu]:not([data-sub])") ?? null;
+    if (!parent) return;
+    const gone = (event: Event) => { if ((event as ToggleEvent).newState === "closed") closeNow(); };
+    parent.addEventListener("toggle", gone);
+    return () => parent.removeEventListener("toggle", gone);
+  }, []);
+
+  const subKeys = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape" || event.key === "ArrowLeft") {
+      event.preventDefault(); event.stopPropagation(); closeNow(); trigger.current?.focus();
+      return;
+    }
+    if (event.key === "Tab") return; // the parent menu closes everything
+    const nodes = itemsOf(event.currentTarget);
+    const index = nodes.indexOf(document.activeElement as HTMLElement);
+    const step: Record<string, number> = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: nodes.length - 1 };
+    const next = step[event.key];
+    if (next === undefined || !nodes.length) return;
+    event.preventDefault(); event.stopPropagation();
+    nodes[(next + nodes.length) % nodes.length]?.focus();
+  };
+
+  const mouse = (event: { pointerType: string }) => event.pointerType === "mouse";
+  return (
+    <>
+      <button ref={trigger} type="button" role="menuitem" tabIndex={-1} className="os-menu-item" data-submenu="true" disabled={item.disabled}
+        aria-haspopup="menu" aria-expanded={opened}
+        onPointerEnter={(e) => { if (mouse(e) && !item.disabled) hoverOpen(); }} onPointerLeave={(e) => { if (mouse(e)) hideSoon(); }}
+        onClick={(e) => { if (opened && how === "click") closeNow(); else open(e.detail === 0 ? "key" : "click"); }}
+        onKeyDown={(e) => { if (e.key === "ArrowRight") { e.preventDefault(); e.stopPropagation(); open("key"); } }}>
+        {item.icon && <Icon name={item.icon} />}
+        {item.label}
+      </button>
+      <div ref={panel} popover="manual" role="menu" data-sub="true" aria-label={item.label} data-level="3" className="os-surface os-popover"
+        onKeyDown={subKeys} onPointerEnter={(e) => { if (mouse(e)) keep(); }} onPointerLeave={(e) => { if (mouse(e)) hideSoon(); }}>
+        <MenuItems items={item.items} close={() => { closeNow(); close(); }} />
+      </div>
+    </>
+  );
+}
 
 /** Menu items with arrow-key movement. `close` dismisses the menu and restores focus. */
 function MenuItems({ items, close }: { items: MenuEntry[]; close: () => void }) {
-  return items.map((item, index) =>
-    item.type === "separator" ? (
-      <div key={index} role="separator" className="os-menu-separator" />
-    ) : (
+  const [opened, setOpened] = useState<Opened>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const keep = () => clearTimeout(timer.current);
+  const later = (work: () => void, ms: number) => { clearTimeout(timer.current); timer.current = setTimeout(work, ms); };
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const closeNow = () => { keep(); setOpened(null); };
+
+  return items.map((item, index) => {
+    if (item.type === "separator") return <div key={index} role="separator" className="os-menu-separator" />;
+    if (item.type === "heading") return <div key={index} role="presentation" className="os-menu-heading">{item.label}</div>;
+    if (item.type === "submenu") {
+      return <SubMenu key={index} item={item} opened={opened?.index === index} how={opened?.index === index ? opened.how : undefined}
+        hoverOpen={() => later(() => setOpened({ index, how: "hover" }), HOVER_OPEN_MS)}
+        open={(how) => { keep(); setOpened({ index, how }); }} keep={keep} hideSoon={() => later(() => setOpened(null), HOVER_CLOSE_MS)} closeNow={closeNow} close={close} />;
+    }
+    return (
       <button key={index} type="button" role="menuitem" tabIndex={-1} className="os-menu-item" disabled={item.disabled} data-danger={item.danger || undefined}
+        onPointerEnter={(e) => { if (opened && e.pointerType === "mouse") later(() => setOpened(null), HOVER_CLOSE_MS); }}
+        onFocus={() => { if (opened) closeNow(); }}
         onClick={() => { close(); item.onSelect(); }}>
         {item.icon && <Icon name={item.icon} />}
         {item.label}
         {item.shortcut && <Kbd>{item.shortcut}</Kbd>}
       </button>
-    ),
-  );
+    );
+  });
 }
 
 function menuKeys(event: KeyboardEvent<HTMLDivElement>, close: () => void) {
@@ -92,7 +184,7 @@ function menuKeys(event: KeyboardEvent<HTMLDivElement>, close: () => void) {
     close();
     return;
   }
-  const nodes = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("[role=menuitem]:not(:disabled)"));
+  const nodes = itemsOf(event.currentTarget);
   const index = nodes.indexOf(document.activeElement as HTMLElement);
   const step: Record<string, number> = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: nodes.length - 1 };
   const next = step[event.key];
