@@ -10,7 +10,7 @@ export function createMailer(env: Environment, fetcher: typeof fetch = fetch): M
   return async (email) => {
     const headers = email.unsubscribeUrl && { "List-Unsubscribe": `<${email.unsubscribeUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" };
     // Brevo accepts a single verified address as sender; Resend needs a verified domain.
-    const request = provider === "brevo"
+    const request: { url: string; auth: Record<string, string>; body: object } = provider === "brevo"
       ? {
           url: "https://api.brevo.com/v3/smtp/email",
           auth: { "api-key": key },
@@ -23,7 +23,7 @@ export function createMailer(env: Environment, fetcher: typeof fetch = fetch): M
         };
     const response = await fetcher(request.url, {
       method: "POST",
-      headers: { ...request.auth, "content-type": "application/json" } as Record<string, string>,
+      headers: { ...request.auth, "content-type": "application/json" },
       body: JSON.stringify(request.body),
       signal: AbortSignal.timeout(15_000)
     });
