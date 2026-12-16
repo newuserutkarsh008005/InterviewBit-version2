@@ -147,7 +147,7 @@ function Finished({ c }: { c: ContestInfo }) {
           <p className="contest-score"><strong>Rank {r.rank}</strong> of {r.participants} · {r.score} points · {r.solved} solved · {r.penaltyMin} min penalty</p>
           <table className="contest-table"><thead><tr><th>#</th><th>Problem</th><th>Points</th><th>Result</th><th>Wrong tries</th></tr></thead>
             <tbody>{r.problems.map((p) => <tr key={p.position}><td>{p.position}</td><td>{p.questionSlug}</td><td>{p.points}</td><td>{p.solved ? `Solved at ${clock(p.acceptedAtSec ?? 0)}` : "Not solved"}</td><td>{p.wrongAttempts}</td></tr>)}</tbody></table>
-          <RatingLine r={r} onPending={result.reload} />
+          <RatingLine r={r} endsAt={c.endsAt} onPending={result.reload} />
         </>
       )}</Resource>
       <h3>Standings</h3>
@@ -239,12 +239,19 @@ function Problem({ c, item, onDone }: { c: ContestInfo; item: { position: number
 }
 
 /** What the contest did to the rating. While the contest is still being rated this checks again every 20 seconds. */
-function RatingLine({ r, onPending }: { r: Result; onPending: () => void }) {
-  const pending = r.rating.status === "PENDING";
+function RatingLine({ r, endsAt, onPending }: { r: Result; endsAt: string; onPending: () => void }) {
+  const rating = r.rating ?? null;   // an older server sends no rating block
+  const pending = rating?.status === "PENDING";
   useEffect(() => { if (!pending) return; const t = setInterval(onPending, 20_000); return () => clearInterval(t); }, [pending, onPending]);
-  if (r.rating.status === "RATED") {
-    const d = r.rating.delta!;
-    return <p className="contest-rating" data-direction={d > 0 ? "up" : d < 0 ? "down" : "flat"}><strong>Rating {d > 0 ? "+" : ""}{d}</strong> <span className="contest-note">{r.rating.ratingBefore} to {r.rating.ratingAfter}{r.rating.expectedRank ? ` · expected around place ${Math.round(r.rating.expectedRank)}, finished ${r.rank}` : ""}</span></p>;
+  if (rating?.status === "RATED") {
+    const d = rating.delta!;
+    return <p className="contest-rating" data-direction={d > 0 ? "up" : d < 0 ? "down" : "flat"}><strong>Rating {d > 0 ? "+" : ""}{d}</strong> <span className="contest-note">{rating.ratingBefore} to {rating.ratingAfter}{rating.expectedRank ? ` · expected around place ${Math.round(rating.expectedRank)}, finished ${r.rank}` : ""}</span></p>;
   }
-  return <p className="contest-note">{r.ratingImpact}</p>;
+  if (pending) {
+    const closes = new Date(endsAt);
+    const open = closes.getTime() > Date.now();
+    const at = closes.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+    return <p className="contest-note">{open ? `Your rating changes after the contest closes on ${at}, once everyone's results are in.` : "The contest has closed. Your rating is being worked out and appears here in a moment."}</p>;
+  }
+  return r.ratingImpact ? <p className="contest-note">{r.ratingImpact}</p> : null;
 }
