@@ -13,7 +13,7 @@ export const publicUser = (user: any) => ({
   status: user.status, rating: user.rating, createdAt: user.createdAt, lastLoginAt: user.lastLoginAt
 });
 
-export const DEFAULT_PREFERENCES = { language: "python", theme: "system", editorFontSize: 14, defaultDurationSec: 3600, weeklyGoal: 5, emailContestReminders: true, emailStreakReminders: true };
+export const DEFAULT_PREFERENCES = { language: "python", theme: "system", editorFontSize: 14, defaultDurationSec: 3600, weeklyGoal: 5, emailContestReminders: true, emailStreakReminders: true, emailAnnouncements: true };
 const preferenceShape = {
   language: z.enum(JUDGED_LANGUAGES),
   theme: z.enum(["system", "light", "dark"]),
@@ -21,7 +21,8 @@ const preferenceShape = {
   defaultDurationSec: z.number().int().min(300).max(7200),
   weeklyGoal: z.number().int().min(1).max(100),
   emailContestReminders: z.boolean(),
-  emailStreakReminders: z.boolean()
+  emailStreakReminders: z.boolean(),
+  emailAnnouncements: z.boolean()
 };
 const preferenceSchema = z.strictObject(preferenceShape).partial();
 

@@ -6,7 +6,8 @@ import type { PrismaClient } from "../../generated/prisma/client.js";
 import type { Environment } from "../../config/environment.js";
 import { graded, loadAttempts, streaks } from "../analytics/activity.js";
 import type { Mailer } from "./mailer.js";
-import { REMINDERS, unsubscribeUrl, type Reminder } from "./unsubscribe.js";
+import { renderHtml, renderText } from "./template.js";
+import { unsubscribeUrl, wanting } from "./unsubscribe.js";
 
 const DAY = 86_400_000;
 const RETRY_AFTER_MS = 5 * 60_000;
@@ -19,16 +20,14 @@ const PERSON = { id: true, email: true, name: true } as const;
 const reachable = { status: "ACTIVE", email: { not: null } } as const;
 type Context = { prisma: PrismaClient; env: Environment; send: Mailer; now: Date };
 
-const escape = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-
-function compose(env: Environment, person: Person, subject: string, lines: string[], path: string, action: string, stop?: string) {
-  const link = `${env.FRONTEND_URL.replace(/\/$/, "")}${path}`;
-  const paragraphs = [`Hi ${person.name?.split(" ")[0] || "there"},`, ...lines];
-  return {
-    subject,
-    text: [...paragraphs, `${action}: ${link}`, ...(stop ? [`Unsubscribe: ${stop}`] : [])].join("\n\n"),
-    html: `${paragraphs.map((p) => `<p>${escape(p)}</p>`).join("")}<p><a href="${escape(link)}">${escape(action)}</a></p>${stop ? `<p style="font-size:12px"><a href="${escape(stop)}">Unsubscribe from these reminders</a></p>` : ""}`
+export function compose(env: Environment, person: Person, subject: string, lines: string[], path: string, action: string, stop?: string) {
+  const layout = {
+    subject, lines, action, stop,
+    greeting: `Hi ${person.name?.split(" ")[0] || "there"},`,
+    link: `${env.FRONTEND_URL.replace(/\/$/, "")}${path}`,
+    reason: "You are getting this because you have an InterviewBit account."
   };
+  return { subject, text: renderText(layout), html: renderHtml(layout) };
 }
 
 /** Takes the right to send this email now: a new row, or an earlier failure that may be tried again. */
@@ -42,7 +41,7 @@ async function claim({ prisma, env, now }: Context, id: { userId: string; kind: 
   return retried.count === 1;
 }
 
-async function deliver(context: Context, person: Person, kind: string, key: string, message: ReturnType<typeof compose>, stop?: string) {
+export async function deliver(context: Context, person: Person, kind: string, key: string, message: ReturnType<typeof compose>, stop?: string) {
   const id = { userId: person.id, kind, key };
   if (!person.email || !(await claim(context, id))) return 0;
   try {
@@ -52,13 +51,6 @@ async function deliver(context: Context, person: Person, kind: string, key: stri
   }
   await context.prisma.emailLog.update({ where: { userId_kind_key: id }, data: { sentAt: context.now } });
   return 1;
-}
-
-/** Those of `userIds` who have not switched this reminder off. It is on until they do. */
-async function wanting(prisma: PrismaClient, userIds: string[], kind: Reminder) {
-  const rows = await prisma.userPreference.findMany({ where: { userId: { in: userIds } } });
-  const off = new Set(rows.filter((row) => (row.data as any)?.[REMINDERS[kind]] === false).map((row) => row.userId));
-  return userIds.filter((id) => !off.has(id));
 }
 
 /** Accounts made in the last day, so switching email on does not greet everyone who joined before. */

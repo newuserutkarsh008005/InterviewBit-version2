@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Button } from "../../../ui";
-import { listCompanies } from "../../../services/learning.ts";
 import { classify, listAnnouncements, previewAnnouncement, sendAnnouncement, type Announcement, type Audience } from "../../../services/admin.ts";
 import { ConfirmDialog } from "../ui/ConfirmDialog.tsx";
 import { DataTable, type Column } from "../ui/DataTable.tsx";
 import { when } from "../ui/format.ts";
 import { FailureView } from "../ui/States.tsx";
 import { useLoad } from "../ui/useLoad.ts";
+import { AudiencePicker } from "./AudiencePicker.tsx";
+import { EmailUsers } from "./EmailUsers.tsx";
 
 export const TITLE_MAX = 200, BODY_MAX = 4000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -17,12 +18,14 @@ export function problem(title: string, body: string, kind: Audience["kind"], tar
   if (title.length > TITLE_MAX) return `Keep the title under ${TITLE_MAX} characters.`;
   if (!body.trim()) return "Write the message.";
   if (body.length > BODY_MAX) return `Keep the message under ${BODY_MAX} characters.`;
+  if (kind === "users" && !target) return "Pick at least one user.";
   if (kind === "company" && !target) return "Choose a company.";
   if (kind === "contest" && !UUID.test(target.trim())) return "Enter the contest's id.";
   return "";
 }
-export const audienceOf = (kind: Audience["kind"], target: string): Audience => kind === "everyone" ? { kind } : kind === "company" ? { kind, companySlug: target } : { kind, contestId: target.trim() };
-export const audienceText = (a: Audience) => a.kind === "everyone" ? "Everyone" : a.kind === "company" ? `Company: ${a.companySlug}` : `Contest: ${a.contestId.slice(0, 8)}…`;
+/** `target` is the company's slug, the contest's id, or the picked users' ids joined by commas. */
+export const audienceOf = (kind: Audience["kind"], target: string): Audience => kind === "everyone" ? { kind } : kind === "users" ? { kind, userIds: target.split(",") } : kind === "company" ? { kind, companySlug: target } : { kind, contestId: target.trim() };
+export const audienceText = (a: Audience) => a.kind === "everyone" ? "Everyone" : a.kind === "users" ? `${a.userIds.length} selected ${a.userIds.length === 1 ? "user" : "users"}` : a.kind === "company" ? `Company: ${a.companySlug}` : `Contest: ${a.contestId.slice(0, 8)}…`;
 
 export default function Announcements() {
   const [title, setTitle] = useState(""); const [body, setBody] = useState("");
@@ -33,7 +36,6 @@ export default function Announcements() {
   const [sent, setSent] = useState("");
   const [page, setPage] = useState(1);
   const history = useLoad(() => listAnnouncements(page), [page]);
-  const companies = useLoad(kind === "company" ? listCompanies : null, [kind]);
   const missing = problem(title, body, kind, target);
   // Any edit makes an earlier count stale, so it must be previewed again before sending.
   const edit = <T,>(set: (v: T) => void) => (v: T) => { set(v); setRecipients(null); setSent(""); };
@@ -55,18 +57,8 @@ export default function Announcements() {
         <h3>Compose an announcement</h3>
         <form className="adm-form" onSubmit={(e) => { e.preventDefault(); void runPreview(); }}>
           <label>Title<input value={title} maxLength={TITLE_MAX} onChange={(e) => edit(setTitle)(e.target.value)} /></label>
-          <label>Message<textarea rows={5} value={body} maxLength={BODY_MAX} onChange={(e) => edit(setBody)(e.target.value)} /><small>{body.length} of {BODY_MAX}. Sent in the app as a notification. No email.</small></label>
-          <label>Audience
-            <select value={kind} onChange={(e) => { edit(setKind)(e.target.value as Audience["kind"]); setTarget(""); }}>
-              <option value="everyone">Everyone</option><option value="company">People targeting a company</option><option value="contest">A contest's registrants</option>
-            </select>
-          </label>
-          {kind === "company" && (
-            <label>Company
-              <select value={target} onChange={(e) => edit(setTarget)(e.target.value)}><option value="">Choose…</option>{(companies.data ?? []).map((c) => <option key={c.slug} value={c.slug}>{c.name ?? c.slug}</option>)}</select>
-            </label>
-          )}
-          {kind === "contest" && <label>Contest id<input value={target} placeholder="00000000-0000-0000-0000-000000000000" onChange={(e) => edit(setTarget)(e.target.value)} /></label>}
+          <label>Message<textarea rows={5} value={body} maxLength={BODY_MAX} onChange={(e) => edit(setBody)(e.target.value)} /><small>{body.length} of {BODY_MAX}. Sent in the app as a notification. No email; use Email users below for that.</small></label>
+          <AudiencePicker kind={kind} target={target} onChange={(nextKind, nextTarget) => { edit(setKind)(nextKind); setTarget(nextTarget); }} />
           {missing && <p className="app-muted" role="status">{missing}</p>}
           <div className="adm-row">
             <Button type="submit" disabled={Boolean(missing) || preview.busy}>{preview.busy ? "Counting…" : "Preview recipients"}</Button>
@@ -81,6 +73,7 @@ export default function Announcements() {
           description={<>It goes to <strong>{recipients}</strong> {recipients === 1 ? "person" : "people"} ({audienceText(audienceOf(kind, target))}) and cannot be recalled.</>}
           onConfirm={async () => { const a = await sendAnnouncement({ title, body, audience: audienceOf(kind, target), expectedRecipients: recipients! }); setSent(`Sent to ${a.recipients}.`); setRecipients(null); setTitle(""); setBody(""); history.reload(); }} />
       </section>
+      <EmailUsers />
       <section className="adm-card" aria-label="History">
         <h3>History</h3>
         {history.failure && !history.data ? <FailureView failure={history.failure} label="announcements" onRetry={history.reload} /> : (

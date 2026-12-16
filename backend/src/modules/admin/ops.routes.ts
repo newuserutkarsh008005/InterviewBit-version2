@@ -16,14 +16,11 @@ import { adminGuards } from "./guard.js";
 const DAY = 86_400_000;
 const RANGES = { "24h": DAY, "7d": 7 * DAY, "30d": 30 * DAY, "90d": 90 * DAY } as const;
 const num = (value: unknown) => Number(value ?? 0);
+import { audience, recipientsWhere } from "./audience.js";
+
 const BATCH = 1000;
 const MAX_RECIPIENTS = 100_000;
 
-const audience = z.discriminatedUnion("kind", [
-  z.strictObject({ kind: z.literal("everyone") }),
-  z.strictObject({ kind: z.literal("company"), companySlug: z.string().min(1).max(100) }),
-  z.strictObject({ kind: z.literal("contest"), contestId: z.string().uuid() })
-]);
 const message = { title: z.string().trim().min(1).max(120), body: z.string().trim().min(1).max(2000), audience };
 
 export function createAdminOpsRouter(prisma: PrismaClient, env: Environment) {
@@ -72,12 +69,6 @@ export function createAdminOpsRouter(prisma: PrismaClient, env: Environment) {
   }));
 
   /* ---- Announcements ---- */
-  const recipientsWhere = (a: z.infer<typeof audience>) => ({
-    status: "ACTIVE",
-    ...(a.kind === "company" && { targetCompanies: { some: { companySlug: a.companySlug } } }),
-    ...(a.kind === "contest" && { contestRegistrations: { some: { contestId: a.contestId } } })
-  });
-
   /** One route for both steps. With dryRun it only counts; sending must repeat the count (expectedRecipients), so a wrong audience is caught first. */
   router.post("/admin/announcements", ...write, handler(async (req, res) => {
     const body = parse(res, z.union([z.strictObject({ ...message, dryRun: z.literal(true) }), z.strictObject({ ...message, expectedRecipients: z.number().int().min(0) })]), req.body); if (!body) return;

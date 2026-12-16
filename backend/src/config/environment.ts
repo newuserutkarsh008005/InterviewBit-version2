@@ -91,6 +91,8 @@ export const environmentSchema = z.object({
   EMAIL_API_KEY: optionalSecret,
   EMAIL_FROM: z.string().optional().or(z.literal("")),
   EMAIL_FROM_NAME: z.string().optional().or(z.literal("")),
+  // What the provider allows in a day; an administrator's send that would pass it is refused.
+  EMAIL_DAILY_LIMIT: z.coerce.number().int().min(1).default(300),
   SMTP_HOST: z.string().optional().or(z.literal("")),
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).optional(),
   SMTP_USER: optionalSecret,

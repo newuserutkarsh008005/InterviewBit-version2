@@ -87,3 +87,13 @@
   .adm-search { flex: 1 1 100%; }
   .adm-kv { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* picking several users */
+.adm-picker { display: flex; flex-direction: column; gap: var(--os-space-2); }
+.adm-chips { display: flex; flex-wrap: wrap; gap: var(--os-space-2); margin: 0; padding: 0; list-style: none; }
+.adm-chips button { display: inline-flex; align-items: center; gap: var(--os-space-1); padding: var(--os-space-1) var(--os-space-3); border: 1px solid var(--os-line); border-radius: 999px; background: var(--os-fill); color: var(--os-text-strong); font: inherit; font-size: var(--os-text-sm); cursor: pointer; }
+.adm-results { max-height: 14rem; overflow-y: auto; margin: 0; padding: 0; list-style: none; border: 1px solid var(--os-line); border-radius: var(--os-radius-sm); }
+.adm-results:empty { display: none; }
+.adm-results button { display: flex; justify-content: space-between; gap: var(--os-space-3); width: 100%; padding: var(--os-space-2) var(--os-space-3); border: 0; border-bottom: 1px solid var(--os-line); background: transparent; color: var(--os-text-strong); font: inherit; font-size: var(--os-text-sm); text-align: left; cursor: pointer; }
+.adm-results button:hover, .adm-results button:focus-visible { background: var(--os-fill); }
+.adm-results small { color: var(--os-text-muted); }

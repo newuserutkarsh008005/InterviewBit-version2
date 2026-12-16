@@ -163,7 +163,7 @@ export type AiUsage = {
 export const aiUsage = (range: Range) => api<AiUsage>(`${A}/ai/usage${query({ range: rangeParam(range) })}`);
 
 /* ---- announcements ---- */
-export type Audience = { kind: "everyone" } | { kind: "company"; companySlug: string } | { kind: "contest"; contestId: string };
+export type Audience = { kind: "everyone" } | { kind: "users"; userIds: string[] } | { kind: "company"; companySlug: string } | { kind: "contest"; contestId: string };
 export type Announcement = { id: string; title: string; body: string; audience: Audience; recipients: number; createdAt: string };
 export const listAnnouncements = async (page = 1) => paged<Announcement>(await api(`${A}/announcements${query({ page, limit: 20 })}`));
 /** Counts the people the announcement would reach and sends nothing. */
@@ -208,3 +208,10 @@ export const siteError = (hash: string) => api<ErrorGroup & { samples?: unknown[
 export type JourneyStep = { at: string; type: string; route?: string | null; app?: string | null; name?: string | null };
 export const userJourney = async (id: string) => asList<JourneyStep>(await api(`${A}/users/${encodeURIComponent(id)}/journey`));
 
+
+/* ---- email to users ---- */
+export type EmailSend = { id: string; createdAt: string; subject: string; recipients: number; delivered: number };
+export type EmailStatus = { configured: boolean; dailyLimit: number; remaining: number; history: EmailSend[] };
+export type EmailInput = { id: string; subject: string; message: string; audience: Audience; test?: boolean; dryRun?: boolean; expectedRecipients?: number };
+export const emailStatus = () => api<EmailStatus>(`${A}/email`);
+export const postEmail = (body: EmailInput) => send<{ recipients: number; remaining?: number }>(`${A}/email`, body);

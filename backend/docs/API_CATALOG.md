@@ -76,7 +76,7 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 - **Streaks and daily progress** use UTC days.
 - The limits above are held in memory: they reset on restart and are not shared between server instances.
 
-## Endpoint inventory (256)
+## Endpoint inventory (258)
 
 ### System
 
@@ -125,10 +125,10 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 | GET | `/users/me` | yes | no | none | 200: Profile | 401 429 |
 | PATCH | `/users/me` | yes | yes | name?, bio?, avatarUrl? | 200: Update profile | 400 401 403 429 |
 | GET | `/users/me/preferences` | yes | no | none | 200: Preferences | 401 429 503 |
-| PATCH | `/users/me/preferences` | yes | yes | language?, theme?, editorFontSize?, defaultDurationSec?, weeklyGoal?, emailContestReminders?, emailStreakReminders? | 200: Update preferences | 400 401 403 429 503 |
+| PATCH | `/users/me/preferences` | yes | yes | language?, theme?, editorFontSize?, defaultDurationSec?, weeklyGoal?, emailContestReminders?, emailStreakReminders?, emailAnnouncements? | 200: Update preferences | 400 401 403 429 503 |
 | GET | `/users/me/statistics` | yes | no | none | 200: Account statistics | 401 429 |
 | DELETE | `/users/me/avatar` | yes | yes | none | 200: Remove the avatar | 401 403 429 |
-| PUT | `/users/me/preferences` | yes | yes | language?, theme?, editorFontSize?, defaultDurationSec?, weeklyGoal?, emailContestReminders?, emailStreakReminders? | 200: Replace preferences | 400 401 403 429 503 |
+| PUT | `/users/me/preferences` | yes | yes | language?, theme?, editorFontSize?, defaultDurationSec?, weeklyGoal?, emailContestReminders?, emailStreakReminders?, emailAnnouncements? | 200: Replace preferences | 400 401 403 429 503 |
 | GET | `/users/me/bookmarks` | yes | no | ?page, ?limit | 200: Bookmarked questions | 401 429 503 |
 | GET | `/users/me/companies` | yes | no | none | 200: Target companies | 401 429 503 |
 | PUT | `/users/me/companies` | yes | yes | companies | 200: Replace target companies | 400 401 403 422 429 503 |
@@ -416,6 +416,8 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 | GET | `/admin/ai/usage` | yes | no | ?range | 200: AI and voice usage | 400 401 403 429 |
 | GET | `/admin/failures` | yes | no | ?page, ?limit, ?code | 200: Failed AI evaluations | 400 401 403 429 |
 | POST | `/admin/announcements` | yes | yes | title, body, audience, dryRun?, expectedRecipients? | 201: Count or send an in-app announcement | 400 401 403 409 422 429 |
+| GET | `/admin/email` | yes | no | none | 200: Email setup, today's allowance and past sends | 401 403 429 |
+| POST | `/admin/email` | yes | yes | id, subject, message, audience, test?, dryRun?, expectedRecipients? | 202: Count, test or send an email to users | 400 401 403 409 422 429 502 503 |
 | GET | `/admin/announcements` | yes | no | ?page, ?limit | 200: Past announcements | 401 403 429 |
 | GET | `/admin/site/overview` | yes | no | ?range | 200: Visitors, sessions and views with the previous period | 400 401 403 429 |
 | GET | `/admin/site/timeseries` | yes | no | ?range, ?metric, ?interval | 200: A metric over time | 400 401 403 429 |

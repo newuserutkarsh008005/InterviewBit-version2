@@ -203,7 +203,7 @@ function Data() {
   );
 }
 
-type Reminders = { emailContestReminders: boolean; emailStreakReminders: boolean };
+type Reminders = { emailContestReminders: boolean; emailStreakReminders: boolean; emailAnnouncements: boolean };
 
 /** Saved on the account at once; the switches show what the server holds. */
 function EmailReminders({ userId }: { userId: string }) {
@@ -212,11 +212,12 @@ function EmailReminders({ userId }: { userId: string }) {
   const set = (change: Partial<Reminders>) => send("/users/me/preferences", change, "PATCH").then(() => { setNote("Saved."); saved.reload(); }, (error: Error) => setNote(`Not saved: ${error.message}`));
   return (
     <>
-      <h2>Email reminders</h2>
+      <h2>Emails</h2>
       <Resource state={saved} label="email reminders">{(on) => (
         <>
           <Switch label="Contest starting soon" checked={on.emailContestReminders} onChange={(emailContestReminders) => void set({ emailContestReminders })} />
           <Switch label="Streak about to break" checked={on.emailStreakReminders} onChange={(emailStreakReminders) => void set({ emailStreakReminders })} />
+          <Switch label="News and announcements" checked={on.emailAnnouncements} onChange={(emailAnnouncements) => void set({ emailAnnouncements })} />
         </>
       )}</Resource>
       <p className="app-muted" role="status">{note}</p>

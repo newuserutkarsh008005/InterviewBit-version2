@@ -4,6 +4,7 @@ import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/app.js";
 import { loadEnvironment } from "../src/config/environment.js";
+import { AuthService } from "../src/modules/auth/auth.service.js";
 import { runEmailJobs } from "../src/modules/email/jobs.js";
 import { createMailer, type Email } from "../src/modules/email/mailer.js";
 import { unsubscribeUrl } from "../src/modules/email/unsubscribe.js";
@@ -100,6 +101,30 @@ describe("streak reminder", () => {
     expect((await runEmailJobs(iso.prisma, env, send, at("13:30:00"))).streak).toBe(1);
     expect((await runEmailJobs(iso.prisma, env, send, at("13:31:00"))).streak).toBe(0);
     expect(outbox[0]).toMatchObject({ to: idle.email, subject: "Keep your 2-day streak" });
+  });
+});
+
+describe("an administrator's email", () => {
+  it("counts, refuses a stale count, sends once, and leaves out people who unsubscribed", async () => {
+    const admin = await person(new Date("2030-01-01T00:00:00Z"), { role: "ADMIN" });
+    const [yes, no] = [await old(), await old()];
+    await iso.prisma.userPreference.create({ data: { userId: no.id, data: { emailAnnouncements: false } } });
+    const fetcher = vi.fn(async (_url: string, init: any) => { outbox.push({ to: JSON.parse(init.body).to[0] } as Email); return new Response("{}"); });
+    vi.stubGlobal("fetch", fetcher);
+    const app = createApp(iso.prisma, { ...env, EMAIL_PROVIDER: "resend", EMAIL_API_KEY: "k", EMAIL_FROM: "hi@example.test" });
+    vi.unstubAllGlobals();
+    const session = await new AuthService(iso.prisma, env).createSession(admin, {});
+    const csrf = (await request(app).get("/api/v1/auth/csrf")).body.data.csrfToken;
+    const call = (body: object) => request(app).post("/api/v1/admin/email").set("cookie", `access_token=${session.accessToken}; csrf_token=${csrf}`).set("x-csrf-token", csrf).send(body);
+    const input = { id: randomUUID(), subject: "News", message: "One\n\nTwo", audience: { kind: "everyone" } };
+    const picked = await call({ ...input, audience: { kind: "users", userIds: [yes.id, no.id] }, dryRun: true });
+    expect(picked.body.data.recipients).toBe(1);
+    expect((await call({ ...input, dryRun: true })).body.data).toMatchObject({ recipients: 2 });
+    expect((await call({ ...input, expectedRecipients: 3 })).status).toBe(409);
+    expect((await call({ ...input, expectedRecipients: 2 })).status).toBe(202);
+    await vi.waitFor(() => expect(outbox).toHaveLength(2));
+    expect(outbox.map((email) => email.to).sort()).toEqual([admin.email, yes.email].sort());
+    await vi.waitFor(async () => expect((await call({ ...input, dryRun: true })).body.data.recipients).toBe(0));
   });
 });
 

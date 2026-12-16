@@ -80,7 +80,7 @@ describe("account", () => {
     expect((await a.call("patch", "/users/me", { body: { bio: "Backend developer" } })).bio).toBe("Backend developer");
     await a.call("put", "/practice/settings", { body: { difficulty: "EASY", sessionSize: 3 } });
     await a.call("patch", "/users/me/preferences", { body: { language: "javascript", weeklyGoal: 9 } });
-    expect(await a.call("put", "/users/me/preferences", { body: { theme: "dark" } })).toEqual({ language: "python", theme: "dark", editorFontSize: 14, defaultDurationSec: 3600, weeklyGoal: 5, emailContestReminders: true, emailStreakReminders: true });
+    expect(await a.call("put", "/users/me/preferences", { body: { theme: "dark" } })).toEqual({ language: "python", theme: "dark", editorFontSize: 14, defaultDurationSec: 3600, weeklyGoal: 5, emailContestReminders: true, emailStreakReminders: true, emailAnnouncements: true });
     expect(await a.call("get", "/practice/settings")).toEqual({ difficulty: "EASY", sessionSize: 3 });
     await a.call("put", "/practice/settings", { body: { sessionSize: 99 }, status: 400 });
     expect((await a.call("delete", "/users/me/avatar")).avatarUrl).toBeNull();

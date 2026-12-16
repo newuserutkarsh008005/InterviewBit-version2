@@ -34,6 +34,7 @@ import { createBehaviourRouter } from "./modules/behaviour/behaviour.routes.js";
 import { createSubmissionRouter } from "./modules/submissions/submission.routes.js";
 import { createVoiceRouter } from "./modules/voice/voice.routes.js";
 import { createTelemetryRouter } from "./modules/site/telemetry.routes.js";
+import { createAdminEmailRouter } from "./modules/email/admin.email.routes.js";
 import { createEmailRouter } from "./modules/email/unsubscribe.js";
 import { ApiMetrics } from "./modules/site/api-metrics.js";
 
@@ -125,6 +126,7 @@ export function createApp(prisma: PrismaClient, env: Environment) {
 
   app.use("/api/v1", createSystemRouter(prisma, env));
   app.use("/api/v1", createEmailRouter(prisma, env));
+  app.use("/api/v1", createAdminEmailRouter(prisma, env));
   app.use("/api/v1/auth", createAuthRouter(prisma, env));
   app.use("/api/v1/users", createUserRouter(prisma, env));
   app.use("/api/v1/execution", createExecutionRouter(prisma, env));

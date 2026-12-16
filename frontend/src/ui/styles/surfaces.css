@@ -22,7 +22,8 @@
   backdrop-filter: blur(var(--os-blur-3));
 }
 /* never stack blur: nested surfaces are tint only */
-.os-surface .os-surface:not([popover]) {-webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 1px 0 var(--os-edge); background: var(--os-fill); }
+/* dialogs float above the window, so they keep their own solid background */
+.os-surface .os-surface:not([popover]):not(dialog) {-webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 1px 0 var(--os-edge); background: var(--os-fill); }
 .os-pad { padding: clamp(var(--os-space-4), 2.5vw, var(--os-space-5)); }
 
 /* responsive grid that reflows by its own width, not the viewport */

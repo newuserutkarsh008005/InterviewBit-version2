@@ -1445,6 +1445,7 @@
                   "weeklyGoal": 5
                   "emailContestReminders": true
                   "emailStreakReminders": true
+                  "emailAnnouncements": true
         "401":
           "description": "Not signed in"
           "content":
@@ -1531,6 +1532,9 @@
                 "emailStreakReminders":
                   "type": "boolean"
                   "example": true
+                "emailAnnouncements":
+                  "type": "boolean"
+                  "example": true
               "additionalProperties": false
             "example":
               "language": "python"
@@ -1540,6 +1544,7 @@
               "weeklyGoal": 5
               "emailContestReminders": true
               "emailStreakReminders": true
+              "emailAnnouncements": true
       "responses":
         "200":
           "description": "OK"
@@ -1562,6 +1567,7 @@
                   "weeklyGoal": 5
                   "emailContestReminders": true
                   "emailStreakReminders": true
+                  "emailAnnouncements": true
         "400":
           "description": "Invalid request"
           "content":
@@ -1668,6 +1674,9 @@
                 "emailStreakReminders":
                   "type": "boolean"
                   "example": true
+                "emailAnnouncements":
+                  "type": "boolean"
+                  "example": true
               "additionalProperties": false
             "example":
               "language": "python"
@@ -1677,6 +1686,7 @@
               "weeklyGoal": 5
               "emailContestReminders": true
               "emailStreakReminders": true
+              "emailAnnouncements": true
       "responses":
         "200":
           "description": "OK"
@@ -1699,6 +1709,7 @@
                   "weeklyGoal": 5
                   "emailContestReminders": true
                   "emailStreakReminders": true
+                  "emailAnnouncements": true
         "400":
           "description": "Invalid request"
           "content":
@@ -26649,9 +26660,16 @@
                       "type": "string"
                       "enum":
                         - "everyone"
+                        - "users"
                         - "company"
                         - "contest"
                       "example": "everyone"
+                    "userIds":
+                      "type": "array"
+                      "items":
+                        "type": "string"
+                        "format": "uuid"
+                        "example": "8b1f6c1e-3d0a-4a54-9a43-2f0f0b6f6c11"
                     "companySlug":
                       "type": "string"
                       "example": "google"
@@ -26678,6 +26696,8 @@
               "body": "The site will be read-only for ten minutes tonight."
               "audience":
                 "kind": "everyone"
+                "userIds":
+                  - "8b1f6c1e-3d0a-4a54-9a43-2f0f0b6f6c11"
                 "companySlug": "google"
                 "contestId": "8b1f6c1e-3d0a-4a54-9a43-2f0f0b6f6c11"
               "dryRun": true
@@ -26839,6 +26859,314 @@
                 "error":
                   "code": "ERROR_CODE"
                   "message": "Rate limit reached"
+  "/admin/email":
+    "get":
+      "tags":
+        - "Admin"
+      "summary": "Email setup, today's allowance and past sends"
+      "description": "Administrators only."
+      "security":
+        -
+          "accessCookie": []
+        -
+          "bearer": []
+      "responses":
+        "200":
+          "description": "OK"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "configured":
+                        "type": "boolean"
+                        "example": true
+                      "dailyLimit":
+                        "type": "integer"
+                        "example": 300
+                      "remaining":
+                        "type": "integer"
+                        "example": 290
+                      "history":
+                        "type": "array"
+                        "items":
+                          "type": "object"
+                          "properties":
+                            "id":
+                              "type": "string"
+                              "format": "uuid"
+                              "example": "8b1f6c1e-3d0a-4a54-9a43-2f0f0b6f6c11"
+                            "createdAt":
+                              "type": "string"
+                              "format": "date-time"
+                              "example": "2026-01-15T10:30:00.000Z"
+                            "subject":
+                              "type": "string"
+                              "example": "New problems"
+                            "recipients":
+                              "type": "integer"
+                              "example": 10
+                            "delivered":
+                              "type": "integer"
+                              "example": 10
+                          "required":
+                            - "id"
+                            - "createdAt"
+                            - "subject"
+                            - "recipients"
+                            - "delivered"
+                          "additionalProperties": false
+                    "required":
+                      - "configured"
+                      - "dailyLimit"
+                      - "remaining"
+                      - "history"
+                    "additionalProperties": false
+                "required":
+                  - "data"
+                "additionalProperties": false
+              "example":
+                "data":
+                  "configured": true
+                  "dailyLimit": 300
+                  "remaining": 290
+                  "history":
+                    -
+                      "id": "8b1f6c1e-3d0a-4a54-9a43-2f0f0b6f6c11"
+                      "createdAt": "2026-01-15T10:30:00.000Z"
+                      "subject": "New problems"
+                      "recipients": 10
+                      "delivered": 10
+        "401":
+          "description": "Not signed in"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "UNAUTHENTICATED"
+                  "message": "Not signed in"
+        "403":
+          "description": "Forbidden or bad CSRF token"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Forbidden or bad CSRF token"
+        "429":
+          "description": "Rate limit reached"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Rate limit reached"
+    "post":
+      "tags":
+        - "Admin"
+      "summary": "Count, test or send an email to users"
+      "description": "Administrators only. dryRun only counts (200). test sends one copy to the administrator (200). Otherwise expectedRecipients must match the count, and sending continues after the 202. Users who unsubscribed are left out."
+      "security":
+        -
+          "accessCookie": []
+        -
+          "bearer": []
+      "parameters":
+        -
+          "name": "x-csrf-token"
+          "in": "header"
+          "required": true
+          "schema":
+            "type": "string"
+            "example": "nonce.signature"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "type": "object"
+              "properties":
+                "id":
+                  "type": "string"
+                  "format": "uuid"
+                  "example": "8b1f6c1e-3d0a-4a54-9a43-2f0f0b6f6c11"
+                "subject":
+                  "type": "string"
+                  "example": "New problems"
+                "message":
+                  "type": "string"
+                  "example": "We added twenty tree problems."
+                "audience":
+                  "type": "object"
+                  "properties":
+                    "kind":
+                      "type": "string"
+                      "enum":
+                        - "everyone"
+                        - "users"
+                        - "company"
+                        - "contest"
+                      "example": "everyone"
+                    "userIds":
+                      "type": "array"
+                      "items":
+                        "type": "string"
+                        "format": "uuid"
+                        "example": "8b1f6c1e-3d0a-4a54-9a43-2f0f0b6f6c11"
+                    "companySlug":
+                      "type": "string"
+                      "example": "google"
+                    "contestId":
+                      "type": "string"
+                      "format": "uuid"
+                      "example": "8b1f6c1e-3d0a-4a54-9a43-2f0f0b6f6c11"
+                  "required":
+                    - "kind"
+                  "additionalProperties": false
+                "test":
+                  "type": "boolean"
+                  "example": false
+                "dryRun":
+                  "type": "boolean"
+                  "example": true
+                "expectedRecipients":
+                  "type": "integer"
+                  "example": 10
+              "required":
+                - "id"
+                - "subject"
+                - "message"
+                - "audience"
+              "additionalProperties": false
+            "example":
+              "id": "8b1f6c1e-3d0a-4a54-9a43-2f0f0b6f6c11"
+              "subject": "New problems"
+              "message": "We added twenty tree problems."
+              "audience":
+                "kind": "everyone"
+                "userIds":
+                  - "8b1f6c1e-3d0a-4a54-9a43-2f0f0b6f6c11"
+                "companySlug": "google"
+                "contestId": "8b1f6c1e-3d0a-4a54-9a43-2f0f0b6f6c11"
+              "test": false
+              "dryRun": true
+              "expectedRecipients": 10
+      "responses":
+        "202":
+          "description": "OK"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "recipients":
+                        "type": "integer"
+                        "example": 10
+                      "remaining":
+                        "type": "integer"
+                        "example": 290
+                    "required":
+                      - "recipients"
+                    "additionalProperties": false
+                "required":
+                  - "data"
+                "additionalProperties": false
+              "example":
+                "data":
+                  "recipients": 10
+                  "remaining": 290
+        "400":
+          "description": "Invalid request"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Invalid request"
+        "401":
+          "description": "Not signed in"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "UNAUTHENTICATED"
+                  "message": "Not signed in"
+        "403":
+          "description": "Forbidden or bad CSRF token"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Forbidden or bad CSRF token"
+        "409":
+          "description": "Conflicts with the current state"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Conflicts with the current state"
+        "422":
+          "description": "Cannot be processed"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Cannot be processed"
+        "429":
+          "description": "Rate limit reached"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Rate limit reached"
+        "502":
+          "description": "Upstream provider failed"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Upstream provider failed"
+        "503":
+          "description": "Temporarily unavailable"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Temporarily unavailable"
   "/admin/site/overview":
     "get":
       "tags":
@@ -33537,6 +33865,9 @@
         "emailStreakReminders":
           "type": "boolean"
           "example": true
+        "emailAnnouncements":
+          "type": "boolean"
+          "example": true
       "required":
         - "language"
         - "theme"
@@ -33545,6 +33876,7 @@
         - "weeklyGoal"
         - "emailContestReminders"
         - "emailStreakReminders"
+        - "emailAnnouncements"
       "additionalProperties": false
     "Question":
       "type": "object"
