@@ -1,6 +1,8 @@
 import type { PrismaClient } from "../../generated/prisma/client.js";
 import { isMissingSchema } from "../../common/http.js";
 import { tierFor } from "../intelligence/rating/engine.js";
+import { leagueFor } from "../intelligence/rating/league.js";
+import { activityFor, badgesFor, recentSolved } from "../analytics/profile.routes.js";
 import { NAME_RULES, anonymousName, checkName } from "./policy.js";
 
 export class LeaderboardError extends Error {
@@ -9,7 +11,8 @@ export class LeaderboardError extends Error {
 
 type Row = { id: string; rating: number; name: string | null; rank: bigint | number };
 const num = (value: bigint | number) => Number(value);
-const shownAs = (userId: string, chosen: string | null | undefined) => chosen || anonymousName(userId);
+/** The candidate's own name; if they have none, the name they chose for the board, then an anonymous code. */
+const shownAs = (userId: string, ...names: Array<string | null | undefined>) => names.find((n) => n && n.trim())?.trim() || anonymousName(userId);
 
 export class LeaderboardService {
   constructor(private prisma: PrismaClient, private minRated: number) {}
@@ -22,26 +25,42 @@ export class LeaderboardService {
     }
   }
 
-  /** Visible, active users who have at least the minimum rated activities, ranked by rating (equal ratings share a rank: 1, 2, 2, 4). */
+  /** Active users who have at least the minimum rated activities and have not hidden themselves, ranked by rating (equal ratings share a rank: 1, 2, 2, 4). Everyone is listed unless they chose otherwise. */
   private ranked() {
     return this.prisma.$queryRaw<Row[]>`
       WITH eligible AS (
-        SELECT u."id", u."rating", p."leaderboardName" AS "name"
-        FROM "LeaderboardPreference" p JOIN "User" u ON u."id" = p."userId"
-        WHERE p."visible" AND u."status" = 'ACTIVE'
+        SELECT u."id", u."rating", COALESCE(NULLIF(btrim(u."displayName"), ''), p."leaderboardName") AS "name"
+        FROM "User" u LEFT JOIN "LeaderboardPreference" p ON p."userId" = u."id"
+        WHERE COALESCE(p."visible", true) AND u."status" = 'ACTIVE'
           AND (SELECT count(*) FROM "UserRatingHistory" h WHERE h."userId" = u."id") >= ${this.minRated}
       )
       SELECT "id", "rating", "name", RANK() OVER (ORDER BY "rating" DESC) AS "rank" FROM eligible ORDER BY "rank", "id"`;
   }
 
-  /** One page of the public ranking. Only a rank, a chosen or anonymous name, a rating and a tier are returned: never an id, email, picture or real name. */
+  /** One page of the public ranking. Each row has the candidate's name, rating, tier and league, and an id so the profile can be opened. Never an email or picture. */
   async list(viewerId: string, page: number, limit: number) {
     return this.guard(async () => {
       const rows = await this.ranked();
       const items = rows.slice((page - 1) * limit, page * limit).map((row) => ({
-        rank: num(row.rank), name: shownAs(row.id, row.name), rating: row.rating, tier: tierFor(row.rating).name, isYou: row.id === viewerId
+        userId: row.id, rank: num(row.rank), name: shownAs(row.id, row.name), rating: row.rating, tier: tierFor(row.rating).name, league: leagueFor(row.rating), isYou: row.id === viewerId
       }));
       return { items, page, limit, total: rows.length, minimumRatedActivities: this.minRated, ranking: "Rating, highest first. Equal ratings share a rank." };
+    });
+  }
+
+  /** The public profile of someone who is on the board. Anyone not listed (hidden, inactive or too few rated activities) is "not found", so nobody can probe for them. */
+  async profile(viewerId: string, targetId: string, tz = 0) {
+    return this.guard(async () => {
+      const rows = await this.ranked();
+      const row = rows.find((r) => r.id === targetId);
+      if (!row) throw new LeaderboardError("NOT_FOUND", "That profile is not on the leaderboard", 404);
+      const user = await this.prisma.user.findUnique({ where: { id: targetId }, select: { createdAt: true, bio: true } });
+      const [b, activity, recent] = await Promise.all([badgesFor(this.prisma, targetId, row.rating), activityFor(this.prisma, targetId, { days: 365, tz }), recentSolved(this.prisma, targetId, 15)]);
+      return {
+        userId: targetId, name: shownAs(targetId, row.name), rank: num(row.rank), outOf: rows.length, rating: row.rating, tier: tierFor(row.rating).name,
+        league: b.league, peakLeague: b.peakLeague, peakRating: b.peakRating, memberSince: user?.createdAt ?? null, bio: user?.bio ?? null,
+        solved: b.solved, hardSolved: b.hardSolved, badgesEarned: b.earned, badgesTotal: b.total, badges: b.badges.filter((x) => x.earned), activity, recentSolved: recent, isYou: targetId === viewerId
+      };
     });
   }
 
@@ -54,10 +73,10 @@ export class LeaderboardService {
   }
 
   /** The viewer's own place. A rank is given only while they are listed; otherwise it says why not, without revealing anyone else. */
-  async me(user: { id: string; rating: number; status?: string }) {
+  async me(user: { id: string; rating: number; status?: string; name?: string | null }) {
     return this.guard(async () => {
       const [preference, rated] = await Promise.all([this.preferenceRow(user.id), this.ratedActivities(user.id)]);
-      const visible = Boolean(preference?.visible);
+      const visible = preference ? preference.visible : true;
       const active = (user.status ?? "ACTIVE") === "ACTIVE";
       const eligible = visible && active && rated >= this.minRated;
       let rank: number | null = null;
@@ -69,9 +88,9 @@ export class LeaderboardService {
         total = rows.length;
       }
       return {
-        rank, outOf: total, rating: user.rating, tier: tierFor(user.rating),
-        shownAs: shownAs(user.id, preference?.leaderboardName), visible, eligible,
-        notListedBecause: eligible ? null : !visible ? "You have not opted in to the leaderboard" : !active ? "Your account is not active" : `You need at least ${this.minRated} rated ${this.minRated === 1 ? "activity" : "activities"}`,
+        rank, outOf: total, rating: user.rating, tier: tierFor(user.rating), league: leagueFor(user.rating),
+        shownAs: shownAs(user.id, (user as any).name, preference?.leaderboardName), visible, eligible,
+        notListedBecause: eligible ? null : !visible ? "You chose to hide yourself from the leaderboard" : !active ? "Your account is not active" : `You need at least ${this.minRated} rated ${this.minRated === 1 ? "activity" : "activities"}`,
         ratedActivities: rated, minimumRatedActivities: this.minRated
       };
     });
@@ -86,10 +105,10 @@ export class LeaderboardService {
 
   private describe(userId: string, row: { visible: boolean; leaderboardName: string | null } | null, rated: number) {
     return {
-      visible: Boolean(row?.visible), leaderboardName: row?.leaderboardName ?? null, shownAs: shownAs(userId, row?.leaderboardName),
-      anonymous: !row?.leaderboardName, listedNow: Boolean(row?.visible) && rated >= this.minRated, ratedActivities: rated, minimumRatedActivities: this.minRated,
+      visible: row ? row.visible : true, leaderboardName: row?.leaderboardName ?? null, shownAs: shownAs(userId, row?.leaderboardName),
+      anonymous: !row?.leaderboardName, listedNow: (row ? row.visible : true) && rated >= this.minRated, ratedActivities: rated, minimumRatedActivities: this.minRated,
       nameRules: NAME_RULES,
-      privacy: "Only a rank, your leaderboard name (or an anonymous code), your rating and your tier are shown. Your sign-in name, email, picture and activity are never shown. Turning visibility off removes you at once."
+      privacy: "Only a rank, your leaderboard name (or an anonymous code), your rating and your tier are shown. Your sign-in name, email, picture and activity are never shown. You are listed by default, and turning visibility off removes you at once."
     };
   }
 
@@ -109,7 +128,7 @@ export class LeaderboardService {
         }
       }
       try {
-        const row = await this.prisma.leaderboardPreference.upsert({ where: { userId }, create: { userId, ...data }, update: data });
+        const row = await this.prisma.leaderboardPreference.upsert({ where: { userId }, create: { userId, visible: true, ...data }, update: data });
         return this.describe(userId, row, await this.ratedActivities(userId));
       } catch (error) {
         // Two people choosing the same name at once: the unique key decides.

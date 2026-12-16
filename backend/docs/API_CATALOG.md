@@ -76,7 +76,7 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 - **Streaks and daily progress** use UTC days.
 - The limits above are held in memory: they reset on restart and are not shared between server instances.
 
-## Endpoint inventory (249)
+## Endpoint inventory (254)
 
 ### System
 
@@ -232,6 +232,10 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 | GET | `/analytics/difficulty` | yes | no | none | 200: Difficulty distribution | 401 429 |
 | GET | `/analytics/progress` | yes | no | ?days | 200: Activity and rating by day | 401 429 |
 | GET | `/analytics/time` | yes | no | none | 200: Time spent on interview questions | 401 429 |
+| GET | `/leagues` | yes | no | none | 200: The leagues and their rating ranges | 401 429 |
+| GET | `/badges/me` | yes | no | none | 200: Your league, peak league and badges | 401 429 |
+| GET | `/analytics/activity` | yes | no | ?days, ?tz | 200: Your activity calendar | 401 429 |
+| GET | `/analytics/skills` | yes | no | none | 200: Topic by difficulty matrix | 401 429 |
 | GET | `/analytics/consistency` | yes | no | ?weeks | 200: Weekly activity | 401 429 |
 
 ### Adaptive
@@ -352,9 +356,10 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 | Method | Path (under `/api/v1`) | Sign-in | CSRF | Input | Success | Errors |
 |---|---|---|---|---|---|---|
 | GET | `/leaderboard` | yes | no | none | 200: The public ranking | 400 401 429 503 |
+| GET | `/leaderboard/users/{id}` | yes | no | ?tz | 200: The public profile of someone on the leaderboard | 400 401 404 429 503 |
 | GET | `/leaderboard/me` | yes | no | none | 200: Your place on the leaderboard | 401 429 503 |
 | GET | `/users/me/leaderboard-preference` | yes | no | none | 200: Your leaderboard visibility and name | 401 429 503 |
-| PATCH | `/users/me/leaderboard-preference` | yes | yes | none | 200: Opt in or out, or choose your leaderboard name | 400 401 403 409 429 503 |
+| PATCH | `/users/me/leaderboard-preference` | yes | yes | none | 200: Hide or show yourself, or choose your leaderboard name | 400 401 403 409 429 503 |
 
 ### Admin
 

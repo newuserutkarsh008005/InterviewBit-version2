@@ -23,6 +23,7 @@ export const APP_GUIDE: Readonly<Record<string, { what: string; tryIt: string }>
   interview: { what: "A timed, graded mock interview with a report at the end.", tryIt: "Start one when you're ready to be measured." },
   voice: { what: "A mock interview by voice. An AI interviewer asks about your resume, then watches you code. You can talk or type.", tryIt: "Allow the microphone if you want to speak, or just type your answers." },
   company: { what: "Problems tagged by company, with your readiness for each.", tryIt: "Choose a company you are applying to." },
+  leaderboard: { what: "The public ranking by rating, with leagues from Bronze to Master.", tryIt: "See your league and how far you are from the next division." },
   contest: { what: "Competitive rounds against the clock.", tryIt: "Look at the next round and what it covers." },
   skills: { what: "Your mastery, accuracy and speed by topic, with strengths and a skill map.", tryIt: "See which topics are slowing you down." },
   twin: { what: "Your habits and recurring mistakes, split into what is measured and what is inferred.", tryIt: "Read the repeated mistakes and pick one to fix." },

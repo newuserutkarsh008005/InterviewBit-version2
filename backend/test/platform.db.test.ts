@@ -364,7 +364,9 @@ describe("contests", () => {
 
     const board = await a.call("get", "/contests/{id}/leaderboard", path("/leaderboard"));
     expect(board.items.map((row: any) => [row.rank, row.score, row.isYou])).toEqual([[1, 200, false], [2, 100, true]]);
-    expect(JSON.stringify(board)).not.toContain(a.user.id);
+    // Rows carry the id so a name can open that person's profile; the profile itself only exists for people listed on the leaderboard.
+    expect(board.items.every((row: any) => typeof row.userId === "string")).toBe(true);
+    expect(JSON.stringify(board)).not.toMatch(/email|authSubject/i);
     const result = await a.call("get", "/contests/{id}/result", path("/result"));
     expect(result).toMatchObject({ rank: 2, participants: 2, score: 100, penaltyMin: 5, ratingImpact: "Contests do not change your rating" });
     expect(await a.call("get", "/ratings/current")).toMatchObject({ ratedQuestions: 0 });

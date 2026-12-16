@@ -26,3 +26,7 @@
 .contest-problems { display: flex; flex-wrap: wrap; gap: var(--os-space-1); }
 .contest-problems button[data-solved] small { color: var(--os-success); }
 .contest-problems small { margin-left: var(--os-space-2); color: var(--os-text-muted); font-family: var(--os-mono); }
+
+.link-button { background: none; border: 0; padding: 0; font: inherit; color: var(--os-ice); cursor: pointer; text-align: left; }
+.link-button:hover { text-decoration: underline; }
+.link-button:focus-visible { outline: 2px solid var(--os-ice); outline-offset: 2px; }

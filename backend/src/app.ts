@@ -19,6 +19,7 @@ import { createNotificationRouter } from "./modules/notifications/notification.r
 import { createStressRouter } from "./modules/stress/stress.routes.js";
 import { createIntelligenceRouter } from "./modules/intelligence/intelligence.routes.js";
 import { createAnalyticsRouter } from "./modules/analytics/analytics.routes.js";
+import { createProfileRouter } from "./modules/analytics/profile.routes.js";
 import type { PrismaClient } from "./generated/prisma/client.js";
 import type { Environment } from "./config/environment.js";
 import { createAuthRouter } from "./modules/auth/auth.routes.js";
@@ -145,6 +146,7 @@ export function createApp(prisma: PrismaClient, env: Environment) {
   app.use("/api/v1", createAdminRouter(prisma, env, (entry) => logger.info(entry)));
   app.use("/api/v1", createIntelligenceRouter(prisma, env));
   app.use("/api/v1", createAnalyticsRouter(prisma, env));
+  app.use("/api/v1", createProfileRouter(prisma, env));
 
   app.use((_req, res) => {
     res.status(404).json({ error: { code: "NOT_FOUND", message: "Route not found" } });

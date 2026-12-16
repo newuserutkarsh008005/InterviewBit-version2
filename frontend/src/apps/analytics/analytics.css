@@ -1,0 +1,44 @@
+/* Activity calendar */
+.cal-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--os-space-3); }
+.cal-scroll { overflow-x: auto; padding-bottom: var(--os-space-2); }
+.cal { --cell: 0.95rem; --gap: 3px; display: inline-grid; grid-template-columns: auto 1fr; gap: var(--os-space-1) var(--os-space-2); font-size: var(--os-text-xs); color: var(--os-text-muted); }
+.cal-months { grid-column: 2; display: grid; grid-auto-flow: column; grid-auto-columns: calc(var(--cell) + var(--gap)); height: 1rem; }
+.cal-months span { white-space: nowrap; overflow: visible; }
+.cal-weekdays { display: grid; grid-template-rows: repeat(7, var(--cell)); gap: var(--gap); align-items: center; }
+.cal-weekdays span { line-height: var(--cell); }
+.cal-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, var(--cell)); grid-auto-columns: var(--cell); gap: var(--gap); }
+.cal-cell { width: var(--cell); height: var(--cell); padding: 0; border: 0; border-radius: 3px; background: var(--os-fill); cursor: pointer; }
+.cal-cell[data-empty] { background: transparent; cursor: default; }
+.cal-cell[data-level="1"], .cal-key i[data-level="1"] { background: color-mix(in srgb, var(--os-ice) 28%, var(--os-fill)); }
+.cal-cell[data-level="2"], .cal-key i[data-level="2"] { background: color-mix(in srgb, var(--os-ice) 50%, var(--os-fill)); }
+.cal-cell[data-level="3"], .cal-key i[data-level="3"] { background: color-mix(in srgb, var(--os-ice) 75%, var(--os-fill)); }
+.cal-cell[data-level="4"], .cal-key i[data-level="4"] { background: var(--os-ice); }
+.cal-cell[aria-pressed="true"] { outline: 2px solid var(--os-text-strong); outline-offset: 1px; }
+.cal-cell:focus-visible { outline: 2px solid var(--os-text-strong); outline-offset: 1px; }
+.cal-key { display: flex; align-items: center; gap: var(--os-space-1); font-size: var(--os-text-xs); color: var(--os-text-muted); }
+.cal-key i { width: .8rem; height: .8rem; border-radius: 2px; background: var(--os-fill); display: inline-block; }
+.cal-detail { padding: var(--os-space-3); border: 1px solid var(--os-line); border-radius: var(--os-radius-sm, 8px); display: flex; flex-direction: column; gap: var(--os-space-2); }
+.cal-detail dl { display: flex; flex-wrap: wrap; gap: var(--os-space-4); margin: 0; }
+.cal-detail dd { font-size: var(--os-text-md); }
+.dist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.dist li { display: grid; grid-template-columns: 3rem 1fr 3rem; align-items: center; gap: var(--os-space-2); font-size: var(--os-text-xs); color: var(--os-text-muted); }
+.dist i { display: block; height: .6rem; border-radius: 3px; background: var(--os-ice); min-width: 2px; }
+.dist code { text-align: right; }
+.hours { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); align-items: end; gap: 2px; height: 5rem; border-bottom: 1px solid var(--os-line-strong); }
+.hours span { display: flex; align-items: flex-end; height: 100%; background: var(--os-fill); }
+.hours i { display: block; width: 100%; background: var(--os-ice); }
+.hours-axis { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); font-size: 10px; color: var(--os-text-muted); text-align: center; }
+
+/* Skill matrix */
+.skill-matrix { width: 100%; border-collapse: separate; border-spacing: 3px; font-size: var(--os-text-sm); }
+.skill-matrix th { font-weight: 500; font-size: var(--os-text-xs); color: var(--os-text-muted); text-align: center; padding: 0 var(--os-space-1) var(--os-space-1); }
+.skill-matrix th:first-child { text-align: left; }
+.skill-matrix td:first-child { padding-right: var(--os-space-3); color: var(--os-text-strong); white-space: nowrap; }
+.skill-cell { text-align: center; border-radius: 4px; padding: var(--os-space-1) var(--os-space-2); background: var(--os-fill); font-variant-numeric: tabular-nums; min-width: 5.2rem; }
+.skill-cell small { display: block; font-size: 10px; color: var(--os-text-muted); }
+.skill-cell[data-level="1"] { background: color-mix(in srgb, var(--os-danger) 32%, var(--os-fill)); }
+.skill-cell[data-level="2"] { background: color-mix(in srgb, var(--os-warning) 38%, var(--os-fill)); }
+.skill-cell[data-level="3"] { background: color-mix(in srgb, var(--os-success) 36%, var(--os-fill)); }
+.skill-cell[data-level="4"] { background: color-mix(in srgb, var(--os-success) 62%, var(--os-fill)); }
+.skill-cell[data-none] { opacity: .45; }
+.skill-total { text-align: right; color: var(--os-text-muted); font-size: var(--os-text-xs); white-space: nowrap; }

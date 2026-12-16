@@ -1,13 +1,17 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { getAccountStatistics, getFocusAnalytics } from "../services/intelligence.ts";
-import { getDashboard, getDifficulty, getInsights, getProgress, getStressAnalytics } from "../services/learning.ts";
+import { getDashboard, getDifficulty, getInsights, getStressAnalytics } from "../services/learning.ts";
 import { Meter } from "./charts.tsx";
 import { useShell } from "./context.ts";
 import { useResource } from "./data.ts";
 import { load as loadFocus, totals as focusTotals } from "./focus/store.ts";
-import { evaluate, LADDERS, lastDays, totalEarned, type Facts } from "./milestones.ts";
+import { evaluate, LADDERS, totalEarned, type Facts } from "./milestones.ts";
 import { App, Resource, SignedIn, Unavailable } from "./parts.tsx";
+import { ActivityCalendar } from "./analytics/ActivityCalendar.tsx";
+import { getBadges, type Badge, type BadgeCategory } from "../services/profile.ts";
+import { LeagueCard } from "./league/LeagueBadge.tsx";
+import "./league/league.css";
 
 export default function Achievements() {
   const { owner, user } = useShell();
@@ -17,7 +21,7 @@ export default function Achievements() {
   const account = useResource(user ? "account-statistics" : null, getAccountStatistics, 60_000);
   const stress = useResource(user ? "stress-analytics" : null, getStressAnalytics, 60_000);
   const focus = useResource(user ? "focus-analytics-365" : null, () => getFocusAnalytics(365), 60_000);
-  const progress = useResource(user ? "progress:28" : null, () => getProgress(28), 60_000);
+  const badges = useResource(user ? "badges" : null, getBadges, 30_000);
 
   const local = useMemo(() => focusTotals(loadFocus(owner).history, 365).completed, [owner, focus.data]);
   // a figure is only evaluated when its source answered; otherwise the ladder says what is missing
@@ -36,10 +40,9 @@ export default function Achievements() {
   const rows = evaluate(facts, LADDERS.filter((l) => !missing[l.id]));
   const hidden = LADDERS.filter((l) => missing[l.id]);
   const { earned, total } = totalEarned(rows);
-  const strip = lastDays(28, new Set((progress.data?.days ?? []).filter((x) => x.submissions > 0).map((x) => x.date)));
 
   return (
-    <App name="achievements" title="Achievements" meta="Milestones are calculated here from your statistics. The server keeps no badges, so none are awarded or dated.">
+    <App name="achievements" title="Achievements" meta="Your league, badges and milestones are all calculated from your own activity, so they always match your statistics.">
       <SignedIn what="Your achievements">
         <Resource state={dash} label="your statistics">{(s) => (
           <div className="ana">
@@ -49,13 +52,16 @@ export default function Achievements() {
               <div><dt>Milestones</dt><dd>{earned}<small> of {total} earned</small></dd></div>
               <div><dt>Rating</dt><dd>{s.rating}</dd></div>
             </dl>
+            <Resource state={badges} label="your league and badges">{(b) => (
+              <>
+                <section aria-labelledby="ach-league"><h2 id="ach-league">League</h2><LeagueCard league={b.league} rating={b.rating} peak={b.peakLeague} /></section>
+                <section aria-labelledby="ach-badges"><h2 id="ach-badges">Badges <small className="app-muted">{b.earned} of {b.total} earned</small></h2><BadgeGroups badges={b.badges} /></section>
+              </>
+            )}</Resource>
             <section aria-labelledby="ach-xp"><h2 id="ach-xp">Developer XP and level</h2>
               <Unavailable icon="analytics" title="XP is not available" missing="The server has no XP, level or points API, so no XP is shown. Milestones below are counts of real activity, not points." />
             </section>
-            <section aria-labelledby="ach-strip"><h2 id="ach-strip">Last 28 days</h2>
-              <ol className="ach-strip" aria-label="Days with a graded submission">{strip.map((day) => <li key={day.date} data-active={day.active} title={`${day.date}: ${day.active ? "graded submission" : "no graded submission"}`} aria-label={`${day.date}: ${day.active ? "active" : "inactive"}`} />)}</ol>
-              <p className="app-muted">{strip.filter((x) => x.active).length} active day{strip.filter((x) => x.active).length === 1 ? "" : "s"} of 28, in UTC. {progress.error && !progress.data ? `The day-by-day record could not be loaded: ${progress.error}` : ""}</p>
-            </section>
+            <section aria-labelledby="ach-activity"><h2 id="ach-activity">Activity</h2><ActivityCalendar /></section>
             <section aria-labelledby="ach-ladders"><h2 id="ach-ladders">Milestones</h2>
               <ul className="ach-list">{rows.map((r) => (
                 <li key={r.id} data-complete={r.next === null}>
@@ -72,5 +78,32 @@ export default function Achievements() {
         )}</Resource>
       </SignedIn>
     </App>
+  );
+}
+
+const GROUPS: Array<{ id: BadgeCategory; title: string }> = [{ id: "league", title: "Leagues" }, { id: "streak", title: "Consistency" }, { id: "practice", title: "Practice" }, { id: "contest", title: "Contests" }, { id: "interview", title: "Interviews" }];
+const when = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : null);
+
+function BadgeGroups({ badges }: { badges: Badge[] }) {
+  return (
+    <div className="badge-groups">
+      {GROUPS.map((g) => {
+        const list = badges.filter((b) => b.category === g.id);
+        if (!list.length) return null;
+        return (
+          <div key={g.id}>
+            <h3 className="app-muted">{g.title} · {list.filter((b) => b.earned).length}/{list.length}</h3>
+            <ul className="badge-grid">{list.map((b) => (
+              <li key={b.code} className="badge-tile" data-earned={b.earned} data-rarity={b.rarity}>
+                <header><strong>{b.name}</strong><span className="badge-rarity">{b.rarity}</span></header>
+                <p>{b.description}</p>
+                {b.earned ? <small className="app-muted">Earned{when(b.earnedAt) ? ` ${when(b.earnedAt)}` : ""}</small>
+                  : b.progress ? <><Meter value={b.progress.current} max={b.progress.target} label={`${b.name}: ${b.progress.current} of ${b.progress.target}`} /><small className="app-muted">{b.progress.current} of {b.progress.target}</small></> : <small className="app-muted">Not yet earned</small>}
+              </li>
+            ))}</ul>
+          </div>
+        );
+      })}
+    </div>
   );
 }

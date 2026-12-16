@@ -44,7 +44,7 @@ describe("dock order", () => {
 });
 
 describe("default dock apps", () => {
-  const apps = ["dashboard", "questions", "studio", "terminal", "interview", "voice", "reports", "notebook"];
+  const apps = ["dashboard", "questions", "studio", "terminal", "interview", "voice", "reports", "leaderboard", "notebook"];
 
   it("pins Terminal by default", () => {
     expect(PINNED).toContain("terminal");
@@ -53,15 +53,15 @@ describe("default dock apps", () => {
   it("offers a brand-new dock every default, so nothing is added to it later", () => {
     expect(parseDock(null, apps).offered).toEqual(PINNED);
   });
-  it("adds Terminal and Voice Interview once to a dock saved before they were defaults", () => {
+  it("adds Terminal, Voice Interview and Leaderboard once to a dock saved before they were defaults", () => {
     const old = JSON.stringify({ pinned: LEGACY_PINNED, size: 50 });
     const dock = parseDock(old, apps);
-    expect(dock.pinned).toEqual([...LEGACY_PINNED, "terminal", "voice"]);
+    expect(dock.pinned).toEqual([...LEGACY_PINNED, "terminal", "voice", "leaderboard"]);
     expect(dock.size).toBe(50);
   });
   it("respects what the person chose: an unpinned default stays unpinned, an extra pin stays", () => {
     const dock = parseDock(JSON.stringify({ pinned: ["studio", "notebook"] }), apps);
-    expect(dock.pinned).toEqual(["studio", "notebook", "terminal", "voice"]);
+    expect(dock.pinned).toEqual(["studio", "notebook", "terminal", "voice", "leaderboard"]);
     expect(dock.pinned).not.toContain("dashboard");
   });
   it("does not bring Terminal back after it was unpinned", () => {

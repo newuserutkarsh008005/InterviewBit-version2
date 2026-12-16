@@ -9,6 +9,7 @@ import { learnerContext, recommend, WEAK_BELOW } from "../intelligence/recommend
 import { graded, loadAttempts, solveSummary, streaks } from "./activity.js";
 import { userGroups } from "./shared.js";
 import { ELO, FACTORS, FORMULA_VERSION, TRANSITION_VERSION, tierFor } from "../intelligence/rating/engine.js";
+import { leagueFor } from "../intelligence/rating/league.js";
 import { BENCHMARK_VERSION } from "../intelligence/rating/benchmarks.js";
 
 export const RATING_POLICY = "rating-v1.0";
@@ -64,7 +65,7 @@ export function createAnalyticsRouter(prisma: PrismaClient, env: Environment) {
     const last = rows.at(-1);
     res.json({
       data: {
-        rating, tier: tierFor(rating), startingRating: ELO.startRating, minimumRating: ELO.minRating, maximumRating: ELO.maxRating,
+        rating, tier: tierFor(rating), league: leagueFor(rating), peakLeague: leagueFor(Math.max(...values)), startingRating: ELO.startRating, minimumRating: ELO.minRating, maximumRating: ELO.maxRating,
         ratedQuestions: rows.length, highest: Math.max(...values), lowest: Math.min(...values), lastUpdatedAt: last?.createdAt ?? null,
         formulaVersion: FORMULA_VERSION, transitionVersion: TRANSITION_VERSION, benchmarkVersion: BENCHMARK_VERSION,
         recent: rows.slice(-10).reverse().map(publicChange)

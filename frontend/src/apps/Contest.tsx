@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { ApiError } from "../api.ts";
 import { Button, EmptyState, Loading } from "../ui";
 import { useResource, useViewState } from "./data.ts";
@@ -7,6 +8,9 @@ import { App, Resource, SignedIn } from "./parts.tsx";
 import { ProblemPane, Workspace, inputHintOf } from "./ProblemPane.tsx";
 import { Workbench } from "./Workbench.tsx";
 import { clock, contestProblems, contestRunner, finishAttempt, getAttempt, getContest, getResult, leaderboard, listContests, myContests, register, startAttempt, unregister, when, type Attempt, type ContestInfo, type Mine, type Phase } from "./contest/api.ts";
+import { LeagueBadge } from "./league/LeagueBadge.tsx";
+import { ProfileView } from "./league/ProfileView.tsx";
+import "./league/league.css";
 import "./contest/contest.css";
 
 const message = (error: unknown) => (error instanceof ApiError || error instanceof Error ? error.message : "Something went wrong");
@@ -29,6 +33,7 @@ function Lobby({ open }: { open: (id: string) => void }) {
   const [tab, setTab] = useViewState<Phase | "mine">("contest-tab", "active");
   return (
     <>
+      <p className="contest-note">Looking for the overall ranking? Open the <Link to="/leaderboard">Leaderboard</Link>. Each contest has its own standings on its page.</p>
       <div className="contest-tabs" role="tablist" aria-label="Contests">
         {TABS.map((t) => <button key={t.id} role="tab" aria-selected={tab === t.id} className="os-button" data-variant={tab === t.id ? "default" : "quiet"} onClick={() => setTab(t.id)}>{t.label}</button>)}
       </div>
@@ -126,6 +131,7 @@ function Lobbyist({ c, m, refresh, enter }: { c: ContestInfo; m: Mine | null; re
         {inProgress && <Button variant="primary" onClick={enter}>Continue</Button>}
       </div>
       {attempted && !inProgress && <Finished c={c} />}
+      {live && !ended && (m || attempted) && !(attempted && !inProgress) && <><h3>Standings so far</h3><Board id={c.id} live /></>}
       {ended && !attempted && <><p className="contest-note">This contest has ended.</p><Board id={c.id} /></>}
     </section>
   );
@@ -152,12 +158,14 @@ function Finished({ c }: { c: ContestInfo }) {
 
 function Board({ id, live }: { id: string; live?: boolean }) {
   const [n, setN] = useState(0);
+  const [profile, setProfile] = useState<string | null>(null);
   useEffect(() => { if (!live) return; const t = setInterval(() => setN((v) => v + 1), 20_000); return () => clearInterval(t); }, [live]);
   const state = useResource(`contest-board:${id}:${n}`, () => leaderboard(id), 0);
+  if (profile) return <ProfileView userId={profile} onBack={() => setProfile(null)} backLabel="Standings" />;
   return (
     <Resource state={state} label="the leaderboard">{(b) => b.items.length === 0 ? <p className="contest-note">Nobody has started yet.</p> : (
-      <table className="contest-table"><thead><tr><th>Rank</th><th>Name</th><th>Points</th><th>Solved</th><th>Penalty</th></tr></thead>
-        <tbody>{b.items.map((r) => <tr key={r.rank + r.name} data-you={r.isYou || undefined}><td>{r.rank}</td><td>{r.name}{r.isYou && " (you)"}</td><td>{r.score}</td><td>{r.solved}</td><td>{r.penaltyMin} min</td></tr>)}</tbody></table>
+      <table className="contest-table"><thead><tr><th>Rank</th><th>Name</th><th>League</th><th>Points</th><th>Solved</th><th>Penalty</th></tr></thead>
+        <tbody>{b.items.map((r) => <tr key={r.rank + r.name} data-you={r.isYou || undefined}><td>{r.rank}</td><td>{r.userId ? <button type="button" className="link-button" onClick={() => setProfile(r.userId!)}>{r.name}</button> : r.name}{r.isYou && " (you)"}</td><td>{r.league ? <LeagueBadge league={r.league} size="sm" /> : ""}</td><td>{r.score}</td><td>{r.solved}</td><td>{r.penaltyMin} min</td></tr>)}</tbody></table>
     )}</Resource>
   );
 }

@@ -7853,6 +7853,140 @@
                           - "max"
                           - "next"
                         "additionalProperties": false
+                      "league":
+                        "type": "object"
+                        "properties":
+                          "key":
+                            "type": "string"
+                            "example": "bronze"
+                          "name":
+                            "type": "string"
+                            "example": "Bronze"
+                          "division":
+                            "type":
+                              - "string"
+                              - "null"
+                            "example": "I"
+                          "label":
+                            "type": "string"
+                            "example": "Bronze I"
+                          "rank":
+                            "type": "integer"
+                            "example": 1
+                          "min":
+                            "type": "integer"
+                            "example": 1
+                          "max":
+                            "type": "integer"
+                            "example": 1
+                          "divisionMin":
+                            "type": "integer"
+                            "example": 1
+                          "divisionMax":
+                            "type": "integer"
+                            "example": 1
+                          "progress":
+                            "type": "number"
+                            "example": 0.4
+                          "next":
+                            "type":
+                              - "object"
+                              - "null"
+                            "properties":
+                              "label":
+                                "type": "string"
+                                "example": "Silver III"
+                              "at":
+                                "type": "integer"
+                                "example": 1300
+                              "pointsToNext":
+                                "type": "integer"
+                                "example": 100
+                            "required":
+                              - "label"
+                              - "at"
+                              - "pointsToNext"
+                            "additionalProperties": false
+                        "required":
+                          - "key"
+                          - "name"
+                          - "division"
+                          - "label"
+                          - "rank"
+                          - "min"
+                          - "max"
+                          - "divisionMin"
+                          - "divisionMax"
+                          - "progress"
+                          - "next"
+                        "additionalProperties": false
+                      "peakLeague":
+                        "type": "object"
+                        "properties":
+                          "key":
+                            "type": "string"
+                            "example": "bronze"
+                          "name":
+                            "type": "string"
+                            "example": "Bronze"
+                          "division":
+                            "type":
+                              - "string"
+                              - "null"
+                            "example": "I"
+                          "label":
+                            "type": "string"
+                            "example": "Bronze I"
+                          "rank":
+                            "type": "integer"
+                            "example": 1
+                          "min":
+                            "type": "integer"
+                            "example": 1
+                          "max":
+                            "type": "integer"
+                            "example": 1
+                          "divisionMin":
+                            "type": "integer"
+                            "example": 1
+                          "divisionMax":
+                            "type": "integer"
+                            "example": 1
+                          "progress":
+                            "type": "number"
+                            "example": 0.4
+                          "next":
+                            "type":
+                              - "object"
+                              - "null"
+                            "properties":
+                              "label":
+                                "type": "string"
+                                "example": "Silver III"
+                              "at":
+                                "type": "integer"
+                                "example": 1300
+                              "pointsToNext":
+                                "type": "integer"
+                                "example": 100
+                            "required":
+                              - "label"
+                              - "at"
+                              - "pointsToNext"
+                            "additionalProperties": false
+                        "required":
+                          - "key"
+                          - "name"
+                          - "division"
+                          - "label"
+                          - "rank"
+                          - "min"
+                          - "max"
+                          - "divisionMin"
+                          - "divisionMax"
+                          - "progress"
+                          - "next"
+                        "additionalProperties": false
                       "startingRating":
                         "type": "integer"
                         "example": 1200
@@ -7963,6 +8097,8 @@
                     "required":
                       - "rating"
                       - "tier"
+                      - "league"
+                      - "peakLeague"
                       - "startingRating"
                       - "minimumRating"
                       - "maximumRating"
@@ -7985,6 +8121,30 @@
                     "name": "Beginner"
                     "min": 1000
                     "max": 1399
+                    "next": {}
+                  "league":
+                    "key": "bronze"
+                    "name": "Bronze"
+                    "division": "I"
+                    "label": "Bronze I"
+                    "rank": 1
+                    "min": 1
+                    "max": 1
+                    "divisionMin": 1
+                    "divisionMax": 1
+                    "progress": 0.4
+                    "next": {}
+                  "peakLeague":
+                    "key": "bronze"
+                    "name": "Bronze"
+                    "division": "I"
+                    "label": "Bronze I"
+                    "rank": 1
+                    "min": 1
+                    "max": 1
+                    "divisionMin": 1
+                    "divisionMax": 1
+                    "progress": 0.4
                     "next": {}
                   "startingRating": 1200
                   "minimumRating": 400
@@ -17034,6 +17194,76 @@
                                 - "integer"
                                 - "null"
                               "example": 1
+                            "league":
+                              "type": "object"
+                              "properties":
+                                "key":
+                                  "type": "string"
+                                  "example": "bronze"
+                                "name":
+                                  "type": "string"
+                                  "example": "Bronze"
+                                "division":
+                                  "type":
+                                    - "string"
+                                    - "null"
+                                  "example": "I"
+                                "label":
+                                  "type": "string"
+                                  "example": "Bronze I"
+                                "rank":
+                                  "type": "integer"
+                                  "example": 1
+                                "min":
+                                  "type": "integer"
+                                  "example": 1
+                                "max":
+                                  "type": "integer"
+                                  "example": 1
+                                "divisionMin":
+                                  "type": "integer"
+                                  "example": 1
+                                "divisionMax":
+                                  "type": "integer"
+                                  "example": 1
+                                "progress":
+                                  "type": "number"
+                                  "example": 0.4
+                                "next":
+                                  "type":
+                                    - "object"
+                                    - "null"
+                                  "properties":
+                                    "label":
+                                      "type": "string"
+                                      "example": "Silver III"
+                                    "at":
+                                      "type": "integer"
+                                      "example": 1300
+                                    "pointsToNext":
+                                      "type": "integer"
+                                      "example": 100
+                                  "required":
+                                    - "label"
+                                    - "at"
+                                    - "pointsToNext"
+                                  "additionalProperties": false
+                              "required":
+                                - "key"
+                                - "name"
+                                - "division"
+                                - "label"
+                                - "rank"
+                                - "min"
+                                - "max"
+                                - "divisionMin"
+                                - "divisionMax"
+                                - "progress"
+                                - "next"
+                              "additionalProperties": false
+                            "userId":
+                              "type": "string"
+                              "example": "string"
                             "isYou":
                               "type": "boolean"
                               "example": true
@@ -17044,6 +17274,8 @@
                             - "solved"
                             - "penaltyMin"
                             - "lastAcceptedAtSec"
+                            - "league"
+                            - "userId"
                             - "isYou"
                           "additionalProperties": false
                       "page":
@@ -17076,6 +17308,19 @@
                       "solved": 1
                       "penaltyMin": 1
                       "lastAcceptedAtSec": 1
+                      "league":
+                        "key": "bronze"
+                        "name": "Bronze"
+                        "division": "I"
+                        "label": "Bronze I"
+                        "rank": 1
+                        "min": 1
+                        "max": 1
+                        "divisionMin": 1
+                        "divisionMax": 1
+                        "progress": 0.4
+                        "next": {}
+                      "userId": "string"
                       "isYou": true
                   "page": 1
                   "limit": 1
@@ -19999,7 +20244,7 @@
       "tags":
         - "Leaderboard"
       "summary": "The public ranking"
-      "description": "Signed-in users only. Lists users who opted in, are active and have at least the minimum rated activities, by rating, highest first; equal ratings share a rank (1, 2, 2, 4). Each entry shows only rank, name, rating and tier: the name is the user's chosen leaderboard name or an anonymous Candidate-xxxxxx code, never the sign-in name. Limit at most 50. 503 FEATURE_UNAVAILABLE before the table exists."
+      "description": "Signed-in users only. Lists active users who have not hidden themselves, who have at least the minimum rated activities, by rating, highest first; equal ratings share a rank (1, 2, 2, 4). Each entry shows only rank, name, rating and tier: the name is the user's chosen leaderboard name or an anonymous Candidate-xxxxxx code, never the sign-in name. Limit at most 50. 503 FEATURE_UNAVAILABLE before the table exists."
       "security":
         -
           "accessCookie": []
@@ -20021,6 +20266,9 @@
                         "items":
                           "type": "object"
                           "properties":
+                            "userId":
+                              "type": "string"
+                              "example": "string"
                             "rank":
                               "type": "integer"
                               "example": 1
@@ -20033,14 +20281,83 @@
                             "tier":
                               "type": "string"
                               "example": "Expert"
+                            "league":
+                              "type": "object"
+                              "properties":
+                                "key":
+                                  "type": "string"
+                                  "example": "bronze"
+                                "name":
+                                  "type": "string"
+                                  "example": "Bronze"
+                                "division":
+                                  "type":
+                                    - "string"
+                                    - "null"
+                                  "example": "I"
+                                "label":
+                                  "type": "string"
+                                  "example": "Bronze I"
+                                "rank":
+                                  "type": "integer"
+                                  "example": 1
+                                "min":
+                                  "type": "integer"
+                                  "example": 1
+                                "max":
+                                  "type": "integer"
+                                  "example": 1
+                                "divisionMin":
+                                  "type": "integer"
+                                  "example": 1
+                                "divisionMax":
+                                  "type": "integer"
+                                  "example": 1
+                                "progress":
+                                  "type": "number"
+                                  "example": 0.4
+                                "next":
+                                  "type":
+                                    - "object"
+                                    - "null"
+                                  "properties":
+                                    "label":
+                                      "type": "string"
+                                      "example": "Silver III"
+                                    "at":
+                                      "type": "integer"
+                                      "example": 1300
+                                    "pointsToNext":
+                                      "type": "integer"
+                                      "example": 100
+                                  "required":
+                                    - "label"
+                                    - "at"
+                                    - "pointsToNext"
+                                  "additionalProperties": false
+                              "required":
+                                - "key"
+                                - "name"
+                                - "division"
+                                - "label"
+                                - "rank"
+                                - "min"
+                                - "max"
+                                - "divisionMin"
+                                - "divisionMax"
+                                - "progress"
+                                - "next"
+                              "additionalProperties": false
                             "isYou":
                               "type": "boolean"
                               "example": true
                           "required":
+                            - "userId"
                             - "rank"
                             - "name"
                             - "rating"
                             - "tier"
+                            - "league"
                             - "isYou"
                           "additionalProperties": false
                       "page":
@@ -20073,10 +20390,23 @@
                 "data":
                   "items":
                     -
+                      "userId": "string"
                       "rank": 1
                       "name": "Ada L"
                       "rating": 1500
                       "tier": "Expert"
+                      "league":
+                        "key": "bronze"
+                        "name": "Bronze"
+                        "division": "I"
+                        "label": "Bronze I"
+                        "rank": 1
+                        "min": 1
+                        "max": 1
+                        "divisionMin": 1
+                        "divisionMax": 1
+                        "progress": 0.4
+                        "next": {}
                       "isYou": true
                   "page": 1
                   "limit": 1
@@ -20123,12 +20453,384 @@
                 "error":
                   "code": "ERROR_CODE"
                   "message": "Temporarily unavailable"
+  "/leaderboard/users/{id}":
+    "get":
+      "tags":
+        - "Leaderboard"
+      "summary": "The public profile of someone on the leaderboard"
+      "description": "Signed-in users only. Only people listed on the leaderboard have a profile: anyone hidden, inactive or with too few rated activities is 404, so nobody can look for them. Shows the name, rank, rating, league, counts, earned badges, a year of daily activity (same shape as /analytics/activity, in the viewer's `tz` minutes east of UTC) and the last 15 questions they solved, never an email, picture or submitted code."
+      "security":
+        -
+          "accessCookie": []
+        -
+          "bearer": []
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+            "example": "8b1f6c1e-3d0a-4a54-9a43-2f0f0b6f6c11"
+        -
+          "name": "tz"
+          "in": "query"
+          "required": false
+          "schema":
+            "type": "integer"
+            "example": 0
+      "responses":
+        "200":
+          "description": "OK"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data":
+                    "type": "object"
+                    "properties":
+                      "userId":
+                        "type": "string"
+                        "example": "string"
+                      "name":
+                        "type": "string"
+                        "example": "string"
+                      "rank":
+                        "type": "integer"
+                        "example": 1
+                      "outOf":
+                        "type": "integer"
+                        "example": 1
+                      "rating":
+                        "type": "integer"
+                        "example": 1
+                      "tier":
+                        "type": "string"
+                        "example": "string"
+                      "league":
+                        "type": "object"
+                        "properties":
+                          "key":
+                            "type": "string"
+                            "example": "bronze"
+                          "name":
+                            "type": "string"
+                            "example": "Bronze"
+                          "division":
+                            "type":
+                              - "string"
+                              - "null"
+                            "example": "I"
+                          "label":
+                            "type": "string"
+                            "example": "Bronze I"
+                          "rank":
+                            "type": "integer"
+                            "example": 1
+                          "min":
+                            "type": "integer"
+                            "example": 1
+                          "max":
+                            "type": "integer"
+                            "example": 1
+                          "divisionMin":
+                            "type": "integer"
+                            "example": 1
+                          "divisionMax":
+                            "type": "integer"
+                            "example": 1
+                          "progress":
+                            "type": "number"
+                            "example": 0.4
+                          "next":
+                            "type":
+                              - "object"
+                              - "null"
+                            "properties":
+                              "label":
+                                "type": "string"
+                                "example": "Silver III"
+                              "at":
+                                "type": "integer"
+                                "example": 1300
+                              "pointsToNext":
+                                "type": "integer"
+                                "example": 100
+                            "required":
+                              - "label"
+                              - "at"
+                              - "pointsToNext"
+                            "additionalProperties": false
+                        "required":
+                          - "key"
+                          - "name"
+                          - "division"
+                          - "label"
+                          - "rank"
+                          - "min"
+                          - "max"
+                          - "divisionMin"
+                          - "divisionMax"
+                          - "progress"
+                          - "next"
+                        "additionalProperties": false
+                      "peakLeague":
+                        "type": "object"
+                        "properties":
+                          "key":
+                            "type": "string"
+                            "example": "bronze"
+                          "name":
+                            "type": "string"
+                            "example": "Bronze"
+                          "division":
+                            "type":
+                              - "string"
+                              - "null"
+                            "example": "I"
+                          "label":
+                            "type": "string"
+                            "example": "Bronze I"
+                          "rank":
+                            "type": "integer"
+                            "example": 1
+                          "min":
+                            "type": "integer"
+                            "example": 1
+                          "max":
+                            "type": "integer"
+                            "example": 1
+                          "divisionMin":
+                            "type": "integer"
+                            "example": 1
+                          "divisionMax":
+                            "type": "integer"
+                            "example": 1
+                          "progress":
+                            "type": "number"
+                            "example": 0.4
+                          "next":
+                            "type":
+                              - "object"
+                              - "null"
+                            "properties":
+                              "label":
+                                "type": "string"
+                                "example": "Silver III"
+                              "at":
+                                "type": "integer"
+                                "example": 1300
+                              "pointsToNext":
+                                "type": "integer"
+                                "example": 100
+                            "required":
+                              - "label"
+                              - "at"
+                              - "pointsToNext"
+                            "additionalProperties": false
+                        "required":
+                          - "key"
+                          - "name"
+                          - "division"
+                          - "label"
+                          - "rank"
+                          - "min"
+                          - "max"
+                          - "divisionMin"
+                          - "divisionMax"
+                          - "progress"
+                          - "next"
+                        "additionalProperties": false
+                      "peakRating":
+                        "type": "integer"
+                        "example": 1
+                      "memberSince":
+                        "type":
+                          - "string"
+                          - "null"
+                        "format": "date-time"
+                        "example": "2026-01-15T10:30:00.000Z"
+                      "bio":
+                        "type":
+                          - "string"
+                          - "null"
+                        "example": "string"
+                      "solved":
+                        "type": "integer"
+                        "example": 1
+                      "hardSolved":
+                        "type": "integer"
+                        "example": 1
+                      "badgesEarned":
+                        "type": "integer"
+                        "example": 1
+                      "badgesTotal":
+                        "type": "integer"
+                        "example": 1
+                      "badges":
+                        "type": "array"
+                        "items": {}
+                      "activity": {}
+                      "recentSolved":
+                        "type": "array"
+                        "items":
+                          "type": "object"
+                          "properties":
+                            "slug":
+                              "type": "string"
+                              "example": "string"
+                            "title":
+                              "type": "string"
+                              "example": "string"
+                            "difficulty":
+                              "type":
+                                - "string"
+                                - "null"
+                              "example": "string"
+                            "solvedAt":
+                              "type": "string"
+                              "format": "date-time"
+                              "example": "2026-01-15T10:30:00.000Z"
+                          "required":
+                            - "slug"
+                            - "title"
+                            - "difficulty"
+                            - "solvedAt"
+                          "additionalProperties": false
+                      "isYou":
+                        "type": "boolean"
+                        "example": true
+                    "required":
+                      - "userId"
+                      - "name"
+                      - "rank"
+                      - "outOf"
+                      - "rating"
+                      - "tier"
+                      - "league"
+                      - "peakLeague"
+                      - "peakRating"
+                      - "memberSince"
+                      - "bio"
+                      - "solved"
+                      - "hardSolved"
+                      - "badgesEarned"
+                      - "badgesTotal"
+                      - "badges"
+                      - "activity"
+                      - "recentSolved"
+                      - "isYou"
+                    "additionalProperties": false
+                "required":
+                  - "data"
+                "additionalProperties": false
+              "example":
+                "data":
+                  "userId": "string"
+                  "name": "string"
+                  "rank": 1
+                  "outOf": 1
+                  "rating": 1
+                  "tier": "string"
+                  "league":
+                    "key": "bronze"
+                    "name": "Bronze"
+                    "division": "I"
+                    "label": "Bronze I"
+                    "rank": 1
+                    "min": 1
+                    "max": 1
+                    "divisionMin": 1
+                    "divisionMax": 1
+                    "progress": 0.4
+                    "next": {}
+                  "peakLeague":
+                    "key": "bronze"
+                    "name": "Bronze"
+                    "division": "I"
+                    "label": "Bronze I"
+                    "rank": 1
+                    "min": 1
+                    "max": 1
+                    "divisionMin": 1
+                    "divisionMax": 1
+                    "progress": 0.4
+                    "next": {}
+                  "peakRating": 1
+                  "memberSince": "2026-01-15T10:30:00.000Z"
+                  "bio": "string"
+                  "solved": 1
+                  "hardSolved": 1
+                  "badgesEarned": 1
+                  "badgesTotal": 1
+                  "badges":
+                    - {}
+                  "activity": {}
+                  "recentSolved":
+                    -
+                      "slug": "string"
+                      "title": "string"
+                      "difficulty": "string"
+                      "solvedAt": "2026-01-15T10:30:00.000Z"
+                  "isYou": true
+        "400":
+          "description": "Invalid request"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Invalid request"
+        "401":
+          "description": "Not signed in"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "UNAUTHENTICATED"
+                  "message": "Not signed in"
+        "404":
+          "description": "Not found"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Not found"
+        "429":
+          "description": "Rate limit reached"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Rate limit reached"
+        "503":
+          "description": "Temporarily unavailable"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Temporarily unavailable"
   "/leaderboard/me":
     "get":
       "tags":
         - "Leaderboard"
       "summary": "Your place on the leaderboard"
-      "description": "rank is null unless you are listed; notListedBecause then says why (not opted in, inactive account, or too few rated activities)."
+      "description": "rank is null unless you are listed; notListedBecause then says why (you hid yourself, inactive account, or too few rated activities)."
       "security":
         -
           "accessCookie": []
@@ -20201,6 +20903,73 @@
                           - "max"
                           - "next"
                         "additionalProperties": false
+                      "league":
+                        "type": "object"
+                        "properties":
+                          "key":
+                            "type": "string"
+                            "example": "bronze"
+                          "name":
+                            "type": "string"
+                            "example": "Bronze"
+                          "division":
+                            "type":
+                              - "string"
+                              - "null"
+                            "example": "I"
+                          "label":
+                            "type": "string"
+                            "example": "Bronze I"
+                          "rank":
+                            "type": "integer"
+                            "example": 1
+                          "min":
+                            "type": "integer"
+                            "example": 1
+                          "max":
+                            "type": "integer"
+                            "example": 1
+                          "divisionMin":
+                            "type": "integer"
+                            "example": 1
+                          "divisionMax":
+                            "type": "integer"
+                            "example": 1
+                          "progress":
+                            "type": "number"
+                            "example": 0.4
+                          "next":
+                            "type":
+                              - "object"
+                              - "null"
+                            "properties":
+                              "label":
+                                "type": "string"
+                                "example": "Silver III"
+                              "at":
+                                "type": "integer"
+                                "example": 1300
+                              "pointsToNext":
+                                "type": "integer"
+                                "example": 100
+                            "required":
+                              - "label"
+                              - "at"
+                              - "pointsToNext"
+                            "additionalProperties": false
+                        "required":
+                          - "key"
+                          - "name"
+                          - "division"
+                          - "label"
+                          - "rank"
+                          - "min"
+                          - "max"
+                          - "divisionMin"
+                          - "divisionMax"
+                          - "progress"
+                          - "next"
+                        "additionalProperties": false
                       "shownAs":
                         "type": "string"
                         "example": "string"
@@ -20226,6 +20995,7 @@
                       - "outOf"
                       - "rating"
                       - "tier"
+                      - "league"
                       - "shownAs"
                       - "visible"
                       - "eligible"
@@ -20245,6 +21015,18 @@
                     "name": "Beginner"
                     "min": 1000
                     "max": 1399
+                    "next": {}
+                  "league":
+                    "key": "bronze"
+                    "name": "Bronze"
+                    "division": "I"
+                    "label": "Bronze I"
+                    "rank": 1
+                    "min": 1
+                    "max": 1
+                    "divisionMin": 1
+                    "divisionMax": 1
+                    "progress": 0.4
                     "next": {}
                   "shownAs": "string"
                   "visible": true
@@ -20287,7 +21069,7 @@
       "tags":
         - "Leaderboard"
       "summary": "Your leaderboard visibility and name"
-      "description": "Everyone starts opted out and anonymous."
+      "description": "Everyone is listed by default under an anonymous code until they choose a name, and can hide themselves at any time."
       "security":
         -
           "accessCookie": []
@@ -20391,7 +21173,7 @@
     "patch":
       "tags":
         - "Leaderboard"
-      "summary": "Opt in or out, or choose your leaderboard name"
+      "summary": "Hide or show yourself, or choose your leaderboard name"
       "description": "Send visible, leaderboardName or both; unknown fields are refused. A name is 3 to 24 characters (letters, digits, spaces, dots, underscores, hyphens), unique ignoring case and separators, and cannot look like staff, an anonymous code or a web address. null clears it. Turning visibility off removes you at once."
       "security":
         -
@@ -29078,6 +29860,201 @@
                       "solved": 1
                       "averageTimeSec": 1
                       "averageAttempts": 0.5
+        "401":
+          "description": "Not signed in"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "UNAUTHENTICATED"
+                  "message": "Not signed in"
+        "429":
+          "description": "Rate limit reached"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Rate limit reached"
+  "/leagues":
+    "get":
+      "tags":
+        - "Analytics"
+      "summary": "The leagues and their rating ranges"
+      "description": "Bronze, Silver, Gold, Platinum, Diamond and Master. Each league below Master has divisions III, II and I of equal width. The starting rating of 1200 is Bronze I."
+      "security":
+        -
+          "accessCookie": []
+        -
+          "bearer": []
+      "responses":
+        "200":
+          "description": "OK"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data": {}
+                "required":
+                  - "data"
+                "additionalProperties": false
+              "example":
+                "data": {}
+        "401":
+          "description": "Not signed in"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "UNAUTHENTICATED"
+                  "message": "Not signed in"
+        "429":
+          "description": "Rate limit reached"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Rate limit reached"
+  "/badges/me":
+    "get":
+      "tags":
+        - "Analytics"
+      "summary": "Your league, peak league and badges"
+      "description": "Badges are worked out from stored data (rating history, submissions, contests, interviews), not awarded separately, so they always match it. Each has a category (league, streak, practice, contest, interview), whether it is earned, the date it was first earned, and progress toward counted ones. League badges use the peak rating, so they are kept after a drop. Response: league and peakLeague objects with key, name, division, label, rank, min, max, divisionMin, divisionMax, progress and next."
+      "security":
+        -
+          "accessCookie": []
+        -
+          "bearer": []
+      "responses":
+        "200":
+          "description": "OK"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data": {}
+                "required":
+                  - "data"
+                "additionalProperties": false
+              "example":
+                "data": {}
+        "401":
+          "description": "Not signed in"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "UNAUTHENTICATED"
+                  "message": "Not signed in"
+        "429":
+          "description": "Rate limit reached"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Rate limit reached"
+  "/analytics/activity":
+    "get":
+      "tags":
+        - "Analytics"
+      "summary": "Your activity calendar"
+      "description": "One entry per active day over the window, in your time zone. `days` is 7 to 730 (default 365) and `tz` is minutes east of UTC. Each day has total, accepted, practice, interview, contest, mock, voice, newlySolved and ratingDelta. The summary has activeDays, submissions, accepted, newlySolved, longestStreak, currentStreak, busiestDay, byWeekday (Monday first), byHour and ratingChange."
+      "security":
+        -
+          "accessCookie": []
+        -
+          "bearer": []
+      "parameters":
+        -
+          "name": "days"
+          "in": "query"
+          "required": false
+          "schema":
+            "type": "integer"
+            "example": 365
+        -
+          "name": "tz"
+          "in": "query"
+          "required": false
+          "schema":
+            "type": "integer"
+            "example": 0
+      "responses":
+        "200":
+          "description": "OK"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data": {}
+                "required":
+                  - "data"
+                "additionalProperties": false
+              "example":
+                "data": {}
+        "401":
+          "description": "Not signed in"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "UNAUTHENTICATED"
+                  "message": "Not signed in"
+        "429":
+          "description": "Rate limit reached"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Rate limit reached"
+  "/analytics/skills":
+    "get":
+      "tags":
+        - "Analytics"
+      "summary": "Topic by difficulty matrix"
+      "description": "For every topic and each of EASY, MEDIUM and HARD: how many questions exist (available), were tried (attempted) and solved. Topics come with totals and the time of the last attempt, most practised first."
+      "security":
+        -
+          "accessCookie": []
+        -
+          "bearer": []
+      "responses":
+        "200":
+          "description": "OK"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "data": {}
+                "required":
+                  - "data"
+                "additionalProperties": false
+              "example":
+                "data": {}
         "401":
           "description": "Not signed in"
           "content":

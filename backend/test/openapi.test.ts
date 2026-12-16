@@ -6,6 +6,7 @@ import { createApp } from "../src/app.js";
 import { loadEnvironment } from "../src/config/environment.js";
 import { createAiRouter } from "../src/modules/ai/ai.routes.js";
 import { createAnalyticsRouter } from "../src/modules/analytics/analytics.routes.js";
+import { createProfileRouter } from "../src/modules/analytics/profile.routes.js";
 import { createAuthRouter } from "../src/modules/auth/auth.routes.js";
 import { createCompanyRouter } from "../src/modules/companies/company.routes.js";
 import { createExecutionRouter } from "../src/modules/execution/execution.routes.js";
@@ -42,7 +43,7 @@ const mounted: Array<[string, express.Router]> = [
   ["", createSystemRouter(prisma, env)], ["/auth", createAuthRouter(prisma, env)], ["/users", createUserRouter(prisma, env)],
   ["/execution", createExecutionRouter(prisma, env)], ["/questions", createQuestionRouter(env, prisma)], ["/companies", createCompanyRouter(prisma, env)],
   ["/practice", createPracticeRouter(prisma, env)], ["/ai", createAiRouter(prisma, env)], ["/interviews", createInterviewRouter(prisma, env)], ["/interviews", createBehaviourRouter(prisma, env)], ["", createEvaluationRouter(prisma, env, null)], ["", createLeaderboardRouter(prisma, env)], ["", createAdminRouter(prisma, env)], ["", createAdminCoreRouter(prisma, env)], ["", createSiteAdminRouter(prisma, env)], ["", createAdminContestsRouter(prisma, env)], ["", createAdminQuestionsRouter(prisma, env)], ["", createAdminOpsRouter(prisma, env)],
-  ["/submissions", createSubmissionRouter(prisma, env)], ["/voice-interviews", createVoiceRouter(prisma, env, null, null)], ["/telemetry", createTelemetryRouter(prisma, env)], ["/reports", createReportRouter(prisma, env)], ["", createAnalyticsRouter(prisma, env)],
+  ["/submissions", createSubmissionRouter(prisma, env)], ["/voice-interviews", createVoiceRouter(prisma, env, null, null)], ["/telemetry", createTelemetryRouter(prisma, env)], ["/reports", createReportRouter(prisma, env)], ["", createAnalyticsRouter(prisma, env)], ["", createProfileRouter(prisma, env)],
   ["/focus", createFocusRouter(prisma, env)], ["/contests", createContestRouter(prisma, env)], ["", createMyContestsRouter(prisma, env)],
   ["", createCatalogRouter(prisma, env)], ["", createNotificationRouter(prisma, env)], ["", createStressRouter(prisma, env)], ["", createIntelligenceRouter(prisma, env)]
 ];

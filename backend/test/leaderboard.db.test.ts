@@ -42,14 +42,15 @@ async function signIn(options: { rating?: number; rated?: number; name?: string;
 type Client = Awaited<ReturnType<typeof signIn>>;
 const optIn = (c: Client, leaderboardName?: string) => c.patch("/users/me/leaderboard-preference", { visible: true, ...(leaderboardName ? { leaderboardName } : {}) });
 
-beforeEach(async () => { await prisma.leaderboardPreference.deleteMany(); fake.provider = { name: "gemini", model: "test-model", generate: async () => ({ text: "{}", inputTokens: null, outputTokens: null }) }; });
+beforeEach(async () => { await prisma.leaderboardPreference.deleteMany(); await prisma.userRatingHistory.deleteMany(); // everyone with rated activity is listed by default, so earlier tests' people must not leak in
+   fake.provider = { name: "gemini", model: "test-model", generate: async () => ({ text: "{}", inputTokens: null, outputTokens: null }) }; });
 afterAll(() => prisma.$disconnect());
 
 describe("preference", () => {
-  it("starts opted out and anonymous, and needs a session and a CSRF token to change", async () => {
+  it("starts listed and anonymous, and needs a session and a CSRF token to change", async () => {
     const c = await signIn({ name: "Real Person", email: "real.person@example.com" });
     const first = (await c.get("/users/me/leaderboard-preference")).body.data;
-    expect(first).toMatchObject({ visible: false, leaderboardName: null, anonymous: true, listedNow: false });
+    expect(first).toMatchObject({ visible: true, leaderboardName: null, anonymous: true, listedNow: false }); // listed by default; not yet shown because there is no rated activity
     expect(first.shownAs).toMatch(/^Candidate-[0-9a-f]{6}$/);
     expect(JSON.stringify(first)).not.toMatch(/Real Person|real\.person/);
     expect((await request(createApp(prisma, env)).get("/api/v1/users/me/leaderboard-preference")).status).toBe(401);
@@ -94,14 +95,15 @@ describe("preference", () => {
 });
 
 describe("the ranking", () => {
-  it("lists only opted-in, active, rated users, ranked by rating with ties sharing a rank", async () => {
+  it("lists active, rated users who have not hidden themselves, ranked by rating with ties sharing a rank", async () => {
     const [first, second, third, fourth] = [await signIn({ rating: 1500, rated: 1 }), await signIn({ rating: 1400, rated: 2 }), await signIn({ rating: 1400, rated: 1 }), await signIn({ rating: 1300, rated: 1 })];
-    const hidden = await signIn({ rating: 2000, rated: 3 });         // never opted in
+    const hidden = await signIn({ rating: 2000, rated: 3 });         // hides themselves
     const unrated = await signIn({ rating: 1900, rated: 0 });        // opted in, no rated activity
     const inactive = await signIn({ rating: 1800, rated: 1 });
     const optedOut = await signIn({ rating: 1700, rated: 1 });
     for (const [who, name] of [[first, "First"], [second, "Second"], [third, "Third"], [fourth, "Fourth"], [unrated, "Unrated"], [inactive, "Inactive"], [optedOut, "Gone"]] as const) expect((await optIn(who, name)).status).toBe(200);
     await optedOut.patch("/users/me/leaderboard-preference", { visible: false }); // takes effect at once
+    await hidden.patch("/users/me/leaderboard-preference", { visible: false });
     await prisma.user.update({ where: { id: inactive.user.id }, data: { status: "SUSPENDED" } }); // suspended after opting in
 
     const response = await first.get("/leaderboard");
@@ -118,16 +120,37 @@ describe("the ranking", () => {
     expect(JSON.stringify(response.body)).not.toContain(hidden.user.id);
   }, 120_000);
 
-  it("shows nothing but rank, name, rating and tier, and never the sign-in name, email, id or picture", async () => {
+  it("shows the candidate's own name, never their email, picture, bio or sign-in id", async () => {
     const c = await signIn({ rating: 1250, rated: 1, name: "Real Person", email: "real.person@example.com" });
     await prisma.user.update({ where: { id: c.user.id }, data: { avatarUrl: "https://example.com/me.png", bio: "my private bio" } });
-    await optIn(c); // no chosen name: anonymous
-    const body = JSON.stringify((await c.get("/leaderboard")).body);
-    expect(body).not.toMatch(/Real Person|real\.person|example\.com|private bio|me\.png|authSubject|email/i);
-    expect(body).not.toContain(c.user.id);
-    const item = (await c.get("/leaderboard")).body.data.items[0];
-    expect(Object.keys(item).sort()).toEqual(["isYou", "name", "rank", "rating", "tier"]);
-    expect(item.name).toMatch(/^Candidate-[0-9a-f]{6}$/);
+    const response = await c.get("/leaderboard");
+    const body = JSON.stringify(response.body);
+    expect(body).not.toMatch(/real\.person|example\.com|private bio|me\.png|authSubject|email/i);
+    const item = response.body.data.items[0];
+    expect(Object.keys(item).sort()).toEqual(["isYou", "league", "name", "rank", "rating", "tier", "userId"]);
+    expect(item).toMatchObject({ name: "Real Person", userId: c.user.id });
+    expect((await c.get("/leaderboard/me")).body.data.shownAs).toBe("Real Person");
+  }, 60_000);
+
+  it("opens the profile of a listed candidate, and 404s for anyone not listed", async () => {
+    const viewer = await signIn({ rating: 1400, rated: 1, name: "Viewer" });
+    const star = await signIn({ rating: 1600, rated: 2, name: "Star Coder", email: "star@example.com" });
+    await prisma.user.update({ where: { id: star.user.id }, data: { bio: "I like graphs", avatarUrl: "https://example.com/s.png" } });
+    const hidden = await signIn({ rating: 1700, rated: 1, name: "Hidden One" }); await hidden.patch("/users/me/leaderboard-preference", { visible: false });
+    const unrated = await signIn({ rating: 1800, rated: 0, name: "Newbie" });
+    const profile = await viewer.get(`/leaderboard/users/${star.user.id}`);
+    expect(profile.status).toBe(200);
+    expect(profile.body.data).toMatchObject({ name: "Star Coder", rank: 1, outOf: 2, rating: 1600, isYou: false, bio: "I like graphs" });
+    expect(profile.body.data.league.key).toBe("gold");
+    expect(profile.body.data.activity).toMatchObject({ tz: 0, days: expect.any(Array), summary: expect.objectContaining({ activeDays: expect.any(Number) }) });
+    expect(profile.body.data.recentSolved).toEqual([]);   // nothing solved in this fixture
+    expect((await viewer.get(`/leaderboard/users/${star.user.id}?tz=330`)).body.data.activity.tz).toBe(330);
+    expect((await viewer.get(`/leaderboard/users/${star.user.id}?tz=9999`)).status).toBe(400);
+    expect(JSON.stringify(profile.body)).not.toMatch(/star@example|s\.png|authSubject/);
+    expect((await star.get(`/leaderboard/users/${star.user.id}`)).body.data.isYou).toBe(true);
+    for (const id of [hidden.user.id, unrated.user.id, randomUUID()]) expect((await viewer.get(`/leaderboard/users/${id}`)).status).toBe(404);
+    expect((await viewer.get("/leaderboard/users/not-an-id")).status).toBe(400);
+    expect((await request(createApp(prisma, env)).get(`/api/v1/leaderboard/users/${star.user.id}`)).status).toBe(401);
   }, 60_000);
 
   it("is limited to signed-in users, paged, and capped at 50 per page", async () => {
@@ -156,13 +179,17 @@ describe("my place", () => {
   it("explains why I am not listed, and gives my rank once I am", async () => {
     const top = await signIn({ rating: 1600, rated: 1 }); const me = await signIn({ rating: 1300, rated: 1 });
     await optIn(top, "Top One");
+    // Listed by default: no sign-up step, an anonymous name until one is chosen.
     const before = (await me.get("/leaderboard/me")).body.data;
-    expect(before).toMatchObject({ rank: null, visible: false, eligible: false, notListedBecause: "You have not opted in to the leaderboard", rating: 1300 });
-    expect(before.tier).toMatchObject({ name: tierFor(1300).name });
+    expect(before).toMatchObject({ rank: 2, outOf: 2, visible: true, eligible: true, notListedBecause: null, rating: 1300 });
+    expect(before.shownAs).toMatch(/^Candidate-[0-9a-f]{6}$/); expect(before.tier).toMatchObject({ name: tierFor(1300).name });
     await optIn(me, "Me Too");
     expect((await me.get("/leaderboard/me")).body.data).toMatchObject({ rank: 2, outOf: 2, eligible: true, shownAs: "Me Too", notListedBecause: null });
     await me.patch("/users/me/leaderboard-preference", { visible: false });
-    expect((await me.get("/leaderboard/me")).body.data).toMatchObject({ rank: null, outOf: null, visible: false });
+    expect((await me.get("/leaderboard/me")).body.data).toMatchObject({ rank: null, outOf: null, visible: false, notListedBecause: "You chose to hide yourself from the leaderboard" });
+    await me.patch("/users/me/leaderboard-preference", { visible: true });
+    expect((await me.get("/leaderboard/me")).body.data).toMatchObject({ rank: 2, outOf: 2, visible: true });
+    await me.patch("/users/me/leaderboard-preference", { visible: false });
     // Hiding myself changes nothing for anyone else's rank.
     expect((await top.get("/leaderboard/me")).body.data).toMatchObject({ rank: 1, outOf: 1 });
   }, 120_000);

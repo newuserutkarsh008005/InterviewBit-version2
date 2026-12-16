@@ -1,3 +1,5 @@
+import { getBadges } from "../services/profile.ts";
+import { LeagueBadge } from "./league/LeagueBadge.tsx";
 import { Link } from "react-router-dom";
 import { listDrafts } from "../os/drafts/store.ts";
 import { useItems } from "../os/local/collection.ts";
@@ -16,6 +18,7 @@ export default function Dashboard() {
   const drafts = listDrafts(owner).slice(0, 5);
   useViewState("dashboard", null);
   const stats = useResource(user ? "dashboard" : null, getDashboard, 30_000);
+  const league = useResource(user ? "badges" : null, getBadges, 30_000);
   return (
     <App name="dashboard" title={user?.name ? `Welcome back, ${user.name}` : "Dashboard"} meta={new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}>
       <div className="dash">
@@ -31,7 +34,7 @@ export default function Dashboard() {
                     ? <Link className="dash-resume" to={`/interviews/${open.id}`}><Icon name="tutor" /><span><strong>Resume your {open.mode.toLowerCase()} interview</strong><small>{open.status.toLowerCase()} since {day(open.createdAt)}</small></span><Icon name="chevronRight" /></Link>
                     : <Link className="dash-resume" to="/interview"><Icon name="tutor" /><span><strong>Start an interview</strong><small>No session is open</small></span><Icon name="chevronRight" /></Link>}
                   <dl className="dash-figures">
-                    <div><dt>Rating</dt><dd>{stats.data?.rating ?? user?.rating ?? "Not set"}</dd></div>
+                    <div><dt>Rating</dt><dd>{stats.data?.rating ?? user?.rating ?? "Not set"}{league.data && <> <LeagueBadge league={league.data.league} size="sm" /></>}</dd></div>
                     <div><dt>Solved</dt><dd>{stats.data ? stats.data.questionsSolved : "…"}</dd></div>
                     <div><dt>Acceptance</dt><dd>{stats.data ? (stats.data.accuracy === null ? "None yet" : `${Math.round(stats.data.accuracy * 100)}%`) : "…"}</dd></div>
                     <div><dt>Streak</dt><dd>{stats.data ? `${(stats.data.streak?.current ?? 0)} day${(stats.data.streak?.current ?? 0) === 1 ? "" : "s"}` : "…"}</dd></div>

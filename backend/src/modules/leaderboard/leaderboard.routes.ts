@@ -24,8 +24,15 @@ export function createLeaderboardRouter(prisma: PrismaClient, env: Environment) 
     res.json({ data: await service.list(req.user!.id, query.page, query.limit) });
   }));
 
+  router.get("/leaderboard/users/:id", auth, run(async (req, res) => {
+    const id = parse(res, z.object({ id: z.string().uuid() }).strict(), req.params);
+    const query = parse(res, z.object({ tz: z.coerce.number().int().min(-840).max(840).default(0) }).strict(), req.query);
+    if (!id || !query) return;
+    res.json({ data: await service.profile(req.user!.id, id.id, query.tz) });
+  }));
+
   router.get("/leaderboard/me", auth, run(async (req, res) => {
-    res.json({ data: await service.me({ id: req.user!.id, rating: (req.user as any).rating, status: (req.user as any).status }) });
+    res.json({ data: await service.me({ id: req.user!.id, name: (req.user as any).name, rating: (req.user as any).rating, status: (req.user as any).status }) });
   }));
 
   router.get("/users/me/leaderboard-preference", auth, run(async (req, res) => {

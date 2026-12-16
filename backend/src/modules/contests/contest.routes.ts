@@ -1,3 +1,4 @@
+import { leagueFor } from "../intelligence/rating/league.js";
 import { Router } from "express";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
@@ -317,7 +318,10 @@ export function createContestRouter(prisma: PrismaClient, env: Environment) {
     if (!query) return;
     const contest = await find(String(req.params.id), req.user!);
     if (!contest) return notFound(res);
-    const rows = (await board(contest)).map(({ userId, name, rank, score, solved, penaltyMin, lastAcceptedAtSec }) => ({ rank, name, score, solved, penaltyMin, lastAcceptedAtSec, isYou: userId === req.user!.id }));
+    const ranked = await board(contest);
+    // A league is only a name for the rating, which the public ranking already shows beside a name.
+    const ratings = new Map((await prisma.user.findMany({ where: { id: { in: ranked.map((row) => row.userId) } }, select: { id: true, rating: true } })).map((row) => [row.id, row.rating]));
+    const rows = ranked.map(({ userId, name, rank, score, solved, penaltyMin, lastAcceptedAtSec }) => ({ userId, rank, name, score, solved, penaltyMin, lastAcceptedAtSec, league: leagueFor(ratings.get(userId) ?? 1200), isYou: userId === req.user!.id }));
     res.json({ data: { policy: CONTEST_POLICY, items: rows.slice((query.page - 1) * query.limit, query.page * query.limit), page: query.page, limit: query.limit, total: rows.length } });
   });
 

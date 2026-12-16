@@ -6,8 +6,12 @@ import { Columns, LineChart, Meter } from "./charts.tsx";
 import { day, useResource, useViewState } from "./data.ts";
 import { App, listKeys, Resource, SignedIn, verdictLabel } from "./parts.tsx";
 import { Report } from "./Report.tsx";
+import { getBadges } from "../services/profile.ts";
+import { LeagueBadge } from "./league/LeagueBadge.tsx";
+import { ActivityCalendar } from "./analytics/ActivityCalendar.tsx";
+import { SkillMatrix } from "./analytics/SkillMatrix.tsx";
 
-const TABS = [{ value: "overview", label: "Overview" }, { value: "progress", label: "Progress" }, { value: "mastery", label: "Mastery" }, { value: "interviews", label: "Interviews" }, { value: "submissions", label: "Submissions" }];
+const TABS = [{ value: "overview", label: "Overview" }, { value: "activity", label: "Activity" }, { value: "progress", label: "Progress" }, { value: "mastery", label: "Mastery" }, { value: "interviews", label: "Interviews" }, { value: "submissions", label: "Submissions" }];
 
 export default function Analytics() {
   const [tab, setTab] = useViewState("analytics-tab", "overview");
@@ -15,7 +19,7 @@ export default function Analytics() {
     <App name="analytics" title="Analytics" meta="Every figure is calculated by the server from your own graded activity.">
       <SignedIn what="Your analytics">
         <SegmentedControl label="Section" value={tab} onChange={setTab} options={TABS} />
-        {tab === "overview" ? <Overview /> : tab === "progress" ? <Progress /> : tab === "mastery" ? <Mastery /> : tab === "interviews" ? <Interviews /> : <Submissions />}
+        {tab === "overview" ? <Overview /> : tab === "activity" ? <ActivityCalendar /> : tab === "progress" ? <Progress /> : tab === "mastery" ? <Mastery /> : tab === "interviews" ? <Interviews /> : <Submissions />}
       </SignedIn>
     </App>
   );
@@ -26,13 +30,14 @@ const pct = (n: number | null) => (n === null ? "No data" : `${Math.round(n * 10
 function Overview() {
   const dash = useResource("dashboard", getDashboard, 30_000);
   const diff = useResource("difficulty", getDifficulty, 30_000);
+  const league = useResource("badges", getBadges, 30_000);
   return (
     <Resource state={dash} label="analytics">{(d) => d.officialSubmissions === 0 && d.ratingProgression.length === 0 ? (
       <EmptyState icon="analytics" title="No graded activity yet" description="Submit a solution or finish an interview and your analytics appear here." action={<div className="os-row"><Link className="os-button" data-variant="primary" to="/adaptive">Start practising</Link><Link className="os-button" to="/interview">Start an interview</Link></div>} />
     ) : (
       <div className="ana">
         <dl className="ana-figures">
-          <div><dt>Rating</dt><dd>{d.rating}</dd></div>
+          <div><dt>Rating</dt><dd>{d.rating}{league.data && <> <LeagueBadge league={league.data.league} size="sm" /></>}</dd></div>
           <div><dt>Solved</dt><dd>{d.questionsSolved}<small> of {d.questionsAttempted} tried</small></dd></div>
           <div><dt>Acceptance</dt><dd>{pct(d.accuracy)}</dd></div>
           <div><dt>Streak</dt><dd>{d.streak.current}<small> day{d.streak.current === 1 ? "" : "s"}, best {d.streak.longest} ({d.streak.timezone})</small></dd></div>
@@ -73,6 +78,7 @@ function Mastery() {
   const [level, setLevel] = useViewState("analytics-level", "topics");
   return (
     <div className="ana">
+      <SkillMatrix />
       <Resource state={groups} label="mastery">{(g) => {
         const rows: Group[] = level === "patterns" ? g.patterns : level === "subtopics" ? g.subtopics : g.topics;
         return (

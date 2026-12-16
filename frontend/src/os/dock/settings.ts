@@ -8,7 +8,7 @@ export type DockSettings = {
   side: DockSide; size: number; magnification: number; autoHide: boolean;
 };
 
-export const PINNED = ["dashboard", "questions", "studio", "terminal", "interview", "voice", "reports"];
+export const PINNED = ["dashboard", "questions", "studio", "terminal", "interview", "voice", "reports", "leaderboard"];
 /** The defaults before the dock recorded what it had offered. A dock saved back then has had these and nothing else. */
 export const LEGACY_PINNED = ["dashboard", "questions", "studio", "interview", "reports"];
 export const DOCK_DEFAULTS: DockSettings = { order: [], pinned: PINNED, offered: PINNED, side: "bottom", size: 44, magnification: 0.35, autoHide: false };
