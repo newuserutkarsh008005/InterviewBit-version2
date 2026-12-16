@@ -141,7 +141,7 @@ export function Workbench({ draftId, draftLabel, title, starterCode, runner, loc
     tests: () => { if (runner.tests && !stop && testable) void runTests(); },
     submit: () => { if (runner.submit && !stop && testable) void submit(); },
     keep, prefs, open: split.open,
-    ask: () => { const first = extraTabs?.[0]; if (first) chooseTab(first.id); },
+    ask: () => { const assistant = extraTabs?.find((t) => t.id === "assistant"); if (assistant) chooseTab(assistant.id); },
     panel: () => updateLookRef.current({ studio: { open: !handlers.current.open } }),
   };
 
@@ -173,7 +173,7 @@ export function Workbench({ draftId, draftLabel, title, starterCode, runner, loc
     action("ibos.submit", "Submit solution", [api2.KeyMod.CtrlCmd | api2.KeyMod.Alt | api2.KeyCode.Enter], () => handlers.current.submit());
     action("ibos.panel", "Show or hide the output panel", [api2.KeyMod.CtrlCmd | api2.KeyCode.KeyJ], () => handlers.current.panel());
     action("ibos.save", "Save as snippet", [api2.KeyMod.CtrlCmd | api2.KeyCode.KeyS], () => handlers.current.keep());
-    if (extraTabs?.length) action("ibos.ask", `Ask the ${extraTabs[0]!.label} about this`, [api2.KeyMod.CtrlCmd | api2.KeyMod.Alt | api2.KeyCode.KeyA], () => handlers.current.ask());
+    if (extraTabs?.some((t) => t.id === "assistant")) action("ibos.ask", "Ask the AI assistant about this", [api2.KeyMod.CtrlCmd | api2.KeyMod.Alt | api2.KeyCode.KeyA], () => handlers.current.ask());
     action("ibos.minimap", "Toggle minimap", [], () => updateLookRef.current({ editor: { minimap: !handlers.current.prefs.minimap } }));
     action("ibos.wrap", "Toggle word wrap", [api2.KeyMod.Alt | api2.KeyCode.KeyZ], () => updateLookRef.current({ editor: { wordWrap: !handlers.current.prefs.wordWrap } }));
   };
@@ -223,7 +223,7 @@ export function Workbench({ draftId, draftLabel, title, starterCode, runner, loc
   const current = side ? split.side : split.panel;
   const expanded = current >= (side ? 0.5 : 0.6);
   const toggleExpand = () => { if (expanded) updateLook({ studio: { [key]: roomy.current } }); else { roomy.current = current; updateLook({ studio: { [key]: side ? 0.55 : 0.65 } }); } };
-  const tabs: Array<[Tab, string]> = [["output", "Output"], ...(showInput && !inline ? [["input", "Input"] as [Tab, string]] : []), ["problems", `Problems${markers.length ? ` (${markers.length})` : ""}`], ...(history ? [["history", "Submissions"] as [Tab, string]] : []), ...(extraTabs ?? []).map((t): [Tab, string] => [t.id, t.label])];
+  const tabs: Array<[Tab, string]> = [["output", "Output"], ...(showInput && !inline ? [["input", "Input"] as [Tab, string]] : []), ["problems", `Problems${markers.length ? ` (${markers.length})` : ""}`], ...(history ? [["history", "Submissions"] as [Tab, string]] : [])];
 
   return (
     <section ref={column} className="studio-code" aria-label="Editor" data-wide={wide}>
@@ -328,6 +328,11 @@ export function Workbench({ draftId, draftLabel, title, starterCode, runner, loc
           )}
           <button type="button" className="studio-tool" onClick={toggleExpand} aria-pressed={expanded} aria-label={expanded ? "Restore panel size" : "Expand panel"} title={expanded ? "Restore the panel size" : "Give the panel more room"}><Icon name={expanded ? "restore" : "maximize"} /><span>{expanded ? "Restore" : "Expand"}</span></button>
           <button type="button" className="studio-tool" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? "Collapse panel" : "Show panel"} title={open ? "Hide the panel (Ctrl/⌘ J)" : "Show the panel (Ctrl/⌘ J)"}><Icon name="chevronDown" data-flip={open ? "down" : "up"} /><span>{open ? "Collapse" : "Show"}</span></button>
+          {!!extraTabs?.length && (
+            <div role="tablist" aria-label="Help panels" className="studio-tabs studio-tabs-extra">
+              {extraTabs.map((t) => <button key={t.id} role="tab" type="button" aria-selected={shown === t.id} onClick={() => chooseTab(t.id)}>{t.label}</button>)}
+            </div>
+          )}
         </div>
         <div className="studio-tabpanel" role="tabpanel" data-console={shown === "output" && inline ? "" : undefined}>
           {shown === "input" && (

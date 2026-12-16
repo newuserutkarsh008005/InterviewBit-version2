@@ -1,8 +1,12 @@
 import { useCallback, useState } from "react";
+import { LANGUAGES } from "../../apps/languages.ts";
+
+export type EditorLanguage = (typeof LANGUAGES)[number]["value"];
+export const isEditorLanguage = (value: unknown): value is EditorLanguage => LANGUAGES.some((l) => l.value === value);
 
 /* How this desktop looks and how its editor behaves, one entry per account. Bump the version if the shape changes. */
 export type Theme = "system" | "light" | "dark";
-export type EditorPrefs = { fontSize: number; minimap: boolean; wordWrap: boolean; lineNumbers: boolean; tabSize: 2 | 4 | 8; breadcrumbs: boolean; stickyScroll: boolean; language: "python" | "javascript" };
+export type EditorPrefs = { fontSize: number; minimap: boolean; wordWrap: boolean; lineNumbers: boolean; tabSize: 2 | 4 | 8; breadcrumbs: boolean; stickyScroll: boolean; language: EditorLanguage };
 export type Look = { theme: Theme; wallpaper: string; widget: boolean; diagnostics: boolean; editor: EditorPrefs; studio: { problem: number; panel: number; input: number; side: number; open: boolean } };
 
 export type LookPatch = Partial<Omit<Look, "editor" | "studio">> & { editor?: Partial<EditorPrefs>; studio?: Partial<Look["studio"]> };
@@ -35,7 +39,7 @@ export function parseLook(raw: string | null, knownWallpapers: readonly string[]
       tabSize: editor.tabSize === 2 || editor.tabSize === 8 ? editor.tabSize : 4,
       breadcrumbs: flag(editor.breadcrumbs, EDITOR_DEFAULTS.breadcrumbs),
       stickyScroll: flag(editor.stickyScroll, EDITOR_DEFAULTS.stickyScroll),
-      language: editor.language === "javascript" ? "javascript" : "python",
+      language: isEditorLanguage(editor.language) ? editor.language : EDITOR_DEFAULTS.language,
     },
     studio: { problem: num(studio.problem, 0.2, 0.6, LOOK_DEFAULTS.studio.problem), panel: num(studio.panel, 0.12, 0.7, LOOK_DEFAULTS.studio.panel), input: num(studio.input, 0.15, 0.6, LOOK_DEFAULTS.studio.input), side: num(studio.side, 0.2, 0.6, LOOK_DEFAULTS.studio.side), open: flag(studio.open, LOOK_DEFAULTS.studio.open) },
   };

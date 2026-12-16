@@ -116,6 +116,11 @@
 .studio-chip[data-verdict="Accepted"], .studio-chip[data-verdict="ACCEPTED"] { color: var(--os-success); border-color: currentColor; }
 .studio-tabs button { flex: none; white-space: nowrap; padding: var(--os-space-1) var(--os-space-4); min-height: var(--os-control-h); border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--os-text-muted); font: inherit; font-size: var(--os-text-sm); cursor: pointer; }
 .studio-tabs button[aria-selected="true"] { color: var(--os-text-strong); border-bottom-color: var(--app-accent); }
+/* AI assistant and video solution sit on their own row, under the output tabs and tools. */
+.studio-panel-head > .studio-tabs.studio-tabs-extra { flex: 1 1 100%; border-top: 1px solid var(--os-line); border-bottom: 0; }
+/* Beside the editor the tools already wrap, so they share the second row, to the right of these tabs. */
+.studio-main[data-layout="side"] > .studio-panel .studio-panel-head > :not(.studio-tabs) { order: 1; }
+.studio-main[data-layout="side"] > .studio-panel .studio-panel-head > .studio-tabs.studio-tabs-extra { flex: 0 0 auto; border-top: 0; }
 .studio-tabpanel { flex: 1; min-height: 0; overflow: auto; padding: var(--os-space-3); background: var(--os-code-bg); }
 .studio-tabpanel[data-console] { padding: 0; overflow: hidden; }
 .studio-console { display: contents; }
@@ -346,6 +351,12 @@
 
 /* ---------- Phase 9: AI assistant, Skill DNA, Twin, Deep Work, Visualizer, Achievements ---------- */
 .studio-extra { display: flex; flex-direction: column; min-height: 100%; }
+.video-card { display: flex; flex-direction: column; width: min(100%, 360px); margin: 12px; overflow: hidden; border: 1px solid color-mix(in srgb, currentColor 18%, transparent); border-radius: 10px; color: inherit; text-decoration: none; }
+.video-card:hover, .video-card:focus-visible { border-color: color-mix(in srgb, currentColor 45%, transparent); }
+.video-thumb { position: relative; display: block; }
+.video-thumb img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.video-play { position: absolute; inset: 0; margin: auto; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: rgb(0 0 0 / 0.65); color: #fff; }
+.video-info { display: flex; flex-direction: column; gap: 4px; padding: 12px; }
 .assist { display: flex; flex-direction: column; gap: var(--os-space-3); font-family: var(--os-font); font-size: var(--os-text-sm); }
 .assist-note { margin: 0; font-size: var(--os-text-xs); }
 .assist-bar { display: flex; flex-wrap: wrap; align-items: end; gap: var(--os-space-3); }

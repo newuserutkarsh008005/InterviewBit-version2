@@ -203,7 +203,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "Reverse a Linked List | Iterative",
+          "url": "https://www.youtube.com/watch?v=iRtLEoL-r-g",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -390,7 +397,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "Middle of the Linked List | Amazon | Microsoft",
+          "url": "https://www.youtube.com/watch?v=sGdwSH8RK-o",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -570,7 +584,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "Detect a Cycle in Linked List | Amazon | Samsung | Microsoft",
+          "url": "https://www.youtube.com/watch?v=354J83hX7RI",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -750,7 +771,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "CodeHelp",
+          "title": "Lecture 97: DETECT Starting Node of CYCLE in Linked List || LL Series Day-20",
+          "url": "https://www.youtube.com/watch?v=R5P_tR8kyWY",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -981,7 +1009,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "L23. Merge two sorted Linked Lists",
+          "url": "https://www.youtube.com/watch?v=jXu-H7XuClE",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1196,7 +1231,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "Remove Nth Node From End of Linked List | Amazon | Microsoft | Adobe",
+          "url": "https://www.youtube.com/watch?v=Lhu3MsXZy-Q",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1372,7 +1414,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "CodeHelp",
+          "title": "Lecture 50: Check Palindrome in Linked List || C++ Placement Course",
+          "url": "https://www.youtube.com/watch?v=aD7mBVnKFEU",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1584,7 +1633,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "Linkedin Interview Question - Reorder List - Leetcode 143 - Python",
+          "url": "https://www.youtube.com/watch?v=S5bfdUTrKLM",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1800,7 +1856,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "L6. Odd Even Linked List | Multiple Approaches",
+          "url": "https://www.youtube.com/watch?v=qf6qp7GzD5Q",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2036,7 +2099,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "Reverse Linked List II - Leetcode 92 - Python",
+          "url": "https://www.youtube.com/watch?v=RF_M9tX4Eag",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2248,7 +2318,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "CodeHelp",
+          "title": "Lecture 94: Swap Nodes in LL || Linked List Series day-17",
+          "url": "https://www.youtube.com/watch?v=cMrPYH-y16g",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2460,7 +2537,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "CodeHelp",
+          "title": "Lecture 92: Rotate Linked List || Linked List Series Day-15",
+          "url": "https://www.youtube.com/watch?v=h2aG3n-6N4M",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2678,7 +2762,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "CodeHelp",
+          "title": "Lecture 98: Partition a Linked List || LL Series Day-22",
+          "url": "https://www.youtube.com/watch?v=w1taOUmWOKI",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2878,7 +2969,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "CodeHelp",
+          "title": "Lecture 48: Remove Duplicates from a Sorted/UnSorted Linked List",
+          "url": "https://www.youtube.com/watch?v=7pgs-wT5d4c",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3076,7 +3174,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "Pepcoding",
+          "title": "Remove All Duplicates From Sorted LinkedList | Leetcode 82 Solution in Hindi",
+          "url": "https://www.youtube.com/watch?v=7PGsMXlMzGA",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3306,7 +3411,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "Add Two Numbers Given as LinkedLists | Amazon | Microsoft | Facebook | Qualcomm",
+          "url": "https://www.youtube.com/watch?v=LBVsXSMOIk4",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3522,7 +3634,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "L26. Sort a Linked List | Merge Sort and Brute Force",
+          "url": "https://www.youtube.com/watch?v=8ocB7a_c-Cc",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3726,7 +3845,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "L16. Delete the middle node of the LinkedList",
+          "url": "https://www.youtube.com/watch?v=ePpV-_pfOeI",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3918,7 +4044,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Maximum Twin Sum of a Linked List | 3 Approaches | GOOGLE | Leetcode-2130 | Live Code + Explanation",
+          "url": "https://www.youtube.com/watch?v=L0UnqdfFcV4",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -4144,7 +4277,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "L21. Reverse Nodes in K Group Size of LinkedList",
+          "url": "https://www.youtube.com/watch?v=lIar1skcQYI",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   }

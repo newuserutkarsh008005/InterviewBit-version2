@@ -19,7 +19,7 @@ describe("look", () => {
   });
 
   it("clamps editor settings and rejects bad types", () => {
-    const { editor } = parseLook(JSON.stringify({ editor: { fontSize: 99, tabSize: 3, minimap: "yes", language: "cpp" } }), scenes);
+    const { editor } = parseLook(JSON.stringify({ editor: { fontSize: 99, tabSize: 3, minimap: "yes", language: "ruby" } }), scenes);
     expect(editor).toMatchObject({ fontSize: 24, tabSize: 4, minimap: true, language: "python" });
   });
 

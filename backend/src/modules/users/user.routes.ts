@@ -6,19 +6,22 @@ import { fail, guards, isMissingSchema, pageShape, paginate, parse, FeatureUnava
 import { loadAttempts, solveSummary, streaks } from "../analytics/activity.js";
 import { activeQuestions, companiesOf, difficultyOf, taxonomyOf } from "../questions/bank.js";
 
-/** The only account fields a client ever receives. */
+/** The only account fields a client ever receives. */import { JUDGED_LANGUAGES } from "../execution/judge.js";
+
 export const publicUser = (user: any) => ({
   id: user.id, email: user.email, name: user.name, avatarUrl: user.avatarUrl, bio: user.bio ?? null, role: user.role,
   status: user.status, rating: user.rating, createdAt: user.createdAt, lastLoginAt: user.lastLoginAt
 });
 
-export const DEFAULT_PREFERENCES = { language: "python", theme: "system", editorFontSize: 14, defaultDurationSec: 3600, weeklyGoal: 5 };
+export const DEFAULT_PREFERENCES = { language: "python", theme: "system", editorFontSize: 14, defaultDurationSec: 3600, weeklyGoal: 5, emailContestReminders: true, emailStreakReminders: true };
 const preferenceShape = {
-  language: z.enum(["python", "javascript"]),
+  language: z.enum(JUDGED_LANGUAGES),
   theme: z.enum(["system", "light", "dark"]),
   editorFontSize: z.number().int().min(10).max(24),
   defaultDurationSec: z.number().int().min(300).max(7200),
-  weeklyGoal: z.number().int().min(1).max(100)
+  weeklyGoal: z.number().int().min(1).max(100),
+  emailContestReminders: z.boolean(),
+  emailStreakReminders: z.boolean()
 };
 const preferenceSchema = z.strictObject(preferenceShape).partial();
 

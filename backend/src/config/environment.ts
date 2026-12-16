@@ -87,7 +87,7 @@ export const environmentSchema = z.object({
   LEADERBOARD_MIN_RATED_ACTIVITIES: z.coerce.number().int().min(0).max(1000).default(1),
   AI_EVALUATION_LEASE_SECONDS: z.coerce.number().int().min(10).max(3600).default(210),
 
-  EMAIL_PROVIDER: z.enum(["disabled", "smtp", "resend", "sendgrid", "ses"]).default("disabled"),
+  EMAIL_PROVIDER: z.enum(["disabled", "smtp", "resend", "brevo", "sendgrid", "ses"]).default("disabled"),
   EMAIL_API_KEY: optionalSecret,
   EMAIL_FROM: z.string().optional().or(z.literal("")),
   EMAIL_FROM_NAME: z.string().optional().or(z.literal("")),

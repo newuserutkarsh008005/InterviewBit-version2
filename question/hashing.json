@@ -240,7 +240,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "2 Sum Problem | 2 types of the same problem for Interviews | Brute-Better-Optimal",
+          "url": "https://www.youtube.com/watch?v=UXDSeD9mN-k",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -689,7 +696,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "Apna College",
+          "title": "Hashing - TOP K MOST FREQUENT ELEMENTS | C++ Placement Course | Lecture 32.7",
+          "url": "https://www.youtube.com/watch?v=bZ5Sif6L7Jg",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1002,7 +1016,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "Count Subarray sum Equals K | Brute - Better -Optimal",
+          "url": "https://www.youtube.com/watch?v=xvNwoz-ufXA",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2213,7 +2234,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "Longest Consecutive Sequence | Leetcode(Hard) | GooGLe",
+          "url": "https://www.youtube.com/watch?v=qgizvmgeyUM",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2577,7 +2605,13 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "Pepcoding",
+          "title": "Quadruplet Sum II HashMap and Heap | Leetcode 454. 4sum ii Solution",
+          "url": "https://www.youtube.com/watch?v=gwcrPfwqCRw"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2761,7 +2795,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "Word Pattern - Leetcode 290 - Python",
+          "url": "https://www.youtube.com/watch?v=W_akoecmCbM",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2932,7 +2973,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "Happy Number - Leetcode 202 - Python",
+          "url": "https://www.youtube.com/watch?v=ljz85bxOYJ0",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -4143,7 +4191,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Unique Number of Occurrences | Two Approaches | Leetcode 1207",
+          "url": "https://www.youtube.com/watch?v=b2_rw2NZkr8",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -4851,7 +4906,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Equal Row and Column Pairs | Leetcode-2352 | Google, Microsoft | Explanation ➕ Live Coding",
+          "url": "https://www.youtube.com/watch?v=QWhQxJYppgo",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -5555,7 +5617,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Check If N and Its Double Exist | Special Motivation | Leetcode 1346 | codestorywithMIK",
+          "url": "https://www.youtube.com/watch?v=zslzulWjOV4",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -6662,7 +6731,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Find the Difference of Two Arrays | Leetcode - 2215 | AMAZON | Explanation ➕ Live Coding",
+          "url": "https://www.youtube.com/watch?v=FZ1J7tRj71w",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -6862,7 +6938,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "AlgorithmicIQ",
+          "title": "Leetcode 819  Most Common Word - In Hindi Explanation",
+          "url": "https://www.youtube.com/watch?v=AURU4eQDlS0",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -7091,7 +7174,13 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "Pepcoding",
+          "title": "SubDomain Visit Count",
+          "url": "https://www.youtube.com/watch?v=4ndmX1FvZks"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -9564,7 +9653,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "Brick Wall - Leetcode 554 - Python",
+          "url": "https://www.youtube.com/watch?v=Kkmv2h48ekw",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -9748,7 +9844,13 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "Code Bashers",
+          "title": "Bulls And Cows Leetcode | Leetcode 299 | Leetcode September Challenge",
+          "url": "https://www.youtube.com/watch?v=hb_pWBPYMXM"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -10972,7 +11074,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "All Rounder Coders",
+          "title": "K-diff Pairs in an Array | LeetCode 532 | Java | Hindi | #leetcode  #leetcodejava",
+          "url": "https://www.youtube.com/watch?v=U0pYWWQqSP8",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -13190,7 +13299,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Contains Duplicate II -(Airbnb, Palantir Technologies): Explanation ➕ Live Coding 🧑🏻‍💻",
+          "url": "https://www.youtube.com/watch?v=B5v3KZpRreQ",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -13374,7 +13490,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Determine if Two Strings Are Close | Intuition |  Google | Leetcode 1657",
+          "url": "https://www.youtube.com/watch?v=KbdCp4nUDiQ",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -13597,7 +13720,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Tuple with Same Product | 4 Detailed Approaches | Dry Runs | Leetcode 1726 | codestorywithMIK",
+          "url": "https://www.youtube.com/watch?v=aC7q-YCFV2o",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -14802,7 +14932,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Count Number of Bad Pairs | 3 Ways | Intuition | Leetcode 2364 | codestorywithMIK",
+          "url": "https://www.youtube.com/watch?v=quUIQ2pw5EU",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   }

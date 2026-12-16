@@ -20,6 +20,7 @@ import { createQuestionRouter } from "../src/modules/questions/question.routes.j
 import { createReportRouter } from "../src/modules/reports/report.routes.js";
 import { createSubmissionRouter } from "../src/modules/submissions/submission.routes.js";
 import { openApiDocument, operations, toYaml } from "../src/modules/system/openapi.js";
+import { createEmailRouter } from "../src/modules/email/unsubscribe.js";
 import { createSystemRouter } from "../src/modules/system/system.routes.js";
 import { createFocusRouter } from "../src/modules/focus/focus.routes.js";
 import { createContestRouter, createMyContestsRouter } from "../src/modules/contests/contest.routes.js";
@@ -45,7 +46,7 @@ const mounted: Array<[string, express.Router]> = [
   ["/practice", createPracticeRouter(prisma, env)], ["/ai", createAiRouter(prisma, env)], ["/interviews", createInterviewRouter(prisma, env)], ["/interviews", createBehaviourRouter(prisma, env)], ["", createEvaluationRouter(prisma, env, null)], ["", createLeaderboardRouter(prisma, env)], ["", createAdminRouter(prisma, env)], ["", createAdminCoreRouter(prisma, env)], ["", createSiteAdminRouter(prisma, env)], ["", createAdminContestsRouter(prisma, env)], ["", createAdminQuestionsRouter(prisma, env)], ["", createAdminOpsRouter(prisma, env)],
   ["/submissions", createSubmissionRouter(prisma, env)], ["/voice-interviews", createVoiceRouter(prisma, env, null, null)], ["/telemetry", createTelemetryRouter(prisma, env)], ["/reports", createReportRouter(prisma, env)], ["", createAnalyticsRouter(prisma, env)], ["", createProfileRouter(prisma, env)],
   ["/focus", createFocusRouter(prisma, env)], ["/contests", createContestRouter(prisma, env)], ["", createMyContestsRouter(prisma, env)],
-  ["", createCatalogRouter(prisma, env)], ["", createNotificationRouter(prisma, env)], ["", createStressRouter(prisma, env)], ["", createIntelligenceRouter(prisma, env)]
+  ["", createCatalogRouter(prisma, env)], ["", createNotificationRouter(prisma, env)], ["", createStressRouter(prisma, env)], ["", createIntelligenceRouter(prisma, env)], ["", createEmailRouter(prisma, env)]
 ];
 // Served at the server root by the app itself, outside /api/v1.
 const ROOT_ONLY = ["/health/live", "/health/ready"];

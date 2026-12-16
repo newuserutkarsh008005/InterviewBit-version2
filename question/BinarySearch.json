@@ -215,7 +215,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "BS-1. Binary Search Introduction | Real Life Example | Iterative | Recursive | Overflow Cases",
+          "url": "https://www.youtube.com/watch?v=MHf6awe89xw",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -433,7 +440,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "BS-2. Implement Lower Bound and Upper Bound | Search Insert Position | Floor and Ceil",
+          "url": "https://www.youtube.com/watch?v=6zhGS79oQ4k",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -656,7 +670,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "First and Last Position of Element in Sorted Array - Binary Search - Leetcode 34",
+          "url": "https://www.youtube.com/watch?v=4sQL7R5ySUU",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -886,7 +907,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "BS-4. Search Element in Rotated Sorted Array - I",
+          "url": "https://www.youtube.com/watch?v=5qGrJbHhqFs",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1104,7 +1132,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "BS-6. Minimum in Rotated Sorted Array",
+          "url": "https://www.youtube.com/watch?v=nhEMDKMB44g",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1318,7 +1353,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "BS-9. Find Peak Element",
+          "url": "https://www.youtube.com/watch?v=cXxmbemS6XM",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1495,7 +1537,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "BS-10. Finding Sqrt of a number using Binary Search",
+          "url": "https://www.youtube.com/watch?v=Bsv3FPUX_BA",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1672,7 +1721,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "Valid Perfect Square - Leetcode 367 - Python",
+          "url": "https://www.youtube.com/watch?v=Cg_wWPHJ2Sk",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1923,7 +1979,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "BS-24. Search in a 2D Matrix - I | Binary Search of 2D",
+          "url": "https://www.youtube.com/watch?v=JXU4Akft7yk",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2148,7 +2211,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "BS-12. Koko Eating Bananas",
+          "url": "https://www.youtube.com/watch?v=qyfekrNni90",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2383,7 +2453,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "BS-15. Capacity to Ship Packages within D Days",
+          "url": "https://www.youtube.com/watch?v=MG-Ac4TAvTY",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2614,7 +2691,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "BS 19. Painter's Partition and Split Array - Largest Sum",
+          "url": "https://www.youtube.com/watch?v=thUd_WJn6wk",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2836,7 +2920,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "BS-14. Find the Smallest Divisor Given a Threshold | Binary Search",
+          "url": "https://www.youtube.com/watch?v=UvBKTVaG6U8",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3080,7 +3171,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "BS-13. Minimum days to make M bouquets | Binary Search",
+          "url": "https://www.youtube.com/watch?v=TXAuxeYBTdg",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3314,7 +3412,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Magnetic Force Between Two Balls | Simple Thought Process | Leetcode 1552 | codestorywithMIK",
+          "url": "https://www.youtube.com/watch?v=CSXkcvH8V-c",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3536,7 +3641,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "BS-16. Kth Missing Positive Number | Maths + Binary Search",
+          "url": "https://www.youtube.com/watch?v=uZ0N_hZpyps",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3761,7 +3873,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "Single Element In Sorted Array | Leetcode",
+          "url": "https://www.youtube.com/watch?v=PzszoiY5XMQ",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3999,7 +4118,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "Median of two Sorted Arrays of Different Sizes | Binary Search",
+          "url": "https://www.youtube.com/watch?v=NTop3VTjmxk",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -4285,7 +4411,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Successful Pairs of Spells and Potions | Leetcode 2300 | Detailed | codestorywithMIK",
+          "url": "https://www.youtube.com/watch?v=QZI4TCVckpA",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -4519,7 +4652,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Minimize the Maximum Difference of Pairs | Intuition | META | Leetcode 2616 | codestorywithMIK",
+          "url": "https://www.youtube.com/watch?v=OsG2i00LXFc",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   }

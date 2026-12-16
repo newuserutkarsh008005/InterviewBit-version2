@@ -7,6 +7,8 @@ import { createApp } from "./app.js";
 import { startMaintenance } from "./modules/site/maintenance.js";
 import { rateDueContests } from "./modules/contests/contest.rating.js";
 import type { ApiMetrics } from "./modules/site/api-metrics.js";
+import { createMailer } from "./modules/email/mailer.js";
+import { startEmailJobs } from "./modules/email/jobs.js";
 import { startEvaluationWorker } from "./modules/ai/evaluation/evaluation.routes.js";
 
 const env = loadEnvironment();
@@ -33,6 +35,9 @@ const contestTimer = env.JOB_PROCESSING_ENABLED === "true" ? setInterval(() => {
   void rateDueContests(prisma).then((done) => { if (done.length) logger.info(`Rated ${done.length} finished contest(s)`); }).catch(() => undefined).finally(() => { rating = false; });
 }, 120_000) : null;
 contestTimer?.unref();
+// Off unless jobs are enabled and the email provider, key and sender are all set.
+const mailer = env.JOB_PROCESSING_ENABLED === "true" ? createMailer(env) : null;
+const stopEmails = mailer ? startEmailJobs(prisma, env, mailer, (message) => logger.info(message)) : () => undefined;
 const stopMetrics = (app.locals.apiMetrics as ApiMetrics).start();
 
 server.listen(env.PORT, () => {
@@ -43,6 +48,7 @@ async function shutdown(signal: string) {
   logger.info({ signal }, "Graceful shutdown started");
   stopWorker();
   stopMaintenance();
+  stopEmails();
   if (contestTimer) clearInterval(contestTimer);
   await stopMetrics().catch(() => undefined);
   server.close(async () => {

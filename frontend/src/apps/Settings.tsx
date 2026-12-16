@@ -5,6 +5,7 @@ import { deleteDrafts, listDrafts } from "../os/drafts/store.ts";
 import { MAGNIFICATION_MAX, SIZE } from "../os/dock/settings.ts";
 import { mergeItems, parseItems, readItems } from "../os/local/collection.ts";
 import { FONT } from "../os/look/look.ts";
+import { LANGUAGES } from "./languages.ts";
 import { setImage, shrinkImage, useImage, type ImageKind } from "../os/look/images.ts";
 import type { User } from "../os/session/session.ts";
 import { Button, SCENES, SegmentedControl, Switch, TextField, Wallpaper } from "../ui";
@@ -134,7 +135,7 @@ function EditorSettings() {
   return (
     <>
       <label className="os-slider">Font size: {editor.fontSize}px<input type="range" min={FONT.min} max={FONT.max} value={editor.fontSize} onChange={(e) => set({ fontSize: Number(e.target.value) })} /></label>
-      <SegmentedControl label="Default language" value={editor.language} onChange={(language) => set({ language })} options={[{ value: "python", label: "Python" }, { value: "javascript", label: "JavaScript" }]} />
+      <SegmentedControl label="Default language" value={editor.language} onChange={(language) => set({ language })} options={[...LANGUAGES]} />
       <SegmentedControl label="Tab size" value={String(editor.tabSize)} onChange={(size) => set({ tabSize: Number(size) as 2 | 4 | 8 })} options={[{ value: "2", label: "2" }, { value: "4", label: "4" }, { value: "8", label: "8" }]} />
       <Switch label="Minimap" checked={editor.minimap} onChange={(minimap) => set({ minimap })} />
       <Switch label="Line numbers" checked={editor.lineNumbers} onChange={(lineNumbers) => set({ lineNumbers })} />
@@ -202,6 +203,27 @@ function Data() {
   );
 }
 
+type Reminders = { emailContestReminders: boolean; emailStreakReminders: boolean };
+
+/** Saved on the account at once; the switches show what the server holds. */
+function EmailReminders({ userId }: { userId: string }) {
+  const saved = useResource(`reminders:${userId}`, () => api<Reminders>("/users/me/preferences"), 0);
+  const [note, setNote] = useState("");
+  const set = (change: Partial<Reminders>) => send("/users/me/preferences", change, "PATCH").then(() => { setNote("Saved."); saved.reload(); }, (error: Error) => setNote(`Not saved: ${error.message}`));
+  return (
+    <>
+      <h2>Email reminders</h2>
+      <Resource state={saved} label="email reminders">{(on) => (
+        <>
+          <Switch label="Contest starting soon" checked={on.emailContestReminders} onChange={(emailContestReminders) => void set({ emailContestReminders })} />
+          <Switch label="Streak about to break" checked={on.emailStreakReminders} onChange={(emailStreakReminders) => void set({ emailStreakReminders })} />
+        </>
+      )}</Resource>
+      <p className="app-muted" role="status">{note}</p>
+    </>
+  );
+}
+
 function Account() {
   const { user, signIn, signOut, sessionEnded } = useShell();
   const devices = useResource(user ? `devices:${user.id}` : null, () => api<Device[]>("/auth/sessions"));
@@ -218,6 +240,7 @@ function Account() {
         <div><dt>Role</dt><dd>{user.role ?? "Not set"}</dd></div>
       </dl>
       <Button onClick={signOut}>Sign out</Button>
+      <EmailReminders userId={user.id} />
       <h2>Signed-in sessions</h2>
       <Resource state={devices} label="sessions">{(rows) => (
         <ul className="app-rows">{rows.map((row) => (

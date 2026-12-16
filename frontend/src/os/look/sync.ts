@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, csrfToken } from "../../api.ts";
 import type { User } from "../session/session.ts";
-import type { Look, LookPatch } from "./look.ts";
+import { isEditorLanguage, type Look, type LookPatch } from "./look.ts";
 
 export type SyncState = "off" | "synced" | "unavailable";
 type Server = { theme?: string; editorFontSize?: number; language?: string };
@@ -28,7 +28,7 @@ export function useServerPrefs(user: User | null, look: Look, stored: boolean, u
         update({
           // the server cannot tell "unset" from "system", so only an explicit choice is adopted
           ...(server.theme === "light" || server.theme === "dark" ? { theme: server.theme } : {}),
-          editor: { ...(typeof server.editorFontSize === "number" ? { fontSize: server.editorFontSize } : {}), ...(server.language === "javascript" ? { language: "javascript" as const } : {}) },
+          editor: { ...(typeof server.editorFontSize === "number" ? { fontSize: server.editorFontSize } : {}), ...(isEditorLanguage(server.language) && server.language !== "python" ? { language: server.language } : {}) },
         });
       }
       ready.current = user.id;

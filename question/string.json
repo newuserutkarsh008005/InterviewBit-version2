@@ -186,7 +186,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "Valid Anagram - Leetcode 242 - Python",
+          "url": "https://www.youtube.com/watch?v=9UtInBqnCgA",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -359,7 +366,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "Apna College",
+          "title": "Valid Palindrome & Remove all Occurrences | Strings Part 2 | DSA Placement Series",
+          "url": "https://www.youtube.com/watch?v=dSRFgEs3a6A",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -567,7 +581,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "CodeHelp",
+          "title": "Lecture 80: Longest Common Prefix Problem || Tries || C++ Placement Series",
+          "url": "https://www.youtube.com/watch?v=VTr3Nh7BadI",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -822,7 +843,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "Reverse String - 3 Ways - Leetcode 344 - Python",
+          "url": "https://www.youtube.com/watch?v=_d0T_2Lk2qA",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -996,7 +1024,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Reverse Words in a String III | 2 Approaches | Zappos | MentorGraphics  | Leetcode - 557 | Live Code",
+          "url": "https://www.youtube.com/watch?v=c-cT9b2YyXk",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1182,7 +1217,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "Isomorphic Strings - Leetcode 205 - Python",
+          "url": "https://www.youtube.com/watch?v=7yF-U1hLEqQ",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1367,7 +1409,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "Engineering Digest",
+          "title": "LeetCode 383 Solution in Hindi ( Ransome Note )",
+          "url": "https://www.youtube.com/watch?v=HVrvmfIH5qY",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1540,7 +1589,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "First Unique Character in a String | Easy | Leetcode 387",
+          "url": "https://www.youtube.com/watch?v=vqLiP9cdDLA",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1714,7 +1770,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "Roman to Integer - Leetcode 13 - Python",
+          "url": "https://www.youtube.com/watch?v=3jdxYj3DD98",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1905,7 +1968,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "Find the Index of the First Occurrence in a String - Leetcode 28 - Python",
+          "url": "https://www.youtube.com/watch?v=Gjkhm1gYIMw",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2078,7 +2148,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "L3. Longest Substring Without Repeating Characters | 2 Pointers and Sliding Window Playlist",
+          "url": "https://www.youtube.com/watch?v=-zSxTJkcdAo",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2257,7 +2334,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "Longest Palindromic Substring - Python - Leetcode 5",
+          "url": "https://www.youtube.com/watch?v=XYQecbcd6_c",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2430,7 +2514,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "Palindromic Substrings - Leetcode 647 - Python",
+          "url": "https://www.youtube.com/watch?v=4RACzI5-du8",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2616,7 +2707,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "Add Binary - Leetcode 67 - Python",
+          "url": "https://www.youtube.com/watch?v=keuWJ47xG8g",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2791,7 +2889,13 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "Pepcoding",
+          "title": "DSA Phir se with Sumeet | Leetcode 8 | String to Integer",
+          "url": "https://www.youtube.com/watch?v=Tz7z0JOLCHs"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3061,7 +3165,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "Group Anagrams - Categorize Strings by Count - Leetcode 49",
+          "url": "https://www.youtube.com/watch?v=vzdNOK2oB2E",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3246,7 +3357,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Leetcode 165: Compare Version Numbers with stringstream | StringTokenizer | codestorywithMIK",
+          "url": "https://www.youtube.com/watch?v=Mmy9hdPXwRc",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3421,7 +3539,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "CodeHelp",
+          "title": "Lecture 115: Decode String || Stack Series Day-11",
+          "url": "https://www.youtube.com/watch?v=9yhzD1r2_c4",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3607,7 +3732,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "L8. Longest Repeating Character Replacement | 2 Pointers and Sliding Window Playlist",
+          "url": "https://www.youtube.com/watch?v=_eNhaDCr6P0",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3792,7 +3924,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "Apna College",
+          "title": "Strings - Part 3 | Permutation in String | DSA Placement Series",
+          "url": "https://www.youtube.com/watch?v=VXewy91P0S4",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   }

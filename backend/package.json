@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "email:test": "node --env-file-if-exists=../.env --import tsx src/modules/email/test.cli.ts",
     "dev": "node --env-file-if-exists=../.env --import tsx src/server.ts",
     "build": "prisma generate && tsc -p tsconfig.build.json",
     "start": "node --env-file-if-exists=../.env dist/server.js",

@@ -6,7 +6,7 @@ import { fail, guards, paginate, pageShape, parse, isMissingSchema, runGuard, Fe
 import { loadAttempts, solveSummary } from "../analytics/activity.js";
 import { JUDGED_LANGUAGES } from "../execution/judge.js";
 import { activeQuestions, companiesOf, difficultyOf, findActive, taxonomyOf, testsFromRecord } from "./bank.js";
-import { publicQuestion, publicSubmission, visibleTests } from "./serialize.js";
+import { publicQuestion, publicSubmission, videoSolution, visibleTests } from "./serialize.js";
 
 
 const querySchema = z.object({
@@ -122,7 +122,7 @@ export function createQuestionRouter(env: Environment, prisma: PrismaClient) {
   router.get("/:slug", async (req, res) => {
     const question = await findActive(prisma, String(req.params.slug));
     if (!question) return fail(res, 404, "QUESTION_NOT_FOUND", "Question not found");
-    res.json({ data: present(question) });
+    res.json({ data: { ...present(question), videoSolution: videoSolution(question) } });
   });
 
   {

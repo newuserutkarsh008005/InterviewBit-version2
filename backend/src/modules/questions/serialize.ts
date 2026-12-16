@@ -56,6 +56,13 @@ function list(value: unknown): unknown[] {
   }
 }
 
+/** The first stored solution video, only if it is a plain YouTube watch link. Practice only: publicQuestion, used by interviews and contests, omits it. */
+export function videoSolution(question: any) {
+  const video = question.resources?.solutionVideos?.[0];
+  if (!/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(video?.url ?? "")) return null;
+  return { url: video.url, title: String(video.title ?? question.title), creator: String(video.creator ?? ""), language: video.language ?? null };
+}
+
 export function publicQuestion(question: any) {
   return {
     slug: question.slug,

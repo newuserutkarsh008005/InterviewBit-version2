@@ -50,6 +50,7 @@ model User {
 
   @@index([email])
   @@index([role, status])
+  emails               EmailLog[]
 }
 
 model Identity {
@@ -1055,4 +1056,17 @@ model QuestionValidation {
   validatedBy String?  @db.Uuid
   validatedAt DateTime @default(now()) @db.Timestamptz(3)
   question    Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+}
+
+/// One row per email, so the same email is never sent twice.
+model EmailLog {
+  userId      String    @db.Uuid
+  kind        String
+  key         String
+  attempts    Int       @default(1)
+  attemptedAt DateTime  @db.Timestamptz(3)
+  sentAt      DateTime? @db.Timestamptz(3)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, kind, key])
 }

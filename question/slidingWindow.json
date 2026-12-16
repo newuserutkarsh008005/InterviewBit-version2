@@ -225,7 +225,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "Apna College",
+          "title": "Minimum Subarray Size | Sliding Window Challenge | C++ Placement Course | Lecture 30.2",
+          "url": "https://www.youtube.com/watch?v=b7wMv62Y1l4",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -459,7 +466,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "L4. Max Consecutive Ones III | 2 Pointers and Sliding Window Playlist",
+          "url": "https://www.youtube.com/watch?v=3E4JBHSLpYk",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -668,7 +682,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "Find All Anagrams in a String - Leetcode 438 - Python",
+          "url": "https://www.youtube.com/watch?v=G8xtZy0fDKg",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -856,7 +877,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "L12. Minimum Window Substring | 2 Pointers and Sliding Window Playlist",
+          "url": "https://www.youtube.com/watch?v=WJaij9ffOIY",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1112,7 +1140,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "Sliding Window Maximum | Leetcode",
+          "url": "https://www.youtube.com/watch?v=CZQGRp93K4k",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1339,7 +1374,13 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "Pepcoding",
+          "title": "Maximum Average Subarray I || Leetcode 643",
+          "url": "https://www.youtube.com/watch?v=JzCoSQm8eLc"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1554,7 +1595,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "L5. Fruit Into Baskets | 2 Pointers and Sliding Window Playlist",
+          "url": "https://www.youtube.com/watch?v=e3bs0uA1NhQ",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1775,7 +1823,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Subarray Product Less Than K | Khandani Sliding Window template | Leetcode 713 | codestorywithMIK",
+          "url": "https://www.youtube.com/watch?v=9fmKB1F1pEE",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2000,7 +2055,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "L9. Binary Subarrays With Sum | 2 Pointers and Sliding Window Playlist",
+          "url": "https://www.youtube.com/watch?v=XnMdNUkX6VM",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2222,7 +2284,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "L10. Count number of Nice subarrays | 2 Pointers and Sliding Window Playlist",
+          "url": "https://www.youtube.com/watch?v=j_QOv9OT9Og",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2494,7 +2563,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Grumpy Bookstore Owner | Simplest Thought Process | Leetcode 1052 | codestorywithMIK",
+          "url": "https://www.youtube.com/watch?v=kCxCE0_66vM",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2713,7 +2789,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "Max Consecutive Ones | Leetcode",
+          "url": "https://www.youtube.com/watch?v=Mo33MjjMlyA",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2933,7 +3016,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Longest Subarray of 1's After Deleting One Element | Multiple Approaches | GOOGLE | Leetcode-1493",
+          "url": "https://www.youtube.com/watch?v=SQ8tY9nxeZU",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3167,7 +3257,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "L2. Maximum Points You Can Obtain from Cards | 2 Pointers and Sliding Window Playlist",
+          "url": "https://www.youtube.com/watch?v=pBWCOCS636U",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3367,7 +3464,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Get Equal Substrings Within Budget | Classic Sliding Window | Leetcode 1208 | codestorywithMIK",
+          "url": "https://www.youtube.com/watch?v=MF2MgJQuFhA",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3591,7 +3695,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "Frequency of the Most Frequent Element - Sliding Window - Leetcode 1838",
+          "url": "https://www.youtube.com/watch?v=vgBrQ0NM5vE",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3820,7 +3931,13 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "Happy Coding",
+          "title": "LeetCode 1151. Minimum Swaps to Group All 1's Together",
+          "url": "https://www.youtube.com/watch?v=9bjARZU5lvI"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -4042,7 +4159,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "L11. Subarray with k different integers | 2 Pointers and Sliding Window Playlist",
+          "url": "https://www.youtube.com/watch?v=7wYGbV_LsX4",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -4268,7 +4392,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Count Subarrays Where Max Element Appears at Least K Times | 2 Approaches | Leetcode 2962",
+          "url": "https://www.youtube.com/watch?v=06VaWkj8e-0",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -4498,7 +4629,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Maximum Sum of Distinct Subarrays With Length K | Khandani Template |Leetcode 2461 |codestorywithMIK",
+          "url": "https://www.youtube.com/watch?v=X1LgOR-_pJE",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   }

@@ -374,6 +374,65 @@
           "description": "OK"
           "content":
             "text/html": {}
+  "/email/unsubscribe":
+    "get":
+      "tags":
+        - "Email"
+      "summary": "Confirm unsubscribing from a reminder"
+      "description": "Opening the link changes nothing."
+      "security": []
+      "parameters":
+        -
+          "name": "token"
+          "in": "query"
+          "required": false
+          "schema":
+            "type": "string"
+            "example": "userId.streak.signature"
+      "responses":
+        "200":
+          "description": "OK"
+          "content":
+            "text/html": {}
+        "400":
+          "description": "Invalid request"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Invalid request"
+    "post":
+      "tags":
+        - "Email"
+      "summary": "Switch one reminder off"
+      "description": "No sign-in: the signed token from the email is the permission."
+      "security": []
+      "parameters":
+        -
+          "name": "token"
+          "in": "query"
+          "required": false
+          "schema":
+            "type": "string"
+            "example": "userId.streak.signature"
+      "responses":
+        "200":
+          "description": "OK"
+          "content":
+            "text/html": {}
+        "400":
+          "description": "Invalid request"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+              "example":
+                "error":
+                  "code": "ERROR_CODE"
+                  "message": "Invalid request"
   "/auth/csrf":
     "get":
       "tags":
@@ -1384,6 +1443,8 @@
                   "editorFontSize": 14
                   "defaultDurationSec": 3600
                   "weeklyGoal": 5
+                  "emailContestReminders": true
+                  "emailStreakReminders": true
         "401":
           "description": "Not signed in"
           "content":
@@ -1444,6 +1505,9 @@
                   "enum":
                     - "python"
                     - "javascript"
+                    - "c"
+                    - "cpp"
+                    - "java"
                   "example": "python"
                 "theme":
                   "type": "string"
@@ -1461,6 +1525,12 @@
                 "weeklyGoal":
                   "type": "integer"
                   "example": 5
+                "emailContestReminders":
+                  "type": "boolean"
+                  "example": true
+                "emailStreakReminders":
+                  "type": "boolean"
+                  "example": true
               "additionalProperties": false
             "example":
               "language": "python"
@@ -1468,6 +1538,8 @@
               "editorFontSize": 14
               "defaultDurationSec": 3600
               "weeklyGoal": 5
+              "emailContestReminders": true
+              "emailStreakReminders": true
       "responses":
         "200":
           "description": "OK"
@@ -1488,6 +1560,8 @@
                   "editorFontSize": 14
                   "defaultDurationSec": 3600
                   "weeklyGoal": 5
+                  "emailContestReminders": true
+                  "emailStreakReminders": true
         "400":
           "description": "Invalid request"
           "content":
@@ -1568,6 +1642,9 @@
                   "enum":
                     - "python"
                     - "javascript"
+                    - "c"
+                    - "cpp"
+                    - "java"
                   "example": "python"
                 "theme":
                   "type": "string"
@@ -1585,6 +1662,12 @@
                 "weeklyGoal":
                   "type": "integer"
                   "example": 5
+                "emailContestReminders":
+                  "type": "boolean"
+                  "example": true
+                "emailStreakReminders":
+                  "type": "boolean"
+                  "example": true
               "additionalProperties": false
             "example":
               "language": "python"
@@ -1592,6 +1675,8 @@
               "editorFontSize": 14
               "defaultDurationSec": 3600
               "weeklyGoal": 5
+              "emailContestReminders": true
+              "emailStreakReminders": true
       "responses":
         "200":
           "description": "OK"
@@ -1612,6 +1697,8 @@
                   "editorFontSize": 14
                   "defaultDurationSec": 3600
                   "weeklyGoal": 5
+                  "emailContestReminders": true
+                  "emailStreakReminders": true
         "400":
           "description": "Invalid request"
           "content":
@@ -2419,7 +2506,7 @@
                 "type": "object"
                 "properties":
                   "data":
-                    "$ref": "#/components/schemas/Question"
+                    "$ref": "#/components/schemas/QuestionDetail"
                 "required":
                   - "data"
                 "additionalProperties": false
@@ -2457,6 +2544,7 @@
                       "stdin": "[[1,2,3]]"
                       "input": {}
                       "expected": {}
+                  "videoSolution": {}
         "404":
           "description": "Not found"
           "content":
@@ -33423,6 +33511,9 @@
           "enum":
             - "python"
             - "javascript"
+            - "c"
+            - "cpp"
+            - "java"
           "example": "python"
         "theme":
           "type": "string"
@@ -33440,12 +33531,20 @@
         "weeklyGoal":
           "type": "integer"
           "example": 5
+        "emailContestReminders":
+          "type": "boolean"
+          "example": true
+        "emailStreakReminders":
+          "type": "boolean"
+          "example": true
       "required":
         - "language"
         - "theme"
         - "editorFontSize"
         - "defaultDurationSec"
         - "weeklyGoal"
+        - "emailContestReminders"
+        - "emailStreakReminders"
       "additionalProperties": false
     "Question":
       "type": "object"
@@ -34923,6 +35022,172 @@
         - "summary"
         - "timeDistribution"
         - "recommendations"
+      "additionalProperties": false
+    "QuestionDetail":
+      "type": "object"
+      "properties":
+        "slug":
+          "type": "string"
+          "example": "reverse-linked-list"
+        "title":
+          "type": "string"
+          "example": "Reverse Linked List"
+        "difficulty":
+          "type": "string"
+          "example": "Easy"
+        "rating":
+          "type": "integer"
+          "example": 1400
+        "rarity":
+          "description": "Provisional rarity tag"
+        "topic":
+          "type": "object"
+          "properties":
+            "slug":
+              "type": "string"
+              "example": "linked-list"
+            "name":
+              "type": "string"
+              "example": "Linked List"
+          "required":
+            - "slug"
+            - "name"
+          "additionalProperties": false
+        "subtopic":
+          "type": "object"
+          "properties":
+            "slug":
+              "type": "string"
+              "example": "linked-list"
+            "name":
+              "type": "string"
+              "example": "Linked List"
+          "required":
+            - "slug"
+            - "name"
+          "additionalProperties": false
+        "statement":
+          "type": "string"
+          "example": "Reverse the list."
+        "constraints":
+          "type": "array"
+          "items": {}
+        "signature":
+          "description": "Parameter description"
+        "parameters":
+          "type": "array"
+          "items":
+            "type": "string"
+            "example": "values"
+        "returns":
+          "type":
+            - "string"
+            - "null"
+          "example": "number[]"
+        "inputFormat":
+          "type":
+            - "string"
+            - "null"
+          "example": "The function takes 2 parameters, in this order: values, k."
+        "starterCode":
+          "type": "object"
+          "additionalProperties":
+            "type": "string"
+            "example": "string"
+        "generatedStarters":
+          "type": "array"
+          "items":
+            "type": "string"
+            "example": "cpp"
+        "company":
+          "type": "object"
+          "properties":
+            "frequency":
+              "type":
+                - "number"
+                - "null"
+              "example": 75
+            "recency":
+              "type":
+                - "string"
+                - "null"
+              "enum":
+                - "LAST_30_DAYS"
+                - "LAST_3_MONTHS"
+                - "LAST_6_MONTHS"
+                - "OLDER"
+                - null
+              "example": "LAST_30_DAYS"
+          "required":
+            - "frequency"
+            - "recency"
+          "additionalProperties": false
+        "visibleTests":
+          "type": "array"
+          "items":
+            "type": "object"
+            "properties":
+              "position":
+                "type": "integer"
+                "example": 1
+              "category":
+                "type": "string"
+                "example": "NORMAL"
+              "stdin":
+                "type": "string"
+                "example": "[[1,2,3]]"
+              "input":
+                "description": "Sample input by parameter name, or null"
+              "expected":
+                "description": "Expected output of this visible sample, or null"
+            "required":
+              - "position"
+              - "stdin"
+              - "input"
+              - "expected"
+            "additionalProperties": false
+        "videoSolution":
+          "type":
+            - "object"
+            - "null"
+          "properties":
+            "url":
+              "type": "string"
+              "example": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+            "title":
+              "type": "string"
+              "example": "Two Sum"
+            "creator":
+              "type": "string"
+              "example": "take U forward"
+            "language":
+              "type":
+                - "string"
+                - "null"
+              "example": "English"
+          "required":
+            - "url"
+            - "title"
+            - "creator"
+            - "language"
+          "additionalProperties": false
+      "required":
+        - "slug"
+        - "title"
+        - "difficulty"
+        - "rating"
+        - "rarity"
+        - "topic"
+        - "subtopic"
+        - "statement"
+        - "constraints"
+        - "signature"
+        - "parameters"
+        - "returns"
+        - "inputFormat"
+        - "starterCode"
+        - "generatedStarters"
+        - "videoSolution"
       "additionalProperties": false
   "securitySchemes":
     "accessCookie":

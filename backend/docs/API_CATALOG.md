@@ -76,7 +76,7 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 - **Streaks and daily progress** use UTC days.
 - The limits above are held in memory: they reset on restart and are not shared between server instances.
 
-## Endpoint inventory (254)
+## Endpoint inventory (256)
 
 ### System
 
@@ -93,6 +93,13 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 | GET | `/docs` | no | no | none | 200: Readable endpoint list | none |
 | GET | `/health/live` | no | no | none | 200: Liveness | none |
 | GET | `/health/ready` | no | no | none | 200: Readiness: API, database and execution | 503 |
+
+### Email
+
+| Method | Path (under `/api/v1`) | Sign-in | CSRF | Input | Success | Errors |
+|---|---|---|---|---|---|---|
+| GET | `/email/unsubscribe` | no | no | ?token | 200: Confirm unsubscribing from a reminder | 400 |
+| POST | `/email/unsubscribe` | no | no | ?token | 200: Switch one reminder off | 400 |
 
 ### Authentication
 
@@ -118,10 +125,10 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 | GET | `/users/me` | yes | no | none | 200: Profile | 401 429 |
 | PATCH | `/users/me` | yes | yes | name?, bio?, avatarUrl? | 200: Update profile | 400 401 403 429 |
 | GET | `/users/me/preferences` | yes | no | none | 200: Preferences | 401 429 503 |
-| PATCH | `/users/me/preferences` | yes | yes | language?, theme?, editorFontSize?, defaultDurationSec?, weeklyGoal? | 200: Update preferences | 400 401 403 429 503 |
+| PATCH | `/users/me/preferences` | yes | yes | language?, theme?, editorFontSize?, defaultDurationSec?, weeklyGoal?, emailContestReminders?, emailStreakReminders? | 200: Update preferences | 400 401 403 429 503 |
 | GET | `/users/me/statistics` | yes | no | none | 200: Account statistics | 401 429 |
 | DELETE | `/users/me/avatar` | yes | yes | none | 200: Remove the avatar | 401 403 429 |
-| PUT | `/users/me/preferences` | yes | yes | language?, theme?, editorFontSize?, defaultDurationSec?, weeklyGoal? | 200: Replace preferences | 400 401 403 429 503 |
+| PUT | `/users/me/preferences` | yes | yes | language?, theme?, editorFontSize?, defaultDurationSec?, weeklyGoal?, emailContestReminders?, emailStreakReminders? | 200: Replace preferences | 400 401 403 429 503 |
 | GET | `/users/me/bookmarks` | yes | no | ?page, ?limit | 200: Bookmarked questions | 401 429 503 |
 | GET | `/users/me/companies` | yes | no | none | 200: Target companies | 401 429 503 |
 | PUT | `/users/me/companies` | yes | yes | companies | 200: Replace target companies | 400 401 403 422 429 503 |

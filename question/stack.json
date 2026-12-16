@@ -174,7 +174,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "Valid Parentheses | Leetcode",
+          "url": "https://www.youtube.com/watch?v=wkDfsKijrZ8",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -485,7 +492,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "L4. Implement Min Stack | Stack and Queue Playlist",
+          "url": "https://www.youtube.com/watch?v=NdDIaH91P0g",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -786,7 +800,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "Queue Implementation using Stack | O(1) Push and Pop Operations",
+          "url": "https://www.youtube.com/watch?v=3Et9MrMc02A",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1087,7 +1108,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "Stack Implementation using a Single Queue",
+          "url": "https://www.youtube.com/watch?v=jDZQKzEtbYQ",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1346,7 +1374,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "L5. Next Greater Element | Stack and Queue Playlist",
+          "url": "https://www.youtube.com/watch?v=e7XQLtOQM3I",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1585,7 +1620,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "L6. Next Greater Element - II | Stack and Queue Playlist",
+          "url": "https://www.youtube.com/watch?v=7PrncD7v9YQ",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1830,7 +1872,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "Daily Temperatures - Monotonic Stack - Leetcode 739 - Python",
+          "url": "https://www.youtube.com/watch?v=cTBiBSnjO3c",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2055,7 +2104,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "Evaluate Reverse Polish Notation - Leetcode 150 - Python",
+          "url": "https://www.youtube.com/watch?v=iu0082c4HDE",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2234,7 +2290,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "CodeHelp",
+          "title": "Lecture 114: Simplify Path || Stack Series Day-10",
+          "url": "https://www.youtube.com/watch?v=8AtPW6w4vZo",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2457,7 +2520,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "CodeHelp",
+          "title": "Lecture 123: Asteroid Collision || Stack Series Day-19",
+          "url": "https://www.youtube.com/watch?v=83vwwBbH2Kk",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2648,7 +2718,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "L14. Remove K Digits | Stack and Queue Playlist",
+          "url": "https://www.youtube.com/watch?v=jmbuRzYPGrg",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2857,7 +2934,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "Largest Rectangle in Histogram | Part - 1 | Leetcode 84",
+          "url": "https://www.youtube.com/watch?v=X0X6G-eWgQ8",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3115,7 +3199,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "L13. Maximal Rectangle | Stack and Queue Playlist",
+          "url": "https://www.youtube.com/watch?v=ttVu6G7Ayik",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3366,7 +3457,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "L15. Stock Span Problem | Stack and Queue Playlist",
+          "url": "https://www.youtube.com/watch?v=eay-zoSRkVc",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3580,7 +3678,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "L9. Sum of Subarray Minimum | Stack and Queue Playlist",
+          "url": "https://www.youtube.com/watch?v=v0e8p9JCgRc",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3801,7 +3906,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "132 Pattern - Leetcode 456 - Python",
+          "url": "https://www.youtube.com/watch?v=q5ANAl8Z458",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3980,7 +4092,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Remove Duplicate Letters | Why Monotonic Stack | Intuition | Leetcode - 316 | Same as Leetcode 1081",
+          "url": "https://www.youtube.com/watch?v=rU5p0MRm5zU",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -4159,7 +4278,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Make The String Great | Google | Easy | Leetcode 1544",
+          "url": "https://www.youtube.com/watch?v=J43ZIltH3AY",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -4338,7 +4464,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Minimum Remove to Make Valid Parentheses | 3 Detailed Approaches | Leetcode 1249 | codestorywithMIK",
+          "url": "https://www.youtube.com/watch?v=NNxaYz0nrk0",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -4517,7 +4650,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Score of Parentheses | 2 Simple Intuitions | Leetcode 856 | codestorywithMIK",
+          "url": "https://www.youtube.com/watch?v=PGMGftedbZY",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   }

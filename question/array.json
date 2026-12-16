@@ -217,7 +217,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "Kadane's Algorithm | Maximum Subarray Sum | Finding and Printing",
+          "url": "https://www.youtube.com/watch?v=AHZpyENo7k4",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -438,16 +445,10 @@
     "resources": {
       "solutionVideos": [
         {
-          "creator": "Hello World",
-          "title": "Best Time to Buy and Sell Stock LeetCode Solution (Hindi)",
-          "url": "https://www.youtube.com/watch?v=Eyh-Ypmtub8",
-          "language": "Hindi"
-        },
-        {
-          "creator": "DSA Sutra",
-          "title": "Best Time to Buy and Sell Stock | LeetCode 121 | JavaScript",
-          "url": "https://www.youtube.com/watch?v=40oEBV1um68",
-          "language": "Hindi"
+          "creator": "take U forward",
+          "title": "DP 35. Best Time to Buy and Sell Stock | DP on Stocks 🔥",
+          "url": "https://www.youtube.com/watch?v=excAOvwF_Wk",
+          "language": "English"
         }
       ],
       "conceptVideos": []
@@ -718,10 +719,10 @@
     "resources": {
       "solutionVideos": [
         {
-          "creator": "Saurabh Mishra (dsaa2z)",
-          "title": "Move Zeros to End | Striver A2Z DSA Course",
-          "url": "https://www.youtube.com/watch?v=rqdrCxRdZmw",
-          "language": "Hindi"
+          "creator": "NeetCode",
+          "title": "Move Zeroes - Leetcode 283 - Python",
+          "url": "https://www.youtube.com/watch?v=aayNRwUN3Do",
+          "language": "English"
         }
       ],
       "conceptVideos": []
@@ -1006,7 +1007,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "Rotate Array by K places | Union, Intersection of Sorted Arrays | Move Zeros to End | Arrays Part-2",
+          "url": "https://www.youtube.com/watch?v=wvcQg43_V8U",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1237,7 +1245,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "Majority Element | Leetcode | C++ | Java | Brute-Better-Optimal | Moore's Voting Algorithm",
+          "url": "https://www.youtube.com/watch?v=AoX3BPWNnoE",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1496,9 +1511,9 @@
     "resources": {
       "solutionVideos": [
         {
-          "creator": "Mandavi",
-          "title": "Product of Array Except Self (LeetCode #238) Without Division in Hindi",
-          "url": "https://www.youtube.com/watch?v=O6i-trNQ9Qo",
+          "creator": "Apna College",
+          "title": "Product of Array Except Self | Brute to Optimal Solution | Leetcode 238",
+          "url": "https://www.youtube.com/watch?v=TW2m8m_FNJE",
           "language": "Hindi"
         }
       ],
@@ -1813,16 +1828,10 @@
     "resources": {
       "solutionVideos": [
         {
-          "creator": "DSA Simplified - By Pratham",
-          "title": "Contains Duplicate | LeetCode 217 | Hindi",
-          "url": "https://www.youtube.com/watch?v=Q-1MHWKCXjg",
-          "language": "Hindi"
-        },
-        {
-          "creator": "Ashish Saluja - IT Guru",
-          "title": "Contains Duplicate LeetCode 217 | JavaScript",
-          "url": "https://www.youtube.com/watch?v=T3CrUJg7jlo",
-          "language": "Hindi"
+          "creator": "NeetCode",
+          "title": "Contains Duplicate - Leetcode 217 - Python",
+          "url": "https://www.youtube.com/watch?v=3OamzN90kPg",
+          "language": "English"
         }
       ],
       "conceptVideos": []
@@ -2044,7 +2053,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "Find element that appears once | Find missing number | Max Consecutive number of 1's | Arrays Part-3",
+          "url": "https://www.youtube.com/watch?v=bYWLJb3vCWY",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2313,10 +2329,10 @@
     "resources": {
       "solutionVideos": [
         {
-          "creator": "Mahesh Ahirwar",
-          "title": "Sort Colors | LeetCode 75 | Dutch National Flag",
-          "url": "https://www.youtube.com/watch?v=VKeqDp2hKAg",
-          "language": "Hindi and English"
+          "creator": "Apna College",
+          "title": "Sort an Array of 0s, 1s & 2s | DNF Sorting Algorithm | Leetcode 75",
+          "url": "https://www.youtube.com/watch?v=J48aGjfjYTI",
+          "language": "Hindi"
         }
       ],
       "conceptVideos": []
@@ -2578,7 +2594,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "Engineering Digest",
+          "title": "1480 Running Sum of 1d Array  | Leetcode",
+          "url": "https://www.youtube.com/watch?v=cPzHm9_yaWY",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2834,7 +2857,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "2 Sum Problem | 2 types of the same problem for Interviews | Brute-Better-Optimal",
+          "url": "https://www.youtube.com/watch?v=UXDSeD9mN-k",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3060,7 +3090,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "Remove Duplicates From Sorted Array | Brute | Optimal",
+          "url": "https://www.youtube.com/watch?v=Fm_p9lJ4Z_8",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3273,7 +3310,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "Find Pivot Index - Leetcode 724 - Python",
+          "url": "https://www.youtube.com/watch?v=u89i60lYx8U",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3513,7 +3557,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "Plus One - Leetcode 66 - Python",
+          "url": "https://www.youtube.com/watch?v=jIaA8boiG1s",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3728,7 +3779,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "OneBit",
+          "title": "Third Maximum Number | LeetCode 414 | Arrays | Hindi",
+          "url": "https://www.youtube.com/watch?v=vEGhy1z-Has",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3940,7 +3998,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "Maximum Product Subarray - Best Intuitive Approach Discussed",
+          "url": "https://www.youtube.com/watch?v=hnswaLJvr6g",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -4169,7 +4234,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "Count Subarray sum Equals K | Brute - Better -Optimal",
+          "url": "https://www.youtube.com/watch?v=xvNwoz-ufXA",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -4475,7 +4547,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Intersection of Two Arrays | 4 Approaches | Leetcode 349",
+          "url": "https://www.youtube.com/watch?v=rqPu9ZvLdi0",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -4699,7 +4778,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "BS-2. Implement Lower Bound and Upper Bound | Search Insert Position | Floor and Ceil",
+          "url": "https://www.youtube.com/watch?v=6zhGS79oQ4k",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -5010,7 +5096,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "Merge Sorted Arrays Without Extra Space | 2 Optimal Solution",
+          "url": "https://www.youtube.com/watch?v=n7uwj04E0I4",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   }

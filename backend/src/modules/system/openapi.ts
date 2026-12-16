@@ -59,7 +59,7 @@ const factor = obj({ status: one("scored", "unavailable", "not_applicable"), val
 const tier = obj({ name: one("Beginner", "Intermediate", "Advanced", "Expert", "Elite"), min: int(1000), max: int(1399), next: nil(obj({ name: str("Advanced"), at: int(1400), pointsToNext: int(188) })) });
 const league = obj({ key: str("bronze"), name: str("Bronze"), division: nil(str("I")), label: str("Bronze I"), rank: int(), min: int(), max: int(), divisionMin: int(), divisionMax: int(), progress: num(0.4), next: nil(obj({ label: str("Silver III"), at: int(1300), pointsToNext: int(100) })) });
 const user = obj({ id: uuid(), email: nil(str("a@example.com")), name: nil(str("Asha")), avatarUrl: nil(str("https://example.com/a.png")), bio: nil(str("Backend developer")), role: one("CANDIDATE", "ADMIN", "INSTITUTION", "EMPLOYER"), status: str("ACTIVE"), rating: int(1200), createdAt: time(), lastLoginAt: nil(time()) });
-const preferences = obj({ language: one("python", "javascript"), theme: one("system", "light", "dark"), editorFontSize: int(14), defaultDurationSec: int(3600), weeklyGoal: int(5) });
+const preferences = obj({ language: one(...LANGUAGE), theme: one("system", "light", "dark"), editorFontSize: int(14), defaultDurationSec: int(3600), weeklyGoal: int(5), emailContestReminders: bool(true), emailStreakReminders: bool(true) });
 
 export const schemas: Record<string, Schema> = {
   Error: obj({ error: obj({ code: str("INVALID_REQUEST"), message: str("Invalid request"), "details?": any("Validation issues"), "requestId?": str(), "interviewId?": uuid() }) }),
@@ -125,6 +125,13 @@ export const schemas: Record<string, Schema> = {
   })
 };
 
+/** A question as the practice page gets it: the shared shape plus the video, which interviews and contests never receive. */
+schemas.QuestionDetail = {
+  ...schemas.Question,
+  properties: { ...schemas.Question!.properties, videoSolution: nil(obj({ url: str("https://www.youtube.com/watch?v=dQw4w9WgXcQ"), title: str("Two Sum"), creator: str("take U forward"), language: nil(str("English")) })) },
+  required: [...(schemas.Question!.required ?? []), "videoSolution"]
+};
+
 type Operation = {
   method: "get" | "post" | "patch" | "put" | "delete"; path: string; tag: string; summary: string; description?: string;
   auth?: boolean; csrf?: boolean; query?: Record<string, Schema>; body?: Schema; data?: Schema; status?: number;
@@ -181,6 +188,8 @@ export const operations: Operation[] = [
   get("/openapi.json", "System", "This specification as JSON", any(), { raw: "application/json" }),
   get("/openapi.yaml", "System", "This specification as YAML", any(), { raw: "application/yaml" }),
   get("/docs", "System", "Readable endpoint list", any(), { raw: "text/html" }),
+  get("/email/unsubscribe", "Email", "Confirm unsubscribing from a reminder", any(), { raw: "text/html", query: { token: str("userId.streak.signature") }, description: "Opening the link changes nothing.", errors: [400] }),
+  { method: "post", path: "/email/unsubscribe", tag: "Email", summary: "Switch one reminder off", data: any(), raw: "text/html", query: { token: str("userId.streak.signature") }, description: "No sign-in: the signed token from the email is the permission.", errors: [400] },
 
   get("/auth/csrf", "Authentication", "Issue a CSRF token", obj({ csrfToken: str("nonce.signature") }), { description: "Also sets the csrf_token cookie. Send the value in the x-csrf-token header on every POST, PATCH and DELETE." }),
   get("/auth/google", "Authentication", "Start Google sign-in", any(), { status: 302, raw: "text/html", errors: [503] }),
@@ -198,7 +207,7 @@ export const operations: Operation[] = [
   mine("/users/me", "Users", "Profile", ref("User")),
   write("patch", "/users/me", "Users", "Update profile", ref("User"), { description: "Google sign-in replaces name and avatar with the Google profile on the next login.", body: obj({ "name?": str("Asha"), "bio?": nil(str("Backend developer")), "avatarUrl?": nil(str("https://example.com/a.png")) }), errors: [400] }),
   mine("/users/me/preferences", "Users", "Preferences", ref("Preferences"), { errors: [503] }),
-  write("patch", "/users/me/preferences", "Users", "Update preferences", ref("Preferences"), { body: obj({ "language?": one("python", "javascript"), "theme?": one("system", "light", "dark"), "editorFontSize?": int(14), "defaultDurationSec?": int(3600), "weeklyGoal?": int(5) }), errors: [400, 503] }),
+  write("patch", "/users/me/preferences", "Users", "Update preferences", ref("Preferences"), { body: obj({ "language?": one(...LANGUAGE), "theme?": one("system", "light", "dark"), "editorFontSize?": int(14), "defaultDurationSec?": int(3600), "weeklyGoal?": int(5), "emailContestReminders?": bool(true), "emailStreakReminders?": bool(true) }), errors: [400, 503] }),
   mine("/users/me/statistics", "Users", "Account statistics", obj({ rating: int(1200), memberSince: time(), questionsAttempted: int(4), questionsSolved: int(3), officialSubmissions: int(6), accuracy: rate, interviews: map(int()), streak })),
 
   get("/questions", "Question bank", "List, search, filter and sort questions", arr(ref("Question")), { paginated: true, query: { ...questionFilters, status: one("solved", "attempted", "unsolved"), search: str("linked"), sort: one("default", "title", "rating", "difficulty"), order: one("asc", "desc"), ...pageParams }, errors: [400] }),
@@ -206,7 +215,7 @@ export const operations: Operation[] = [
   get("/questions/subtopics", "Question bank", "Subtopics", arr(obj({ slug: str(), name: str(), count: int(), topic: str("linked-list") })), { query: { topic: str("linked-list") } }),
   get("/questions/patterns", "Question bank", "Patterns", arr(obj({ slug: str(), name: str(), count: int(), topic: str("linked-list") })), { query: { topic: str("linked-list") } }),
   get("/questions/metadata", "Question bank", "Counts and filter values", obj({ total: int(20), difficulties: map(int()), rating: nil(obj({ min: int(800), max: int(1800) })), topics: arr(obj({ slug: str(), name: str(), count: int() })), subtopics: arr(obj({ slug: str(), name: str(), count: int(), topic: str() })), patterns: arr(obj({ slug: str(), name: str(), count: int(), topic: str() })), statuses: arr(str("solved")), unsupported: arr(str("tags")), companies: arr(str()), languages: arr(str("python")), sortFields: arr(str("title")) })),
-  get("/questions/{slug}", "Question bank", "Question details", ref("Question"), { errors: [404] }),
+  get("/questions/{slug}", "Question bank", "Question details", ref("QuestionDetail"), { errors: [404] }),
   mine("/questions/{slug}/statistics", "Question bank", "Submission counts for a question", obj({ slug: str(), submissions: int(10), verdicts: map(int()), acceptanceRate: rate, testCases: obj({ total: int(8), visible: int(2) }) }), { errors: [404] }),
   mine("/questions/{slug}/attempts", "Question bank", "Your submissions for a question", listOf("AnySubmission"), { query: pageParams }),
 
@@ -282,7 +291,7 @@ operations.push(
   get("/health/ready", "System", "Readiness: API, database and execution", any(), { raw: "application/json", errors: [503], description: "Served at the server root, outside /api/v1, and not wrapped in {data}. The body is {status, api, database:{status,latencyMs}, execution:{status,provider,detail,verifiedAt}, checkedAt}; 503 when the database is down." }),
 
   write("delete", "/users/me/avatar", "Users", "Remove the avatar", ref("User"), { description: "Uploading an image is not available (no file storage). Set an https avatarUrl with PATCH /users/me." }),
-  write("put", "/users/me/preferences", "Users", "Replace preferences", pref, { description: "Anything not sent returns to its default.", body: obj({ "language?": one("python", "javascript"), "theme?": one("system", "light", "dark"), "editorFontSize?": int(14), "defaultDurationSec?": int(3600), "weeklyGoal?": int(5) }), errors: [400, 503] }),
+  write("put", "/users/me/preferences", "Users", "Replace preferences", pref, { description: "Anything not sent returns to its default.", body: obj({ "language?": one(...LANGUAGE), "theme?": one("system", "light", "dark"), "editorFontSize?": int(14), "defaultDurationSec?": int(3600), "weeklyGoal?": int(5), "emailContestReminders?": bool(true), "emailStreakReminders?": bool(true) }), errors: [400, 503] }),
   mine("/users/me/bookmarks", "Users", "Bookmarked questions", paged(obj({ slug: str(), title: str(), difficulty: one(...DIFFICULTY), rating: nil(int()), topic: slugName, bookmarkedAt: time() })), { query: pageParams, errors: [503] }),
   mine("/users/me/companies", "Users", "Target companies", arr(obj({ slug: str("acme"), questionCount: int(), addedAt: time() })), { errors: [503] }),
   write("put", "/users/me/companies", "Users", "Replace target companies", obj({ companies: arr(str("acme")) }), { description: "Only companies with stored questions can be chosen.", body: obj({ companies: arr(str("acme")) }), errors: [400, 422, 503] }),

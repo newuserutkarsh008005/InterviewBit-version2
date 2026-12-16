@@ -211,7 +211,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "Apna College",
+          "title": "Container with Most Water Problem | Brute & Optimal Solution | Two Pointer Approach - Leetcode 11",
+          "url": "https://www.youtube.com/watch?v=EbkMABpP52U",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -576,7 +583,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "3 Sum | Brute -  Better - Optimal with Codes",
+          "url": "https://www.youtube.com/watch?v=DhFh8Kw7ymk",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -804,7 +818,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "3Sum Closest - (Meta, Amazon, Microsoft, Oracle)➕Live Coding 🧑🏻‍💻",
+          "url": "https://www.youtube.com/watch?v=hGLjwiPRh0U",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1121,7 +1142,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "take U forward",
+          "title": "4SUM | GOOGLE | AMAZON",
+          "url": "https://www.youtube.com/watch?v=4ggF3tXIAp0",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1340,7 +1368,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "Trapping Rain Water - Google Interview Question - Leetcode 42",
+          "url": "https://www.youtube.com/watch?v=ZI2z5pq0TqA",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1589,7 +1624,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "TWO SUM II - Amazon Coding Interview Question - Leetcode 167 - Python",
+          "url": "https://www.youtube.com/watch?v=cQ1Oz4ckceM",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -1908,7 +1950,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "Remove Element - Leetcode 27 - Python",
+          "url": "https://www.youtube.com/watch?v=Pcd1ii9P9ZI",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2344,7 +2393,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "Squares of a Sorted Array - Leetcode 977 - Python",
+          "url": "https://www.youtube.com/watch?v=FPCZsG_AkUg",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2516,7 +2572,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Reverse Vowels of a String (Google, Zoho, Flipkart) : Explanation ➕ Live Coding 🧑🏻‍💻👩🏻‍💻",
+          "url": "https://www.youtube.com/watch?v=pqzvpK8zTHU",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2700,7 +2763,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "Is Subsequence - Leetcode 392",
+          "url": "https://www.youtube.com/watch?v=99RVfqklbCE",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -2884,7 +2954,13 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "Pepcoding",
+          "title": "Leetcode 1768 | Merge Strings Alternately | 1st out of LC 75 | Prepare for SE Role in 90 days",
+          "url": "https://www.youtube.com/watch?v=Bxgq2ILCsfQ"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3068,7 +3144,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Backspace String Compare | 2 Approaches | GOOGLE | Leetcode - 844 | Live Code | Explanation",
+          "url": "https://www.youtube.com/watch?v=u6K3j3n3vbA",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3285,7 +3368,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "Boats to Save People - Leetcode 881 - Python",
+          "url": "https://www.youtube.com/watch?v=XbaxWuHIWUs",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3457,7 +3547,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "NeetCode",
+          "title": "Valid Palindrome II - Leetcode 680 - Python",
+          "url": "https://www.youtube.com/watch?v=JrxRYBwG6EI",
+          "language": "English"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -3690,7 +3787,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "Data Engineering Studies",
+          "title": "Leetcode 259 3Sum Smaller- Python Solution #leetcode #dataengineering #python",
+          "url": "https://www.youtube.com/watch?v=-nKwUmq9RtQ",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -4004,7 +4108,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "Engineering Digest",
+          "title": "LeetCode 2824: Count Pairs Whose Sum is Less than Target",
+          "url": "https://www.youtube.com/watch?v=JFv928_0_L4",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -4246,7 +4357,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Minimum Common Value | 3 Approaches | Leetcode 2540",
+          "url": "https://www.youtube.com/watch?v=S2u88Gzby0U",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -4492,7 +4610,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Sort Array By Parity | 3 Approaches | Custom Comparator | META | Leetcode - 905",
+          "url": "https://www.youtube.com/watch?v=fMzddofgQOk",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -4853,7 +4978,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "Pepcoding",
+          "title": "INTERVAL LIST INTERSECTIONS | LeetCode 986 | Hindi Solution",
+          "url": "https://www.youtube.com/watch?v=fmdNUOQnhrU",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   },
@@ -5097,7 +5229,14 @@
       }
     ],
     "resources": {
-      "solutionVideos": [],
+      "solutionVideos": [
+        {
+          "creator": "codestorywithMIK",
+          "title": "Apply Operations to an Array | 2 Pass | 1 Pass | Leetcode 2460 | codestorywithMIK",
+          "url": "https://www.youtube.com/watch?v=K0FuadqyBHs",
+          "language": "Hindi"
+        }
+      ],
       "conceptVideos": []
     }
   }
