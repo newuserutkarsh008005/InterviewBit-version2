@@ -23,7 +23,11 @@ export const DIFFICULTY_GATE = 0.7;
 export const SUBMISSION_EFFICIENCY = [100, 85, 70, 50, 25] as const;
 
 /** Elo parameters. 400 is the standard logistic scale; K = 32 is the conventional K-factor. K is to be calibrated. */
-export const ELO = { scale: 400, k: 32, maxChange: 30, minRating: 400, maxRating: 3000, startRating: 1200 } as const;
+export const ELO = {
+  scale: 400, k: 32, maxChange: 30, minRating: 400, maxRating: 3000, startRating: 1200,
+  /** Practice is unrated-pressure, repeatable and untimed, so it moves the rating half as much as an interview question. */
+  practiceK: 16, practiceMaxChange: 15
+} as const;
 
 export const TIERS = [
   { name: "Beginner", min: 400, max: 999 },
@@ -199,24 +203,27 @@ export type Transition = {
   delta: number;
   ratingAfter: number;
   capped: boolean;
+  /** The K used: 32 for interviews, 16 for practice. */
+  kFactor: number;
 };
 
 export function expectedScore(userRating: number, questionRating: number): number {
   return 1 / (1 + 10 ** ((questionRating - userRating) / ELO.scale));
 }
 
-export function ratingTransition(input: { userRating: number; questionRating: number; performanceScore: number }): Transition {
+export function ratingTransition(input: { userRating: number; questionRating: number; performanceScore: number; /** Practice questions use the smaller K and cap. */ practice?: boolean }): Transition {
+  const k = input.practice ? ELO.practiceK : ELO.k, cap = input.practice ? ELO.practiceMaxChange : ELO.maxChange;
   const expected = expectedScore(input.userRating, input.questionRating);
   const actual = clamp(input.performanceScore, 0, 100) / 100;
-  const raw = ELO.k * (actual - expected);
-  const limited = clamp(Math.round(raw), -ELO.maxChange, ELO.maxChange);
+  const raw = k * (actual - expected);
+  const limited = clamp(Math.round(raw), -cap, cap);
   const after = clamp(input.userRating + limited, ELO.minRating, ELO.maxRating);
   return {
     transitionVersion: TRANSITION_VERSION,
     userRating: input.userRating, questionRating: input.questionRating,
     expectedScore: Math.round(expected * 10000) / 10000, actualScore: round2(actual), rawChange: Math.round(raw * 100) / 100,
     delta: after - input.userRating, ratingAfter: after,
-    capped: Math.abs(Math.round(raw)) > ELO.maxChange
+    capped: Math.abs(Math.round(raw)) > cap, kFactor: k
   };
 }
 
@@ -230,9 +237,9 @@ export function ratingTransition(input: { userRating: number; questionRating: nu
  * Rounding happens once, on the cumulative credit, never on each step, so many small improvements add up to exactly
  * what one jump to the same score would have earned:
  *
- *   credit = round(K (P_new - P0) / 100)              cumulative credit owed at the new score
+ *   credit = round(K (P_new - P0) / 100)       K is the practice K, 16              cumulative credit owed at the new score
  *   delta  = credit - credited_so_far                 credited_so_far = sum of the improvement deltas already recorded
- *   delta limited to +-30 per finished question; after limited to 400..3000; the recorded delta is after - before
+ *   delta limited to +-15 per finished practice question; after limited to 400..3000; the recorded delta is after - before
  *
  * Because credited_so_far is what was actually recorded, a step that was limited by the cap or a rating bound is made up
  * the next time, and nothing is credited twice.
@@ -259,6 +266,7 @@ export type ImprovementTransition = {
   delta: number;
   ratingAfter: number;
   capped: boolean;
+  kFactor: number;
 };
 
 /** Returns null when the attempt did not improve enough, or when nothing further is owed. */
@@ -274,16 +282,16 @@ export function practiceImprovement(input: {
   const improvement = round2(input.performanceScore - input.referenceScore);
   if (improvement < PRACTICE_IMPROVEMENT.minImprovement) return null;
   const cumulativeImprovement = round2(input.performanceScore - input.baselineScore);
-  const cumulativeCredit = Math.round((ELO.k * cumulativeImprovement) / 100);
+  const cumulativeCredit = Math.round((ELO.practiceK * cumulativeImprovement) / 100);
   const owed = cumulativeCredit - input.previouslyCredited;
   if (owed <= 0) return null;
-  const limited = clamp(owed, -ELO.maxChange, ELO.maxChange);
+  const limited = clamp(owed, -ELO.practiceMaxChange, ELO.practiceMaxChange);
   const after = clamp(input.userRating + limited, ELO.minRating, ELO.maxRating);
   return {
     kind: "PRACTICE_IMPROVEMENT", version: PRACTICE_IMPROVEMENT.version, minImprovement: PRACTICE_IMPROVEMENT.minImprovement,
     baselinePerformanceScore: input.baselineScore, referencePerformanceScore: input.referenceScore, improvement, cumulativeImprovement,
     cumulativeCredit, previouslyCredited: input.previouslyCredited, rawChange: owed,
-    userRating: input.userRating, delta: after - input.userRating, ratingAfter: after, capped: owed > ELO.maxChange
+    userRating: input.userRating, delta: after - input.userRating, ratingAfter: after, capped: owed > ELO.practiceMaxChange, kFactor: ELO.practiceK
   };
 }
 

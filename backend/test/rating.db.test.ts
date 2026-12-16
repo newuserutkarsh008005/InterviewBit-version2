@@ -267,7 +267,7 @@ describe("repeating a practice question: improvement-based updates", () => {
     const gained = improved.performanceScore! - baseline;
     expect(gained).toBeGreaterThanOrEqual(10);
     expect(improved).toMatchObject({ sourceKey: `${slug}:${third}`, sourceType: "PRACTICE_QUESTION", ratingBefore });
-    expect(improved.delta).toBe(Math.round((32 * gained) / 100));
+    expect(improved.delta).toBe(Math.round((16 * gained) / 100));
     expect((improved.reasons as any).practice).toEqual({ kind: "IMPROVEMENT", baselineHistoryId: history[0]!.id });
     expect((improved.reasons as any).transition).toMatchObject({ kind: "PRACTICE_IMPROVEMENT", version: "practice-improvement-v1.1", referencePerformanceScore: baseline, baselinePerformanceScore: baseline, previouslyCredited: 0, minImprovement: 10 });
     expect(await ratingOf(c)).toBe(improved.ratingAfter);
@@ -342,7 +342,7 @@ describe("repeating a practice question: improvement-based updates", () => {
 
     const credited = improvements.reduce((sum, row) => sum + row.delta, 0);
     const finalScore = history.at(-1)!.performanceScore!;
-    expect(credited).toBe(Math.round((32 * (finalScore - 0)) / 100));
+    expect(credited).toBe(Math.round((16 * (finalScore - 0)) / 100));
     // Each step's recorded numbers explain it: cumulative credit minus what was credited before.
     let before = 0;
     for (const row of improvements) {

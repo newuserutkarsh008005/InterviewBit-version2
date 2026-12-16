@@ -161,6 +161,14 @@ describe("best attempt", () => {
 });
 
 describe("elo-v1.0 transition", () => {
+  it("moves the rating half as much for practice as for an interview question", () => {
+    const input = { userRating: 1200, questionRating: 1200, performanceScore: 100 };
+    const interview = ratingTransition(input), practice = ratingTransition({ ...input, practice: true });
+    expect([interview.delta, interview.kFactor]).toEqual([16, 32]);
+    expect([practice.delta, practice.kFactor]).toEqual([8, 16]);
+    expect(ratingTransition({ userRating: 400, questionRating: 3000, performanceScore: 100, practice: true }).delta).toBeLessThanOrEqual(ELO.practiceMaxChange);
+  });
+
   it("expects 0.5 against an equal question and more against an easier one", () => {
     expect(expectedScore(1200, 1200)).toBeCloseTo(0.5, 6);
     expect(expectedScore(1600, 1200)).toBeCloseTo(0.9091, 4);
@@ -248,12 +256,12 @@ describe("practice-improvement-v1.1", () => {
   });
 
   it("credits a cumulative total, so three 10-point steps equal one 30-point step", () => {
-    // Independent rounding would give round(3.2) x 3 = 9; one 30-point jump gives round(9.6) = 10.
-    expect(Math.round(3.2) * 3).toBe(9);
+    // Independent rounding would give round(1.6) x 3 = 6; one 30-point jump gives round(4.8) = 5.
+    expect(Math.round(1.6) * 3).toBe(6);
     const steps = chain(0, [10, 20, 30]);
-    expect(steps.deltas).toEqual([3, 3, 4]);
-    expect(steps.total).toBe(10);
-    expect(chain(0, [30]).total).toBe(10);
+    expect(steps.deltas).toEqual([2, 1, 2]);
+    expect(steps.total).toBe(5);
+    expect(chain(0, [30]).total).toBe(5);
   });
 
   it("makes the chain total equal the single-jump credit for any sequence of improvements", () => {
@@ -271,25 +279,25 @@ describe("practice-improvement-v1.1", () => {
       if (!scores.length) continue;
       const { total, deltas } = chain(baseline, scores);
       expect(deltas.every((delta) => delta > 0)).toBe(true);
-      expect(total).toBe(Math.round((ELO.k * (best - baseline)) / 100));
+      expect(total).toBe(Math.round((ELO.practiceK * (best - baseline)) / 100));
     }
   });
 
   it("describes each step by what it owes beyond what was credited", () => {
-    const step = one(1200, 94, 84, 12, 23)!;
-    expect(step).toMatchObject({ kind: "PRACTICE_IMPROVEMENT", baselinePerformanceScore: 12, referencePerformanceScore: 84, improvement: 10, cumulativeImprovement: 82, cumulativeCredit: 26, previouslyCredited: 23, rawChange: 3, delta: 3, ratingAfter: 1203 });
+    const step = one(1200, 94, 84, 12, 10)!;
+    expect(step).toMatchObject({ kind: "PRACTICE_IMPROVEMENT", baselinePerformanceScore: 12, referencePerformanceScore: 84, improvement: 10, cumulativeImprovement: 82, cumulativeCredit: 13, previouslyCredited: 10, rawChange: 3, delta: 3, ratingAfter: 1203, kFactor: 16 });
   });
 
   it("owes nothing when the cumulative credit has already been paid", () => {
-    expect(one(1200, 50, 40, 0, 16)).toBeNull();      // credit round(16) = 16, already credited 16
+    expect(one(1200, 50, 40, 0, 8)).toBeNull();       // credit round(8) = 8, already credited 8
   });
 
-  it("is limited to 30 per question and to the rating bounds, and records what was actually credited", () => {
-    expect(one(1200, 100, 0)).toMatchObject({ cumulativeCredit: 32, delta: 30, capped: true });
+  it("is limited to 15 per question and to the rating bounds, and records what was actually credited", () => {
+    expect(one(1200, 100, 0)).toMatchObject({ cumulativeCredit: 16, delta: 15, capped: true });
     const nearCeiling = one(2992, 60, 0)!;
-    expect(nearCeiling).toMatchObject({ cumulativeCredit: 19, ratingAfter: 3000, delta: 8 });
+    expect(nearCeiling).toMatchObject({ cumulativeCredit: 10, ratingAfter: 3000, delta: 8 });
     // The bounded 8 is what is recorded, so the next improvement is owed only the remainder.
-    expect(one(1200, 100, 60, 0, nearCeiling.delta)).toMatchObject({ cumulativeCredit: 32, delta: 24 });
+    expect(one(1200, 100, 60, 0, nearCeiling.delta)).toMatchObject({ cumulativeCredit: 16, delta: 8 });
   });
 
   it("is deterministic", () => {

@@ -180,7 +180,7 @@ export class RatingAndMasteryService {
           } else practice = { kind: "BASELINE" };
         }
 
-        const transition: Transition | ImprovementTransition = improvement ?? ratingTransition({ userRating: user.rating, questionRating: input.questionRating, performanceScore: input.score.performanceScore });
+        const transition: Transition | ImprovementTransition = improvement ?? ratingTransition({ userRating: user.rating, questionRating: input.questionRating, performanceScore: input.score.performanceScore, practice: input.sourceType === "PRACTICE_QUESTION" });
         await tx.user.update({ where: { id: user.id }, data: { rating: transition.ratingAfter } });
 
         const versions = { formula: input.score.formulaVersion, transition: "version" in transition ? transition.version : transition.transitionVersion, benchmarks: input.score.benchmarkVersion };
