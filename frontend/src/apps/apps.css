@@ -670,3 +670,17 @@
 @container (max-width: 520px) { .mon-table th:nth-child(4), .mon-table td:nth-child(4), .mon-table th:nth-child(5), .mon-table td:nth-child(5) { display: none; } .monitor-rows dd { text-align: left; } }
 .studio-panel[hidden] { display: none; }
 .studio-note { margin: 0; padding: var(--os-space-1, 0.25rem) var(--os-space-3, 0.75rem); font-size: var(--os-text-xs); }
+
+/* assistant replies: real lists and paragraphs instead of preserved line breaks */
+.assist-thread article[data-role="assistant"] p { white-space: normal; }
+.assist-thread ul, .assist-thread ol { margin: var(--os-space-1) 0; padding-left: 1.4rem; display: flex; flex-direction: column; gap: 2px; list-style-position: outside; }
+.assist-thread ul { list-style-type: disc; }
+.assist-thread ul ul { list-style-type: circle; }
+.assist-thread ol { list-style-type: decimal; }
+.assist-thread li { display: list-item; }
+.assist-thread li > ul, .assist-thread li > ol { margin: 2px 0 0; }
+.assist-thread li { overflow-wrap: anywhere; }
+.assist-thread code { font-family: var(--os-mono); font-size: .92em; padding: 0 .3em; border-radius: var(--os-radius-xs); background: var(--os-fill); }
+.assist-thread pre code { padding: 0; background: none; }
+.assist-thread .md-math { font-family: var(--os-mono); font-size: .92em; color: var(--os-text-strong); }
+.assist-thread .md-heading { margin: var(--os-space-2) 0 0; font-size: var(--os-text-sm); color: var(--os-text-strong); }

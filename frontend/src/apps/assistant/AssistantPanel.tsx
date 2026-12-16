@@ -3,6 +3,7 @@ import { ApiError } from "../../api.ts";
 import { explain, review, type ExplainKind } from "../../services/intelligence.ts";
 import { Button } from "../../ui";
 import { useShell } from "../context.ts";
+import { Markdown } from "./Markdown.tsx";
 import type { PanelContext } from "../Workbench.tsx";
 import { buildContext, debugKind, effectiveScope, HINT_LEVELS, hintAsk, isFailure, nextHintLevel, QUESTION_LIMIT, REVIEW_LANGUAGES, scopeLabel, SOLUTION_LEVEL, splitFences, STATEMENT_LIMIT, taskFor, type Mode, type Problem, type Scope } from "./prompts.ts";
 import { hintsGiven, hintText, parseThread, serializeThread, threadKey, type Message, type Thread } from "./thread.ts";
@@ -114,7 +115,7 @@ export function AssistantPanel({ ctx, slug, problem }: { ctx: PanelContext; slug
           <article key={m.id} data-role={m.role}>
             <header><strong>{m.role === "user" ? "You" : m.role === "error" ? "Problem" : "Assistant"}</strong><span>{label[m.mode] ?? m.mode}{m.scope ? ` · ${m.scope}` : ""}</span>{m.role === "assistant" && <em>AI-generated · not a verdict</em>}</header>
             {m.role === "assistant"
-              ? splitFences(m.text).map((p, i) => (p.kind === "code" ? <pre key={i} data-lang={p.lang}><code>{p.text}</code></pre> : <p key={i}>{p.text}</p>))
+              ? splitFences(m.text).map((p, i) => (p.kind === "code" ? <pre key={i} data-lang={p.lang}><code>{p.text}</code></pre> : <Markdown key={i} text={p.text} />))
               : <p>{m.text}</p>}
           </article>
         ))}
