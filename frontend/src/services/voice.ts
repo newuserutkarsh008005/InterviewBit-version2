@@ -44,7 +44,7 @@ export async function uploadResume(file: Blob): Promise<VoiceResume> {
 }
 
 export const createVoiceInterview = async (body: VoiceCreate) => {
-  const started = await api<VoiceStart>(`${base}/`, { method: "POST", headers: { "x-csrf-token": await csrfToken() }, body: JSON.stringify(body) });
+  const started = await api<VoiceStart>(base, { method: "POST", headers: { "x-csrf-token": await csrfToken() }, body: JSON.stringify(body) });
   trackFeature("voice_started");
   return started;
 };

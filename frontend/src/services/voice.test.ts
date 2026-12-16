@@ -20,7 +20,7 @@ describe("voice client", () => {
     const calls = server([{ body: { data: { id: "i1", stage: "INTRO", turn: { position: 1, text: "Hello" } } } }]);
     const out = await createVoiceInterview({ targetRole: "Dev", level: "mid", resumeText: "r".repeat(60), consent: true });
     expect(out.id).toBe("i1");
-    const sent = calls.find((c) => c.path === "/api/v1/voice-interviews/")!;
+    const sent = calls.find((c) => c.path === "/api/v1/voice-interviews")!; // no trailing slash: Vercel does not proxy one
     expect(sent.init.method).toBe("POST");
     expect((sent.init.headers as Record<string, string>)["x-csrf-token"]).toBe("tok");
     expect(JSON.parse(String(sent.init.body)).consent).toBe(true);
