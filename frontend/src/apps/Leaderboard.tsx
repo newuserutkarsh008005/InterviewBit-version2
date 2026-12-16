@@ -21,7 +21,7 @@ export default function Leaderboard() {
   const [problem, setProblem] = useState("");
   const toggle = async (visible: boolean) => { setBusy(true); setProblem(""); try { await setListed(visible); me.reload(); list.reload(); } catch (e) { setProblem(message(e)); } finally { setBusy(false); } };
   return (
-    <App name="leaderboard" title="Leaderboard" meta="Everyone ranked by rating, highest first. Contests do not change your rating; interviews and practice do.">
+    <App name="leaderboard" title="Leaderboard" meta="Everyone ranked by rating, highest first. Your rating changes with interviews, contests and practice. Contests count most, practice least.">
       <SignedIn what="the leaderboard">
         {open ? <ProfileView userId={open} onBack={() => setOpen(null)} backLabel="Leaderboard" /> : (
           <div className="lb">

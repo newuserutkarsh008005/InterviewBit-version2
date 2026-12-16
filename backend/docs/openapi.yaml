@@ -7701,6 +7701,7 @@
                             "enum":
                               - "INTERVIEW_QUESTION"
                               - "PRACTICE_QUESTION"
+                              - "CONTEST"
                             "example": "INTERVIEW_QUESTION"
                           "performanceScore":
                             "type":
@@ -8049,6 +8050,7 @@
                               "enum":
                                 - "INTERVIEW_QUESTION"
                                 - "PRACTICE_QUESTION"
+                                - "CONTEST"
                               "example": "INTERVIEW_QUESTION"
                             "performanceScore":
                               "type":
@@ -8237,6 +8239,7 @@
                             "enum":
                               - "INTERVIEW_QUESTION"
                               - "PRACTICE_QUESTION"
+                              - "CONTEST"
                             "example": "INTERVIEW_QUESTION"
                           "interviewId":
                             "type":
@@ -8666,6 +8669,11 @@
                           - "object"
                           - "null"
                         "additionalProperties": {}
+                      "contest":
+                        "type":
+                          - "object"
+                          - "null"
+                        "additionalProperties": {}
                       "note":
                         "type":
                           - "string"
@@ -8687,6 +8695,7 @@
                       - "bestAttempt"
                       - "transition"
                       - "practice"
+                      - "contest"
                       - "note"
                     "additionalProperties": false
                 "required":
@@ -8800,6 +8809,7 @@
                               "enum":
                                 - "INTERVIEW_QUESTION"
                                 - "PRACTICE_QUESTION"
+                                - "CONTEST"
                               "example": "INTERVIEW_QUESTION"
                             "performanceScore":
                               "type":
@@ -17360,7 +17370,7 @@
       "tags":
         - "Contests"
       "summary": "Your result"
-      "description": "Your result"
+      "description": "Rating: RATED once the contest has been rated (a couple of minutes after it closes), PENDING until then, NOT_RATED when the contest was not ratable (fewer than two participants, or nobody solved a problem). The rating figures are null unless RATED."
       "security":
         -
           "accessCookie": []
@@ -17441,6 +17451,43 @@
                             - "acceptedAtSec"
                             - "penaltyMin"
                           "additionalProperties": false
+                      "rating":
+                        "type": "object"
+                        "properties":
+                          "status":
+                            "type": "string"
+                            "enum":
+                              - "RATED"
+                              - "PENDING"
+                              - "NOT_RATED"
+                            "example": "RATED"
+                          "ratingBefore":
+                            "type":
+                              - "integer"
+                              - "null"
+                            "example": 1
+                          "ratingAfter":
+                            "type":
+                              - "integer"
+                              - "null"
+                            "example": 1
+                          "delta":
+                            "type":
+                              - "integer"
+                              - "null"
+                            "example": 1
+                          "expectedRank":
+                            "type":
+                              - "number"
+                              - "null"
+                            "example": 3.2
+                        "required":
+                          - "status"
+                          - "ratingBefore"
+                          - "ratingAfter"
+                          - "delta"
+                          - "expectedRank"
+                        "additionalProperties": false
                       "ratingImpact":
                         "type": "string"
                         "example": "string"
@@ -17452,6 +17499,7 @@
                       - "solved"
                       - "penaltyMin"
                       - "problems"
+                      - "rating"
                       - "ratingImpact"
                     "additionalProperties": false
                 "required":
@@ -17474,6 +17522,12 @@
                       "wrongAttempts": 1
                       "acceptedAtSec": 1
                       "penaltyMin": 1
+                  "rating":
+                    "status": "RATED"
+                    "ratingBefore": 1
+                    "ratingAfter": 1
+                    "delta": 1
+                    "expectedRank": 3.2
                   "ratingImpact": "string"
         "401":
           "description": "Not signed in"

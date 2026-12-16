@@ -16,6 +16,7 @@ import { pickProblems } from "./company-picker.js";
 import { contestProblem } from "./contest.rules.js";
 import { actorOf, audited, type Tx } from "../admin/audit.js";
 import { settingsFor } from "../admin/settings.js";
+import { contestRatingFor, rateFinishedContest } from "./contest.rating.js";
 
 const LANGUAGES = { python: "PYTHON", javascript: "JAVASCRIPT", c: "C", cpp: "CPP", java: "JAVA" } as const;
 const stored = <T>(work: PromiseLike<T>): Promise<T> => Promise.resolve(work).catch((error) => {
@@ -334,11 +335,15 @@ export function createContestRouter(prisma: PrismaClient, env: Environment) {
     const rows = await board(contest);
     const mine = rows.find((row) => row.userId === req.user!.id);
     if (!mine) return fail(res, 403, "DISQUALIFIED", "You were disqualified from this contest");
+    // The first person to look after the grace period rates the contest; the server's timer does it otherwise.
+    if (phaseOf(contest) === "ended") await rateFinishedContest(prisma, contest.id);
+    const rating = await contestRatingFor(prisma, contest.id, req.user!.id);
     res.json({
       data: {
         policy: CONTEST_POLICY, rank: mine.rank, participants: rows.length, score: mine.score, solved: mine.solved, penaltyMin: mine.penaltyMin,
         problems: mine.problems.map(({ position, questionSlug, points, solved, wrongAttempts, acceptedAtSec, penaltyMin }) => ({ position, questionSlug, points, solved, wrongAttempts, acceptedAtSec, penaltyMin })),
-        ratingImpact: "Contests do not change your rating"
+        rating,
+        ratingImpact: rating.status === "RATED" ? `Your rating ${rating.delta! >= 0 ? "rose" : "fell"} by ${Math.abs(rating.delta!)}` : rating.status === "PENDING" ? "Ratings are worked out a couple of minutes after the contest ends" : "This contest did not change anyone's rating"
       }
     });
   });

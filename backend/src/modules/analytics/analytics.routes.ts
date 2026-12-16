@@ -32,7 +32,7 @@ export function createAnalyticsRouter(prisma: PrismaClient, env: Environment) {
     }
   };
   /** Rows written before rating-v1.0 was reconciled with the approved formula carry no engine block in their reasons. */
-  const isLegacy = (row: any) => !(row.reasons as any)?.engine;
+  const isLegacy = (row: any) => row.sourceType !== "CONTEST" && !(row.reasons as any)?.engine;
   const publicChange = (row: any) => ({
     createdAt: row.createdAt, ratingBefore: row.ratingBefore, ratingAfter: row.ratingAfter, delta: row.delta,
     policyVersion: isLegacy(row) ? "legacy-pre-v1.0" : row.policyVersion, reasons: row.reasons,
@@ -84,24 +84,27 @@ export function createAnalyticsRouter(prisma: PrismaClient, env: Environment) {
 
     const reasons = row.reasons as any;
     const legacy = isLegacy(row);
+    // A contest rating has no per-question factors: it comes from where the person finished among the field.
+    const contest = row.sourceType === "CONTEST" ? reasons?.contest ?? null : null;
     res.json({
       data: {
         historyId: row.id, createdAt: row.createdAt,
         source: { type: row.sourceType ?? "INTERVIEW_QUESTION", interviewId: row.InterviewQuestion?.interviewId ?? null, question: row.InterviewQuestion?.question ?? (row.questionSlug ? { slug: row.questionSlug } : null) },
         rating: { before: row.ratingBefore, after: row.ratingAfter, delta: row.delta, tier: tierFor(row.ratingAfter) },
-        performanceScore: legacy ? null : reasons.score.performanceScore,
-        formulaVersion: legacy ? "legacy-pre-v1.0" : reasons.engine.formula,
-        transitionVersion: legacy ? null : reasons.engine.transition,
-        benchmarkVersion: legacy ? null : reasons.engine.benchmarks,
+        performanceScore: legacy || contest ? null : reasons.score.performanceScore,
+        formulaVersion: contest ? contest.version : legacy ? "legacy-pre-v1.0" : reasons.engine.formula,
+        transitionVersion: legacy || contest ? null : reasons.engine.transition,
+        benchmarkVersion: legacy || contest ? null : reasons.engine.benchmarks,
         // jsonb does not keep key order; list the factors in formula order.
-        factors: legacy ? null : Object.fromEntries(FACTORS.map((factor) => [factor, reasons.score.factors[factor]])),
-        unavailableFactors: legacy ? [] : reasons.score.unavailableFactors,
-        notApplicableFactors: legacy ? [] : reasons.score.notApplicableFactors,
-        gradedSubmissions: legacy ? null : reasons.score.gradedSubmissions,
-        bestAttempt: legacy ? null : { passedTests: reasons.score.bestAttempt.passedTests, totalTests: reasons.score.bestAttempt.totalTests, verdict: reasons.score.bestAttempt.verdict },
-        transition: legacy ? null : reasons.transition,
+        factors: legacy || contest ? null : Object.fromEntries(FACTORS.map((factor) => [factor, reasons.score.factors[factor]])),
+        unavailableFactors: legacy || contest ? [] : reasons.score.unavailableFactors,
+        notApplicableFactors: legacy || contest ? [] : reasons.score.notApplicableFactors,
+        gradedSubmissions: legacy || contest ? null : reasons.score.gradedSubmissions,
+        bestAttempt: legacy || contest ? null : { passedTests: reasons.score.bestAttempt.passedTests, totalTests: reasons.score.bestAttempt.totalTests, verdict: reasons.score.bestAttempt.verdict },
+        transition: legacy || contest ? null : reasons.transition,
+        contest,
         // Practice only: whether this was the question's baseline or an improvement over an earlier rated attempt.
-        practice: legacy ? null : reasons.practice ?? null,
+        practice: legacy || contest ? null : reasons.practice ?? null,
         note: legacy ? "This change was calculated before the approved rating-v1.0 formula was implemented, so it has no factor breakdown." : null
       }
     });

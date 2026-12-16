@@ -7,7 +7,7 @@ import { toQuestion } from "./normalize.ts";
 import { App, Resource, SignedIn } from "./parts.tsx";
 import { ProblemPane, Workspace, inputHintOf } from "./ProblemPane.tsx";
 import { Workbench } from "./Workbench.tsx";
-import { clock, contestProblems, contestRunner, finishAttempt, getAttempt, getContest, getResult, leaderboard, listContests, myContests, register, startAttempt, unregister, when, type Attempt, type ContestInfo, type Mine, type Phase } from "./contest/api.ts";
+import { clock, contestProblems, contestRunner, finishAttempt, getAttempt, getContest, getResult, leaderboard, listContests, myContests, register, startAttempt, unregister, when, type Attempt, type ContestInfo, type Result, type Mine, type Phase } from "./contest/api.ts";
 import { LeagueBadge } from "./league/LeagueBadge.tsx";
 import { ProfileView } from "./league/ProfileView.tsx";
 import "./league/league.css";
@@ -19,7 +19,7 @@ const message = (error: unknown) => (error instanceof ApiError || error instance
 export default function Contest() {
   const [open, setOpen] = useViewState<string | null>("contest-open", null);
   return (
-    <App name="contest" title="Contest Arena" meta="Timed rounds with a live leaderboard. Contests do not change your rating.">
+    <App name="contest" title="Contest Arena" meta="Timed rounds with a live leaderboard. Finishing a contest changes your rating by where you place.">
       <SignedIn what="Contest Arena">
         {open ? <Detail id={open} back={() => setOpen(null)} /> : <Lobby open={setOpen} />}
       </SignedIn>
@@ -147,7 +147,7 @@ function Finished({ c }: { c: ContestInfo }) {
           <p className="contest-score"><strong>Rank {r.rank}</strong> of {r.participants} · {r.score} points · {r.solved} solved · {r.penaltyMin} min penalty</p>
           <table className="contest-table"><thead><tr><th>#</th><th>Problem</th><th>Points</th><th>Result</th><th>Wrong tries</th></tr></thead>
             <tbody>{r.problems.map((p) => <tr key={p.position}><td>{p.position}</td><td>{p.questionSlug}</td><td>{p.points}</td><td>{p.solved ? `Solved at ${clock(p.acceptedAtSec ?? 0)}` : "Not solved"}</td><td>{p.wrongAttempts}</td></tr>)}</tbody></table>
-          <p className="contest-note">{r.ratingImpact}</p>
+          <RatingLine r={r} onPending={result.reload} />
         </>
       )}</Resource>
       <h3>Standings</h3>
@@ -236,4 +236,15 @@ function Problem({ c, item, onDone }: { c: ContestInfo; item: { position: number
       <Workbench draftId={`contest:${c.id}:${question.slug}`} draftLabel={question.title} title={question.title} starterCode={question.starterCode} runner={runner} judgedOnly inputHint={inputHintOf(question)} onDone={(kind) => onDone(kind)} signedInWhat="contest results" />
     </Workspace>
   );
+}
+
+/** What the contest did to the rating. While the contest is still being rated this checks again every 20 seconds. */
+function RatingLine({ r, onPending }: { r: Result; onPending: () => void }) {
+  const pending = r.rating.status === "PENDING";
+  useEffect(() => { if (!pending) return; const t = setInterval(onPending, 20_000); return () => clearInterval(t); }, [pending, onPending]);
+  if (r.rating.status === "RATED") {
+    const d = r.rating.delta!;
+    return <p className="contest-rating" data-direction={d > 0 ? "up" : d < 0 ? "down" : "flat"}><strong>Rating {d > 0 ? "+" : ""}{d}</strong> <span className="contest-note">{r.rating.ratingBefore} to {r.rating.ratingAfter}{r.rating.expectedRank ? ` · expected around place ${Math.round(r.rating.expectedRank)}, finished ${r.rank}` : ""}</span></p>;
+  }
+  return <p className="contest-note">{r.ratingImpact}</p>;
 }

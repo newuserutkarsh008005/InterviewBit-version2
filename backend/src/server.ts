@@ -5,6 +5,7 @@ import { loadEnvironment } from "./config/environment.js";
 import { createPrismaClient } from "./config/database.js";
 import { createApp } from "./app.js";
 import { startMaintenance } from "./modules/site/maintenance.js";
+import { rateDueContests } from "./modules/contests/contest.rating.js";
 import type { ApiMetrics } from "./modules/site/api-metrics.js";
 import { startEvaluationWorker } from "./modules/ai/evaluation/evaluation.routes.js";
 
@@ -24,6 +25,14 @@ if (env.SENTRY_BACKEND_DSN) {
 
 const stopWorker = startEvaluationWorker(prisma, env, (message) => logger.info(message));
 const stopMaintenance = env.JOB_PROCESSING_ENABLED === "true" ? startMaintenance(prisma, (message) => logger.info(message)) : () => undefined;
+// Finished contests move their participants' ratings a couple of minutes after they close, once each.
+let rating = false;
+const contestTimer = env.JOB_PROCESSING_ENABLED === "true" ? setInterval(() => {
+  if (rating) return;
+  rating = true;
+  void rateDueContests(prisma).then((done) => { if (done.length) logger.info(`Rated ${done.length} finished contest(s)`); }).catch(() => undefined).finally(() => { rating = false; });
+}, 120_000) : null;
+contestTimer?.unref();
 const stopMetrics = (app.locals.apiMetrics as ApiMetrics).start();
 
 server.listen(env.PORT, () => {
@@ -34,6 +43,7 @@ async function shutdown(signal: string) {
   logger.info({ signal }, "Graceful shutdown started");
   stopWorker();
   stopMaintenance();
+  if (contestTimer) clearInterval(contestTimer);
   await stopMetrics().catch(() => undefined);
   server.close(async () => {
     await prisma.$disconnect();

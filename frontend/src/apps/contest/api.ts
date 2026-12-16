@@ -11,7 +11,7 @@ import { localOffset, type Activity, type League } from "../../services/profile.
 export type Row = { userId?: string; rank: number; name: string; score: number; solved: number; penaltyMin: number; league?: League; isYou: boolean };
 export type Ranked = { userId: string; rank: number; name: string; rating: number; tier: string; league: League; isYou: boolean };
 export type MyRank = { rank: number | null; outOf: number | null; rating: number; league: League; shownAs: string; visible: boolean; eligible: boolean; notListedBecause: string | null; ratedActivities: number; minimumRatedActivities: number };
-export type Result = { rank: number; participants: number; score: number; solved: number; penaltyMin: number; problems: Array<{ position: number; questionSlug: string; points: number; solved: boolean; wrongAttempts: number; acceptedAtSec: number | null; penaltyMin: number }>; ratingImpact: string };
+export type Result = { rank: number; participants: number; score: number; solved: number; penaltyMin: number; problems: Array<{ position: number; questionSlug: string; points: number; solved: boolean; wrongAttempts: number; acceptedAtSec: number | null; penaltyMin: number }>; rating: { status: "RATED" | "PENDING" | "NOT_RATED"; ratingBefore: number | null; ratingAfter: number | null; delta: number | null; expectedRank: number | null }; ratingImpact: string };
 type Page<T> = { items: T[]; total: number };
 
 const id = (value: string) => encodeURIComponent(value);

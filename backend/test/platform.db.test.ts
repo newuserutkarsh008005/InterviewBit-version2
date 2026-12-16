@@ -368,7 +368,7 @@ describe("contests", () => {
     expect(board.items.every((row: any) => typeof row.userId === "string")).toBe(true);
     expect(JSON.stringify(board)).not.toMatch(/email|authSubject/i);
     const result = await a.call("get", "/contests/{id}/result", path("/result"));
-    expect(result).toMatchObject({ rank: 2, participants: 2, score: 100, penaltyMin: 5, ratingImpact: "Contests do not change your rating" });
+    expect(result).toMatchObject({ rank: 2, participants: 2, score: 100, penaltyMin: 5, rating: { status: expect.stringMatching(/^(PENDING|RATED|NOT_RATED)$/) } }); // the contest only closed a moment ago in this test
     expect(await a.call("get", "/ratings/current")).toMatchObject({ ratedQuestions: 0 });
 
     // The attempt clock is the server's.

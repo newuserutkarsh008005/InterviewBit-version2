@@ -343,6 +343,7 @@ model UserRatingHistory {
 enum RatingSource {
   INTERVIEW_QUESTION
   PRACTICE_QUESTION
+  CONTEST
 }
 
 model Report {

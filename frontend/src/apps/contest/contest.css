@@ -30,3 +30,8 @@
 .link-button { background: none; border: 0; padding: 0; font: inherit; color: var(--os-ice); cursor: pointer; text-align: left; }
 .link-button:hover { text-decoration: underline; }
 .link-button:focus-visible { outline: 2px solid var(--os-ice); outline-offset: 2px; }
+
+.contest-rating { margin: 0; display: flex; align-items: baseline; gap: var(--os-space-3); flex-wrap: wrap; }
+.contest-rating strong { font-size: var(--os-text-md); }
+.contest-rating[data-direction="up"] strong { color: var(--os-success); }
+.contest-rating[data-direction="down"] strong { color: var(--os-danger); }
