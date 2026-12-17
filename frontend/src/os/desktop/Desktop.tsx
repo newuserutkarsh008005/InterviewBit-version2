@@ -5,6 +5,8 @@ import { BootScreen } from "../boot/BootScreen.tsx";
 import { bootKind, type BootKind } from "../boot/bootKind.ts";
 import { MenuBar, type MenuGroup } from "../menubar/MenuBar.tsx";
 import { Tour } from "../guide/Tour.tsx";
+import { Spotlight } from "../guide/Spotlight.tsx";
+import { markTourSeen, shouldAutoTour, tourSeen } from "../guide/firstRun.ts";
 import { TelemetryNotice } from "../../telemetry/Notice.tsx";
 import { observeWindows, startTelemetry } from "../../telemetry/index.ts";
 import { fileItems, launcherItems, viewItems, windowItems, workspaceItems } from "../menubar/menus.ts";
@@ -66,6 +68,8 @@ export function Desktop() {
   const { session, setSession, reload } = useSession();
   const [prefs, setPrefs] = useState(loadPreferences);
   const [boot, setBoot] = useState<{ kind: BootKind; run: number } | null>(() => ({ kind: initialBoot(prefs.visited), run: 0 }));
+  const firstVisit = useRef(!prefs.visited);
+  const [spotlight, setSpotlight] = useState(true);
   const [context, setContext] = useState<{ x: number; y: number } | null>(null);
   const [dialog, setDialog] = useState<"about" | "help" | "tour" | null>(null);
   const [discarding, setDiscarding] = useState<string[] | null>(null);
@@ -417,6 +421,7 @@ export function Desktop() {
             <p className="os-small">⌘ works in place of Ctrl on a Mac.</p>
           </Dialog>
           <TelemetryNotice hidden={boot !== null} openPrivacy={() => host.openApp("settings", "/settings/privacy")} />
+          {spotlight && boot === null && shouldAutoTour(firstVisit.current, tourSeen()) && <Spotlight onDone={() => { markTourSeen(); setSpotlight(false); }} />}
           <Tour open={dialog === "tour"} onClose={() => setDialog(null)} openApp={openApp} />
           <Dialog title="Using the desktop" open={dialog === "help"} onClose={() => setDialog(null)}>
             <p className="os-body">Drag a title bar to move a window. Drop it on a side to fill half, in a corner for a quarter, or at the top to maximize.</p>

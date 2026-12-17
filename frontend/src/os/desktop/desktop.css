@@ -58,3 +58,11 @@
 .os .os-notice h2 { margin: 0; }
 .os .os-notice p { margin: 0; }
 @media (max-width: 520px) { .os .os-notice { left: var(--os-space-2); bottom: 5.5rem; } }
+
+/* First-visit spotlight tour */
+.os-spot { position: fixed; inset: 0; z-index: 9000; }
+.os-spot-dim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.55); }
+.os-spot-ring { position: absolute; border-radius: 12px; box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.55), 0 0 0 2px var(--os-ice); transition: top var(--os-fast) var(--os-ease), left var(--os-fast) var(--os-ease), width var(--os-fast) var(--os-ease), height var(--os-fast) var(--os-ease); pointer-events: none; }
+.os-spot-card { position: absolute; width: min(320px, calc(100vw - 24px)); padding: var(--os-space-4); display: flex; flex-direction: column; gap: var(--os-space-3); }
+.os-spot-card[data-centered] { top: 50%; left: 50%; transform: translate(-50%, -50%); }
+@media (prefers-reduced-motion: reduce) { .os-spot-ring { transition: none; } }
