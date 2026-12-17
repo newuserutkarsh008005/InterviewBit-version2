@@ -5,7 +5,13 @@
 #   Real run (reads ../.env):       ./scripts/deploy-roadmaps.sh --env-file
 set -euo pipefail
 cd "$(dirname "$0")/.."
-[ "${1:-}" = "--env-file" ] && { set -a; . ../.env; set +a; }
+# Read only the two keys, as text: sourcing the file would cut a URL at its "&".
+if [ "${1:-}" = "--env-file" ]; then
+  for key in DATABASE_URL DIRECT_URL; do
+    val=$(grep -m1 "^$key=" ../.env | cut -d= -f2- | sed -E "s/^[\"']//; s/[\"']\$//")
+    export "$key=$val"
+  done
+fi
 : "${DATABASE_URL:?DATABASE_URL is not set}"; : "${DIRECT_URL:?DIRECT_URL is not set}"
 host=$(node -e 'const u=new URL(process.argv[1]);console.log(u.hostname+u.pathname)' "$DIRECT_URL")
 echo "Target database: $host"

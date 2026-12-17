@@ -4,6 +4,10 @@
     {
       "source": "/api/:path*",
       "destination": "https://interviewbit-version2.onrender.com/api/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ],
   "cleanUrls": true
