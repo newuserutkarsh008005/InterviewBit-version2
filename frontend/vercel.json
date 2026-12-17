@@ -5,10 +5,11 @@
       "source": "/api/:path*",
       "destination": "https://interviewbit-version2.onrender.com/api/:path*"
     },
+    { "source": "/roadmaps", "destination": "/roadmaps.html" },
+    { "source": "/roadmaps/:slug", "destination": "/roadmaps/:slug.html" },
     {
       "source": "/(.*)",
       "destination": "/index.html"
     }
-  ],
-  "cleanUrls": true
+  ]
 }
