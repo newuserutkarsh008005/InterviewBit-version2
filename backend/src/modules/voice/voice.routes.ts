@@ -17,7 +17,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function createVoiceRouter(
   prisma: PrismaClient, env: Environment,
   // A person is waiting for each turn, so these use the assistant's faster model and timeout; the report may take longer.
-  fast: AiProvider | null = withCallLog(createAiProvider({ ...env, AI_MODEL: env.AI_ASSISTANT_MODEL || env.AI_MODEL }, { timeoutMs: env.AI_ASSISTANT_REQUEST_TIMEOUT, maxRetries: 1, hedgeMs: 2500 }), prisma, "voice.turn"),
+  fast: AiProvider | null = withCallLog(createAiProvider({ ...env, AI_MODEL: env.VOICE_TURN_MODEL || env.AI_ASSISTANT_MODEL || env.AI_MODEL }, { timeoutMs: env.AI_ASSISTANT_REQUEST_TIMEOUT, maxRetries: 1, hedgeMs: 1800 }), prisma, "voice.turn"),
   slow: AiProvider | null = withCallLog(createAiProvider(env, { timeoutMs: env.AI_EVALUATION_REQUEST_TIMEOUT }), prisma, "voice.report")
 ) {
   const router = Router();

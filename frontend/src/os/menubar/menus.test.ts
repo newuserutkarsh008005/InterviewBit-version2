@@ -3,7 +3,7 @@ import type { MenuEntry } from "../../ui";
 import { besideAnchor } from "../../ui/position.ts";
 import { APPS } from "../desktop/apps.ts";
 import { emptyState, focused, MAX_WORKSPACES, reduce, type Action, type State } from "../wm/state.ts";
-import { APP_CATEGORIES, categorize, fileItems, launcherItems, openWindowItems, viewItems, windowItems, windowTitles, workspaceItems } from "./menus.ts";
+import { APP_CATEGORIES, MENU_HIDDEN, categorize, fileItems, launcherItems, openWindowItems, viewItems, windowItems, windowTitles, workspaceItems } from "./menus.ts";
 
 type Leaf = Extract<MenuEntry, { onSelect: () => void }>;
 const isLeaf = (e: MenuEntry): e is Leaf => !e.type || e.type === "item";
@@ -25,13 +25,17 @@ describe("File menu", () => {
   const items = fileItems({ apps: APPS, current: undefined, act, openApp });
 
   it("keeps every application: one 'Open <app>' item each, with its own icon, and each launches its own app", () => {
-    expect(APPS.length).toBe(24);
-    for (const app of APPS) {
+    expect(APPS.length).toBe(27);
+    for (const app of APPS.filter((a) => !MENU_HIDDEN.has(a.id))) {
       const item = only(items, `Open ${app.label}`);
       expect(item.icon, app.id).toBe(app.icon);
       openApp.mockClear(); item.onSelect();
       expect(openApp).toHaveBeenCalledExactlyOnceWith(app.id);
     }
+  });
+  it("leaves the Video Player and Reader out: roadmaps open them", () => {
+    expect(leaves(items).map((l) => l.item.label)).not.toContain("Open Video Player");
+    expect(leaves(items).map((l) => l.item.label)).not.toContain("Open Reader");
   });
   it("shows only the category names at the top, not all the applications", () => {
     const top = items.filter((e) => e.type === "submenu").map((e) => (e as { label: string }).label);
@@ -43,7 +47,7 @@ describe("File menu", () => {
     expect(by).toEqual({
       Workspace: ["Dashboard", "Analytics", "System Monitor"],
       Coding: ["Problem Explorer", "Code Studio", "Terminal", "Algorithm Visualizer"],
-      Learning: ["Knowledge Graph", "Knowledge Constellation", "Notebook", "Snippet Library", "Adaptive Practice"],
+      Learning: ["Knowledge Graph", "Knowledge Constellation", "Notebook", "Snippet Library", "Adaptive Practice", "Roadmaps"],
       "Interviews & Career": ["Interview", "Voice Interview", "Company Lab", "Contest Arena", "Leaderboard"],
       "Intelligence & Performance": ["Skill DNA", "Developer Twin", "Stress Lab", "Deep Work", "Achievements"],
       System: ["System Settings", "Admin Console"]
@@ -51,7 +55,7 @@ describe("File menu", () => {
   });
   it("places every registered app in exactly one category and none under 'More'", () => {
     const ids = categorize(APPS).flatMap((c) => c.apps.map((a) => a.id));
-    expect(ids.slice().sort()).toEqual(APPS.map((a) => a.id).sort());
+    expect(ids.slice().sort()).toEqual(APPS.filter((a) => !MENU_HIDDEN.has(a.id)).map((a) => a.id).sort());
     expect(new Set(ids).size).toBe(ids.length);
     expect(categorize(APPS).some((c) => c.label === "More")).toBe(false);
     expect(APP_CATEGORIES.flatMap((c) => c.ids).filter((id) => !APPS.some((a) => a.id === id))).toEqual([]);
@@ -210,7 +214,7 @@ describe("Workspace menu", () => {
 describe("Desktop right-click menu", () => {
   it("lists the same applications in the same categories, without the 'Open' prefix, and checks the current app", () => {
     const open_ = vi.fn(); const items = launcherItems(APPS, { currentId: "studio", open: open_ });
-    expect(leaves(items).map((l) => l.item.label).sort()).toEqual(APPS.map((a) => a.label).sort());
+    expect(leaves(items).map((l) => l.item.label).sort()).toEqual(APPS.filter((a) => !MENU_HIDDEN.has(a.id)).map((a) => a.label).sort());
     expect(only(items, "Code Studio").icon).toBe("check"); expect(only(items, "Notebook").icon).toBe(APPS.find((a) => a.id === "notebook")!.icon);
     only(items, "Voice Interview").onSelect(); expect(open_).toHaveBeenCalledWith("voice");
   });

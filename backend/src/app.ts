@@ -36,6 +36,8 @@ import { createVoiceRouter } from "./modules/voice/voice.routes.js";
 import { createTelemetryRouter } from "./modules/site/telemetry.routes.js";
 import { createAdminEmailRouter } from "./modules/email/admin.email.routes.js";
 import { createEmailRouter } from "./modules/email/unsubscribe.js";
+import { createRoadmapRouter } from "./modules/roadmaps/roadmap.routes.js";
+import { createProjectSubmissionRouter } from "./modules/roadmaps/submission.routes.js";
 import { ApiMetrics } from "./modules/site/api-metrics.js";
 
 export function createApp(prisma: PrismaClient, env: Environment) {
@@ -118,6 +120,8 @@ export function createApp(prisma: PrismaClient, env: Environment) {
   // Speech is one request per sentence, so it has its own, higher ceiling.
   app.post("/api/v1/voice-interviews/:id/speak", limiter(max * 4));
   app.post(["/api/v1/interviews/:id/ai-evaluation/retry", "/api/v1/questions/:slug/ai-analysis"], limiter(Math.max(1, Math.min(10, max))));
+  // Handing in a project starts an AI review and several GitHub requests, so it is limited like the other AI calls.
+  app.post("/api/v1/roadmaps/:slug/tasks/:task/submissions", limiter(Math.max(1, Math.min(10, max))));
   app.use(["/api/v1/auth/google", "/api/v1/auth/refresh", "/api/v1/auth/logout"], signIn);
   // Only requests that run code count: reading history does not spend the quota.
   app.post(["/api/v1/execution/run", "/api/v1/submissions", "/api/v1/practice/submissions", "/api/v1/contests/:id/submit"], execution);
@@ -125,6 +129,8 @@ export function createApp(prisma: PrismaClient, env: Environment) {
   app.get("/api/v1/users/me/export", limiter(Math.max(1, Math.min(5, max))));
 
   app.use("/api/v1", createSystemRouter(prisma, env));
+  app.use("/api/v1", createRoadmapRouter(prisma, env));
+  app.use("/api/v1", createProjectSubmissionRouter(prisma, env));
   app.use("/api/v1", createEmailRouter(prisma, env));
   app.use("/api/v1", createAdminEmailRouter(prisma, env));
   app.use("/api/v1/auth", createAuthRouter(prisma, env));
@@ -169,6 +175,8 @@ export function createApp(prisma: PrismaClient, env: Environment) {
         // Server-side error codes can come from the database or a library; they are not for clients.
         code: status >= 500 ? "INTERNAL_ERROR" : error.code || "BAD_REQUEST",
         message: status >= 500 ? "Internal server error" : error.message,
+        // Only an explicit details object on a client error (for example when a retry is allowed) is passed on.
+        ...(status < 500 && error.details && typeof error.details === "object" && { details: error.details }),
         requestId: res.locals.requestId
       }
     });

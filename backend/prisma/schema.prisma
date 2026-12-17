@@ -22,6 +22,12 @@ model User {
   lastLoginAt          DateTime?
   identities           Identity[]
   Interview            Interview?
+  roadmapEnrollments   RoadmapEnrollment[]
+  roadmapProgress      RoadmapProgress[]
+  roadmapTests         RoadmapTest[]
+  roadmapTopicChecks   RoadmapTopicCheck[]
+  roadmapSubmissions   RoadmapSubmission[]
+  roadmapInterviews    RoadmapInterview[]
   refreshSessions      RefreshSession[]
   revokedTokens        RevokedToken[]
   UserPatternMastery   UserPatternMastery[]
@@ -47,10 +53,10 @@ model User {
   contestSubmissions   ContestSubmission[]
   voiceInterviews      VoiceInterview[]
   disqualifications    ContestDisqualification[]
+  emails               EmailLog[]
 
   @@index([email])
   @@index([role, status])
-  emails               EmailLog[]
 }
 
 model Identity {
@@ -1069,4 +1075,274 @@ model EmailLog {
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([userId, kind, key])
+}
+
+// Guided learning paths. A student qualifies for the next stage only by passing that stage's stored MCQ test.
+
+enum RoadmapTaskKind {
+  MINI
+  MAJOR
+  CAPSTONE
+}
+
+enum RoadmapResourceKind {
+  VIDEO
+  NOTES
+}
+
+/// UNVERIFIED has no link yet, FOUND is a link nobody has opened, OFFICIAL comes from the curriculum, VERIFIED was checked by a person. Students see OFFICIAL and VERIFIED only.
+enum RoadmapResourceStatus {
+  UNVERIFIED
+  FOUND
+  OFFICIAL
+  VERIFIED
+}
+
+/// OPEN can be studied and tested. PASSED has its test passed. SKIPPED was opened past by a jump test but not passed itself.
+enum RoadmapStageStatus {
+  OPEN
+  PASSED
+  SKIPPED
+}
+
+enum RoadmapTestKind {
+  STAGE
+  JUMP
+}
+
+enum RoadmapTestStatus {
+  ACTIVE
+  DONE
+}
+
+model Roadmap {
+  id          String              @id @default(uuid()) @db.Uuid
+  slug        String              @unique
+  title       String
+  summary     String              @default("")
+  enabled     Boolean             @default(true)
+  position    Int                 @default(0)
+  createdAt   DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime            @updatedAt @db.Timestamptz(3)
+  sections    RoadmapSection[]
+  stages      RoadmapStage[]
+  enrollments RoadmapEnrollment[]
+}
+
+model RoadmapSection {
+  id        String         @id @default(uuid()) @db.Uuid
+  roadmapId String         @db.Uuid
+  slug      String
+  title     String
+  objective String         @default("")
+  milestone String         @default("")
+  weeks     String         @default("")
+  position  Int
+  roadmap   Roadmap        @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  stages    RoadmapStage[]
+
+  @@unique([roadmapId, slug])
+  @@unique([roadmapId, position])
+}
+
+model RoadmapStage {
+  id        String            @id @default(uuid()) @db.Uuid
+  roadmapId String            @db.Uuid
+  sectionId String            @db.Uuid
+  slug      String
+  title     String
+  topics    String[]
+  /// Order across the whole roadmap, from 1.
+  position  Int
+  roadmap   Roadmap           @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  section   RoadmapSection    @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  tasks     RoadmapTask[]
+  resources RoadmapResource[]
+  questions RoadmapQuestion[]
+  progress  RoadmapProgress[]
+  topicRows RoadmapTopic[]
+
+  @@unique([roadmapId, slug])
+  @@unique([roadmapId, position])
+  @@index([sectionId])
+}
+
+model RoadmapTask {
+  id          String              @id @default(uuid()) @db.Uuid
+  stageId     String              @db.Uuid
+  externalId  String              @unique
+  kind        RoadmapTaskKind
+  title       String
+  brief       String
+  /// A list of { criterion, points } that adds to 100.
+  rubric      Json
+  position    Int
+  stage       RoadmapStage        @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  submissions RoadmapSubmission[]
+
+  @@index([stageId, position])
+}
+
+model RoadmapResource {
+  id       String                @id @default(uuid()) @db.Uuid
+  stageId  String                @db.Uuid
+  kind     RoadmapResourceKind
+  creator  String
+  language String
+  topic    String
+  url      String?
+  status   RoadmapResourceStatus @default(UNVERIFIED)
+  position Int
+  stage    RoadmapStage          @relation(fields: [stageId], references: [id], onDelete: Cascade)
+
+  @@index([stageId, position])
+}
+
+model RoadmapQuestion {
+  id          String       @id @default(uuid()) @db.Uuid
+  stageId     String       @db.Uuid
+  externalId  String       @unique
+  prompt      String
+  options     String[]
+  /// The number of the right option, from 0.
+  answer      Int
+  explanation String       @default("")
+  stage       RoadmapStage @relation(fields: [stageId], references: [id], onDelete: Cascade)
+
+  @@index([stageId])
+}
+
+model RoadmapEnrollment {
+  userId    String   @db.Uuid
+  roadmapId String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roadmap   Roadmap  @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roadmapId])
+}
+
+model RoadmapProgress {
+  userId    String             @db.Uuid
+  stageId   String             @db.Uuid
+  status    RoadmapStageStatus
+  updatedAt DateTime           @default(now()) @updatedAt @db.Timestamptz(3)
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stage     RoadmapStage       @relation(fields: [stageId], references: [id], onDelete: Cascade)
+
+  @@id([userId, stageId])
+}
+
+/// One MCQ test. `snapshot` holds the questions as served, with their answers, so editing the bank later cannot change a result.
+model RoadmapTest {
+  id         String            @id @default(uuid()) @db.Uuid
+  userId     String            @db.Uuid
+  /// The stage this test qualifies for: the stage being passed (STAGE) or the stage being jumped to (JUMP).
+  stageId    String            @db.Uuid
+  kind       RoadmapTestKind
+  status     RoadmapTestStatus @default(ACTIVE)
+  snapshot   Json
+  answers    Json?
+  percent    Int?
+  passed     Boolean?
+  startedAt  DateTime          @default(now()) @db.Timestamptz(3)
+  finishedAt DateTime?         @db.Timestamptz(3)
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, stageId, status])
+}
+
+/// A major topic (no parent) or a subtopic (with one). A major topic can carry one video.
+model RoadmapTopic {
+  id            String                 @id @default(uuid()) @db.Uuid
+  stageId       String                 @db.Uuid
+  parentId      String?                @db.Uuid
+  externalId    String                 @unique
+  title         String
+  position      Int
+  videoTitle    String?
+  videoCreator  String?
+  videoLanguage String?
+  videoUrl      String?
+  videoStatus   RoadmapResourceStatus?
+  stage         RoadmapStage           @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  parent        RoadmapTopic?          @relation("TopicTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children      RoadmapTopic[]         @relation("TopicTree")
+  checks        RoadmapTopicCheck[]
+
+  @@index([stageId, position])
+}
+
+model RoadmapTopicCheck {
+  userId    String       @db.Uuid
+  topicId   String       @db.Uuid
+  createdAt DateTime     @default(now()) @db.Timestamptz(3)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic     RoadmapTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@id([userId, topicId])
+}
+
+enum RoadmapSubmissionStatus {
+  REVIEWING
+  DONE
+  FAILED
+}
+
+/// A student's repository for a project, and the AI's review of it against the rubric. Feedback only: it never unlocks a stage.
+model RoadmapSubmission {
+  id          String                  @id @default(uuid()) @db.Uuid
+  userId      String                  @db.Uuid
+  taskId      String                  @db.Uuid
+  repoUrl     String
+  /// Lower-case owner/name, so the same repository cannot be handed in twice under different spellings.
+  repoKey     String
+  deployedUrl String?
+  status      RoadmapSubmissionStatus @default(REVIEWING)
+  /// A list of { criterion, points, score, reason, file } once reviewed.
+  criteria    Json?
+  total       Int?
+  summary     String?
+  error       String?
+  model       String?
+  createdAt   DateTime                @default(now()) @db.Timestamptz(3)
+  finishedAt  DateTime?               @db.Timestamptz(3)
+  user        User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  task        RoadmapTask             @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  interviews  RoadmapInterview[]
+
+  @@index([userId, taskId, createdAt])
+  @@index([repoKey])
+  @@index([userId, createdAt])
+}
+
+enum RoadmapInterviewStatus {
+  PREPARING
+  ASKING
+  SCORING
+  DONE
+  FAILED
+}
+
+/// A written interview about a reviewed repository: questions drawn from the student's own code, their answers, and the AI's marks. Feedback only.
+model RoadmapInterview {
+  id           String                 @id @default(uuid()) @db.Uuid
+  userId       String                 @db.Uuid
+  submissionId String                 @db.Uuid
+  status       RoadmapInterviewStatus @default(PREPARING)
+  /// [{ id, prompt, file }]
+  questions    Json?
+  /// [{ id, text, score, feedback }] once answered and marked
+  answers      Json?
+  total        Int?
+  summary      String?
+  error        String?
+  createdAt    DateTime               @default(now()) @db.Timestamptz(3)
+  answeredAt   DateTime?              @db.Timestamptz(3)
+  finishedAt   DateTime?              @db.Timestamptz(3)
+  user         User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  submission   RoadmapSubmission      @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([submissionId, createdAt])
 }

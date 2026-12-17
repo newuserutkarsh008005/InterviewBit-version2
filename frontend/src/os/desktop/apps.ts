@@ -35,6 +35,9 @@ export const APPS: ReadonlyArray<AppEntry> = [
   { id: "constellation", label: "Knowledge Constellation", icon: "constellation", path: "/constellation", prefixes: ["/constellation"], about: "Topics, patterns and how they connect, with your mastery and path" },
   { id: "terminal", label: "Terminal", icon: "terminal", path: "/terminal", prefixes: ["/terminal"], about: "Commands for the desktop: open, search, practice, theme, workspaces" },
   { id: "admin", label: "Admin Console", icon: "sliders", path: "/admin", prefixes: ["/admin"], requires: "ADMIN", about: "Run the product: contests, questions, users, companies, AI and voice, announcements, failures, audit log and site analytics" },
+  { id: "roadmaps", label: "Roadmaps", icon: "graph", path: "/roadmaps", prefixes: ["/roadmaps"], about: "Guided learning paths with a short test at every stage" },
+  { id: "player", label: "Video Player", icon: "play", path: "/player", prefixes: ["/player"], about: "Plays a problem's video solution in its own window" },
+  { id: "reader", label: "Reader", icon: "notebook", path: "/reader", prefixes: ["/reader"], about: "Shows a notes page from a roadmap in its own window" },
   { id: "monitor", label: "System Monitor", icon: "monitor", path: "/monitor", prefixes: ["/monitor"], about: "Open windows, focus, editor and run activity, service health" },
 ];
 

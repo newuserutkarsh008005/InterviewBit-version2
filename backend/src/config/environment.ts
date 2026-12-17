@@ -51,6 +51,8 @@ export const environmentSchema = z.object({
   // AI evaluation (Phase 5): the budget that bounds cost. Gemini's free-tier quota is not recorded in the repository, so check it and set these to fit.
   // The live assistant (/ai/explain, /ai/review) answers a person who is waiting, so it may use a faster model and has its own timeout.
   AI_ASSISTANT_MODEL: z.string().optional().or(z.literal("")),
+  // The spoken interviewer needs the quickest model you have (a "lite" or "flash" one). Empty: the assistant model, then AI_MODEL. The final report always uses AI_MODEL.
+  VOICE_TURN_MODEL: z.string().optional().or(z.literal("")),
   AI_ASSISTANT_REQUEST_TIMEOUT: z.coerce.number().int().min(1000).max(300000).default(60000),
   // Voice interviews: an AI interviewer that speaks with a candidate about their resume and a target role, then watches live coding.
   VOICE_INTERVIEWS_ENABLED: z.enum(["true", "false"]).default("true"),
@@ -85,6 +87,13 @@ export const environmentSchema = z.object({
   AI_EVALUATION_REQUEST_TIMEOUT: z.coerce.number().int().min(1000).max(600000).default(120000),
   // A user appears on the leaderboard only after this many rated activities (a rating that has never moved from its starting value is not a ranking).
   LEADERBOARD_MIN_RATED_ACTIVITIES: z.coerce.number().int().min(0).max(1000).default(1),
+  // Roadmap project reviews: a student submits a public GitHub repo and the AI scores it against the project's rubric (feedback only).
+  ROADMAP_REVIEWS_PER_USER_PER_DAY: z.coerce.number().int().min(0).max(100).default(5),
+  ROADMAP_REVIEW_MAX_INPUT_CHARS: z.coerce.number().int().min(5000).max(200000).default(60000),
+  ROADMAP_REVIEW_MAX_REPO_KB: z.coerce.number().int().min(100).max(2_000_000).default(51_200),
+  ROADMAP_INTERVIEWS_PER_USER_PER_DAY: z.coerce.number().int().min(0).max(50).default(3),
+  // Optional. Without it GitHub allows 60 requests an hour for the whole server; with a token with no scopes it allows 5,000.
+  GITHUB_TOKEN: optionalSecret,
   AI_EVALUATION_LEASE_SECONDS: z.coerce.number().int().min(10).max(3600).default(210),
 
   EMAIL_PROVIDER: z.enum(["disabled", "smtp", "resend", "brevo", "sendgrid", "ses"]).default("disabled"),

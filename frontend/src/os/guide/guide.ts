@@ -10,6 +10,9 @@ import { categorize } from "../menubar/menus.ts";
 export const APP_GUIDE: Readonly<Record<string, { what: string; tryIt: string }>> = {
   dashboard: { what: "Your home screen: where you left off and what to do next.", tryIt: "Pick up your last problem or start something new." },
   reports: { what: "Your rating, mastery, progress and past interview reports in one place.", tryIt: "Open a finished interview to see how it was graded." },
+  roadmaps: { what: "Guided learning paths. Each stage lists what to learn, videos and notes, optional projects, and a short test. Pass the test to open the next stage.", tryIt: "Start a roadmap, study the first stage, then take its test." },
+  reader: { what: "Shows a notes page from a roadmap beside your work. A few sites refuse to be shown inside another page; the Open in browser button is always at the top.", tryIt: "Open a roadmap stage and press a notes link." },
+  player: { what: "Plays a problem's video solution in its own window, so you can keep the code beside it.", tryIt: "Open a problem, choose Video solution and press the card." },
   monitor: { what: "Shows your open windows, recent editor and run activity, and whether the services behind the site are healthy.", tryIt: "Check it if something seems slow or a run fails." },
   questions: { what: "Browse problems by topic, pattern and difficulty, with filters and a details page for each.", tryIt: "Filter by a topic you want to practice and open a problem." },
   studio: { what: "The code editor. Write a solution, run it against tests and use a scratchpad.", tryIt: "Open a problem here, run the tests, then submit." },
@@ -66,7 +69,7 @@ export function buildTour(apps: ReadonlyArray<AppEntry> = APPS): TourStep[] {
       "Workspaces are separate desktops. Mission Control shows them all, and you can move a window between them from the Workspace menu.",
       "Everything is also reachable by keyboard. Type `shortcuts` in the Terminal, or search for \"keyboard shortcuts\", to see the full list.",
     ] },
-    ...categorize(apps).map((c): TourStep => ({
+    ...categorize(apps, true).map((c): TourStep => ({
       kind: "apps", title: c.label, blurb: BLURBS[c.label] ?? "",
       apps: c.apps.map((app) => ({ app, ...(APP_GUIDE[app.id] ?? { ...fallback, what: app.about }) })),
     })),

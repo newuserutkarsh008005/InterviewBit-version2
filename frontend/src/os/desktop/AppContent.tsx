@@ -19,6 +19,9 @@ const VoiceInterview = lazy(() => import("../../apps/VoiceInterview.tsx"));
 const DeepWork = lazy(() => import("../../apps/DeepWork.tsx"));
 const Visualizer = lazy(() => import("../../apps/Visualizer.tsx"));
 const Achievements = lazy(() => import("../../apps/Achievements.tsx"));
+const Roadmaps = lazy(() => import("../../apps/roadmaps/Roadmaps.tsx"));
+const Player = lazy(() => import("../../apps/Player.tsx"));
+const Reader = lazy(() => import("../../apps/Reader.tsx"));
 const Monitor = lazy(() => import("../../apps/Monitor.tsx"));
 const Terminal = lazy(() => import("../../apps/Terminal.tsx"));
 const Constellation = lazy(() => import("../../apps/Constellation.tsx"));
@@ -94,6 +97,14 @@ export const AppContent = memo(function AppContent({ path }: { path: string }) {
         <Route path="/constellation" element={<Constellation />} />
         <Route path="/constellation/:id" element={<Constellation />} />
         <Route path="/achievements" element={<Achievements />} />
+        <Route path="/roadmaps" element={<Roadmaps />} />
+        <Route path="/roadmaps/:slug" element={<Roadmaps />} />
+        <Route path="/roadmaps/:slug/:stage" element={<Roadmaps />} />
+        <Route path="/player" element={<Player />} />
+        <Route path="/player/playlist/:list" element={<Player />} />
+        <Route path="/player/:id" element={<Player />} />
+        <Route path="/reader" element={<Reader />} />
+        <Route path="/reader/:id" element={<Reader />} />
         <Route path="/monitor" element={<Monitor />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

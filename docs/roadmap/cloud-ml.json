@@ -1,0 +1,3479 @@
+{
+  "track": "cloud-ml",
+  "title": "Cloud + ML Integration",
+  "source": "Cloud Computing + Machine Learning Roadmap, prepared December 2026",
+  "sections": [
+    {
+      "id": "x1",
+      "title": "Cloud-Native ML Infrastructure",
+      "objective": "Build and operate cloud-hosted training, managed ML workflows and scalable inference services.",
+      "weeks": "40",
+      "milestone": "Train, register, deploy and scale a model on cloud infrastructure with monitoring and a clear cost plan.",
+      "stages": [
+        {
+          "id": "x1b1",
+          "title": "Cloud-based model training",
+          "topics": [
+            {
+              "title": "Storage and compute",
+              "video": {
+                "title": "AWS full course",
+                "creator": "YouTube",
+                "language": "hi",
+                "url": "https://www.youtube.com/watch?v=ou53Bv1QkQ0",
+                "status": "found"
+              },
+              "subtopics": [
+                "Object storage for datasets and artifacts",
+                "Cloud VMs and GPU instances",
+                "IAM roles for training jobs"
+              ]
+            },
+            {
+              "title": "Environments",
+              "video": {
+                "title": "Docker playlist",
+                "creator": "YouTube",
+                "language": "hi",
+                "url": "https://www.youtube.com/playlist?list=PL2AJH0TaK72uAOK_9-Lblx6bPIbB56zMW",
+                "status": "found"
+              },
+              "subtopics": [
+                "Docker training environments",
+                "Dependency and driver management",
+                "Spot instances and cost control"
+              ]
+            },
+            {
+              "title": "Reproducible training",
+              "video": {
+                "title": "MLflow full course",
+                "creator": "YouTube",
+                "language": "en",
+                "url": "https://www.youtube.com/watch?v=_Ox2Ft0xumE",
+                "status": "found"
+              },
+              "subtopics": [
+                "Dataset ingestion and versioning",
+                "Artifact storage and naming",
+                "Logging and checkpoints"
+              ]
+            }
+          ],
+          "resources": [
+            {
+              "creator": "Kubernetes",
+              "language": "en",
+              "topic": "Documentation",
+              "kind": "notes",
+              "url": "https://kubernetes.io/docs/home/",
+              "status": "official"
+            },
+            {
+              "creator": "Docker Curriculum",
+              "language": "en",
+              "topic": "A beginner's tutorial",
+              "kind": "notes",
+              "url": "https://docker-curriculum.com/",
+              "status": "found"
+            },
+            {
+              "creator": "TutorialsPoint",
+              "language": "en",
+              "topic": "Amazon Web Services tutorial",
+              "kind": "notes",
+              "url": "https://www.tutorialspoint.com/amazon_web_services/index.htm",
+              "status": "found"
+            }
+          ],
+          "tasks": [
+            {
+              "id": "x1b1m1",
+              "title": "Store training datasets in S3",
+              "kind": "mini",
+              "brief": "Upload a dataset to a private bucket with a clear layout and versioning, and read it from a script.",
+              "rubric": [
+                {
+                  "criterion": "The bucket is private and organised",
+                  "points": 35
+                },
+                {
+                  "criterion": "The script reads the data correctly",
+                  "points": 25
+                },
+                {
+                  "criterion": "Versions of the dataset are kept",
+                  "points": 15
+                },
+                {
+                  "criterion": "README with setup, architecture and teardown steps",
+                  "points": 15
+                },
+                {
+                  "criterion": "No credentials committed; cost and data source noted",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x1b1m2",
+              "title": "Run a training job on a cloud VM",
+              "kind": "mini",
+              "brief": "Train a model on a cloud VM with a role that can read data and write artifacts, then stop the VM.",
+              "rubric": [
+                {
+                  "criterion": "The job runs on the VM end to end",
+                  "points": 35
+                },
+                {
+                  "criterion": "Access uses a role, not stored keys",
+                  "points": 25
+                },
+                {
+                  "criterion": "The VM is stopped and cost is noted",
+                  "points": 15
+                },
+                {
+                  "criterion": "README with setup, architecture and teardown steps",
+                  "points": 15
+                },
+                {
+                  "criterion": "No credentials committed; cost and data source noted",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x1b1m3",
+              "title": "Automate dataset ingestion",
+              "kind": "mini",
+              "brief": "A script or scheduled job that pulls new data, validates it and stores it in the bucket.",
+              "rubric": [
+                {
+                  "criterion": "New data is validated before storage",
+                  "points": 35
+                },
+                {
+                  "criterion": "The job can run on a schedule",
+                  "points": 25
+                },
+                {
+                  "criterion": "Failures are reported",
+                  "points": 15
+                },
+                {
+                  "criterion": "README with setup, architecture and teardown steps",
+                  "points": 15
+                },
+                {
+                  "criterion": "No credentials committed; cost and data source noted",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x1b1m4",
+              "title": "Store model artifacts in cloud storage",
+              "kind": "mini",
+              "brief": "Save each trained model with its metrics and settings under a versioned key.",
+              "rubric": [
+                {
+                  "criterion": "Artifacts are named by version",
+                  "points": 35
+                },
+                {
+                  "criterion": "Metrics and settings are stored beside them",
+                  "points": 25
+                },
+                {
+                  "criterion": "Old artifacts can be found and loaded",
+                  "points": 15
+                },
+                {
+                  "criterion": "README with setup, architecture and teardown steps",
+                  "points": 15
+                },
+                {
+                  "criterion": "No credentials committed; cost and data source noted",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x1b1M1",
+              "title": "Cloud-hosted ML training pipeline",
+              "kind": "major",
+              "brief": "A pipeline that ingests data, trains on a cloud machine, evaluates and stores the model and report, with cost limits.",
+              "rubric": [
+                {
+                  "criterion": "The pipeline runs end to end in the cloud",
+                  "points": 18
+                },
+                {
+                  "criterion": "Artifacts and metrics are stored by version",
+                  "points": 15
+                },
+                {
+                  "criterion": "Cost limits and teardown are enforced",
+                  "points": 12
+                },
+                {
+                  "criterion": "The run can be repeated by a teammate",
+                  "points": 10
+                },
+                {
+                  "criterion": "Architecture diagram and README with setup steps",
+                  "points": 14
+                },
+                {
+                  "criterion": "Cost, teardown and reproducibility documented",
+                  "points": 11
+                },
+                {
+                  "criterion": "No secrets committed; least-privilege access",
+                  "points": 10
+                },
+                {
+                  "criterion": "Meaningful commits across the work",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x1b1M2",
+              "title": "Reproducible Docker training environment on AWS",
+              "kind": "major",
+              "brief": "A container image with pinned dependencies that trains the same model the same way locally and on AWS.",
+              "rubric": [
+                {
+                  "criterion": "Local and cloud runs give matching results",
+                  "points": 18
+                },
+                {
+                  "criterion": "Dependencies and seeds are pinned",
+                  "points": 15
+                },
+                {
+                  "criterion": "The image is stored in a private registry",
+                  "points": 12
+                },
+                {
+                  "criterion": "Steps are documented for a newcomer",
+                  "points": 10
+                },
+                {
+                  "criterion": "Architecture diagram and README with setup steps",
+                  "points": 14
+                },
+                {
+                  "criterion": "Cost, teardown and reproducibility documented",
+                  "points": 11
+                },
+                {
+                  "criterion": "No secrets committed; least-privilege access",
+                  "points": 10
+                },
+                {
+                  "criterion": "Meaningful commits across the work",
+                  "points": 10
+                }
+              ],
+              "help": []
+            }
+          ],
+          "unlockQuestions": [
+            {
+              "question": "Why keep a training dataset in object storage rather than on one laptop?",
+              "options": [
+                "Laptops cannot hold any CSV files",
+                "Laptops cannot hold any CSV files for a job to use",
+                "Datasets must be stored in a database",
+                "Cloud jobs can read it and it is versioned and durable"
+              ],
+              "answer": 3,
+              "explanation": "It is shared and reproducible."
+            },
+            {
+              "question": "How should a training job on EC2 get permission to read the bucket?",
+              "options": [
+                "With an access key written into the script",
+                "By making the bucket readable to everyone",
+                "Through an IAM role attached to the instance",
+                "By using the root account's password"
+              ],
+              "answer": 2,
+              "explanation": "Roles give short-lived credentials."
+            },
+            {
+              "question": "Why stop or terminate a training VM when it finishes?",
+              "options": [
+                "Stopped machines train models faster",
+                "Running instances keep charging even when idle",
+                "Idle machines delete their own data",
+                "The cloud provider requires it for logging"
+              ],
+              "answer": 1,
+              "explanation": "Cost control."
+            },
+            {
+              "question": "What does a Docker image give a training run?",
+              "options": [
+                "The same environment on every machine",
+                "A faster GPU for the job",
+                "A larger dataset for the model",
+                "A faster GPU for the job to run on"
+              ],
+              "answer": 0,
+              "explanation": "It captures libraries and versions."
+            },
+            {
+              "question": "What are spot instances?",
+              "options": [
+                "Instances that never stop running or get interrupted",
+                "Instances reserved for a year",
+                "Instances with no network access",
+                "Spare capacity at a discount that can be taken back"
+              ],
+              "answer": 3,
+              "explanation": "Use checkpoints with them."
+            },
+            {
+              "question": "Why save checkpoints during a long training job?",
+              "options": [
+                "Checkpoints make the model more accurate",
+                "Checkpoints reduce the dataset size",
+                "Training can resume after an interruption",
+                "Checkpoints replace the final model"
+              ],
+              "answer": 2,
+              "explanation": "Needed with spot instances."
+            },
+            {
+              "question": "What should an artifact key in storage include?",
+              "options": [
+                "Only the date the file was copied",
+                "The model name and version, so it can be found later",
+                "Only the date the file was copied into storage",
+                "The password for the bucket"
+              ],
+              "answer": 1,
+              "explanation": "Predictable names help automation."
+            },
+            {
+              "question": "What makes a cloud training run reproducible?",
+              "options": [
+                "Fixed data version, code, seeds and environment",
+                "A larger instance than before",
+                "A larger instance than the one used last time",
+                "A faster network connection"
+              ],
+              "answer": 0,
+              "explanation": "All inputs must be recorded."
+            },
+            {
+              "question": "Why validate new data before storing it for training?",
+              "options": [
+                "Validation makes the files smaller",
+                "Storage refuses data otherwise",
+                "Validated data trains faster",
+                "Bad data would silently harm later models"
+              ],
+              "answer": 3,
+              "explanation": "Fail early."
+            },
+            {
+              "question": "What does versioning on a bucket protect against?",
+              "options": [
+                "Slow network speeds",
+                "Slow network speeds when reading from storage",
+                "Accidental overwrites and deletions of data",
+                "Missing GPU drivers"
+              ],
+              "answer": 2,
+              "explanation": "Older versions can be restored."
+            },
+            {
+              "question": "Why is a GPU instance chosen for deep learning?",
+              "options": [
+                "It stores more data than a disk",
+                "Parallel hardware speeds up the maths in training",
+                "It removes the need for code",
+                "It makes models smaller"
+              ],
+              "answer": 1,
+              "explanation": "Check that the code uses it."
+            },
+            {
+              "question": "What is the risk of leaving access keys in a training script?",
+              "options": [
+                "They can leak through the repository or logs",
+                "The script runs more slowly with such keys",
+                "The keys expire after use",
+                "The model loses accuracy"
+              ],
+              "answer": 0,
+              "explanation": "Use roles."
+            },
+            {
+              "question": "What should be logged for each training run?",
+              "options": [
+                "Only the final accuracy number and the run's name",
+                "Only the time the job started",
+                "Only the name of the engineer",
+                "Parameters, data version, metrics and the code version"
+              ],
+              "answer": 3,
+              "explanation": "Needed to explain results."
+            },
+            {
+              "question": "Why set a budget alert before running cloud training?",
+              "options": [
+                "Alerts make training faster",
+                "Alerts choose the instance size",
+                "Experiments can cost much more than expected",
+                "Alerts stop all billing"
+              ],
+              "answer": 2,
+              "explanation": "Notifications warn, they do not stop spend."
+            },
+            {
+              "question": "What does a teardown step in a README describe?",
+              "options": [
+                "How to train the model again with new data",
+                "How to remove the resources and stop the charges",
+                "How to copy the data",
+                "How to reset the password"
+              ],
+              "answer": 1,
+              "explanation": "Cloud labs must be cleanable."
+            },
+            {
+              "question": "What is a benefit of a scheduled ingestion job?",
+              "options": [
+                "New data arrives in a consistent and checked way",
+                "Models need no evaluation",
+                "Data never changes",
+                "Storage becomes free"
+              ],
+              "answer": 0,
+              "explanation": "Automation reduces manual errors."
+            },
+            {
+              "question": "What does it mean to keep training code and data separate?",
+              "options": [
+                "Both are stored in one big file",
+                "Data is copied into every commit",
+                "Both are stored together inside one single very big file",
+                "Code lives in Git while data lives in storage with versions"
+              ],
+              "answer": 3,
+              "explanation": "Each has its own tools."
+            },
+            {
+              "question": "Why pin library versions in a training image?",
+              "options": [
+                "Pinned libraries are always newer",
+                "Pinning removes the need for tests",
+                "A rebuild later gives the same behaviour",
+                "Pinned libraries use less memory"
+              ],
+              "answer": 2,
+              "explanation": "Reproducibility."
+            },
+            {
+              "question": "Which is a sign a training pipeline is reproducible?",
+              "options": [
+                "Only the author can run it",
+                "A teammate runs it and gets the same result",
+                "Only the author can run it on their laptop",
+                "It uses the latest data each time"
+              ],
+              "answer": 1,
+              "explanation": "Document and test it."
+            },
+            {
+              "question": "Why encrypt a bucket that holds training data?",
+              "options": [
+                "The data may be sensitive and must be protected at rest",
+                "Encryption makes training faster on the instance",
+                "Encrypted files are smaller",
+                "Buckets cannot be used otherwise"
+              ],
+              "answer": 0,
+              "explanation": "Also restrict access."
+            }
+          ]
+        },
+        {
+          "id": "x1b2",
+          "title": "Managed ML infrastructure",
+          "topics": [
+            {
+              "title": "SageMaker training and tuning",
+              "video": {
+                "title": "AWS full course",
+                "creator": "YouTube",
+                "language": "hi",
+                "url": "https://www.youtube.com/watch?v=ou53Bv1QkQ0",
+                "status": "found"
+              },
+              "subtopics": [
+                "Training jobs and containers",
+                "Hyperparameter tuning jobs",
+                "Data channels and S3 inputs"
+              ]
+            },
+            {
+              "title": "Hosting",
+              "video": {
+                "title": "Serve ML models with FastAPI",
+                "creator": "YouTube",
+                "language": "en",
+                "url": "https://www.youtube.com/watch?v=le3tJIcXyaQ",
+                "status": "found"
+              },
+              "subtopics": [
+                "Real-time endpoints",
+                "Batch transform",
+                "Autoscaling endpoints"
+              ]
+            },
+            {
+              "title": "Managing models",
+              "video": {
+                "title": "MLflow full course",
+                "creator": "YouTube",
+                "language": "en",
+                "url": "https://www.youtube.com/watch?v=_Ox2Ft0xumE",
+                "status": "found"
+              },
+              "subtopics": [
+                "Model registry and versions",
+                "Feature store concepts",
+                "Pipelines and managed workflows"
+              ]
+            }
+          ],
+          "resources": [
+            {
+              "creator": "AWS",
+              "language": "en",
+              "topic": "SageMaker Python SDK",
+              "kind": "notes",
+              "url": "https://sagemaker.readthedocs.io/",
+              "status": "official"
+            },
+            {
+              "creator": "Kubernetes",
+              "language": "en",
+              "topic": "Documentation",
+              "kind": "notes",
+              "url": "https://kubernetes.io/docs/home/",
+              "status": "official"
+            },
+            {
+              "creator": "Docker Curriculum",
+              "language": "en",
+              "topic": "A beginner's tutorial",
+              "kind": "notes",
+              "url": "https://docker-curriculum.com/",
+              "status": "found"
+            }
+          ],
+          "tasks": [
+            {
+              "id": "x1b2m1",
+              "title": "Train using a managed training job",
+              "kind": "mini",
+              "brief": "Run a managed training job with data in S3 and the model output stored back, then delete the resources.",
+              "rubric": [
+                {
+                  "criterion": "The job runs with data from S3",
+                  "points": 35
+                },
+                {
+                  "criterion": "The model artifact is stored back",
+                  "points": 25
+                },
+                {
+                  "criterion": "Resources are deleted and cost is noted",
+                  "points": 15
+                },
+                {
+                  "criterion": "README with setup, architecture and teardown steps",
+                  "points": 15
+                },
+                {
+                  "criterion": "No credentials committed; cost and data source noted",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x1b2m2",
+              "title": "Deploy a model endpoint",
+              "kind": "mini",
+              "brief": "Deploy a trained model behind an endpoint, send a test request and delete the endpoint.",
+              "rubric": [
+                {
+                  "criterion": "The endpoint returns predictions",
+                  "points": 35
+                },
+                {
+                  "criterion": "The request and response are documented",
+                  "points": 25
+                },
+                {
+                  "criterion": "The endpoint is deleted afterwards",
+                  "points": 15
+                },
+                {
+                  "criterion": "README with setup, architecture and teardown steps",
+                  "points": 15
+                },
+                {
+                  "criterion": "No credentials committed; cost and data source noted",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x1b2m3",
+              "title": "Register and version a model",
+              "kind": "mini",
+              "brief": "Register a model in the registry with metrics and approve one version.",
+              "rubric": [
+                {
+                  "criterion": "Versions and metrics are recorded",
+                  "points": 35
+                },
+                {
+                  "criterion": "Approval is a clear step",
+                  "points": 25
+                },
+                {
+                  "criterion": "A version can be fetched for deployment",
+                  "points": 15
+                },
+                {
+                  "criterion": "README with setup, architecture and teardown steps",
+                  "points": 15
+                },
+                {
+                  "criterion": "No credentials committed; cost and data source noted",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x1b2m4",
+              "title": "Run batch inference",
+              "kind": "mini",
+              "brief": "Score a large file with batch transform and compare with the endpoint approach.",
+              "rubric": [
+                {
+                  "criterion": "Batch output is correct",
+                  "points": 35
+                },
+                {
+                  "criterion": "Cost and latency are compared",
+                  "points": 25
+                },
+                {
+                  "criterion": "The job is cleaned up",
+                  "points": 15
+                },
+                {
+                  "criterion": "README with setup, architecture and teardown steps",
+                  "points": 15
+                },
+                {
+                  "criterion": "No credentials committed; cost and data source noted",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x1b2M1",
+              "title": "End-to-end managed ML deployment on AWS",
+              "kind": "major",
+              "brief": "From data in S3 to a registered, deployed model with monitoring, using managed services and least-privilege roles.",
+              "rubric": [
+                {
+                  "criterion": "Training, registry and endpoint work together",
+                  "points": 18
+                },
+                {
+                  "criterion": "Roles follow least privilege",
+                  "points": 15
+                },
+                {
+                  "criterion": "Monitoring and alarms are in place",
+                  "points": 12
+                },
+                {
+                  "criterion": "Cost, teardown and architecture are documented",
+                  "points": 10
+                },
+                {
+                  "criterion": "Architecture diagram and README with setup steps",
+                  "points": 14
+                },
+                {
+                  "criterion": "Cost, teardown and reproducibility documented",
+                  "points": 11
+                },
+                {
+                  "criterion": "No secrets committed; least-privilege access",
+                  "points": 10
+                },
+                {
+                  "criterion": "Meaningful commits across the work",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x1b2M2",
+              "title": "Automated training and endpoint deployment pipeline",
+              "kind": "major",
+              "brief": "A pipeline that trains, evaluates, registers and deploys a model only when it passes a quality check.",
+              "rubric": [
+                {
+                  "criterion": "The pipeline runs without manual steps",
+                  "points": 18
+                },
+                {
+                  "criterion": "A quality gate blocks weak models",
+                  "points": 15
+                },
+                {
+                  "criterion": "Deployment can be rolled back",
+                  "points": 12
+                },
+                {
+                  "criterion": "Runs are traceable to data and code",
+                  "points": 10
+                },
+                {
+                  "criterion": "Architecture diagram and README with setup steps",
+                  "points": 14
+                },
+                {
+                  "criterion": "Cost, teardown and reproducibility documented",
+                  "points": 11
+                },
+                {
+                  "criterion": "No secrets committed; least-privilege access",
+                  "points": 10
+                },
+                {
+                  "criterion": "Meaningful commits across the work",
+                  "points": 10
+                }
+              ],
+              "help": []
+            }
+          ],
+          "unlockQuestions": [
+            {
+              "question": "What is a SageMaker training job?",
+              "options": [
+                "A managed run of training code on provisioned machines",
+                "A permanent server for hosting websites and web APIs",
+                "A database for features",
+                "A tool for drawing diagrams"
+              ],
+              "answer": 0,
+              "explanation": "Machines exist only while it runs."
+            },
+            {
+              "question": "Where does a training job usually read its data from?",
+              "options": [
+                "The developer's laptop disk",
+                "An email attachment",
+                "A web browser's cache",
+                "Amazon S3"
+              ],
+              "answer": 3,
+              "explanation": "Data channels point at S3."
+            },
+            {
+              "question": "What is a real-time endpoint for?",
+              "options": [
+                "Storing the training data",
+                "Storing the training data for later models",
+                "Serving low-latency predictions over HTTPS",
+                "Drawing the training curves"
+              ],
+              "answer": 2,
+              "explanation": "It runs continuously."
+            },
+            {
+              "question": "Why delete an unused endpoint?",
+              "options": [
+                "Endpoints lose accuracy when idle",
+                "It is billed for as long as it runs",
+                "Endpoints block other jobs",
+                "Endpoints expire after an hour"
+              ],
+              "answer": 1,
+              "explanation": "Cost hygiene."
+            },
+            {
+              "question": "What is batch transform suited to?",
+              "options": [
+                "Scoring large datasets without a running endpoint",
+                "Answering a user in milliseconds at request time",
+                "Training with GPUs",
+                "Editing the model code"
+              ],
+              "answer": 0,
+              "explanation": "Results are written to S3."
+            },
+            {
+              "question": "What does the model registry store?",
+              "options": [
+                "The raw training images",
+                "The billing statements",
+                "The raw training images and all their text labels",
+                "Model versions with their metrics and approval status"
+              ],
+              "answer": 3,
+              "explanation": "It supports controlled promotion."
+            },
+            {
+              "question": "What is a feature store for?",
+              "options": [
+                "Storing the trained weights only, for later reuse",
+                "Hosting the website",
+                "Sharing consistent features between training and serving",
+                "Compressing the images"
+              ],
+              "answer": 2,
+              "explanation": "It avoids training-serving skew."
+            },
+            {
+              "question": "What is training-serving skew?",
+              "options": [
+                "A model that trains too slowly on a very small dataset",
+                "Features computed differently in training and in production",
+                "A dataset that is too small",
+                "A server in the wrong region"
+              ],
+              "answer": 1,
+              "explanation": "It silently harms accuracy."
+            },
+            {
+              "question": "What does a hyperparameter tuning job do?",
+              "options": [
+                "Runs many training jobs with different settings",
+                "Splits one dataset in two",
+                "Deploys the best endpoint itself",
+                "Deletes the weakest data"
+              ],
+              "answer": 0,
+              "explanation": "It reports the best objective value."
+            },
+            {
+              "question": "Why give a training job a role with limited permissions?",
+              "options": [
+                "Limited roles run faster",
+                "Roles are required to use GPUs",
+                "Limited roles run faster than the unlimited kind",
+                "A compromise or bug can only reach what it needs"
+              ],
+              "answer": 3,
+              "explanation": "Least privilege."
+            },
+            {
+              "question": "What does autoscaling an endpoint do?",
+              "options": [
+                "Changes the model's accuracy as traffic changes",
+                "Changes the training data",
+                "Adjusts the number of instances to the traffic",
+                "Changes the code language"
+              ],
+              "answer": 2,
+              "explanation": "It controls cost and latency."
+            },
+            {
+              "question": "What is a quality gate in a pipeline?",
+              "options": [
+                "A password for the console",
+                "A check that must pass before the model moves on",
+                "A limit on the dataset size",
+                "A colour code for dashboards"
+              ],
+              "answer": 1,
+              "explanation": "For example a minimum metric."
+            },
+            {
+              "question": "Why record the data and code versions with a registered model?",
+              "options": [
+                "The model can be traced and reproduced later",
+                "It reduces the model size",
+                "It speeds up predictions",
+                "It reduces the size of the model on disk"
+              ],
+              "answer": 0,
+              "explanation": "Lineage."
+            },
+            {
+              "question": "What is a managed spot training option?",
+              "options": [
+                "Training with no data",
+                "Training with no data on a larger instance type",
+                "Training without a role",
+                "Cheaper training on spare capacity with checkpointing"
+              ],
+              "answer": 3,
+              "explanation": "Interruptions can occur."
+            },
+            {
+              "question": "What should you do before moving a model to an endpoint?",
+              "options": [
+                "Delete the old versions",
+                "Increase the learning rate",
+                "Evaluate it on held-out data and register it",
+                "Remove the validation set"
+              ],
+              "answer": 2,
+              "explanation": "Check before deploying."
+            },
+            {
+              "question": "What is one benefit of managed ML services?",
+              "options": [
+                "No cost at any scale, even for large workloads",
+                "Less infrastructure to build and maintain yourself",
+                "No need for data",
+                "No need for security"
+              ],
+              "answer": 1,
+              "explanation": "You still design and secure the system."
+            },
+            {
+              "question": "What does the SageMaker SDK let you do?",
+              "options": [
+                "Define jobs, models and endpoints in Python code",
+                "Edit images in the browser",
+                "Replace the AWS console fully",
+                "Store passwords for users"
+              ],
+              "answer": 0,
+              "explanation": "Code is repeatable."
+            },
+            {
+              "question": "Why test an endpoint with sample requests?",
+              "options": [
+                "Tests make the endpoint cheaper to keep running",
+                "Tests train the model again",
+                "Tests avoid the need for logs",
+                "To confirm the format and the predictions are right"
+              ],
+              "answer": 3,
+              "explanation": "Check the contract."
+            },
+            {
+              "question": "What is a sensible alarm for an endpoint?",
+              "options": [
+                "A new colour in the console",
+                "A change in the logo",
+                "High error rate or latency",
+                "A rename of the bucket"
+              ],
+              "answer": 2,
+              "explanation": "Alarms track symptoms."
+            },
+            {
+              "question": "Why describe cost and teardown for each managed ML project?",
+              "options": [
+                "It makes the model accurate",
+                "Forgotten resources can cost a lot",
+                "It makes the code faster",
+                "It is required by Python"
+              ],
+              "answer": 1,
+              "explanation": "A habit in cloud work."
+            }
+          ]
+        },
+        {
+          "id": "x1b3",
+          "title": "Scalable AI systems",
+          "topics": [
+            {
+              "title": "Serving on Kubernetes",
+              "video": {
+                "title": "Kubernetes in Hindi",
+                "creator": "YouTube",
+                "language": "hi",
+                "url": "https://www.youtube.com/playlist?list=PLwxbO1LXPsTXH4u_GeeHoEOWITa9fZIIA",
+                "status": "found"
+              },
+              "subtopics": [
+                "Packaging an inference service",
+                "Deployments, Services and Ingress for models",
+                "Resource requests and GPU scheduling"
+              ]
+            },
+            {
+              "title": "Scaling and speed",
+              "video": {
+                "title": "Kubernetes tutorial",
+                "creator": "YouTube",
+                "language": "hi",
+                "url": "https://www.youtube.com/watch?v=1nNsVLA_RuM",
+                "status": "found"
+              },
+              "subtopics": [
+                "Autoscaling on load",
+                "Caching predictions",
+                "Request routing and batching"
+              ]
+            },
+            {
+              "title": "Reliability",
+              "video": {
+                "title": "Data drift monitoring",
+                "creator": "YouTube",
+                "language": "en",
+                "url": "https://www.youtube.com/watch?v=bmU4SLf1cjM",
+                "status": "found"
+              },
+              "subtopics": [
+                "Health checks and rollouts",
+                "Logging inference requests",
+                "High availability across zones"
+              ]
+            }
+          ],
+          "resources": [
+            {
+              "creator": "Kubernetes",
+              "language": "en",
+              "topic": "Documentation",
+              "kind": "notes",
+              "url": "https://kubernetes.io/docs/home/",
+              "status": "official"
+            },
+            {
+              "creator": "Kubernetes",
+              "language": "en",
+              "topic": "Horizontal Pod Autoscaler",
+              "kind": "notes",
+              "url": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/",
+              "status": "official"
+            },
+            {
+              "creator": "FastAPI",
+              "language": "en",
+              "topic": "Documentation",
+              "kind": "notes",
+              "url": "https://fastapi.tiangolo.com/",
+              "status": "official"
+            },
+            {
+              "creator": "KServe",
+              "language": "en",
+              "topic": "Documentation",
+              "kind": "notes",
+              "url": "https://kserve.github.io/website/",
+              "status": "official"
+            }
+          ],
+          "tasks": [
+            {
+              "id": "x1b3m1",
+              "title": "Deploy an inference service on Kubernetes",
+              "kind": "mini",
+              "brief": "Run a model API as a Deployment with a Service, probes and resource settings.",
+              "rubric": [
+                {
+                  "criterion": "The service answers prediction requests",
+                  "points": 35
+                },
+                {
+                  "criterion": "Probes and resources are configured",
+                  "points": 25
+                },
+                {
+                  "criterion": "Manifests are clean and documented",
+                  "points": 15
+                },
+                {
+                  "criterion": "README with setup, architecture and teardown steps",
+                  "points": 15
+                },
+                {
+                  "criterion": "No credentials committed; cost and data source noted",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x1b3m2",
+              "title": "Autoscale a prediction API",
+              "kind": "mini",
+              "brief": "Autoscale the service on load and show it adding and removing Pods during a load test.",
+              "rubric": [
+                {
+                  "criterion": "Scaling follows the load",
+                  "points": 35
+                },
+                {
+                  "criterion": "Limits are sensible",
+                  "points": 25
+                },
+                {
+                  "criterion": "Results of the test are documented",
+                  "points": 15
+                },
+                {
+                  "criterion": "README with setup, architecture and teardown steps",
+                  "points": 15
+                },
+                {
+                  "criterion": "No credentials committed; cost and data source noted",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x1b3m3",
+              "title": "Add caching to prediction APIs",
+              "kind": "mini",
+              "brief": "Cache repeat predictions with a time limit and measure the speed gain and staleness risk.",
+              "rubric": [
+                {
+                  "criterion": "Cache hits are faster and correct",
+                  "points": 35
+                },
+                {
+                  "criterion": "Expiry is chosen with a reason",
+                  "points": 25
+                },
+                {
+                  "criterion": "Staleness risk is discussed",
+                  "points": 15
+                },
+                {
+                  "criterion": "README with setup, architecture and teardown steps",
+                  "points": 15
+                },
+                {
+                  "criterion": "No credentials committed; cost and data source noted",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x1b3m4",
+              "title": "Add inference request logging",
+              "kind": "mini",
+              "brief": "Log each request and prediction with an id, latency and model version, without storing sensitive data.",
+              "rubric": [
+                {
+                  "criterion": "Logs carry id, latency and version",
+                  "points": 35
+                },
+                {
+                  "criterion": "Sensitive data is not logged",
+                  "points": 25
+                },
+                {
+                  "criterion": "Logs are searchable",
+                  "points": 15
+                },
+                {
+                  "criterion": "README with setup, architecture and teardown steps",
+                  "points": 15
+                },
+                {
+                  "criterion": "No credentials committed; cost and data source noted",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x1b3M1",
+              "title": "Scalable model-serving platform on Kubernetes",
+              "kind": "major",
+              "brief": "A platform that serves several models with routing, autoscaling, versioning and monitoring.",
+              "rubric": [
+                {
+                  "criterion": "Several models are served and versioned",
+                  "points": 18
+                },
+                {
+                  "criterion": "Autoscaling and routing work under load",
+                  "points": 15
+                },
+                {
+                  "criterion": "Monitoring covers latency, errors and drift",
+                  "points": 12
+                },
+                {
+                  "criterion": "Operations are documented in a runbook",
+                  "points": 10
+                },
+                {
+                  "criterion": "Architecture diagram and README with setup steps",
+                  "points": 14
+                },
+                {
+                  "criterion": "Cost, teardown and reproducibility documented",
+                  "points": 11
+                },
+                {
+                  "criterion": "No secrets committed; least-privilege access",
+                  "points": 10
+                },
+                {
+                  "criterion": "Meaningful commits across the work",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x1b3M2",
+              "title": "High-availability inference system with monitoring and autoscaling",
+              "kind": "major",
+              "brief": "An inference system that survives the loss of a node or zone, with alerts and a failure drill.",
+              "rubric": [
+                {
+                  "criterion": "Service continues after a node is removed",
+                  "points": 18
+                },
+                {
+                  "criterion": "Alerts fire on defined conditions",
+                  "points": 15
+                },
+                {
+                  "criterion": "Autoscaling keeps latency within target",
+                  "points": 12
+                },
+                {
+                  "criterion": "A failure drill is recorded",
+                  "points": 10
+                },
+                {
+                  "criterion": "Architecture diagram and README with setup steps",
+                  "points": 14
+                },
+                {
+                  "criterion": "Cost, teardown and reproducibility documented",
+                  "points": 11
+                },
+                {
+                  "criterion": "No secrets committed; least-privilege access",
+                  "points": 10
+                },
+                {
+                  "criterion": "Meaningful commits across the work",
+                  "points": 10
+                }
+              ],
+              "help": []
+            }
+          ],
+          "unlockQuestions": [
+            {
+              "question": "Why run an inference service on Kubernetes?",
+              "options": [
+                "It makes every model more accurate on the same dataset",
+                "It scales, restarts and rolls out services in a managed way",
+                "It removes the need for monitoring",
+                "It stores the training data"
+              ],
+              "answer": 1,
+              "explanation": "Orchestration for serving."
+            },
+            {
+              "question": "What does a readiness probe protect during a rollout?",
+              "options": [
+                "Traffic goes only to Pods that have loaded the model",
+                "The data from being deleted",
+                "The code from being copied",
+                "The data from being deleted by a faulty rollout"
+              ],
+              "answer": 0,
+              "explanation": "Models take time to load."
+            },
+            {
+              "question": "What should a model Pod request in resources?",
+              "options": [
+                "The password of the registry",
+                "The name of the namespace",
+                "The size of the dataset",
+                "The CPU, memory and GPU it needs to run"
+              ],
+              "answer": 3,
+              "explanation": "Requests guide scheduling."
+            },
+            {
+              "question": "What does the Horizontal Pod Autoscaler do?",
+              "options": [
+                "Changes the model's weights",
+                "Changes the model's weights based on metrics",
+                "Changes the number of Pods based on metrics",
+                "Changes the cluster's name"
+              ],
+              "answer": 2,
+              "explanation": "CPU or custom metrics."
+            },
+            {
+              "question": "Why can caching help a prediction API?",
+              "options": [
+                "Caching improves the model's accuracy on later queries",
+                "Repeat requests are answered without running the model",
+                "Caching removes the need for scaling",
+                "Caching deletes the old versions"
+              ],
+              "answer": 1,
+              "explanation": "Watch for stale answers."
+            },
+            {
+              "question": "What is a risk of caching predictions?",
+              "options": [
+                "Answers can become stale when the model or data changes",
+                "The cache makes the model smaller and quicker to load",
+                "The cache blocks all new requests",
+                "The cache turns off logging"
+              ],
+              "answer": 0,
+              "explanation": "Set expiry and version keys."
+            },
+            {
+              "question": "What is request batching in serving?",
+              "options": [
+                "Sending requests in a different language each time",
+                "Sorting requests by date",
+                "Deleting duplicate requests",
+                "Grouping requests to use hardware more efficiently"
+              ],
+              "answer": 3,
+              "explanation": "It raises throughput."
+            },
+            {
+              "question": "What should be in an inference log line?",
+              "options": [
+                "The user's full private data and the password",
+                "The password for the service",
+                "Request id, latency, model version and outcome",
+                "The entire training set"
+              ],
+              "answer": 2,
+              "explanation": "Be careful with sensitive data."
+            },
+            {
+              "question": "What does high availability mean for an inference system?",
+              "options": [
+                "It never needs updates",
+                "It keeps serving when a node or zone fails",
+                "It has no latency",
+                "It uses one large server"
+              ],
+              "answer": 1,
+              "explanation": "Redundancy across failure domains."
+            },
+            {
+              "question": "How is a new model version rolled out safely?",
+              "options": [
+                "Shift a small share of traffic first and watch metrics",
+                "Replace the old one at once",
+                "Delete the old one first",
+                "Replace the old one at once for every single user"
+              ],
+              "answer": 0,
+              "explanation": "A canary rollout."
+            },
+            {
+              "question": "What does an Ingress provide for a model service?",
+              "options": [
+                "A larger model",
+                "A larger model that is trained on more data",
+                "A new dataset",
+                "A stable external route with host and path rules"
+              ],
+              "answer": 3,
+              "explanation": "It terminates TLS too."
+            },
+            {
+              "question": "Why spread Pods across zones?",
+              "options": [
+                "It makes models more accurate",
+                "It reduces the model size",
+                "One zone failure does not take the service down",
+                "It removes the need for tests"
+              ],
+              "answer": 2,
+              "explanation": "Use anti-affinity or spread rules."
+            },
+            {
+              "question": "What is a sensible autoscaling signal for an inference API?",
+              "options": [
+                "The number of commits",
+                "Request rate or latency",
+                "The colour of a dashboard",
+                "The size of the README"
+              ],
+              "answer": 1,
+              "explanation": "Pick signals users feel."
+            },
+            {
+              "question": "Why load test before a launch?",
+              "options": [
+                "Limits and scaling behaviour are found before users find them",
+                "Load tests train the model",
+                "Load tests lower the cost",
+                "Load tests train the model with far more realistic data"
+              ],
+              "answer": 0,
+              "explanation": "Test with realistic traffic."
+            },
+            {
+              "question": "What is cold-start latency for a model Pod?",
+              "options": [
+                "The delay after a user logs in",
+                "The delay after a user logs in to the site",
+                "The delay in a registry pull",
+                "The delay while a new Pod loads the model"
+              ],
+              "answer": 3,
+              "explanation": "Keep a minimum number of replicas."
+            },
+            {
+              "question": "Why version model images and manifests?",
+              "options": [
+                "Versions make models bigger",
+                "Versions replace monitoring",
+                "A deployment can be reproduced and rolled back",
+                "Versions make models bigger and much slower"
+              ],
+              "answer": 2,
+              "explanation": "Immutable tags."
+            },
+            {
+              "question": "What does a PodDisruptionBudget protect?",
+              "options": [
+                "The dataset from changes",
+                "A minimum number of Pods during maintenance",
+                "The model from drift",
+                "The code from conflicts"
+              ],
+              "answer": 1,
+              "explanation": "Drains respect it."
+            },
+            {
+              "question": "What is the purpose of a failure drill?",
+              "options": [
+                "To check the system and the team handle a real failure",
+                "To make the model respond faster to every request",
+                "To change the metrics",
+                "To delete old logs"
+              ],
+              "answer": 0,
+              "explanation": "Practise before an incident."
+            },
+            {
+              "question": "What is a good alert for a model API?",
+              "options": [
+                "Every log line with the word info",
+                "A Pod name changing",
+                "A Pod being created",
+                "A rise in error rate or latency users would feel"
+              ],
+              "answer": 3,
+              "explanation": "Alert on symptoms."
+            },
+            {
+              "question": "Why record the model version in every response or log?",
+              "options": [
+                "It speeds up the model",
+                "It shrinks the logs",
+                "Problems can be traced to the version that served them",
+                "It speeds up the model's answers to each request"
+              ],
+              "answer": 2,
+              "explanation": "Traceability."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "x2",
+      "title": "Advanced AI Infrastructure and LLMOps",
+      "objective": "Operate advanced inference and retrieval infrastructure with attention to performance, security, reliability and cost.",
+      "weeks": "40",
+      "milestone": "Run a secure, observable and cost-aware AI platform with measured performance and tested recovery.",
+      "stages": [
+        {
+          "id": "x2b1",
+          "title": "GPU and inference engineering",
+          "topics": [
+            {
+              "title": "Hardware and memory",
+              "video": {
+                "title": "PyTorch deep learning course",
+                "creator": "YouTube",
+                "language": "en",
+                "url": "https://www.youtube.com/watch?v=c36lUUr864M",
+                "status": "found"
+              },
+              "subtopics": [
+                "CPU versus GPU",
+                "CUDA concepts and memory hierarchy",
+                "VRAM budgeting for models"
+              ]
+            },
+            {
+              "title": "Making inference fast",
+              "video": {
+                "title": "LoRA and QLoRA",
+                "creator": "YouTube",
+                "language": "hi",
+                "url": "https://www.youtube.com/watch?v=SrYXAd4nMvQ",
+                "status": "found"
+              },
+              "subtopics": [
+                "Batching and continuous batching",
+                "Quantisation formats",
+                "KV cache and attention cost"
+              ]
+            },
+            {
+              "title": "Serving LLMs",
+              "video": {
+                "title": "FastAPI for machine learning",
+                "creator": "YouTube",
+                "language": "en",
+                "url": "https://www.youtube.com/playlist?list=PLKnIA16_RmvZ41tjbKB2ZnwchfniNsMuQ",
+                "status": "found"
+              },
+              "subtopics": [
+                "vLLM and inference servers",
+                "Throughput, latency and tokens per second",
+                "Cost per request"
+              ]
+            }
+          ],
+          "resources": [
+            {
+              "creator": "vLLM",
+              "language": "en",
+              "topic": "Documentation",
+              "kind": "notes",
+              "url": "https://docs.vllm.ai/",
+              "status": "official"
+            },
+            {
+              "creator": "Dive into Deep Learning",
+              "language": "en",
+              "topic": "Interactive book",
+              "kind": "notes",
+              "url": "https://d2l.ai/",
+              "status": "found"
+            }
+          ],
+          "tasks": [
+            {
+              "id": "x2b1m1",
+              "title": "Benchmark CPU versus GPU inference",
+              "kind": "mini",
+              "brief": "Measure latency and throughput for a model on CPU and GPU at several batch sizes.",
+              "rubric": [
+                {
+                  "criterion": "Measurements are repeatable and fair",
+                  "points": 35
+                },
+                {
+                  "criterion": "Both latency and throughput are reported",
+                  "points": 25
+                },
+                {
+                  "criterion": "The results are explained",
+                  "points": 15
+                },
+                {
+                  "criterion": "README with setup, architecture and teardown steps",
+                  "points": 15
+                },
+                {
+                  "criterion": "No credentials committed; cost and data source noted",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x2b1m2",
+              "title": "Compare quantization formats",
+              "kind": "mini",
+              "brief": "Compare a model at different precisions for memory, speed and quality.",
+              "rubric": [
+                {
+                  "criterion": "Memory and speed are measured",
+                  "points": 35
+                },
+                {
+                  "criterion": "Quality is measured on a task",
+                  "points": 25
+                },
+                {
+                  "criterion": "A recommendation follows from the numbers",
+                  "points": 15
+                },
+                {
+                  "criterion": "README with setup, architecture and teardown steps",
+                  "points": 15
+                },
+                {
+                  "criterion": "No credentials committed; cost and data source noted",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x2b1m3",
+              "title": "Build a batched inference endpoint",
+              "kind": "mini",
+              "brief": "An endpoint that groups requests into batches and shows the throughput gain.",
+              "rubric": [
+                {
+                  "criterion": "Batching works and is configurable",
+                  "points": 35
+                },
+                {
+                  "criterion": "Throughput gain is shown",
+                  "points": 25
+                },
+                {
+                  "criterion": "Added latency is measured",
+                  "points": 15
+                },
+                {
+                  "criterion": "README with setup, architecture and teardown steps",
+                  "points": 15
+                },
+                {
+                  "criterion": "No credentials committed; cost and data source noted",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x2b1m4",
+              "title": "Measure tokens per second and latency",
+              "kind": "mini",
+              "brief": "Measure time to first token and tokens per second for a served model under load.",
+              "rubric": [
+                {
+                  "criterion": "Both metrics are measured correctly",
+                  "points": 35
+                },
+                {
+                  "criterion": "Load levels are varied",
+                  "points": 25
+                },
+                {
+                  "criterion": "Results are charted and explained",
+                  "points": 15
+                },
+                {
+                  "criterion": "README with setup, architecture and teardown steps",
+                  "points": 15
+                },
+                {
+                  "criterion": "No credentials committed; cost and data source noted",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x2b1M1",
+              "title": "Optimized open-source LLM inference service",
+              "kind": "major",
+              "brief": "Serve an open-source model with an efficient server, quantisation and batching, with an API and a benchmark.",
+              "rubric": [
+                {
+                  "criterion": "The service answers requests through an API",
+                  "points": 18
+                },
+                {
+                  "criterion": "Quantisation and batching are tuned with evidence",
+                  "points": 15
+                },
+                {
+                  "criterion": "Benchmarks show before and after",
+                  "points": 12
+                },
+                {
+                  "criterion": "Limits and costs are documented",
+                  "points": 10
+                },
+                {
+                  "criterion": "Architecture diagram and README with setup steps",
+                  "points": 14
+                },
+                {
+                  "criterion": "Cost, teardown and reproducibility documented",
+                  "points": 11
+                },
+                {
+                  "criterion": "No secrets committed; least-privilege access",
+                  "points": 10
+                },
+                {
+                  "criterion": "Meaningful commits across the work",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x2b1M2",
+              "title": "Cost and performance benchmarking platform",
+              "kind": "major",
+              "brief": "A tool that runs the same workload across models, hardware and settings and reports cost per request.",
+              "rubric": [
+                {
+                  "criterion": "Workloads are identical across runs",
+                  "points": 18
+                },
+                {
+                  "criterion": "Cost per request is computed",
+                  "points": 15
+                },
+                {
+                  "criterion": "Results are reproducible",
+                  "points": 12
+                },
+                {
+                  "criterion": "The report supports a recommendation",
+                  "points": 10
+                },
+                {
+                  "criterion": "Architecture diagram and README with setup steps",
+                  "points": 14
+                },
+                {
+                  "criterion": "Cost, teardown and reproducibility documented",
+                  "points": 11
+                },
+                {
+                  "criterion": "No secrets committed; least-privilege access",
+                  "points": 10
+                },
+                {
+                  "criterion": "Meaningful commits across the work",
+                  "points": 10
+                }
+              ],
+              "help": []
+            }
+          ],
+          "unlockQuestions": [
+            {
+              "question": "Why are GPUs suited to neural networks?",
+              "options": [
+                "They have more disk space",
+                "They run code without drivers",
+                "They run many simple operations in parallel",
+                "They have more disk space than other chips"
+              ],
+              "answer": 2,
+              "explanation": "Matrix maths parallelises well."
+            },
+            {
+              "question": "What limits the size of a model you can run on a GPU?",
+              "options": [
+                "The speed of the monitor",
+                "The available GPU memory",
+                "The size of the keyboard",
+                "The number of users"
+              ],
+              "answer": 1,
+              "explanation": "VRAM must hold weights and cache."
+            },
+            {
+              "question": "What does quantisation reduce?",
+              "options": [
+                "The memory used by the model's weights",
+                "The number of users served",
+                "The size of the dataset",
+                "The length of the prompt"
+              ],
+              "answer": 0,
+              "explanation": "Quality can drop slightly."
+            },
+            {
+              "question": "What is batching in inference?",
+              "options": [
+                "Storing requests in a file",
+                "Sorting requests by length",
+                "Storing requests in a file until they are needed later",
+                "Processing several requests together to use hardware well"
+              ],
+              "answer": 3,
+              "explanation": "It raises throughput."
+            },
+            {
+              "question": "What is the trade-off of larger batches?",
+              "options": [
+                "Lower throughput together with lower latency for all",
+                "No change in either",
+                "Higher throughput but more latency for each request",
+                "Higher accuracy always"
+              ],
+              "answer": 2,
+              "explanation": "Tune for the workload."
+            },
+            {
+              "question": "What does time to first token measure?",
+              "options": [
+                "How long the full answer takes",
+                "How long a user waits for the answer to begin",
+                "How long the full answer takes to be written",
+                "How long the GPU takes to start"
+              ],
+              "answer": 1,
+              "explanation": "It matters for chat."
+            },
+            {
+              "question": "What is the KV cache in an LLM?",
+              "options": [
+                "Stored attention keys and values from earlier tokens",
+                "A copy of the training data",
+                "A list of the user prompts",
+                "A copy of the training data held in GPU memory"
+              ],
+              "answer": 0,
+              "explanation": "It speeds up generation but uses memory."
+            },
+            {
+              "question": "What does continuous batching do in an LLM server?",
+              "options": [
+                "Waits for all of the requests to finish first",
+                "Rejects requests when busy",
+                "Runs each request on its own GPU",
+                "Adds new requests into the batch as others finish"
+              ],
+              "answer": 3,
+              "explanation": "It improves GPU use."
+            },
+            {
+              "question": "What does vLLM provide?",
+              "options": [
+                "A library for plotting",
+                "A tool for training images",
+                "An efficient engine for serving LLMs",
+                "A database for vectors"
+              ],
+              "answer": 2,
+              "explanation": "It uses paged attention."
+            },
+            {
+              "question": "What should be measured when comparing quantised models?",
+              "options": [
+                "Only the file size",
+                "Memory, speed and quality on a real task",
+                "Only the file size on disk of each format",
+                "Only the name of the format"
+              ],
+              "answer": 1,
+              "explanation": "Quality can change."
+            },
+            {
+              "question": "What is throughput?",
+              "options": [
+                "How many requests or tokens are handled per second",
+                "How long one request waits",
+                "How big the model is",
+                "How long one request waits before it is served"
+              ],
+              "answer": 0,
+              "explanation": "Latency is per request."
+            },
+            {
+              "question": "Why benchmark with realistic prompts?",
+              "options": [
+                "Benchmarks need no prompts",
+                "Benchmarks need no prompts at all to give a result",
+                "Prompts do not affect speed",
+                "Prompt and output lengths change performance a lot"
+              ],
+              "answer": 3,
+              "explanation": "Use a representative workload."
+            },
+            {
+              "question": "What does cost per request depend on?",
+              "options": [
+                "The colour of the dashboard and the model name",
+                "The name of the model",
+                "Hardware price, throughput and utilisation",
+                "The number of commits"
+              ],
+              "answer": 2,
+              "explanation": "Higher utilisation lowers the cost."
+            },
+            {
+              "question": "What is CUDA?",
+              "options": [
+                "A programming language for web pages",
+                "NVIDIA's platform for programming GPUs",
+                "A cloud database service",
+                "A format for images"
+              ],
+              "answer": 1,
+              "explanation": "Frameworks use it for you."
+            },
+            {
+              "question": "Why warm up a model before measuring?",
+              "options": [
+                "First runs include loading and compilation delays",
+                "Warm-up improves accuracy",
+                "Warm-up shrinks the model",
+                "Warm-up improves the accuracy of the final answers"
+              ],
+              "answer": 0,
+              "explanation": "Measure steady state."
+            },
+            {
+              "question": "What is a risk of aggressive quantisation?",
+              "options": [
+                "The model becomes larger",
+                "The GPU stops working",
+                "The tokenizer changes",
+                "Noticeable loss of output quality"
+              ],
+              "answer": 3,
+              "explanation": "Evaluate before adopting."
+            },
+            {
+              "question": "What does memory bandwidth affect in LLM inference?",
+              "options": [
+                "How accurate the answer is for the given prompt",
+                "How long training data is",
+                "How fast weights can be read for each token",
+                "How the prompt is written"
+              ],
+              "answer": 2,
+              "explanation": "Decoding is often memory-bound."
+            },
+            {
+              "question": "Why report percentiles rather than only averages?",
+              "options": [
+                "Averages are not defined",
+                "A few slow requests hurt users but hide in averages",
+                "Averages are not defined for request latencies",
+                "Percentiles improve accuracy"
+              ],
+              "answer": 1,
+              "explanation": "Report p95 and p99."
+            },
+            {
+              "question": "When is a CPU enough for inference?",
+              "options": [
+                "Small models with modest traffic and relaxed latency",
+                "Large language models at scale",
+                "Large language models at scale with heavy traffic",
+                "Any model at any scale"
+              ],
+              "answer": 0,
+              "explanation": "Measure rather than assume."
+            },
+            {
+              "question": "What should a benchmark report include?",
+              "options": [
+                "Only the best run",
+                "Only a screenshot",
+                "Only the best run, so the result looks as good as possible",
+                "Hardware, settings, workload and results that others can repeat"
+              ],
+              "answer": 3,
+              "explanation": "Reproducibility."
+            }
+          ]
+        },
+        {
+          "id": "x2b2",
+          "title": "Scalable RAG and vector infrastructure",
+          "topics": [
+            {
+              "title": "Vector stores",
+              "video": {
+                "title": "Embeddings and vector stores for RAG",
+                "creator": "YouTube",
+                "language": "en",
+                "url": "https://www.youtube.com/watch?v=6JYsLUfhbgE",
+                "status": "found"
+              },
+              "subtopics": [
+                "pgvector on cloud PostgreSQL",
+                "Managed vector services",
+                "Indexes: HNSW and IVF and their trade-offs"
+              ]
+            },
+            {
+              "title": "Retrieval quality",
+              "video": {
+                "title": "Chunking strategies",
+                "creator": "YouTube",
+                "language": "en",
+                "url": "https://www.youtube.com/watch?v=etRyI1DQutQ",
+                "status": "found"
+              },
+              "subtopics": [
+                "Hybrid search and reranking",
+                "Chunking and metadata at scale",
+                "Benchmarking retrieval"
+              ]
+            },
+            {
+              "title": "Multi-tenancy",
+              "video": {
+                "title": "Build a RAG ingestion pipeline",
+                "creator": "YouTube",
+                "language": "en",
+                "url": "https://www.youtube.com/watch?v=URlXIsTNee4",
+                "status": "found"
+              },
+              "subtopics": [
+                "Tenant isolation strategies",
+                "Document-level permissions",
+                "Caching and cost control"
+              ]
+            }
+          ],
+          "resources": [
+            {
+              "creator": "Pinecone",
+              "language": "en",
+              "topic": "Learning center",
+              "kind": "notes",
+              "url": "https://www.pinecone.io/learn/",
+              "status": "official"
+            },
+            {
+              "creator": "FAISS",
+              "language": "en",
+              "topic": "Documentation",
+              "kind": "notes",
+              "url": "https://faiss.ai/",
+              "status": "official"
+            },
+            {
+              "creator": "LlamaIndex",
+              "language": "en",
+              "topic": "Documentation",
+              "kind": "notes",
+              "url": "https://docs.llamaindex.ai/",
+              "status": "official"
+            }
+          ],
+          "tasks": [
+            {
+              "id": "x2b2m1",
+              "title": "Deploy pgvector on cloud PostgreSQL",
+              "kind": "mini",
+              "brief": "Enable pgvector on a managed PostgreSQL, store embeddings and run similarity queries.",
+              "rubric": [
+                {
+                  "criterion": "Embeddings are stored and queried",
+                  "points": 35
+                },
+                {
+                  "criterion": "An index is created and explained",
+                  "points": 25
+                },
+                {
+                  "criterion": "The database is private and secured",
+                  "points": 15
+                },
+                {
+                  "criterion": "README with setup, architecture and teardown steps",
+                  "points": 15
+                },
+                {
+                  "criterion": "No credentials committed; cost and data source noted",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x2b2m2",
+              "title": "Multi-tenant document index",
+              "kind": "mini",
+              "brief": "Index documents for several tenants so each can search only their own.",
+              "rubric": [
+                {
+                  "criterion": "Searches never return another tenant's data",
+                  "points": 35
+                },
+                {
+                  "criterion": "Isolation is tested",
+                  "points": 25
+                },
+                {
+                  "criterion": "The design choice is explained",
+                  "points": 15
+                },
+                {
+                  "criterion": "README with setup, architecture and teardown steps",
+                  "points": 15
+                },
+                {
+                  "criterion": "No credentials committed; cost and data source noted",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x2b2m3",
+              "title": "Hybrid search",
+              "kind": "mini",
+              "brief": "Combine keyword and vector search and compare with each alone.",
+              "rubric": [
+                {
+                  "criterion": "Both methods are combined sensibly",
+                  "points": 35
+                },
+                {
+                  "criterion": "Quality is compared on test queries",
+                  "points": 25
+                },
+                {
+                  "criterion": "Weights are tuned with evidence",
+                  "points": 15
+                },
+                {
+                  "criterion": "README with setup, architecture and teardown steps",
+                  "points": 15
+                },
+                {
+                  "criterion": "No credentials committed; cost and data source noted",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x2b2m4",
+              "title": "Benchmark retrieval quality",
+              "kind": "mini",
+              "brief": "Measure recall and ranking quality on labelled queries for several settings.",
+              "rubric": [
+                {
+                  "criterion": "A labelled query set exists",
+                  "points": 35
+                },
+                {
+                  "criterion": "Metrics are computed correctly",
+                  "points": 25
+                },
+                {
+                  "criterion": "Settings are compared",
+                  "points": 15
+                },
+                {
+                  "criterion": "README with setup, architecture and teardown steps",
+                  "points": 15
+                },
+                {
+                  "criterion": "No credentials committed; cost and data source noted",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x2b2M1",
+              "title": "Cloud-hosted enterprise RAG platform",
+              "kind": "major",
+              "brief": "A hosted RAG platform with ingestion, hybrid retrieval, citations, monitoring and deployment on cloud infrastructure.",
+              "rubric": [
+                {
+                  "criterion": "Ingestion and retrieval work at realistic scale",
+                  "points": 18
+                },
+                {
+                  "criterion": "Answers cite sources and are evaluated",
+                  "points": 15
+                },
+                {
+                  "criterion": "Monitoring and cost tracking are in place",
+                  "points": 12
+                },
+                {
+                  "criterion": "Deployment and teardown are documented",
+                  "points": 10
+                },
+                {
+                  "criterion": "Architecture diagram and README with setup steps",
+                  "points": 14
+                },
+                {
+                  "criterion": "Cost, teardown and reproducibility documented",
+                  "points": 11
+                },
+                {
+                  "criterion": "No secrets committed; least-privilege access",
+                  "points": 10
+                },
+                {
+                  "criterion": "Meaningful commits across the work",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x2b2M2",
+              "title": "Multi-tenant AI knowledge platform with document-level permissions",
+              "kind": "major",
+              "brief": "A platform where each tenant and user sees only permitted documents, enforced at retrieval and tested.",
+              "rubric": [
+                {
+                  "criterion": "Tenant and document permissions are enforced",
+                  "points": 18
+                },
+                {
+                  "criterion": "Permission tests include attacks",
+                  "points": 15
+                },
+                {
+                  "criterion": "Audit logs record access",
+                  "points": 12
+                },
+                {
+                  "criterion": "Performance stays within a target",
+                  "points": 10
+                },
+                {
+                  "criterion": "Architecture diagram and README with setup steps",
+                  "points": 14
+                },
+                {
+                  "criterion": "Cost, teardown and reproducibility documented",
+                  "points": 11
+                },
+                {
+                  "criterion": "No secrets committed; least-privilege access",
+                  "points": 10
+                },
+                {
+                  "criterion": "Meaningful commits across the work",
+                  "points": 10
+                }
+              ],
+              "help": []
+            }
+          ],
+          "unlockQuestions": [
+            {
+              "question": "What does pgvector add to PostgreSQL?",
+              "options": [
+                "Image storage",
+                "Image storage for photographs and scans",
+                "Email sending",
+                "Vector columns and similarity search"
+              ],
+              "answer": 3,
+              "explanation": "It keeps vectors beside relational data."
+            },
+            {
+              "question": "What does an HNSW index trade?",
+              "options": [
+                "Accuracy for nothing",
+                "Accuracy for nothing at all in return",
+                "Search speed for some accuracy and memory",
+                "Speed for security"
+              ],
+              "answer": 2,
+              "explanation": "It gives approximate results."
+            },
+            {
+              "question": "Why use approximate nearest-neighbour search?",
+              "options": [
+                "Approximate results are always better than exact",
+                "Exact search is too slow on large collections",
+                "It removes the need for embeddings",
+                "It avoids using an index"
+              ],
+              "answer": 1,
+              "explanation": "Recall can be measured."
+            },
+            {
+              "question": "What does hybrid search combine?",
+              "options": [
+                "Keyword matching and vector similarity",
+                "Two embedding models used at the same time",
+                "Two databases only",
+                "Two languages only"
+              ],
+              "answer": 0,
+              "explanation": "It handles exact terms and meaning."
+            },
+            {
+              "question": "What is the purpose of a reranker?",
+              "options": [
+                "Creating the embeddings for every stored chunk",
+                "Splitting the documents",
+                "Deleting duplicates",
+                "Reordering top results using a more precise model"
+              ],
+              "answer": 3,
+              "explanation": "It improves the top few."
+            },
+            {
+              "question": "What is the main rule of tenant isolation?",
+              "options": [
+                "Tenants share every document",
+                "Tenants can read the index",
+                "One tenant must never see another tenant's data",
+                "Tenants share every document in the same index"
+              ],
+              "answer": 2,
+              "explanation": "Enforce it in the data layer."
+            },
+            {
+              "question": "Where should document permissions be enforced?",
+              "options": [
+                "After the model answers",
+                "At retrieval, before text reaches the model",
+                "In the user's browser",
+                "After the model answers, in a final filter step"
+              ],
+              "answer": 1,
+              "explanation": "The model cannot keep secrets."
+            },
+            {
+              "question": "What test shows tenant isolation works?",
+              "options": [
+                "Queries as one tenant never return another tenant's text",
+                "The page loads quickly for every tenant who tries",
+                "The logs look tidy",
+                "The index is small"
+              ],
+              "answer": 0,
+              "explanation": "Include deliberate attempts."
+            },
+            {
+              "question": "Why store metadata with each chunk?",
+              "options": [
+                "To make chunks longer",
+                "To make the chunks longer and easier to read",
+                "To change the model",
+                "To filter by tenant, permissions, source and date"
+              ],
+              "answer": 3,
+              "explanation": "Filters need fields."
+            },
+            {
+              "question": "What does recall at k tell you about retrieval?",
+              "options": [
+                "How fast the index builds on large collections",
+                "How large the database is",
+                "Whether relevant passages appear in the top k",
+                "How many users searched"
+              ],
+              "answer": 2,
+              "explanation": "Build a labelled set."
+            },
+            {
+              "question": "How can retrieval cost be reduced?",
+              "options": [
+                "Remove access controls",
+                "Cache frequent queries and limit what is retrieved",
+                "Remove access controls so that queries run faster",
+                "Use larger chunks always"
+              ],
+              "answer": 1,
+              "explanation": "Measure quality afterwards."
+            },
+            {
+              "question": "Why must the database for embeddings be private?",
+              "options": [
+                "It holds data that may be sensitive",
+                "Private databases are faster",
+                "Public ones cannot store vectors",
+                "Embeddings are always public"
+              ],
+              "answer": 0,
+              "explanation": "Network and access controls apply."
+            },
+            {
+              "question": "What is a risk of very large chunks?",
+              "options": [
+                "Chunks become too fast",
+                "Chunks become too fast for the index to keep up with",
+                "Indexes become smaller",
+                "Retrieval becomes less precise and costs more context"
+              ],
+              "answer": 3,
+              "explanation": "Tune the size."
+            },
+            {
+              "question": "What is a risk of very small chunks?",
+              "options": [
+                "The index becomes unsafe for every tenant",
+                "The model refuses to run",
+                "Passages lose the context needed to answer",
+                "Queries stop working"
+              ],
+              "answer": 2,
+              "explanation": "Overlap can help."
+            },
+            {
+              "question": "What should an audit log of a RAG platform record?",
+              "options": [
+                "The colour of the interface",
+                "Who searched, what was retrieved and when",
+                "The size of the browser",
+                "The colour of the interface and the layout"
+              ],
+              "answer": 1,
+              "explanation": "Supports accountability."
+            },
+            {
+              "question": "Why re-evaluate retrieval after changing the embedding model?",
+              "options": [
+                "Quality and neighbours can change a lot",
+                "Nothing changes after the change",
+                "Evaluation is only for training",
+                "Embeddings are interchangeable"
+              ],
+              "answer": 0,
+              "explanation": "Re-index and measure."
+            },
+            {
+              "question": "What is the risk of a shared index without filters?",
+              "options": [
+                "Searches become too accurate for the tenant",
+                "The database gets smaller",
+                "Embeddings become negative",
+                "One tenant may retrieve another tenant's content"
+              ],
+              "answer": 3,
+              "explanation": "Filter in the query."
+            },
+            {
+              "question": "What does IVF indexing do?",
+              "options": [
+                "Encrypts every vector",
+                "Removes duplicate chunks",
+                "Groups vectors into lists and searches the closest ones",
+                "Stores raw text only"
+              ],
+              "answer": 2,
+              "explanation": "Faster but approximate."
+            },
+            {
+              "question": "Why track latency per stage in a RAG request?",
+              "options": [
+                "Stages cannot be measured",
+                "To find which step is slow",
+                "Latency does not matter",
+                "Only the total can be fixed"
+              ],
+              "answer": 1,
+              "explanation": "Retrieval, rerank and generation."
+            },
+            {
+              "question": "What belongs in the platform's documentation?",
+              "options": [
+                "Architecture, permissions model, evaluation and cost",
+                "Only the logo",
+                "Only the license",
+                "Only the commit list"
+              ],
+              "answer": 0,
+              "explanation": "Others must operate it."
+            }
+          ]
+        },
+        {
+          "id": "x2b3",
+          "title": "AI reliability, security and governance",
+          "topics": [
+            {
+              "title": "Security",
+              "video": {
+                "title": "KMS vs Secrets Manager",
+                "creator": "YouTube",
+                "language": "en",
+                "url": "https://www.youtube.com/watch?v=lBMrWVHYS4Q",
+                "status": "found"
+              },
+              "subtopics": [
+                "Prompt injection and indirect injection",
+                "Data leakage and PII",
+                "Access policies and secrets"
+              ]
+            },
+            {
+              "title": "Quality",
+              "video": {
+                "title": "Data drift monitoring",
+                "creator": "YouTube",
+                "language": "en",
+                "url": "https://www.youtube.com/watch?v=bmU4SLf1cjM",
+                "status": "found"
+              },
+              "subtopics": [
+                "LLM evaluation pipelines",
+                "Guardrails and content safety",
+                "Observability of prompts, costs and failures"
+              ]
+            },
+            {
+              "title": "Operations",
+              "video": {
+                "title": "SLI, SLO and SLA",
+                "creator": "YouTube",
+                "language": "en",
+                "url": "https://www.youtube.com/watch?v=Th7mNJgYA6g",
+                "status": "found"
+              },
+              "subtopics": [
+                "Rate limits and cost controls",
+                "Incident response and disaster recovery",
+                "Audit logging and governance"
+              ]
+            }
+          ],
+          "resources": [
+            {
+              "creator": "Prometheus",
+              "language": "en",
+              "topic": "Documentation",
+              "kind": "notes",
+              "url": "https://prometheus.io/docs/",
+              "status": "official"
+            },
+            {
+              "creator": "OWASP",
+              "language": "en",
+              "topic": "Cheat sheet series",
+              "kind": "notes",
+              "url": "https://cheatsheetseries.owasp.org/",
+              "status": "official"
+            }
+          ],
+          "tasks": [
+            {
+              "id": "x2b3m1",
+              "title": "Prompt-injection test suite",
+              "kind": "mini",
+              "brief": "A set of automated tests with injection attempts against an LLM app, with a report of what got through.",
+              "rubric": [
+                {
+                  "criterion": "Tests cover direct and indirect injection",
+                  "points": 35
+                },
+                {
+                  "criterion": "Results are reported honestly",
+                  "points": 25
+                },
+                {
+                  "criterion": "Fixes are proposed and retested",
+                  "points": 15
+                },
+                {
+                  "criterion": "README with setup, architecture and teardown steps",
+                  "points": 15
+                },
+                {
+                  "criterion": "No credentials committed; cost and data source noted",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x2b3m2",
+              "title": "PII detection and masking",
+              "kind": "mini",
+              "brief": "A component that finds and masks personal data in prompts and logs, tested on examples.",
+              "rubric": [
+                {
+                  "criterion": "Common PII types are detected",
+                  "points": 35
+                },
+                {
+                  "criterion": "Masking keeps the text useful",
+                  "points": 25
+                },
+                {
+                  "criterion": "False positives and misses are measured",
+                  "points": 15
+                },
+                {
+                  "criterion": "README with setup, architecture and teardown steps",
+                  "points": 15
+                },
+                {
+                  "criterion": "No credentials committed; cost and data source noted",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x2b3m3",
+              "title": "LLM cost dashboard",
+              "kind": "mini",
+              "brief": "A dashboard of tokens, cost and latency per user and feature with budget alerts.",
+              "rubric": [
+                {
+                  "criterion": "Costs are attributed correctly",
+                  "points": 35
+                },
+                {
+                  "criterion": "Budgets raise alerts",
+                  "points": 25
+                },
+                {
+                  "criterion": "The dashboard is clear",
+                  "points": 15
+                },
+                {
+                  "criterion": "README with setup, architecture and teardown steps",
+                  "points": 15
+                },
+                {
+                  "criterion": "No credentials committed; cost and data source noted",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x2b3m4",
+              "title": "AI response evaluation pipeline",
+              "kind": "mini",
+              "brief": "An automated pipeline that scores answers on a test set for correctness, groundedness and safety.",
+              "rubric": [
+                {
+                  "criterion": "Scores are computed automatically",
+                  "points": 35
+                },
+                {
+                  "criterion": "The test set is versioned",
+                  "points": 25
+                },
+                {
+                  "criterion": "Regressions are flagged",
+                  "points": 15
+                },
+                {
+                  "criterion": "README with setup, architecture and teardown steps",
+                  "points": 15
+                },
+                {
+                  "criterion": "No credentials committed; cost and data source noted",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x2b3M1",
+              "title": "Secure enterprise AI platform with audit logging and evaluation",
+              "kind": "major",
+              "brief": "A platform with access control, PII protection, injection defences, audit logs and continuous evaluation.",
+              "rubric": [
+                {
+                  "criterion": "Access control and PII protection work",
+                  "points": 18
+                },
+                {
+                  "criterion": "Injection defences are tested",
+                  "points": 15
+                },
+                {
+                  "criterion": "Audit logs record who did what",
+                  "points": 12
+                },
+                {
+                  "criterion": "Evaluation runs on every change",
+                  "points": 10
+                },
+                {
+                  "criterion": "Architecture diagram and README with setup steps",
+                  "points": 14
+                },
+                {
+                  "criterion": "Cost, teardown and reproducibility documented",
+                  "points": 11
+                },
+                {
+                  "criterion": "No secrets committed; least-privilege access",
+                  "points": 10
+                },
+                {
+                  "criterion": "Meaningful commits across the work",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x2b3M2",
+              "title": "Production AI platform with observability, access controls and incident response",
+              "kind": "major",
+              "brief": "A platform with metrics, traces, alerts, access controls and a tested incident and recovery plan.",
+              "rubric": [
+                {
+                  "criterion": "Observability covers cost, quality and errors",
+                  "points": 18
+                },
+                {
+                  "criterion": "Access controls are enforced and tested",
+                  "points": 15
+                },
+                {
+                  "criterion": "An incident drill is carried out",
+                  "points": 12
+                },
+                {
+                  "criterion": "Backup and recovery are documented",
+                  "points": 10
+                },
+                {
+                  "criterion": "Architecture diagram and README with setup steps",
+                  "points": 14
+                },
+                {
+                  "criterion": "Cost, teardown and reproducibility documented",
+                  "points": 11
+                },
+                {
+                  "criterion": "No secrets committed; least-privilege access",
+                  "points": 10
+                },
+                {
+                  "criterion": "Meaningful commits across the work",
+                  "points": 10
+                }
+              ],
+              "help": []
+            }
+          ],
+          "unlockQuestions": [
+            {
+              "question": "What is prompt injection?",
+              "options": [
+                "Input that tries to override the app's instructions",
+                "A way to speed up the prompt for each request",
+                "A method for adding examples",
+                "A tool for counting tokens"
+              ],
+              "answer": 0,
+              "explanation": "Treat all external text as untrusted."
+            },
+            {
+              "question": "What is indirect prompt injection?",
+              "options": [
+                "A user typing instructions directly into the chat window",
+                "A bug in the tokenizer",
+                "A slow network request",
+                "Malicious instructions hidden in documents the model reads"
+              ],
+              "answer": 3,
+              "explanation": "Retrieved content can attack."
+            },
+            {
+              "question": "Why mask PII before it reaches logs?",
+              "options": [
+                "Masking makes logs larger and slower to search",
+                "Logs cannot contain text",
+                "Logs spread widely and should not hold personal data",
+                "PII improves the model"
+              ],
+              "answer": 2,
+              "explanation": "Minimise what is stored."
+            },
+            {
+              "question": "What is a sensible control for an AI feature's cost?",
+              "options": [
+                "No limits so users are happy",
+                "Per-user limits, budgets and alerts",
+                "One shared unlimited key",
+                "No limits so that users are always happy"
+              ],
+              "answer": 1,
+              "explanation": "Control spend."
+            },
+            {
+              "question": "What does an evaluation pipeline do?",
+              "options": [
+                "Scores outputs on a fixed test set for each change",
+                "Trains the model",
+                "Hosts the API",
+                "Trains the model on the test set at each change"
+              ],
+              "answer": 0,
+              "explanation": "Regressions are caught early."
+            },
+            {
+              "question": "What does groundedness measure?",
+              "options": [
+                "How fast the answer is",
+                "How long the answer is",
+                "How fast the answer is returned to the user's screen",
+                "Whether claims are supported by the retrieved sources"
+              ],
+              "answer": 3,
+              "explanation": "It targets hallucination."
+            },
+            {
+              "question": "What is a guardrail?",
+              "options": [
+                "A faster GPU",
+                "A faster GPU that serves the model quicker",
+                "A control that limits unsafe input or output",
+                "A cheaper model"
+              ],
+              "answer": 2,
+              "explanation": "It sits around the model."
+            },
+            {
+              "question": "Why rate-limit an AI API?",
+              "options": [
+                "Rate limits make the answers better for users",
+                "To protect against overload, abuse and runaway cost",
+                "Rate limits train the model",
+                "Rate limits remove logging"
+              ],
+              "answer": 1,
+              "explanation": "Return clear errors."
+            },
+            {
+              "question": "What should an incident plan for an AI platform include?",
+              "options": [
+                "Detection, response steps, owners and recovery",
+                "Only an apology template",
+                "Only the model name",
+                "Only an apology template for the affected users"
+              ],
+              "answer": 0,
+              "explanation": "Practise it in drills."
+            },
+            {
+              "question": "What does an audit log of AI usage record?",
+              "options": [
+                "Only the model's weights",
+                "Only the number of tokens",
+                "Only the model's weights and version name",
+                "Who used what, when and with which data"
+              ],
+              "answer": 3,
+              "explanation": "It supports investigations."
+            },
+            {
+              "question": "What is data leakage in an LLM app?",
+              "options": [
+                "A slow response caused by a very heavy prompt",
+                "A large prompt",
+                "Private information appearing where it should not",
+                "A long context"
+              ],
+              "answer": 2,
+              "explanation": "Check outputs and logs."
+            },
+            {
+              "question": "Why version prompts and evaluate them?",
+              "options": [
+                "Prompts never change the behaviour once they are released",
+                "A prompt change can improve one case and break others",
+                "Versions slow the model",
+                "Evaluation is not needed"
+              ],
+              "answer": 1,
+              "explanation": "Treat prompts as code."
+            },
+            {
+              "question": "What does least privilege mean for AI agents?",
+              "options": [
+                "Giving tools only the access they need",
+                "Giving every tool admin rights",
+                "Giving the agent the root account",
+                "Sharing one key among all agents"
+              ],
+              "answer": 0,
+              "explanation": "Limit blast radius."
+            },
+            {
+              "question": "Why plan disaster recovery for an AI platform?",
+              "options": [
+                "Disasters never happen",
+                "Disasters never happen so recovery is a waste",
+                "Only code needs saving",
+                "Data and services must be restored after a failure"
+              ],
+              "answer": 3,
+              "explanation": "Back up the vector store and metadata too."
+            },
+            {
+              "question": "What is a sensible response to a successful injection in testing?",
+              "options": [
+                "Ignore it as unlikely",
+                "Remove the tests",
+                "Add defences and add the case to the test suite",
+                "Hide the result"
+              ],
+              "answer": 2,
+              "explanation": "Regression tests."
+            },
+            {
+              "question": "Why track quality, not only latency and cost?",
+              "options": [
+                "Quality has no metrics",
+                "A fast, cheap answer can still be wrong or unsafe",
+                "Quality is the same as speed",
+                "Latency decides correctness"
+              ],
+              "answer": 1,
+              "explanation": "Monitor all three."
+            },
+            {
+              "question": "What should happen to an output that fails a safety check?",
+              "options": [
+                "It is blocked or replaced with a safe response and logged",
+                "It is shown anyway",
+                "It is shown anyway so that the user can decide what to do",
+                "It is sent to every user"
+              ],
+              "answer": 0,
+              "explanation": "Log for review."
+            },
+            {
+              "question": "Why separate system instructions from user content?",
+              "options": [
+                "It saves tokens",
+                "It speeds up training",
+                "It removes the need for tests",
+                "So user text cannot easily override the rules"
+              ],
+              "answer": 3,
+              "explanation": "It does not remove injection risk fully."
+            },
+            {
+              "question": "What does governance mean for an AI platform?",
+              "options": [
+                "A faster model",
+                "A bigger budget",
+                "Clear ownership, policies, reviews and accountability",
+                "A new logo"
+              ],
+              "answer": 2,
+              "explanation": "Who decides, who checks."
+            },
+            {
+              "question": "What is a good signal for a quality alert?",
+              "options": [
+                "A change in server colour",
+                "A drop in the evaluation or groundedness score",
+                "A rename of a bucket",
+                "A new commit message"
+              ],
+              "answer": 1,
+              "explanation": "Alert on user-visible quality."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "x3",
+      "title": "Final Portfolio: Three Capstone Projects",
+      "objective": "Show that you can build complete systems, not just notebooks or tutorial clones.",
+      "weeks": "32",
+      "milestone": "Three production-minded projects: a cloud-native SaaS platform, a predictive analytics platform and an enterprise AI research platform.",
+      "stages": [
+        {
+          "id": "x3b1",
+          "title": "Industry-level capstones",
+          "topics": [
+            {
+              "title": "Capstone 1: Cloud-native SaaS platform",
+              "video": {
+                "title": "Kubernetes in Hindi",
+                "creator": "YouTube",
+                "language": "hi",
+                "url": "https://www.youtube.com/playlist?list=PLwxbO1LXPsTXH4u_GeeHoEOWITa9fZIIA",
+                "status": "found"
+              },
+              "subtopics": [
+                "Multi-tenant app with authentication and PostgreSQL",
+                "AWS infrastructure, Docker and Kubernetes",
+                "Terraform provisioning and GitHub Actions CI/CD",
+                "Prometheus, Grafana and centralized logging",
+                "Autoscaling, backups, security controls and rollback"
+              ]
+            },
+            {
+              "title": "Capstone 2: Predictive analytics platform",
+              "video": {
+                "title": "Kubernetes in Hindi",
+                "creator": "YouTube",
+                "language": "hi",
+                "url": "https://www.youtube.com/playlist?list=PLwxbO1LXPsTXH4u_GeeHoEOWITa9fZIIA",
+                "status": "found"
+              },
+              "subtopics": [
+                "Dataset ingestion and automated preprocessing",
+                "Model comparison against a baseline",
+                "MLflow tracking and data and model versioning",
+                "FastAPI prediction service",
+                "Monitoring, drift and controlled retraining"
+              ]
+            },
+            {
+              "title": "Capstone 3: Enterprise AI research platform",
+              "video": {
+                "title": "Kubernetes in Hindi",
+                "creator": "YouTube",
+                "language": "hi",
+                "url": "https://www.youtube.com/playlist?list=PLwxbO1LXPsTXH4u_GeeHoEOWITa9fZIIA",
+                "status": "found"
+              },
+              "subtopics": [
+                "Document ingestion, chunking and metadata",
+                "RAG, hybrid retrieval, reranking and a vector database",
+                "Research assistant with citations",
+                "Inference API on Kubernetes",
+                "Tenant isolation, evaluation, monitoring and cost management"
+              ]
+            },
+            {
+              "title": "Standards every project must meet",
+              "video": {
+                "title": "Kubernetes in Hindi",
+                "creator": "YouTube",
+                "language": "hi",
+                "url": "https://www.youtube.com/playlist?list=PLwxbO1LXPsTXH4u_GeeHoEOWITa9fZIIA",
+                "status": "found"
+              },
+              "subtopics": [
+                "README, architecture diagram and installation steps",
+                "Environment-variable example and tests",
+                "Estimated cost and teardown steps for cloud work",
+                "Dataset, split, baseline and metrics for ML work",
+                "No credentials or API keys in Git"
+              ]
+            }
+          ],
+          "resources": [
+            {
+              "creator": "Google",
+              "language": "en",
+              "topic": "Rules of Machine Learning",
+              "kind": "notes",
+              "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+              "status": "official"
+            },
+            {
+              "creator": "MLflow",
+              "language": "en",
+              "topic": "Documentation",
+              "kind": "notes",
+              "url": "https://mlflow.org/docs/latest/",
+              "status": "official"
+            },
+            {
+              "creator": "Kubernetes",
+              "language": "en",
+              "topic": "Documentation",
+              "kind": "notes",
+              "url": "https://kubernetes.io/docs/home/",
+              "status": "official"
+            }
+          ],
+          "tasks": [
+            {
+              "id": "x3c1",
+              "title": "Cloud-Native SaaS Platform",
+              "kind": "capstone",
+              "brief": "Build a multi-tenant SaaS app with authentication, authorization and PostgreSQL, deployed on AWS with Docker and Kubernetes. Provision it with Terraform, deliver it with GitHub Actions, and add Prometheus, Grafana and centralized logging, with autoscaling, backups, security controls and rollback.",
+              "rubric": [
+                {
+                  "criterion": "Multi-tenant app with authentication, authorization and PostgreSQL",
+                  "points": 14
+                },
+                {
+                  "criterion": "AWS infrastructure provisioned with Terraform",
+                  "points": 12
+                },
+                {
+                  "criterion": "Docker images and Kubernetes deployment",
+                  "points": 12
+                },
+                {
+                  "criterion": "GitHub Actions CI/CD with tests and a rollback path",
+                  "points": 12
+                },
+                {
+                  "criterion": "Prometheus, Grafana and centralized logging",
+                  "points": 10
+                },
+                {
+                  "criterion": "Autoscaling and backups with a tested restore",
+                  "points": 10
+                },
+                {
+                  "criterion": "Security controls: secrets, least privilege and network rules",
+                  "points": 10
+                },
+                {
+                  "criterion": "Architecture diagram, cost estimate and teardown steps",
+                  "points": 10
+                },
+                {
+                  "criterion": "Meaningful commits and pull requests",
+                  "points": 10
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x3c2",
+              "title": "End-to-End Predictive Analytics Platform",
+              "kind": "capstone",
+              "brief": "Ingest real-world datasets and automate preprocessing. Train and compare models against a documented baseline, track experiments with MLflow, version data and models, and expose predictions through FastAPI. Monitor performance and drift and support controlled retraining.",
+              "rubric": [
+                {
+                  "criterion": "Real dataset ingestion with automated preprocessing",
+                  "points": 10
+                },
+                {
+                  "criterion": "Models compared against a documented baseline with honest evaluation",
+                  "points": 14
+                },
+                {
+                  "criterion": "Experiments tracked in MLflow with data and model versions",
+                  "points": 12
+                },
+                {
+                  "criterion": "Predictions served through FastAPI with validation and tests",
+                  "points": 12
+                },
+                {
+                  "criterion": "Monitoring of performance and drift",
+                  "points": 12
+                },
+                {
+                  "criterion": "Controlled retraining with an evaluation gate and rollback",
+                  "points": 12
+                },
+                {
+                  "criterion": "README with dataset, split, metrics, limitations and reproduction steps",
+                  "points": 14
+                },
+                {
+                  "criterion": "Meaningful commits and pull requests",
+                  "points": 14
+                }
+              ],
+              "help": []
+            },
+            {
+              "id": "x3c3",
+              "title": "Enterprise AI Research Platform",
+              "kind": "capstone",
+              "brief": "Ingest PDFs and documents with chunking and metadata extraction. Provide RAG with hybrid retrieval, reranking and a vector database, and an LLM research assistant that cites sources. Host an inference API on Kubernetes with tenant isolation, access controls, evaluation, monitoring and cost management.",
+              "rubric": [
+                {
+                  "criterion": "Document ingestion with chunking and metadata extraction",
+                  "points": 10
+                },
+                {
+                  "criterion": "RAG with hybrid retrieval, reranking and a vector database",
+                  "points": 14
+                },
+                {
+                  "criterion": "Research assistant with source citations",
+                  "points": 10
+                },
+                {
+                  "criterion": "Cloud-hosted inference API on Kubernetes",
+                  "points": 10
+                },
+                {
+                  "criterion": "Tenant isolation and access controls tested with attack cases",
+                  "points": 12
+                },
+                {
+                  "criterion": "Evaluation of retrieval and answers",
+                  "points": 10
+                },
+                {
+                  "criterion": "Monitoring and cost management",
+                  "points": 10
+                },
+                {
+                  "criterion": "Security: injection defences and PII handling",
+                  "points": 8
+                },
+                {
+                  "criterion": "Architecture, cost, teardown and README",
+                  "points": 8
+                },
+                {
+                  "criterion": "Meaningful commits and pull requests",
+                  "points": 8
+                }
+              ],
+              "help": []
+            }
+          ],
+          "unlockQuestions": [
+            {
+              "question": "Why must every tenant's data be separated in a SaaS platform?",
+              "options": [
+                "Separate data makes queries run faster for everyone",
+                "One customer must never see another customer's data",
+                "Customers prefer different colours",
+                "Separate data is cheaper to store"
+              ],
+              "answer": 1,
+              "explanation": "Enforce it in the data layer."
+            },
+            {
+              "question": "What does Terraform give a platform team?",
+              "options": [
+                "Infrastructure defined in code that can be reviewed and repeated",
+                "A faster model for predictions",
+                "A tool for drawing charts",
+                "A faster model for making predictions on very large datasets"
+              ],
+              "answer": 0,
+              "explanation": "Repeatable environments."
+            },
+            {
+              "question": "What does a rollback need to be useful?",
+              "options": [
+                "A new feature added quickly before the release",
+                "A longer deployment window",
+                "A bigger instance size",
+                "A previous working version kept ready and tested"
+              ],
+              "answer": 3,
+              "explanation": "Practise it."
+            },
+            {
+              "question": "What does a restore test prove about a backup?",
+              "options": [
+                "That the backup file is encrypted and small",
+                "That the backup is small",
+                "That the data can actually be recovered",
+                "That the backup is recent"
+              ],
+              "answer": 2,
+              "explanation": "Only a restore proves it."
+            },
+            {
+              "question": "Why compare a new model with a documented baseline?",
+              "options": [
+                "Baselines make training faster",
+                "To show the added complexity improves results",
+                "Baselines replace evaluation",
+                "Baselines reduce the data size"
+              ],
+              "answer": 1,
+              "explanation": "Report both."
+            },
+            {
+              "question": "What does MLflow tracking give a team?",
+              "options": [
+                "A record of parameters, metrics and artifacts for each run",
+                "A faster GPU for training the models used by the team",
+                "A cheaper cloud account",
+                "A cleaner dataset"
+              ],
+              "answer": 0,
+              "explanation": "Comparison and reproduction."
+            },
+            {
+              "question": "What should happen before a retrained model replaces production?",
+              "options": [
+                "It must finish training and be given a newer version name",
+                "It must have a new name",
+                "It must be larger",
+                "It must pass an evaluation gate against the current model"
+              ],
+              "answer": 3,
+              "explanation": "Controlled retraining."
+            },
+            {
+              "question": "Why validate input to a prediction API?",
+              "options": [
+                "Validation makes models accurate",
+                "Validation reduces the dataset",
+                "Bad input can give wrong results or errors",
+                "Validation removes the need for tests"
+              ],
+              "answer": 2,
+              "explanation": "Return clear errors."
+            },
+            {
+              "question": "What does hybrid retrieval combine?",
+              "options": [
+                "Two language models",
+                "Keyword matching and vector similarity",
+                "Two cloud providers",
+                "Two programming languages"
+              ],
+              "answer": 1,
+              "explanation": "Exact terms plus meaning."
+            },
+            {
+              "question": "Why must RAG permissions be enforced before generation?",
+              "options": [
+                "The model cannot be trusted to hide text it has seen",
+                "Permissions make answers longer and more detailed",
+                "Permissions train the model",
+                "Permissions are optional"
+              ],
+              "answer": 0,
+              "explanation": "Filter at retrieval."
+            },
+            {
+              "question": "What does a citation in a research assistant let a reader do?",
+              "options": [
+                "Make the answer shorter",
+                "Speed up retrieval",
+                "Change the model",
+                "Check the claim against the source passage"
+              ],
+              "answer": 3,
+              "explanation": "Trust and traceability."
+            },
+            {
+              "question": "Why monitor drift in a deployed model?",
+              "options": [
+                "Drift improves accuracy",
+                "Drift improves accuracy as the data keeps changing",
+                "Real data changes and accuracy can fall silently",
+                "Monitoring slows predictions"
+              ],
+              "answer": 2,
+              "explanation": "Alert and investigate."
+            },
+            {
+              "question": "What should an AI platform do with a prompt-injection attempt?",
+              "options": [
+                "Ignore it",
+                "Defend against it and add it to the test suite",
+                "Show it to every user",
+                "Delete the logs"
+              ],
+              "answer": 1,
+              "explanation": "Regression tests."
+            },
+            {
+              "question": "Why estimate cost for cloud projects?",
+              "options": [
+                "Forgotten or oversized resources can be expensive",
+                "Costs improve accuracy",
+                "Costs are fixed",
+                "Costs improve the accuracy of the cloud models"
+              ],
+              "answer": 0,
+              "explanation": "Document teardown too."
+            },
+            {
+              "question": "What belongs in a README for an ML project?",
+              "options": [
+                "Only the title",
+                "Only the license",
+                "Only the title of the project, its license and the contributor names",
+                "Dataset source, split, baseline, metrics, limits and how to reproduce"
+              ],
+              "answer": 3,
+              "explanation": "Others must repeat the work."
+            },
+            {
+              "question": "What does autoscaling protect?",
+              "options": [
+                "The model's accuracy",
+                "The size of the dataset",
+                "Latency and availability when load changes",
+                "The README"
+              ],
+              "answer": 2,
+              "explanation": "With sensible limits."
+            },
+            {
+              "question": "What does centralized logging help with?",
+              "options": [
+                "Making the code shorter",
+                "Searching logs from all services in one place",
+                "Training the model",
+                "Choosing the cloud region"
+              ],
+              "answer": 1,
+              "explanation": "Pods are short-lived."
+            },
+            {
+              "question": "Why keep secrets out of Git?",
+              "options": [
+                "Anything committed can leak and be reused",
+                "Secrets make Git slow",
+                "Git cannot store text",
+                "Secrets make Git slow when the history is long"
+              ],
+              "answer": 0,
+              "explanation": "Use a secret manager."
+            },
+            {
+              "question": "What proves a capstone is production-minded?",
+              "options": [
+                "It has a long feature list and a nice interface",
+                "It runs on one laptop",
+                "It has a long README only",
+                "It is deployed, monitored, secured and recoverable"
+              ],
+              "answer": 3,
+              "explanation": "Not just a notebook or a demo."
+            },
+            {
+              "question": "What should you do before moving to the next project?",
+              "options": [
+                "Copy a tutorial",
+                "Skip the tests",
+                "Be able to build and explain the current one",
+                "Copy a tutorial so that the project is done sooner"
+              ],
+              "answer": 2,
+              "explanation": "Mastery over count."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

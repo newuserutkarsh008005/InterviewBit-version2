@@ -12,3 +12,7 @@ infra/judge0/judge0.conf
 
 # Generated Prisma client
 backend/src/generated/
+
+# Source curricula and private content
+docs/content/
+backups/

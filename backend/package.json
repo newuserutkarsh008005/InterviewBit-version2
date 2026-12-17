@@ -22,6 +22,7 @@
     "site:prune": "node --env-file-if-exists=../.env --import tsx src/modules/site/maintenance.cli.ts prune",
     "site:storage": "node --env-file-if-exists=../.env --import tsx src/modules/site/maintenance.cli.ts storage",
     "companies:import": "node --env-file-if-exists=../.env --import tsx src/modules/companies/import.cli.ts",
+    "roadmaps:import": "node --env-file-if-exists=../.env --import tsx src/modules/roadmaps/import.cli.ts",
     "questions:import": "node --env-file-if-exists=../.env --import tsx src/modules/questions/import.cli.ts"
   },
   "dependencies": {

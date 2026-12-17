@@ -13,21 +13,24 @@ import type { Snap } from "../wm/geometry.ts";
 export const APP_CATEGORIES: ReadonlyArray<{ label: string; ids: readonly string[] }> = [
   { label: "Workspace", ids: ["dashboard", "reports", "monitor"] },
   { label: "Coding", ids: ["questions", "studio", "terminal", "visualizer"] },
-  { label: "Learning", ids: ["graph", "constellation", "notebook", "snippets", "adaptive"] },
+  { label: "Learning", ids: ["graph", "constellation", "notebook", "snippets", "adaptive", "roadmaps", "player", "reader"] },
   { label: "Interviews & Career", ids: ["interview", "voice", "company", "contest", "leaderboard"] },
   { label: "Intelligence & Performance", ids: ["skills", "twin", "stress", "focus", "achievements"] },
   { label: "System", ids: ["settings", "admin"] },
 ];
 
+/** Windows that roadmaps open for a video or a notes page. They are not launched from the menu, so they are left out of it. */
+export const MENU_HIDDEN: ReadonlySet<string> = new Set(["player", "reader"]);
+
 /** The registry's apps in their categories. An app in no category goes under "More", so none can disappear. */
-export function categorize(apps: ReadonlyArray<AppEntry>): Array<{ label: string; apps: AppEntry[] }> {
+export function categorize(apps: ReadonlyArray<AppEntry>, includeHidden = false): Array<{ label: string; apps: AppEntry[] }> {
   const byId = new Map(apps.map((a) => [a.id, a] as const));
   const placed = new Set<string>();
   const out = APP_CATEGORIES.map((c) => ({
     label: c.label,
-    apps: c.ids.flatMap((id) => { const app = byId.get(id); if (!app || placed.has(id)) return []; placed.add(id); return [app]; }),
+    apps: c.ids.flatMap((id) => { const app = byId.get(id); if (!app || placed.has(id) || (!includeHidden && MENU_HIDDEN.has(id))) return []; placed.add(id); return [app]; }),
   })).filter((c) => c.apps.length);
-  const rest = apps.filter((a) => !placed.has(a.id));
+  const rest = apps.filter((a) => !placed.has(a.id) && (includeHidden || !MENU_HIDDEN.has(a.id)));
   return rest.length ? [...out, { label: "More", apps: rest }] : out;
 }
 

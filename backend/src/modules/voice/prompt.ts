@@ -54,7 +54,8 @@ ${background(c)}
 
 ${block("TRANSCRIPT", transcript(lines) || "(the interview has just begun)")}
 
-Current stage: ${stage}. Goal: ${STAGE_GOAL[stage]}${opening && stage !== "INTRO" ? " Begin with a few words acknowledging their last answer." : ""}${opening && stage === "CODING" ? " Briefly hand over to the coding problem: tell the candidate to read it and talk through their plan before writing code." : ""}
+Current stage: ${stage}. Goal: ${STAGE_GOAL[stage]}${opening && stage !== "INTRO" ? " Begin with a few words acknowledging their last answer." : ""}${c.turns.some((t) => t.speaker === "CANDIDATE") ? `
+Start "say" with one short first sentence (under 10 words) that picks up a specific thing the candidate just said, using their own words or term. It keeps the conversation going while the rest is written. Never open with stock filler such as "Great answer", "Okay", "Got it", "Thanks for sharing", "Interesting" or "Sure".` : ""}${opening && stage === "CODING" ? " Briefly hand over to the coding problem: tell the candidate to read it and talk through their plan before writing code." : ""}
 Return one JSON object with its keys in exactly this order: {"moveOn": boolean (true only when this stage's goal has been met and you are ready to go on), "say": string (what you say next), "note": string (one short private observation for the report, may be empty)}.`;
 }
 

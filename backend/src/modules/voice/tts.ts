@@ -102,14 +102,40 @@ export function backends(env: Environment): Backend[] {
 
 export function ttsEnabled(env: Environment) { return env.VOICE_TTS_ENABLED === "true" && backends(env).length > 0; }
 
-/** The line as audio, from the first voice that can make it, and which one that was. A voice that is out of quota or down hands over to the next. */
-export async function synthesize(env: Environment, text: string, fetcher: typeof fetch = fetch): Promise<{ audio: Buffer; via: string }> {
+const CACHE_MAX = 60;
+const cache = new Map<string, { audio: Buffer; via: string }>(); // a line the interviewer says twice (a repeat, a retry) is made once
+
+/**
+ * The line as audio, from the first voice that can make it, and which one that was. A voice that fails hands over to the next at once; a voice
+ * that is only slow is joined by the next after `hedgeMs`, and whichever answers first is used, so one slow provider cannot stall the interview.
+ */
+export async function synthesize(env: Environment, text: string, fetcher: typeof fetch = fetch, hedgeMs = 3000): Promise<{ audio: Buffer; via: string }> {
   const list = env.VOICE_TTS_ENABLED === "true" ? backends(env) : [];
   if (!list.length) throw new AiProviderError("PROVIDER_NOT_CONFIGURED", false);
-  let last: AiProviderError = new AiProviderError("PROVIDER_UNAVAILABLE", true);
-  for (const backend of list) {
-    try { return { audio: await backend.run(text, fetcher), via: backend.name }; }
-    catch (error) { last = error instanceof AiProviderError ? error : new AiProviderError("PROVIDER_UNAVAILABLE", true); }
-  }
-  throw last;
+  const key = `${list.map((b) => b.name).join(",")}|${env.VOICE_TTS_VOICE}|${text}`;
+  const useCache = fetcher === fetch; // a test's own fetcher is never answered from the cache
+  const hit = useCache ? cache.get(key) : undefined;
+  if (hit) { cache.delete(key); cache.set(key, hit); return hit; }
+  const made = await new Promise<{ audio: Buffer; via: string }>((resolve, reject) => {
+    let next = 0, running = 0, done = false, timer: ReturnType<typeof setTimeout> | undefined;
+    let last: AiProviderError = new AiProviderError("PROVIDER_UNAVAILABLE", true);
+    const launch = () => {
+      clearTimeout(timer);
+      const backend = list[next++];
+      if (!backend) return;
+      running++;
+      if (next < list.length) timer = setTimeout(launch, hedgeMs);
+      backend.run(text, fetcher).then((audio) => { if (!done) { done = true; clearTimeout(timer); resolve({ audio, via: backend.name }); } }, (error) => {
+        last = error instanceof AiProviderError ? error : new AiProviderError("PROVIDER_UNAVAILABLE", true);
+        running--;
+        if (done) return;
+        if (next < list.length) launch(); else if (!running) { done = true; clearTimeout(timer); reject(last); }
+      });
+    };
+    launch();
+  });
+  if (!useCache) return made;
+  cache.set(key, made);
+  if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value!);
+  return made;
 }

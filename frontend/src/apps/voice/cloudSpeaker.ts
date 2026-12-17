@@ -41,7 +41,7 @@ export function createCloudSpeaker(deps: CloudDeps): Speaker {
     const controller = abort = new AbortController();
     const queue: Array<{ text: string; audio: Promise<Blob | null> }> = [];
     let index = 0, ended = false, running = false, started = false, finished = false;
-    const start = () => { if (!started) { started = true; hooks.onStart?.(); } };
+    const start = () => { if (!started) { started = true; console.debug("[voice-lag] first sound"); hooks.onStart?.(); } };
     const finish = () => { if (mine === turn && !finished) { finished = true; if (!started) start(); hooks.onEnd?.(); } };
 
     async function pump() {

@@ -55,4 +55,19 @@ describe("the interviewer's voice", () => {
     expect(made.via).toBe("groq"); expect(auth).toBe("Bearer gk");
     await expect(synthesize(g, "x".repeat(250), async () => new Response(wavFromPcm(Buffer.alloc(8))))).rejects.toMatchObject({ code: "PROVIDER_REJECTED" });
   });
+  it("hands over at once when a voice fails, and does not wait for one that is only slow", async () => {
+    const two = { ...(env as object), VOICE_TTS_MODELS: "slow-model,fast-model" } as typeof env;
+    const order: string[] = [];
+    const started = Date.now();
+    const out = await synthesize(two, "Hello there", async (url) => {
+      const slow = String(url).includes("slow-model"); order.push(slow ? "slow" : "fast");
+      if (slow) { await new Promise((r) => setTimeout(r, 400)); return reply(Buffer.alloc(4), "audio/wav"); }
+      return reply(Buffer.alloc(8), "audio/wav");
+    }, 50);
+    expect(order).toEqual(["slow", "fast"]);
+    expect(out.via).toBe("fast-model");
+    expect(Date.now() - started).toBeLessThan(350);
+    const failing = await synthesize(two, "Hello again", async (url) => (String(url).includes("slow-model") ? new Response("{}", { status: 400 }) : reply(Buffer.alloc(4), "audio/wav")), 5000);
+    expect(failing.via).toBe("fast-model");
+  });
 });

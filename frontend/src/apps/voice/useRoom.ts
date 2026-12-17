@@ -18,21 +18,24 @@ export function useRoom(id: string, initial: Room, options: { speakFirst?: boole
   const submit = useRef<(text: string) => void>(() => {});
   const voice = useVoiceEngine((text) => submit.current(text), id);
   // Thinking aloud while coding has long pauses, so the answer is not cut off as quickly as in conversation.
-  voice.patience.current = room.stage === "CODING" ? 3200 : 1500;
+  voice.patience.current = room.stage === "CODING" ? 3200 : 1100;
 
   const deliver = useCallback(async (turn: { clientTurnId: string; text: string }, attempt: number) => {
     if (sending.current) return;
     sending.current = true; setTrouble(null); voice.thinking(true);
+    const t0 = performance.now(); // where the wait goes: first sentence from the server, then first sound
+    const mark = (what: string) => console.debug(`[voice-lag] ${what} +${Math.round(performance.now() - t0)}ms`);
     // Each sentence is spoken as it arrives, so the interviewer starts talking before the whole reply has been written.
     const speech: { current: ReturnType<typeof voice.speakStream> } = { current: null };
     let heard = false;
     try {
       const reply = await streamVoiceTurn(id, turn.clientTurnId, turn.text, (sentence) => {
         if (!alive.current) return;
-        if (!heard) { heard = true; voice.thinking(false); speech.current = voice.speakStream(); }
+        if (!heard) { heard = true; mark("first sentence"); voice.thinking(false); speech.current = voice.speakStream(); }
         speech.current?.push(sentence);
       });
       if (!alive.current) return;
+      mark("reply complete");
       voice.thinking(false);
       speech.current?.end();
       sending.current = false;

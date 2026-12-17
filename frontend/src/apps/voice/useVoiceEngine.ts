@@ -25,7 +25,7 @@ export function useVoiceEngine(onSaid: (text: string) => void, interviewId?: str
   const meter = useRef<{ stop: () => void } | null>(null);
   const holding = useRef(false); // the talk button is down
   const manual = useRef(false); // listening because of a hold-to-talk press, not by itself
-  const patience = useRef(1500); // quiet time that ends an answer; the room lengthens it while the candidate codes
+  const patience = useRef(1100); // quiet time that ends an answer; the room lengthens it while the candidate codes
   const silenceTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [micOn, setMicOn] = useState(true);
   const [halted, setHalted] = useState(false);
@@ -60,23 +60,25 @@ export function useVoiceEngine(onSaid: (text: string) => void, interviewId?: str
     // The natural voice when the server offers it; otherwise the browser's own voice for the whole interview, never a mix of the two.
     return cloud.current ? createCloudSpeaker({ play: playBlob, fetchAudio: (text, signal) => speakLine(interviewId!, text, signal), onSkip: () => setProblem({ kind: "other", message: "The interviewer's voice is not available right now. Read the reply on screen." }) }) : browser;
   })();
-  const armSilence = () => {
+  const armSilence = (settled = false) => {
     clearTimeout(silenceTimer.current);
     if (manual.current) return; // a held button ends the answer itself
-    silenceTimer.current = setTimeout(() => listener.current?.stop(), patience.current);
+    // The browser has finished a phrase and nothing more is being recognised: in conversation, send after a short beat instead of the full patience.
+    const wait = settled && patience.current < 2000 ? Math.min(patience.current, 450) : patience.current;
+    silenceTimer.current = setTimeout(() => listener.current?.stop(), wait);
   };
   const getListener = () => listener.current ??= createListener(((window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition) as never, {
     onStart: () => { setProblem(null); setHeard({ final: "", interim: "" }); dispatch("listen-start"); },
-    onText: (h) => { setHeard(h); if (h.interim || h.final) { dispatch("heard"); armSilence(); } },
+    onText: (h) => { setHeard(h); if (h.interim || h.final) { dispatch("heard"); armSilence(!!h.final && !h.interim); } },
     onEnd: (text) => {
       clearTimeout(silenceTimer.current); const wasManual = manual.current;
       holding.current = false; manual.current = false; stopMeter(); dispatch("listen-end");
       if (worthSending(text)) said.current(text.trim());
-      else if (!wasManual) setTimeout(() => setWake((n) => n + 1), 300); // nothing said: keep the microphone open for the turn
+      else if (!wasManual) setTimeout(() => setWake((n) => n + 1), 150); // nothing said: keep the microphone open for the turn
     },
     onError: (e) => {
       clearTimeout(silenceTimer.current); holding.current = false; manual.current = false; stopMeter(); dispatch("listen-end");
-      if (e.kind === "silence") { setTimeout(() => setWake((n) => n + 1), 300); return; } // the browser gave up waiting: ask again
+      if (e.kind === "silence") { setTimeout(() => setWake((n) => n + 1), 150); return; } // the browser gave up waiting: ask again
       setProblem(e);
       if (e.kind === "permission" || e.kind === "no-microphone") setMicOn(false); else setFallback(true); // otherwise fall back to hold-to-talk instead of looping
     }
@@ -122,7 +124,7 @@ export function useVoiceEngine(onSaid: (text: string) => void, interviewId?: str
     const t = setTimeout(() => { // a beat after the interviewer stops, so the tail of its voice is not heard as an answer
       if (listener.current?.active) return;
       holding.current = true; manual.current = false; getListener().start(); void startMeter();
-    }, 450);
+    }, 200);
     return () => clearTimeout(t);
   }, [handsFree, micOn, halted, aiTurn, state.phase, hidden, wake]);
 

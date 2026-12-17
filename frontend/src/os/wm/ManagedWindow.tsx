@@ -1,8 +1,9 @@
-import { useRef, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
+import { useLayoutEffect, useRef, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
 import { WindowFrame } from "../../ui";
 import type { IconName } from "../../ui/icons";
 import { displayRect, EDGES, resizeRect, snapZone, type Edge, type Mode, type Rect, type Size } from "./geometry.ts";
 import type { Action, Win } from "./state.ts";
+import { genieFrames, GENIE_MS } from "./genie.ts";
 import "./wm.css";
 
 type Props = {
@@ -110,6 +111,24 @@ export function ManagedWindow({ win, title, icon, bounds, focused, away, mobile,
     } else return;
     event.preventDefault();
   };
+
+  // The window collapses into its Dock icon like the macOS genie, and comes back out of it the same way.
+  const wasMinimized = useRef(win.minimized);
+  useLayoutEffect(() => {
+    const node = frame.current;
+    const before = wasMinimized.current;
+    wasMinimized.current = win.minimized;
+    if (!node || before === win.minimized || away || typeof node.animate !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const stage = node.parentElement!.getBoundingClientRect();
+    const icon = document.querySelector<HTMLElement>(`[data-dock-id="${win.appId}"]`)?.getBoundingClientRect();
+    const x = (icon ? icon.left + icon.width / 2 : stage.left + stage.width / 2) - stage.left - node.offsetLeft;
+    const y = (icon ? icon.top + icon.height / 2 : stage.bottom) - stage.top - node.offsetTop;
+    const frames = genieFrames(node.offsetWidth, node.offsetHeight, x, y);
+    const run = node.animate(frames, { duration: GENIE_MS, direction: win.minimized ? "normal" : "reverse", easing: "linear", fill: "both" });
+    // once it ends the stylesheet holds the final look; leaving the animation holding it would block drags and resizes
+    run.finished.then(() => run.cancel(), () => {});
+    return () => run.cancel();
+  }, [win.minimized, win.appId, away]);
 
   const hidden = away || win.minimized;
   const take = () => { if (!focused && !hidden) act({ type: "focus", id: win.id }); };

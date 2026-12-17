@@ -2,9 +2,15 @@
 
 /* Only the active window blurs: stacked blurs are costly and muddy. */
 .os .os-surface.os-managed { position: absolute; pointer-events: auto; background: var(--os-glass-menu); -webkit-backdrop-filter: none; backdrop-filter: none;
-  transition: opacity var(--os-slow) var(--os-ease), transform var(--os-slow) var(--os-ease), visibility var(--os-slow), border-color var(--os-base); }
+  transition: opacity var(--os-slow) var(--os-ease), transform var(--os-slow) var(--os-ease), visibility var(--os-slow), border-color var(--os-base);
+  /* The edges sit outside the box so the shadow is not clipped; the genie animation (genie.ts) squeezes it toward the Dock. */
+  transform-origin: 0 0;
+  clip-path: polygon(-60px -60px, calc(100% + 60px) -60px, calc(100% + 60px) calc(100% + 60px), -60px calc(100% + 60px)); }
 .os .os-surface.os-managed:not([data-inactive]) { border-color: rgb(var(--os-ice-rgb) / 0.34); }
-.os .os-surface.os-managed[data-minimized] { opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(48px) scale(0.9); }
+/* Minimize: the shape and motion come from the genie animation (genie.ts); this is only where it ends up. Opacity waits for the motion to finish. */
+.os .os-surface.os-managed[data-minimized] { opacity: 0; visibility: hidden; pointer-events: none; transform: scale(0.05);
+  clip-path: polygon(48% 0, 52% 0, 52% 100%, 48% 100%);
+  transition: opacity 120ms linear 500ms, visibility 0s linear 620ms, border-color var(--os-base); }
 .os .os-surface.os-managed[data-away] { opacity: 0; visibility: hidden; pointer-events: none; }
 .os-managed .os-titlebar { touch-action: none; cursor: grab; }
 .os-managed[data-dragging] { user-select: none; }
