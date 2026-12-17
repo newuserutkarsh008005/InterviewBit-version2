@@ -1,0 +1,6 @@
+paper,title,company,negative_marking,section,minutes,question_id,marks,penalty
+example-mock,Example mock test,,yes,Quantitative,5,ex-q1,1,
+example-mock,,,,Quantitative,,ex-q2,1,
+example-mock,,,,Logical Reasoning,3,ex-q3,1,
+example-mock,,,,Verbal Ability,3,ex-q4,1,
+example-mock,,,,Data Interpretation,3,ex-q5,1,

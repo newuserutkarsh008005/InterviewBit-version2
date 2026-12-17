@@ -13,7 +13,7 @@ import type { Snap } from "../wm/geometry.ts";
 export const APP_CATEGORIES: ReadonlyArray<{ label: string; ids: readonly string[] }> = [
   { label: "Workspace", ids: ["dashboard", "reports", "monitor"] },
   { label: "Coding", ids: ["questions", "studio", "terminal", "visualizer"] },
-  { label: "Learning", ids: ["graph", "constellation", "notebook", "snippets", "adaptive"] },
+  { label: "Learning", ids: ["graph", "constellation", "notebook", "snippets", "adaptive", "modes"] },
   { label: "Interviews & Career", ids: ["interview", "voice", "company", "contest", "leaderboard"] },
   { label: "Intelligence & Performance", ids: ["skills", "twin", "stress", "focus", "achievements"] },
   { label: "System", ids: ["settings", "admin"] },

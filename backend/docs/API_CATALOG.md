@@ -76,7 +76,7 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 - **Streaks and daily progress** use UTC days.
 - The limits above are held in memory: they reset on restart and are not shared between server instances.
 
-## Endpoint inventory (258)
+## Endpoint inventory (275)
 
 ### System
 
@@ -418,6 +418,12 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 | POST | `/admin/announcements` | yes | yes | title, body, audience, dryRun?, expectedRecipients? | 201: Count or send an in-app announcement | 400 401 403 409 422 429 |
 | GET | `/admin/email` | yes | no | none | 200: Email setup, today's allowance and past sends | 401 403 429 |
 | POST | `/admin/email` | yes | yes | id, subject, message, audience, test?, dryRun?, expectedRecipients? | 202: Count, test or send an email to users | 400 401 403 409 422 429 502 503 |
+| GET | `/admin/content` | yes | no | none | 200: Content counts for each mode | 401 403 429 |
+| GET | `/admin/content/{track}/items` | yes | no | none | 200: Questions of a mode, with answers | 401 403 404 429 |
+| POST | `/admin/content/{track}/import` | yes | yes | questions?, passages?, resources?, papers?, apply | 200: Check or import content files | 400 401 403 404 429 |
+| POST | `/admin/content/{track}/publish` | yes | yes | none | 200: Publish every draft in a mode | 401 403 404 429 |
+| PUT | `/admin/content/items/{id}` | yes | yes | status | 200: Publish, unpublish or archive one question | 400 401 403 404 429 |
+| PUT | `/admin/content/{track}` | yes | yes | enabled | 200: Open or close a mode | 400 401 403 404 429 |
 | GET | `/admin/announcements` | yes | no | ?page, ?limit | 200: Past announcements | 401 403 429 |
 | GET | `/admin/site/overview` | yes | no | ?range | 200: Visitors, sessions and views with the previous period | 400 401 403 429 |
 | GET | `/admin/site/timeseries` | yes | no | ?range, ?metric, ?interval | 200: A metric over time | 400 401 403 429 |
@@ -441,6 +447,22 @@ curl -b jar -c jar -H "x-csrf-token: $TOKEN" -H "content-type: application/json"
 | Method | Path (under `/api/v1`) | Sign-in | CSRF | Input | Success | Errors |
 |---|---|---|---|---|---|---|
 | POST | `/telemetry/events` | no | no | visitorId?, sessionId?, events | 204: Send analytics events | 413 429 |
+
+### Learning modes
+
+| Method | Path (under `/api/v1`) | Sign-in | CSRF | Input | Success | Errors |
+|---|---|---|---|---|---|---|
+| GET | `/tracks` | yes | no | none | 200: Modes open to you, with rating and progress | 401 429 |
+| GET | `/tracks/{track}` | yes | no | none | 200: Topics of a mode with progress | 401 404 429 |
+| GET | `/tracks/{track}/skills/{skill}` | yes | no | none | 200: A topic: resources and questions, without answers | 401 404 429 |
+| POST | `/items/{id}/attempts` | yes | yes | response, idempotencyKey, timeSpentSec? | 200: Check one answer | 400 401 403 404 409 429 |
+| GET | `/tracks/{track}/papers` | yes | no | none | 200: Mock tests and company papers | 401 404 429 |
+| POST | `/papers/{id}/sessions` | yes | yes | none | 201: Start a timed test | 401 403 404 409 422 429 |
+| GET | `/paper-sessions/{id}` | yes | no | none | 200: A test in progress: current section and time left | 401 404 429 |
+| PUT | `/paper-sessions/{id}/answers/{itemId}` | yes | yes | response, marked | 200: Save an answer | 400 401 403 404 409 429 |
+| POST | `/paper-sessions/{id}/next-section` | yes | yes | section | 200: Close the current section | 400 401 403 404 429 |
+| POST | `/paper-sessions/{id}/submit` | yes | yes | none | 200: Finish a test | 401 403 404 429 |
+| GET | `/paper-sessions/{id}/result` | yes | no | none | 200: Score and review, after submitting | 401 404 409 429 |
 
 ### Skill DNA
 

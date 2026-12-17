@@ -47,7 +47,7 @@ Each menu becomes one submenu, so every item is still reachable and the list sta
 |---|---|
 | Workspace | dashboard, reports (Analytics), monitor (System Monitor) |
 | Coding | questions, studio, terminal, visualizer |
-| Learning | graph, constellation, notebook, snippets, adaptive |
+| Learning | graph, constellation, notebook, snippets, adaptive, modes |
 | Interviews & Career | interview, voice, company, contest |
 | Intelligence & Performance | skills, twin, stress, focus, achievements |
 | System | settings |

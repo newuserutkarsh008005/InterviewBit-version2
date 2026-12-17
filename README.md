@@ -41,6 +41,9 @@ An adaptive coding-interview practice platform. It runs as a desktop-style web a
 ### AI assistance
 - Hints, explanations and code review through Gemini, with daily limits per user and overall. **AI never decides a verdict; the judge does.**
 
+### Modes beyond DSA
+- **Aptitude**: lessons, practice by topic, timed section-wise mock tests and company-style papers, with its own rating. Content is uploaded as CSV files; see [docs/content-template](docs/content-template/README.md).
+
 ### Email
 - Welcome, contest reminder and streak reminder, plus messages written by an administrator. See [Email](#email).
 

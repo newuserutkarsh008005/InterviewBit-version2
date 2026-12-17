@@ -36,6 +36,9 @@ import { createVoiceRouter } from "./modules/voice/voice.routes.js";
 import { createTelemetryRouter } from "./modules/site/telemetry.routes.js";
 import { createAdminEmailRouter } from "./modules/email/admin.email.routes.js";
 import { createEmailRouter } from "./modules/email/unsubscribe.js";
+import { createTracksRouter } from "./modules/tracks/tracks.routes.js";
+import { createPapersRouter } from "./modules/tracks/papers.routes.js";
+import { createAdminContentRouter } from "./modules/content/admin.content.routes.js";
 import { ApiMetrics } from "./modules/site/api-metrics.js";
 
 export function createApp(prisma: PrismaClient, env: Environment) {
@@ -124,7 +127,13 @@ export function createApp(prisma: PrismaClient, env: Environment) {
   // An export reads everything the account holds, so it is limited more tightly than ordinary reads.
   app.get("/api/v1/users/me/export", limiter(Math.max(1, Math.min(5, max))));
 
+  // Answer checks and saves happen once per question, so they have room beyond the general allowance but still a ceiling.
+  app.post("/api/v1/items/:id/attempts", limiter(max * 3));
+
   app.use("/api/v1", createSystemRouter(prisma, env));
+  app.use("/api/v1", createTracksRouter(prisma, env));
+  app.use("/api/v1", createPapersRouter(prisma, env));
+  app.use("/api/v1", createAdminContentRouter(prisma, env));
   app.use("/api/v1", createEmailRouter(prisma, env));
   app.use("/api/v1", createAdminEmailRouter(prisma, env));
   app.use("/api/v1/auth", createAuthRouter(prisma, env));

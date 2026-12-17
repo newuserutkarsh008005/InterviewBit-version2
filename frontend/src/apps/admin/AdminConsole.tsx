@@ -18,6 +18,7 @@ const SCREENS: Record<SectionId, React.LazyExoticComponent<() => ReactNode>> = {
   questions: lazy(() => import("./sections/Questions.tsx")),
   users: lazy(() => import("./sections/Users.tsx")),
   companies: lazy(() => import("./sections/Companies.tsx")),
+  content: lazy(() => import("./sections/Content.tsx")),
   ai: lazy(() => import("./sections/AiVoice.tsx")),
   announcements: lazy(() => import("./sections/Announcements.tsx")),
   failures: lazy(() => import("./sections/Failures.tsx")),

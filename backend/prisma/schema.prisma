@@ -51,6 +51,9 @@ model User {
   @@index([email])
   @@index([role, status])
   emails               EmailLog[]
+  trackRatings          TrackRating[]
+  itemAttempts          Attempt[]
+  paperSessions         PaperSession[]
 }
 
 model Identity {
@@ -1069,4 +1072,193 @@ model EmailLog {
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([userId, kind, key])
+}
+
+// ---------- Learning modes other than DSA ("tracks"). DSA keeps its own tables above. ----------
+
+enum ItemType {
+  SINGLE_CHOICE
+  MULTI_CHOICE
+  NUMERIC
+}
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ResourceKind {
+  VIDEO
+  NOTE
+  ARTICLE
+}
+
+enum PaperSessionStatus {
+  ACTIVE
+  COMPLETED
+}
+
+model Track {
+  id       String  @id @default(uuid()) @db.Uuid
+  slug     String  @unique
+  name     String
+  position Int     @default(0)
+  enabled  Boolean @default(false)
+  skills   Skill[]
+  passages Passage[]
+  papers   Paper[]
+  ratings  TrackRating[]
+}
+
+model Skill {
+  id        String             @id @default(uuid()) @db.Uuid
+  trackId   String             @db.Uuid
+  slug      String
+  name      String
+  section   String
+  position  Int                @default(0)
+  track     Track              @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  items     Item[]
+  resources LearningResource[]
+
+  @@unique([trackId, slug])
+}
+
+/// Text or a table shared by several questions (reading comprehension, data interpretation).
+model Passage {
+  id         String @id @default(uuid()) @db.Uuid
+  trackId    String @db.Uuid
+  externalId String
+  text       String
+  track      Track  @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  items      Item[]
+
+  @@unique([trackId, externalId])
+}
+
+model Item {
+  id          String        @id @default(uuid()) @db.Uuid
+  skillId     String        @db.Uuid
+  passageId   String?       @db.Uuid
+  externalId  String        @unique
+  type        ItemType
+  prompt      String
+  options     String[]
+  /// Choice items: option numbers starting at 0. Numeric items: the number as text.
+  answer      Json
+  explanation String        @default("")
+  difficulty  Difficulty
+  rating      Int
+  status      ContentStatus @default(DRAFT)
+  createdAt   DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime      @updatedAt @db.Timestamptz(3)
+  skill       Skill         @relation(fields: [skillId], references: [id], onDelete: Restrict)
+  passage     Passage?      @relation(fields: [passageId], references: [id], onDelete: Restrict)
+  attempts    Attempt[]
+  paperItems  PaperItem[]
+
+  @@index([skillId, status])
+}
+
+model LearningResource {
+  id       String       @id @default(uuid()) @db.Uuid
+  skillId  String       @db.Uuid
+  kind     ResourceKind
+  title    String
+  creator  String       @default("")
+  url      String
+  language String       @default("")
+  priority Int          @default(100)
+  skill    Skill        @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@unique([skillId, url])
+}
+
+/// Append-only. `ratingDelta` is set only for a user's first attempt at an item.
+model Attempt {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @db.Uuid
+  itemId         String   @db.Uuid
+  paperSessionId String?  @db.Uuid
+  idempotencyKey String
+  response       Json
+  correct        Boolean
+  timeSpentSec   Int      @default(0)
+  ratingDelta    Int?
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item           Item     @relation(fields: [itemId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, itemId])
+}
+
+/// A mock test, or a paper following a company's pattern.
+model Paper {
+  id              String         @id @default(uuid()) @db.Uuid
+  trackId         String         @db.Uuid
+  slug            String         @unique
+  title           String
+  company         String         @default("")
+  negativeMarking Boolean        @default(false)
+  status          ContentStatus  @default(DRAFT)
+  track           Track          @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  sections        PaperSection[]
+  sessions        PaperSession[]
+}
+
+model PaperSection {
+  id          String      @id @default(uuid()) @db.Uuid
+  paperId     String      @db.Uuid
+  name        String
+  position    Int
+  durationSec Int
+  paper       Paper       @relation(fields: [paperId], references: [id], onDelete: Cascade)
+  items       PaperItem[]
+
+  @@unique([paperId, position])
+}
+
+model PaperItem {
+  id        String       @id @default(uuid()) @db.Uuid
+  sectionId String       @db.Uuid
+  itemId    String       @db.Uuid
+  position  Int
+  marks     Float        @default(1)
+  penalty   Float        @default(0)
+  section   PaperSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  item      Item         @relation(fields: [itemId], references: [id], onDelete: Restrict)
+
+  @@unique([sectionId, itemId])
+}
+
+/// One run of a paper. `snapshot` freezes the questions and answers, so later edits never change a past result.
+model PaperSession {
+  id              String             @id @default(uuid()) @db.Uuid
+  userId          String             @db.Uuid
+  paperId         String             @db.Uuid
+  status          PaperSessionStatus @default(ACTIVE)
+  section         Int                @default(0)
+  sectionDeadline DateTime           @db.Timestamptz(3)
+  snapshot        Json
+  answers         Json               @default("{}")
+  score           Float?
+  startedAt       DateTime           @default(now()) @db.Timestamptz(3)
+  finishedAt      DateTime?          @db.Timestamptz(3)
+  user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  paper           Paper              @relation(fields: [paperId], references: [id], onDelete: Restrict)
+
+  @@unique([userId], map: "PaperSession_one_open_per_user", where: raw("status = 'ACTIVE'::\"PaperSessionStatus\""))
+  @@index([userId, startedAt])
+}
+
+model TrackRating {
+  userId  String @db.Uuid
+  trackId String @db.Uuid
+  rating  Int    @default(1200)
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  track   Track  @relation(fields: [trackId], references: [id], onDelete: Cascade)
+
+  @@id([userId, trackId])
 }
