@@ -21,7 +21,6 @@
     "site:rollup": "node --env-file-if-exists=../.env --import tsx src/modules/site/maintenance.cli.ts rollup",
     "site:prune": "node --env-file-if-exists=../.env --import tsx src/modules/site/maintenance.cli.ts prune",
     "site:storage": "node --env-file-if-exists=../.env --import tsx src/modules/site/maintenance.cli.ts storage",
-    "content:import": "node --env-file-if-exists=../.env --import tsx src/modules/content/import.cli.ts",
     "companies:import": "node --env-file-if-exists=../.env --import tsx src/modules/companies/import.cli.ts",
     "questions:import": "node --env-file-if-exists=../.env --import tsx src/modules/questions/import.cli.ts"
   },

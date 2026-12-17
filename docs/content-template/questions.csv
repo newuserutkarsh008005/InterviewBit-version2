@@ -1,6 +1,0 @@
-id,section,skill,type,difficulty,question,option_a,option_b,option_c,option_d,answer,explanation,passage_id,resource_url
-ex-q1,Quantitative,Percentages,single_choice,easy,What is 15% of 200?,20,25,30,35,c,"10% is 20 and 5% is 10, so 15% is 30.",,
-ex-q2,Quantitative,Time and Work,numeric,medium,"A finishes a job in 10 days and B in 15 days. Working together, how many days do they take?",,,,,6,Their daily rates are 1/10 + 1/15 = 1/6.,,
-ex-q3,Logical Reasoning,Number Series,single_choice,easy,"What comes next: 3, 6, 12, 24, ?",30,36,48,60,c,Each term is double the one before.,,
-ex-q4,Verbal Ability,Synonyms,multi_choice,medium,"Which words mean nearly the same as ""rapid""?",swift,sluggish,quick,idle,"a,c",Swift and quick both mean fast.,,
-ex-q5,Data Interpretation,Tables,numeric,easy,How many more units were sold in February than in January?,,,,,30,150 - 120 = 30.,ex-sales,

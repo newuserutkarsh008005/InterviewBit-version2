@@ -50,8 +50,8 @@ describe("before and after", () => {
 });
 
 describe("sections", () => {
-  it("has the eleven sections, each once, in three groups", () => {
-    expect(SECTIONS.map((s) => s.id).sort()).toEqual(["ai", "announcements", "audit", "companies", "content", "contests", "failures", "overview", "questions", "site", "users"]);
+  it("has the ten required sections, each once, in three groups", () => {
+    expect(SECTIONS.map((s) => s.id).sort()).toEqual(["ai", "announcements", "audit", "companies", "contests", "failures", "overview", "questions", "site", "users"]);
     expect(GROUPS.map((g) => g.group)).toEqual(["Monitor", "Operate", "Platform"]);
   });
   it("falls back to Overview for an unknown section", () => { expect(sectionOf("nope").id).toBe("overview"); expect(sectionOf(undefined).id).toBe("overview"); expect(sectionOf("users").id).toBe("users"); });

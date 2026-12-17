@@ -23,7 +23,6 @@ export const APPS: ReadonlyArray<AppEntry> = [
   { id: "settings", key: 9, label: "System Settings", icon: "settings", path: "/settings", prefixes: ["/settings"], about: "Appearance, dock, data and account" },
   { id: "company", label: "Company Lab", icon: "company", path: "/company", prefixes: ["/company"], about: "Tagged problems and readiness by company" },
   { id: "leaderboard", label: "Leaderboard", icon: "leaderboard", path: "/leaderboard", prefixes: ["/leaderboard"], about: "Everyone ranked by rating, with leagues. Opt in to appear" },
-  { id: "modes", label: "Modes", icon: "overview", path: "/modes", prefixes: ["/modes"], about: "Prepare beyond DSA: aptitude practice, mock tests and company papers" },
   { id: "contest", label: "Contest Arena", icon: "contest", path: "/contest", prefixes: ["/contest"], about: "Competitive rounds" },
   { id: "adaptive", label: "Adaptive Practice", icon: "practice", path: "/adaptive", prefixes: ["/adaptive"], about: "Unrated practice sessions chosen for you" },
   { id: "stress", label: "Stress Lab", icon: "stress", path: "/stress", prefixes: ["/stress"], about: "Pressure sessions and timing measures" },

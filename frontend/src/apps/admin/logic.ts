@@ -55,7 +55,7 @@ export const show = (v: unknown) => (v === undefined ? "" : typeof v === "string
 export const csvName = (prefix: string, now = new Date()) => `${prefix}-${now.toISOString().slice(0, 10)}.csv`;
 
 /* ---- sections ---- */
-export type SectionId = "overview" | "site" | "contests" | "questions" | "users" | "companies" | "content" | "ai" | "announcements" | "failures" | "audit";
+export type SectionId = "overview" | "site" | "contests" | "questions" | "users" | "companies" | "ai" | "announcements" | "failures" | "audit";
 export type Section = { id: SectionId; label: string; group: string; /** What the top-bar search does here, or null when it does nothing. */ search: string | null; /** Whether the date range applies. */ range: boolean };
 export const SECTIONS: ReadonlyArray<Section> = [
   { id: "overview", label: "Overview", group: "Monitor", search: null, range: true },
@@ -64,7 +64,6 @@ export const SECTIONS: ReadonlyArray<Section> = [
   { id: "questions", label: "Questions", group: "Operate", search: "Search questions by title or slug", range: false },
   { id: "users", label: "Users", group: "Operate", search: "Search users by name or email", range: false },
   { id: "companies", label: "Companies", group: "Operate", search: "Search companies", range: false },
-  { id: "content", label: "Modes content", group: "Operate", search: "Search mode questions", range: false },
   { id: "ai", label: "AI & Voice", group: "Platform", search: null, range: true },
   { id: "announcements", label: "Announcements", group: "Platform", search: null, range: false },
   { id: "failures", label: "Failures", group: "Platform", search: null, range: false },

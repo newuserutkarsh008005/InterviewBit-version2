@@ -19,7 +19,6 @@ export const APP_GUIDE: Readonly<Record<string, { what: string; tryIt: string }>
   constellation: { what: "Topics and patterns and how they connect, shown with your mastery and a suggested path.", tryIt: "Find a weak spot and follow the path out of it." },
   notebook: { what: "Your own notes. They are kept in this browser, not on a server.", tryIt: "Write down the idea behind a solution you just learned." },
   snippets: { what: "A library of reusable code you save yourself. Kept in this browser.", tryIt: "Save a helper you keep retyping." },
-  modes: { what: "Preparation beyond DSA, starting with aptitude: lessons, practice by topic, timed mock tests and company-style papers.", tryIt: "Pick a topic and answer one question." },
   adaptive: { what: "Unrated practice sessions chosen for you from what you have and haven't mastered.", tryIt: "Start a session; it does not change your rating." },
   interview: { what: "A timed, graded mock interview with a report at the end.", tryIt: "Start one when you're ready to be measured." },
   voice: { what: "A mock interview by voice. An AI interviewer asks about your resume, then watches you code. You can talk or type.", tryIt: "Allow the microphone if you want to speak, or just type your answers." },

@@ -29,7 +29,6 @@ const Snippets = lazy(() => import("../../apps/Collection.tsx").then((m) => ({ d
 const InterviewApp = lazy(() => import("../../apps/Interview.tsx"));
 
 /** Loaded only when someone opens it, so the charts library stays out of everyone else's download. */
-const Modes = lazy(() => import("../../apps/modes/Modes.tsx"));
 const Leaderboard = lazy(() => import("../../apps/Leaderboard.tsx"));
 const Contest = lazy(() => import("../../apps/Contest.tsx"));
 const AdminConsole = lazy(() => import("../../apps/admin/AdminConsole.tsx"));
@@ -75,7 +74,6 @@ export const AppContent = memo(function AppContent({ path }: { path: string }) {
         <Route path="/settings/:pane" element={<Settings />} />
         <Route path="/company" element={<CompanyLab />} />
         <Route path="/company/:slug" element={<CompanyLab />} />
-        <Route path="/modes/*" element={<Suspense fallback={<Loading label="Loading Modes" />}><Modes /></Suspense>} />
         <Route path="/leaderboard" element={<Suspense fallback={<Loading label="Loading Leaderboard" />}><Leaderboard /></Suspense>} />
         <Route path="/contest" element={<Contest />} />
         <Route path="/adaptive" element={<Practice />} />

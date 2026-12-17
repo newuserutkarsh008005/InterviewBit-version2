@@ -135,7 +135,7 @@ export function createUserRouter(prisma: PrismaClient, env: Environment) {
   router.get("/me/export", auth, async (req, res) => {
     const userId = req.user!.id;
     const optional = <T>(work: PromiseLike<T>, empty: T) => Promise.resolve(work).catch((error) => (isMissingSchema(error) ? empty : Promise.reject(error)));
-    const [preferences, interviews, submissions, practiceSessions, practiceSubmissions, ratings, topics, subtopics, patterns, bookmarks, companies, notifications, focus, revisions, deletion, behaviour, snapshots, stressScores, aiEvaluations, leaderboard, trackRatings, itemAttempts, tests] = await Promise.all([
+    const [preferences, interviews, submissions, practiceSessions, practiceSubmissions, ratings, topics, subtopics, patterns, bookmarks, companies, notifications, focus, revisions, deletion, behaviour, snapshots, stressScores, aiEvaluations, leaderboard] = await Promise.all([
       stored(userId),
       prisma.interview.findMany({ where: { userId }, include: { reports: true, questions: { include: { question: { select: { slug: true } } } } }, orderBy: { createdAt: "asc" } }),
       prisma.codeSubmission.findMany({ where: { userId }, include: { interviewQuestion: { select: { interviewId: true, question: { select: { slug: true } } } } }, orderBy: { createdAt: "asc" } }),
@@ -152,11 +152,7 @@ export function createUserRouter(prisma: PrismaClient, env: Environment) {
       optional(prisma.interviewQuestionSnapshot.findMany({ where: { interviewQuestion: { interview: { userId } } }, include: { interviewQuestion: { select: { interviewId: true, question: { select: { slug: true } } } } } }), []),
       optional(prisma.stressMetric.findMany({ where: { userId }, orderBy: { calculatedAt: "asc" } }), []),
       optional(prisma.aiEvaluation.findMany({ where: { userId }, orderBy: { requestedAt: "asc" } }), []),
-      optional(prisma.leaderboardPreference.findUnique({ where: { userId } }), null),
-      optional(prisma.trackRating.findMany({ where: { userId }, select: { rating: true, track: { select: { slug: true } } } }), []),
-      optional(prisma.attempt.findMany({ where: { userId }, orderBy: { createdAt: "asc" }, select: { response: true, correct: true, createdAt: true, item: { select: { externalId: true } } } }), []),
-      // without the snapshot, which holds the answers
-      optional(prisma.paperSession.findMany({ where: { userId }, orderBy: { startedAt: "asc" }, select: { status: true, score: true, answers: true, startedAt: true, finishedAt: true, paper: { select: { title: true } } } }), [])
+      optional(prisma.leaderboardPreference.findUnique({ where: { userId } }), null)
     ]);
     res.setHeader("Content-Disposition", 'attachment; filename="interviewbit-export.json"');
     res.json({
@@ -166,7 +162,6 @@ export function createUserRouter(prisma: PrismaClient, env: Environment) {
         submissions: submissions.map(({ interviewQuestion, ...row }) => ({ ...row, interviewId: interviewQuestion.interviewId, questionSlug: interviewQuestion.question.slug })),
         practiceSessions, practiceSubmissions, ratingHistory: ratings,
         mastery: { topics: topics.map(({ Topic, ...row }) => ({ ...row, slug: Topic.slug })), subtopics: subtopics.map(({ Subtopic, ...row }) => ({ ...row, slug: Subtopic.slug })), patterns: patterns.map(({ Pattern, ...row }) => ({ ...row, slug: Pattern.slug })) },
-        modes: { ratings: trackRatings, attempts: itemAttempts, tests },
         bookmarks, targetCompanies: companies, notifications, focusSessions: focus, revisions, deletionRequest: deletion,
         leaderboardPreference: leaderboard && { visible: leaderboard.visible, leaderboardName: leaderboard.leaderboardName, updatedAt: leaderboard.updatedAt },
         aiEvaluations: aiEvaluations.map(({ userId: _owner, lockedUntil: _lease, ...row }) => row),
