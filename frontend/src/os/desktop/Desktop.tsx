@@ -31,6 +31,7 @@ import { useDockSettings } from "../dock/settings.ts";
 import { DiagnosticsPanel } from "../diagnostics/DiagnosticsPanel.tsx";
 import { useImage } from "../look/images.ts";
 import { resolveTheme, useLook } from "../look/look.ts";
+import { useFullscreenOnOpen } from "../look/fullscreen.ts";
 import { useServerPrefs } from "../look/sync.ts";
 import { WallpaperWidget } from "../look/WallpaperWidget.tsx";
 import { PANE_IDS } from "../../apps/settingsPanes.ts";
@@ -93,6 +94,7 @@ export function Desktop() {
   const [overview, setOverview] = useState(false);
   const [dock, updateDock] = useDockSettings(owner, APP_IDS);
   const [look, updateLook, lookStored] = useLook(owner, SCENE_IDS);
+  useFullscreenOnOpen(owner !== null && look.fullscreen);
   const sync = useServerPrefs(user, look, lookStored, updateLook);
   const customWallpaper = useImage("wallpaper", owner ?? "guest");
   const systemDark = useSyncExternalStore(subscribeDark, () => dark.matches);

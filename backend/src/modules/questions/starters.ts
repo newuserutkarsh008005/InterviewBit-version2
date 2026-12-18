@@ -2,7 +2,6 @@
  * Starter code for C, C++ and Java, derived from the stored signature. Python and JavaScript starters are stored in the database and
  * always win; this only fills languages that have none. A type is used only when it is stored (signature.params) or can be read off
  * every stored test input. When a type cannot be established the language is left out for that question, never guessed.
- * These stubs are for writing code: only Python and JavaScript are judged.
  */
 type Param = { name: string; type: string };
 
@@ -71,8 +70,8 @@ export function render(type: string, lang: Lang, wide = false): string | null {
   if (!base) return null;
   if (lang === "cpp") return "vector<".repeat(depth) + base + ">".repeat(depth);
   if (lang === "java") return base + "[]".repeat(depth);
-  // A char array would be indistinguishable from a string in C, so it is not offered.
-  return depth === 0 ? base : depth === 1 && base !== "char*" && base !== "char" ? `${base}*` : null;
+  // C arrays are pointers; their lengths are passed alongside (see generatedStarters), and only two levels are supported.
+  return depth <= 2 ? base + "*".repeat(depth) : null;
 }
 
 export function generatedStarters(question: { functionName?: string; signature?: any; testCases?: any[] }): Record<string, string> {
@@ -91,11 +90,16 @@ export function generatedStarters(question: { functionName?: string; signature?:
   if (javaRet && javaParams.every(Boolean)) {
     out.java = `class Solution {\n    public ${javaRet} ${name}(${params.map((p, i) => `${javaParams[i]} ${p.name}`).join(", ")}) {\n        // Write your solution\n    }\n}\n`;
   }
-  // C has no lengths for arrays, so each array parameter is followed by its size, and an array result by an out-parameter.
+  // C has no lengths for arrays, so each array parameter is followed by its size (and row sizes when nested), and an array result by out-parameters.
   if (cRet && cParams.every(Boolean)) {
-    const list = params.map((p, i) => cParams[i]!.endsWith("*") && cParams[i] !== "char*" ? `${cParams[i]} ${p.name}, int ${p.name}Size` : `${cParams[i]} ${p.name}`);
-    if (cRet.endsWith("*") && cRet !== "char*") list.push("int* returnSize");
-    out.c = `#include <stdbool.h>\n#include <stdlib.h>\n\n${cRet} ${name}(${list.join(", ")}) {\n    // Write your solution\n}\n`;
+    const depthOf = (type: string) => (type.match(/\[\]/g) ?? []).length;
+    const list = params.map((p, i) => {
+      const depth = depthOf(p.type);
+      return `${cParams[i]} ${p.name}` + (depth ? `, int ${p.name}Size` : "") + (depth === 2 ? `, int* ${p.name}ColSize` : "");
+    });
+    if (depthOf(returns)) list.push("int* returnSize");
+    if (depthOf(returns) === 2) list.push("int** returnColumnSizes");
+    out.c = `#include <stdbool.h>\n#include <stdlib.h>\n#include <string.h>\n\n${cRet} ${name}(${list.join(", ")}) {\n    // Write your solution\n}\n`;
   }
   return out;
 }

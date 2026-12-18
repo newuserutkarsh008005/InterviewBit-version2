@@ -5,6 +5,7 @@ import { deleteDrafts, listDrafts } from "../os/drafts/store.ts";
 import { MAGNIFICATION_MAX, SIZE } from "../os/dock/settings.ts";
 import { mergeItems, parseItems, readItems } from "../os/local/collection.ts";
 import { FONT } from "../os/look/look.ts";
+import { enterFullscreen, exitFullscreen } from "../os/look/fullscreen.ts";
 import { LANGUAGES } from "./languages.ts";
 import { setImage, shrinkImage, useImage, type ImageKind } from "../os/look/images.ts";
 import type { User } from "../os/session/session.ts";
@@ -53,7 +54,7 @@ function useUpload(kind: ImageKind, owner: string, done?: () => void) {
 }
 
 function Profile() {
-  const { user, owner, signIn, updateUser, sync } = useShell();
+  const { user, owner, signIn, updateUser, sync, look, updateLook } = useShell();
   const avatar = useImage("avatar", owner);
   const upload = useUpload("avatar", owner);
   const file = useRef<HTMLInputElement>(null);
@@ -80,6 +81,8 @@ function Profile() {
       <p className="app-muted" role="status">{upload.message || "Pictures stay in this browser. The account API only accepts a web address for an avatar."}</p>
       <TextField label="Display name" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} />
       <div className="os-row"><Button variant="primary" disabled={!name.trim() || name.trim() === user.name} onClick={() => void save()}>Save name</Button><span className="app-muted" role="status">{note}</span></div>
+      <Switch label="Open in full screen" checked={look.fullscreen} onChange={(fullscreen) => { updateLook({ fullscreen }); if (fullscreen) enterFullscreen(); else exitFullscreen(); }} />
+      <p className="app-muted">When on, the app goes full screen on computers on your first click after opening it; browsers do not allow it before that. Press Esc to leave. Kept in this browser.</p>
       <p className="app-muted">{sync === "synced" ? "Theme, editor font size and language are kept on your account." : sync === "unavailable" ? "The server could not store preferences, so they are kept in this browser only." : ""}</p>
     </>
   );

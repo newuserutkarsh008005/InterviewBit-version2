@@ -268,7 +268,7 @@ export function Workbench({ draftId, draftLabel, title, starterCode, runner, loc
       {readOnlyReason && <p className="app-notice" role="status">{readOnlyReason}</p>}
       <div className="studio-main" ref={mainBox} data-layout={side ? "side" : "stack"} data-open={open}>
       <div className="studio-ide">
-        {!testable && starterCode && <p className="app-muted studio-note">This problem has no {LANGUAGES.find((l) => l.value === language)?.label} version of its function, so Run tests and Submit are available in Python and JavaScript. Run program compiles this file on its own and needs a main().</p>}
+        {!testable && starterCode && <p className="app-muted studio-note">This problem has no {LANGUAGES.find((l) => l.value === language)?.label} version of its function, so Run tests and Submit are available in Python and JavaScript.</p>}
         <div role="tablist" aria-label="Files" className="studio-files">
           {fileList.map((l) => {
             const changed = !!runner.submit && draft.changedSince(l);
@@ -341,7 +341,7 @@ export function Workbench({ draftId, draftLabel, title, starterCode, runner, loc
             </label>
           )}
           {shown === "problems" && (markers.length === 0
-            ? <p className="app-muted">No problems reported. {language === "javascript" ? "" : "The editor has no live checker for this language; errors appear here after Run program."}</p>
+            ? <p className="app-muted">No problems reported. {language === "javascript" ? "" : "The editor has no live checker for this language; errors appear here after you run the code."}</p>
             : <ul className="studio-problems">{markers.map((m, i) => (
               <li key={i}><button type="button" onClick={() => reveal(m)} data-severity={SEVERITY[m.severity]}><span>{SEVERITY[m.severity]}</span>{m.message}<small>Ln {m.startLineNumber}, Col {m.startColumn} · {m.owner === "runtime" ? "from program output" : m.owner}</small></button></li>
             ))}</ul>)}

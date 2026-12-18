@@ -9,7 +9,7 @@ const show = (value: unknown) => JSON.stringify(value);
 /** One line of help for the Input tab, from the stored signature. */
 export function inputHintOf(question: Question | undefined | null): string | undefined {
   if (!question?.inputFormat) return undefined;
-  return `${question.inputFormat} Run tests calls your function with each sample; Run program feeds this box to your own program as standard input.`;
+  return `${question.inputFormat} Run tests calls your function with each sample.`;
 }
 
 export function ProblemPane({ question }: { question: Question }) {

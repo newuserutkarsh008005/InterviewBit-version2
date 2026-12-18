@@ -30,6 +30,14 @@ describe.skipIf(!hasCompilers)("judging in C++, Java and C", () => {
     expect((await run("c", "valid-parentheses", stub("valid-parentheses", "c", "return true;"))).verdict).toBe("Wrong Answer");
   }, 120_000);
 
+  it("passes string, character and nested arrays to C and reads them back", async () => {
+    const solve = async (slug: string, body: string) => (await run("c", slug, stub(slug, "c", body))).verdict;
+    expect(await solve("reverse-string", "for (int i = 0, j = sSize - 1; i < j; i++, j--) { char t = s[i]; s[i] = s[j]; s[j] = t; } *returnSize = sSize; return s;")).toBe("Accepted");
+    expect(await solve("longest-common-prefix", "if (!strsSize) return \"\"; int n = strlen(strs[0]); for (int i = 1; i < strsSize; i++) { int k = 0; while (k < n && strs[i][k] == strs[0][k]) k++; n = k; } char* r = calloc(n + 1, 1); memcpy(r, strs[0], n); return r;")).toBe("Accepted");
+    expect(await solve("search-a-2d-matrix", "for (int i = 0; i < matrixSize; i++) for (int j = 0; j < matrixColSize[i]; j++) if (matrix[i][j] == target) return true; return false;")).toBe("Accepted");
+    expect(await solve("find-the-difference-of-two-arrays", "int** r = malloc(2 * sizeof(int*)); *returnColumnSizes = calloc(2, sizeof(int)); *returnSize = 2; for (int side = 0; side < 2; side++) { int* a = side ? nums2 : nums1; int* b = side ? nums1 : nums2; int n = side ? nums2Size : nums1Size, m = side ? nums1Size : nums2Size; r[side] = malloc((n + 1) * sizeof(int)); for (int i = 0; i < n; i++) { int seen = 0; for (int j = 0; j < m; j++) if (b[j] == a[i]) seen = 1; for (int j = 0; j < (*returnColumnSizes)[side]; j++) if (r[side][j] == a[i]) seen = 1; if (!seen) r[side][(*returnColumnSizes)[side]++] = a[i]; } } return r;")).toBe("Accepted");
+  }, 120_000);
+
   it("reports compile errors, crashes and exceptions with the right verdicts", async () => {
     expect((await run("cpp", "running-sum-of-array", "this is not C++")).verdict).toBe("Compilation Error");
     expect((await run("java", "running-sum-of-array", "class Solution { }")).verdict).toBe("Compilation Error");

@@ -187,28 +187,28 @@ ${code}  public static void main(String[] args) throws Exception {
 
 function cProgram(user: string, name: string, types: NativeTypes, marker: string) {
   const scalar = (type: string) => typeOf(type, "c", types.wide);
-  const reader = (base: string) => (base === "float" ? "ib_dbl()" : "ib_ll()");
+  const read = (base: string) => base === "string" ? "ib_str()" : base === "float" ? "ib_dbl()" : base === "boolean" ? "(ib_ll() != 0)" : `(${scalar(base)}) ib_ll()`;
+  // malloc(0) may return NULL, and the spare slot keeps a character array terminated.
+  const alloc = (target: string, type: string, size: string) => `${target} = (${type}*) calloc((size_t) ${size} + 1, sizeof(${type}));`;
   const decls = types.params.map((p, i) => {
     const { base, depth } = split(p.type);
-    if (depth > 1) throw unjudgeable("Nested arrays cannot be used in c");
-    if (depth === 0) {
-      if (base === "string") return `char* a${i} = ib_str();`;
-      if (base === "boolean") return `bool a${i} = ib_ll() != 0;`;
-      return `${scalar(p.type)} a${i} = (${scalar(p.type)}) ${reader(base)};`;
-    }
-    if (base === "string" || base === "boolean") throw unjudgeable(`${p.type} cannot be used in c`);
+    if (depth > 2) throw unjudgeable(`${p.type} cannot be used in c`);
     const t = scalar(base);
-    return `int a${i}Size = (int) ib_ll(); ${t}* a${i} = (${t}*) malloc((a${i}Size ? a${i}Size : 1) * sizeof(${t})); for (int k = 0; k < a${i}Size; k++) a${i}[k] = (${t}) ${reader(base)};`;
+    if (depth === 0) return `${t} a${i} = ${read(base)};`;
+    const size = `int a${i}Size = (int) ib_ll();`;
+    if (depth === 1) return `${size} ${alloc(`${t}* a${i}`, t, `a${i}Size`)} for (int k = 0; k < a${i}Size; k++) a${i}[k] = ${read(base)};`;
+    return `${size} ${alloc(`${t}** a${i}`, `${t}*`, `a${i}Size`)} ${alloc(`int* a${i}ColSize`, "int", `a${i}Size`)} for (int k = 0; k < a${i}Size; k++) { a${i}ColSize[k] = (int) ib_ll(); ${alloc(`a${i}[k]`, t, `a${i}ColSize[k]`)} for (int j = 0; j < a${i}ColSize[k]; j++) a${i}[k][j] = ${read(base)}; }`;
   }).join("\n    ");
-  const args = types.params.map((p, i) => (split(p.type).depth ? `a${i}, a${i}Size` : `a${i}`));
+  const args = types.params.map((p, i) => [`a${i}`, `a${i}Size`, `a${i}ColSize`].slice(0, split(p.type).depth + 1).join(", "));
   const ret = split(types.returns);
-  if (ret.depth > 1 || (ret.depth === 1 && (ret.base === "string" || ret.base === "boolean"))) throw unjudgeable(`${types.returns} cannot be used in c`);
-  const fmt = (base: string, value: string) => base === "float" ? `ib_put("%.17g", (double) ${value});` : base === "boolean" || base === "character" ? `ib_put("%d", (int) ${value});` : `ib_put("%lld", (long long) ${value});`;
-  const call = ret.depth === 1
-    ? `int rs = 0; ${scalar(ret.base)}* r = ${name}(${[...args, "&rs"].join(", ")}); ib_put("OK %d", rs); for (int k = 0; k < rs; k++) { ib_put(" "); ${fmt(ret.base, "r[k]")} }`
-    : ret.base === "string"
-      ? `char* r = ${name}(${args.join(", ")}); ib_put("OK "); ib_hex(r);`
-      : `${scalar(types.returns)} r = ${name}(${args.join(", ")}); ib_put("OK "); ${fmt(ret.base, "r")}`;
+  if (ret.depth > 2) throw unjudgeable(`${types.returns} cannot be used in c`);
+  const put = (value: string) => ret.base === "string" ? `ib_hex(${value});` : ret.base === "float" ? `ib_put("%.17g", (double) ${value});` : ret.base === "boolean" || ret.base === "character" ? `ib_put("%d", (int) ${value});` : `ib_put("%lld", (long long) ${value});`;
+  const t = scalar(ret.base);
+  const call = ret.depth === 0
+    ? `${t} r = ${name}(${args.join(", ")}); ib_put("OK "); ${put("r")}`
+    : ret.depth === 1
+      ? `int rs = 0; ${t}* r = ${name}(${[...args, "&rs"].join(", ")}); ib_put("OK %d", rs); for (int k = 0; k < rs; k++) { ib_put(" "); ${put("r[k]")} }`
+      : `int rs = 0; int* rc = NULL; ${t}** r = ${name}(${[...args, "&rs", "&rc"].join(", ")}); ib_put("OK %d", rs); for (int k = 0; k < rs; k++) { ib_put(" %d", rc[k]); for (int j = 0; j < rc[k]; j++) { ib_put(" "); ${put("r[k][j]")} } }`;
   return `${user}
 
 #include <stdio.h>
