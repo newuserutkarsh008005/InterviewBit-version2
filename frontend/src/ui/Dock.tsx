@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { magnify, moveItem, nearestIndex } from "./dockMath";
 import { Icon, type IconName } from "./icons";
 import { Tooltip } from "./Tooltip";
@@ -37,6 +37,8 @@ export function Dock({ items, onActivate, label = "Applications", side = "bottom
   const nav = useRef<HTMLElement>(null);
   const suppressClick = useRef(false);
   const press = useRef<number>(undefined);
+  const hoverFrame = useRef<number>(undefined);
+  const hoverPoint = useRef({ x: 0, y: 0 });
   const vertical = side !== "bottom";
 
   const slots = () => Array.from(nav.current?.querySelectorAll<HTMLElement>(".os-dock-slot") ?? []);
@@ -45,20 +47,45 @@ export function Dock({ items, onActivate, label = "Applications", side = "bottom
     const box = nav.current!.getBoundingClientRect();
     return nodes.map((node) => (vertical ? box.top + node.offsetTop + node.offsetHeight / 2 : box.left + node.offsetLeft + node.offsetWidth / 2));
   };
-  const rest = () => {
+  const rest = useCallback(() => {
     for (const node of slots()) node.style.transform = "";
     nav.current?.style.setProperty("--spread", "0px");
-  };
+  }, []);
   useEffect(rest, [side, size, magnification, items.map((item) => item.id).join()]);
   useEffect(() => () => window.clearTimeout(press.current), []);
 
-  const hover = (event: PointerEvent) => {
-    if (event.pointerType !== "mouse" || event.buttons || !magnification || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const nodes = slots();
-    const { scales, shifts, total } = magnify(centres(nodes), vertical ? event.clientY : event.clientX, nodes[0]?.offsetWidth ?? 44, magnification);
-    nodes.forEach((node, i) => { node.style.transform = `translate${vertical ? "Y" : "X"}(${shifts[i]}px) scale(${scales[i]})`; });
-    nav.current?.style.setProperty("--spread", `${total}px`);
-  };
+  const trackHover = useCallback((event: globalThis.PointerEvent) => {
+    if (event.pointerType !== "mouse") return;
+    const node = nav.current;
+    if (!node || !magnification || matchMedia("(prefers-reduced-motion: reduce)").matches || event.buttons) {
+      window.removeEventListener("pointermove", trackHover);
+      if (hoverFrame.current !== undefined) window.cancelAnimationFrame(hoverFrame.current);
+      rest();
+      return;
+    }
+    const box = node.getBoundingClientRect();
+    const itemSize = slots()[0]?.offsetWidth ?? 44;
+    const padding = itemSize * magnification + 12;
+    const spread = Math.max(24, itemSize * magnification * Math.min(items.length, 12) * 0.3);
+    const within = vertical
+      ? event.clientY >= box.top - spread && event.clientY <= box.bottom + spread && event.clientX >= box.left - padding && event.clientX <= box.right + padding
+      : event.clientX >= box.left - spread && event.clientX <= box.right + spread && event.clientY >= box.top - padding && event.clientY <= box.bottom + padding;
+    if (!within) {
+      window.removeEventListener("pointermove", trackHover);
+      rest();
+      return;
+    }
+    hoverPoint.current = { x: event.clientX, y: event.clientY };
+    if (hoverFrame.current !== undefined) return;
+    hoverFrame.current = window.requestAnimationFrame(() => {
+      hoverFrame.current = undefined;
+      const nodes = slots();
+      const { scales, shifts, total } = magnify(centres(nodes), vertical ? hoverPoint.current.y : hoverPoint.current.x, itemSize, magnification);
+      nodes.forEach((item, index) => { item.style.transform = `translate${vertical ? "Y" : "X"}(${shifts[index]}px) scale(${scales[index]})`; });
+      nav.current?.style.setProperty("--spread", `${total}px`);
+    });
+  }, [centres, items.length, magnification, rest, vertical]);
+  useEffect(() => () => { window.removeEventListener("pointermove", trackHover); if (hoverFrame.current !== undefined) window.cancelAnimationFrame(hoverFrame.current); }, [trackHover]);
 
   const down = (id: string, fixed: boolean | undefined) => (event: PointerEvent<HTMLButtonElement>) => {
     suppressClick.current = false;
@@ -128,7 +155,7 @@ export function Dock({ items, onActivate, label = "Applications", side = "bottom
 
   return (
     <nav ref={nav} aria-label={label} className="os-dock" data-side={side} style={size ? ({ "--os-dock-icon": `${size}px` } as CSSProperties) : undefined}
-      onPointerMove={hover} onPointerLeave={rest} onContextMenu={menu(null)}>
+      onPointerEnter={(event) => { if (event.pointerType === "mouse" && magnification && !matchMedia("(prefers-reduced-motion: reduce)").matches) { window.addEventListener("pointermove", trackHover); trackHover(event.nativeEvent); } }} onContextMenu={menu(null)}>
       {items.map((item) => (
         <Tooltip key={item.id} text={item.shortcut ? `${item.label}  ${item.shortcut}` : item.label} side={side === "bottom" ? "above" : side === "left" ? "right" : "left"} className="os-dock-slot">
           <button type="button" className="os-dock-item" data-dock-id={item.id} data-fixed={item.fixed || undefined}
