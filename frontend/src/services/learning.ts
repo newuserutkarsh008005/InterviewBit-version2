@@ -47,7 +47,9 @@ export const getAttempts = (slug: string, page = 1) => api<Page<Submission>>(`/q
 
 /* ---------- running and submitting ---------- */
 /** What a run or submission returns, from any of the three submission endpoints. */
-export type Outcome = Partial<Submission> & { verdict?: string | null; tests?: Array<{ position: number; verdict: string; actual?: unknown }>; exception?: string };
+export type Outcome = Partial<Submission> & { verdict?: string | null; tests?: Array<{ position: number; verdict: string; actual?: unknown }>; exception?: string;
+  /** Graded practice submissions only: the first test that failed, even a hidden one. */
+  failedTest?: { position: number; verdict: string; input: unknown; expected: unknown; actual?: unknown; error?: string } | null };
 export type CodeJob = { language: string; sourceCode: string; kind: "RUN" | "SUBMIT"; idempotencyKey: string };
 
 export const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);

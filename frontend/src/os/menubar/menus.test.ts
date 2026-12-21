@@ -25,7 +25,7 @@ describe("File menu", () => {
   const items = fileItems({ apps: APPS, current: undefined, act, openApp });
 
   it("keeps every application: one 'Open <app>' item each, with its own icon, and each launches its own app", () => {
-    expect(APPS.length).toBe(27);
+    expect(APPS.length).toBe(28);
     for (const app of APPS.filter((a) => !MENU_HIDDEN.has(a.id))) {
       const item = only(items, `Open ${app.label}`);
       expect(item.icon, app.id).toBe(app.icon);
@@ -48,7 +48,7 @@ describe("File menu", () => {
       Workspace: ["Dashboard", "Analytics", "System Monitor"],
       Coding: ["Problem Explorer", "Code Studio", "Terminal", "Algorithm Visualizer"],
       Learning: ["Knowledge Graph", "Knowledge Constellation", "Notebook", "Snippet Library", "Adaptive Practice", "Roadmaps"],
-      "Interviews & Career": ["Interview", "Voice Interview", "Company Lab", "Contest Arena", "Leaderboard"],
+      "Interviews & Career": ["Interview", "Voice Interview", "Company Lab", "Contest Arena", "Python OPPE", "Leaderboard"],
       "Intelligence & Performance": ["Skill DNA", "Developer Twin", "Stress Lab", "Deep Work", "Achievements"],
       System: ["System Settings", "Admin Console"]
     });

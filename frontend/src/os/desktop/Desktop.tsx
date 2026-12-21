@@ -41,6 +41,7 @@ import { matchShortcut, OTHER_SHORTCUTS, SHORTCUTS } from "../commands/shortcuts
 import { sysinfo } from "../commands/sysinfo.ts";
 import { appStorageBytes } from "../diagnostics/readings.ts";
 import { CONTROL_ID } from "../control/ControlCenter.tsx";
+import { api } from "../../api.ts";
 import { NOTIFICATIONS_ID } from "../notify/NotificationCenter.tsx";
 import { pushNote } from "../notify/store.ts";
 import { Toasts } from "../notify/Toasts.tsx";
@@ -78,6 +79,8 @@ export function Desktop() {
   const [expired, setExpired] = useState(false);
   const wasSignedIn = useRef(prefs.signedInBefore);
   const navigate = useNavigate();
+  const [oppeFeatured, setOppeFeatured] = useState(false);
+  useEffect(() => { let live = true; const refresh = () => { void api<boolean>("/oppe/nav-feature").then((value) => { if (live) setOppeFeatured(value); }).catch(() => {}); }; refresh(); const timer = window.setInterval(refresh, 15_000); return () => { live = false; window.clearInterval(timer); }; }, []);
   const location = useLocation();
   const navigationType = useNavigationType();
   const { pathname } = location;
@@ -375,7 +378,7 @@ export function Desktop() {
       <Wallpaper scene={look.wallpaper} image={customWallpaper} />
       {session.status !== "loading" && (
         <div className="os-shell" inert={boot !== null}>
-          <MenuBar system={system} groups={groups} appName={app?.label ?? "Desktop"} status={status} hour24={prefs.clock24} onSignIn={session.status === "signedOut" ? signIn : undefined} workspace={workspace.name} onOverview={() => setOverview(true)} onSearch={() => setSearching(true)} focusMode={prefs.focusMode} onExitFocus={() => update({ focusMode: false })} />
+          <MenuBar system={system} groups={groups} appName={app?.label ?? "Desktop"} status={status} hour24={prefs.clock24} onSignIn={session.status === "signedOut" ? signIn : undefined} workspace={workspace.name} onOverview={() => setOverview(true)} onSearch={() => setSearching(true)} focusMode={prefs.focusMode} onExitFocus={() => update({ focusMode: false })} oppeFeatured={oppeFeatured} onOpenOppe={() => navigate("/oppe")} />
           <div className="os-work" data-side={dockSide} data-autohide={dockAutoHide || undefined}>
           <div className="os-stage" tabIndex={current ? -1 : 0} aria-label="Desktop" onContextMenu={openContext}>
             {banner && <div className="os-surface os-banner" data-level="3" role="status">{banner}</div>}

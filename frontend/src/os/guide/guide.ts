@@ -10,6 +10,7 @@ import { categorize } from "../menubar/menus.ts";
 export const APP_GUIDE: Readonly<Record<string, { what: string; tryIt: string }>> = {
   dashboard: { what: "Your home screen: where you left off and what to do next.", tryIt: "Pick up your last problem or start something new." },
   reports: { what: "Your rating, mastery, progress and past interview reports in one place.", tryIt: "Open a finished interview to see how it was graded." },
+  oppe: { what: "A timed mock of past Python OPPE papers, with its own editor. Sample cases show while you work; submitting also checks hidden cases and scores you.", tryIt: "Pick a paper and a time limit, press Start, and submit your first question." },
   roadmaps: { what: "Guided learning paths. Each stage lists what to learn, videos and notes, optional projects, and a short test. Pass the test to open the next stage.", tryIt: "Start a roadmap, study the first stage, then take its test." },
   reader: { what: "Shows a notes page from a roadmap beside your work. A few sites refuse to be shown inside another page; the Open in browser button is always at the top.", tryIt: "Open a roadmap stage and press a notes link." },
   player: { what: "Plays a problem's video solution in its own window, so you can keep the code beside it.", tryIt: "Open a problem, choose Video solution and press the card." },

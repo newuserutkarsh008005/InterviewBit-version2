@@ -1,0 +1,25 @@
+/* Python OPPE mock: the contest arena's layout, at full window height. */
+.os .os-native[data-app-view="oppe"] { height: 100%; gap: var(--os-space-3); }
+.os-native[data-app-view="oppe"] .contest-arena { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--os-space-3); }
+.oppe-statement { display: flex; flex-direction: column; gap: var(--os-space-2); line-height: 1.6; }
+.oppe-statement ul, .oppe-statement ol { margin: 0; padding-left: 1.25rem; }
+.os-native .oppe-statement pre { margin: 0; padding: var(--os-space-2); background: var(--os-fill); border-radius: var(--os-radius-sm); }
+.oppe-statement table { border-collapse: collapse; }
+.oppe-statement th, .oppe-statement td { border: 1px solid var(--os-line); padding: var(--os-space-1) var(--os-space-2); text-align: left; vertical-align: top; }
+.oppe-manage { display: flex; flex-direction: column; gap: var(--os-space-3); min-height: 0; overflow: auto; }
+.oppe-feature-control { display: flex; align-items: center; flex-wrap: wrap; gap: var(--os-space-2); padding: var(--os-space-3); border: 1px solid var(--os-line); border-radius: var(--os-radius-md); background: var(--os-fill); }
+.oppe-feature-control h2, .oppe-feature-control p { margin: 0; }
+.oppe-feature-control p { flex: 1 1 20rem; color: var(--os-text-muted); font-size: var(--os-text-sm); }
+.oppe-leaderboard { display: flex; flex-direction: column; gap: var(--os-space-2); }
+.oppe-leaderboard h2, .oppe-leaderboard p { margin: 0; }
+.oppe-leaderboard ol { list-style: none; margin: 0; padding: 0; }
+.oppe-leaderboard li { display: grid; grid-template-columns: 3.5rem minmax(8rem, 1fr) auto auto; align-items: center; gap: var(--os-space-3); padding: var(--os-space-2) 0; border-bottom: 1px solid var(--os-line); }
+.oppe-leaderboard li > strong { color: var(--os-ice); }
+.oppe-leaderboard li > small { color: var(--os-text-muted); }
+.oppe-leaderboard li > span { display: flex; flex-direction: column; gap: 2px; }
+.oppe-window-actions { justify-content: flex-end; }
+@media (max-width: 520px) { .oppe-leaderboard li { grid-template-columns: 2.5rem minmax(6rem, 1fr) auto; gap: var(--os-space-2); } .oppe-leaderboard li > small { display: none; } }
+.oppe-form { display: flex; flex-direction: column; gap: var(--os-space-2); max-width: 48rem; }
+.oppe-form > label { display: flex; flex-direction: column; gap: var(--os-space-1); font-size: var(--os-text-sm); }
+.oppe-form textarea { font-family: var(--os-mono); }
+.oppe-form .os-row > textarea { flex: 1; }

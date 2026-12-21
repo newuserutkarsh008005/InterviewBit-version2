@@ -38,6 +38,7 @@ import { createAdminEmailRouter } from "./modules/email/admin.email.routes.js";
 import { createEmailRouter } from "./modules/email/unsubscribe.js";
 import { createRoadmapRouter } from "./modules/roadmaps/roadmap.routes.js";
 import { createProjectSubmissionRouter } from "./modules/roadmaps/submission.routes.js";
+import { createOppeRouter } from "./modules/oppe/oppe.routes.js";
 import { ApiMetrics } from "./modules/site/api-metrics.js";
 
 export function createApp(prisma: PrismaClient, env: Environment) {
@@ -124,7 +125,7 @@ export function createApp(prisma: PrismaClient, env: Environment) {
   app.post("/api/v1/roadmaps/:slug/tasks/:task/submissions", limiter(Math.max(1, Math.min(10, max))));
   app.use(["/api/v1/auth/google", "/api/v1/auth/refresh", "/api/v1/auth/logout"], signIn);
   // Only requests that run code count: reading history does not spend the quota.
-  app.post(["/api/v1/execution/run", "/api/v1/submissions", "/api/v1/practice/submissions", "/api/v1/contests/:id/submit"], execution);
+  app.post(["/api/v1/execution/run", "/api/v1/submissions", "/api/v1/practice/submissions", "/api/v1/contests/:id/submit", "/api/v1/oppe/questions/:slug/run", "/api/v1/oppe/admin/questions"], execution);
   // An export reads everything the account holds, so it is limited more tightly than ordinary reads.
   app.get("/api/v1/users/me/export", limiter(Math.max(1, Math.min(5, max))));
 
@@ -147,6 +148,7 @@ export function createApp(prisma: PrismaClient, env: Environment) {
   app.use("/api/v1/reports", createReportRouter(prisma, env));
   app.use("/api/v1/focus", createFocusRouter(prisma, env));
   app.use("/api/v1/contests", createContestRouter(prisma, env));
+  app.use("/api/v1/oppe", createOppeRouter(prisma, env));
   app.use("/api/v1", createMyContestsRouter(prisma, env));
   app.use("/api/v1", createCatalogRouter(prisma, env));
   app.use("/api/v1", createNotificationRouter(prisma, env));

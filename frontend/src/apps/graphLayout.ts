@@ -4,6 +4,16 @@ export type Node = { id: string; label: string; x: number; y: number; parent?: s
 export const ROW = 30;
 const COLUMNS = [20, 140, 290];
 
+/** The order a student should study the topics in: foundations first, then the structures and techniques that build on them. */
+const STUDY_ORDER = [
+  "Arrays", "Strings", "Hashing", "Two Pointers", "Sliding Window", "Prefix Sum", "Kadane", "Binary Search", "Merge Intervals",
+  "Linked-List", "Fast & Slow Pointers", "In-place Linked List Reversal", "Stack / Queue", "Monotonic Stack",
+  "Recursion & Backtracking", "Trees", "Heap", "Trie", "Greedy", "Graphs", "Union Find / DSU", "Dynamic Programming",
+  "Advanced Graph", "Bit Manipulation", "Advanced Data Structures"
+];
+/** A topic the list does not name goes after the ones it does. */
+const rank = (topic: string) => { const at = STUDY_ORDER.indexOf(topic); return at < 0 ? STUDY_ORDER.length : at; };
+
 /** A tidy left-to-right tree: topic, then problem, with each topic centred on its problems. */
 export function layoutGraph(questions: GraphQuestion[], closed: ReadonlySet<string>): { nodes: Node[]; height: number } {
   const topics = new Map<string, GraphQuestion[]>();
@@ -14,7 +24,7 @@ export function layoutGraph(questions: GraphQuestion[], closed: ReadonlySet<stri
   const nodes: Node[] = [];
   let row = 0;
   const middles: number[] = [];
-  for (const [name, members] of [...topics].sort(([a], [b]) => a.localeCompare(b))) {
+  for (const [name, members] of [...topics].sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))) {
     const id = `topic:${name}`;
     const first = row;
     if (!closed.has(name)) {

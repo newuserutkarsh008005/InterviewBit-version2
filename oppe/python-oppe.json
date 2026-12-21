@@ -1,0 +1,909 @@
+[
+  {
+    "slug": "jan-2025-is-multiple",
+    "exam": "JAN_2025",
+    "section": 1,
+    "problem": 1,
+    "title": "Check if Either of Two Numbers is a Multiple of the Other",
+    "kind": "FUNCTION",
+    "functionName": "is_multiple",
+    "statement": "Write a function `is_multiple` that takes two integers and returns `True` if either number is a multiple of the other, otherwise `False`.\n\n**Note:** this is a function-type question. You don't need to read input or print output; just complete the function definition.",
+    "starterCode": "def is_multiple(a, b):\n    pass",
+    "examples": [
+      {
+        "input": "is_multiple(10, 5)",
+        "output": "True",
+        "explanation": "10 is a multiple of 5."
+      },
+      {
+        "input": "is_multiple(6, 18)",
+        "output": "True",
+        "explanation": "18 is a multiple of 6."
+      },
+      {
+        "input": "is_multiple(7, 3)",
+        "output": "False",
+        "explanation": "Neither is a multiple of the other."
+      },
+      {
+        "input": "is_multiple(8, 16)",
+        "output": "True",
+        "explanation": "16 is a multiple of 8."
+      }
+    ],
+    "testCases": [
+      {
+        "input": "is_multiple(10, 5)",
+        "expected": "True",
+        "hidden": false
+      },
+      {
+        "input": "is_multiple(6, 18)",
+        "expected": "True",
+        "hidden": false
+      },
+      {
+        "input": "is_multiple(7, 3)",
+        "expected": "False",
+        "hidden": false
+      },
+      {
+        "input": "is_multiple(8, 16)",
+        "expected": "True",
+        "hidden": false
+      },
+      {
+        "input": "is_multiple(5, 25)",
+        "expected": "True",
+        "hidden": true
+      },
+      {
+        "input": "is_multiple(9, 4)",
+        "expected": "False",
+        "hidden": true
+      },
+      {
+        "input": "is_multiple(-12, 4)",
+        "expected": "True",
+        "hidden": true
+      },
+      {
+        "input": "is_multiple(7, 7)",
+        "expected": "True",
+        "hidden": true
+      },
+      {
+        "input": "is_multiple(1, 999)",
+        "expected": "True",
+        "hidden": true
+      },
+      {
+        "input": "is_multiple(14, 21)",
+        "expected": "False",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "slug": "jan-2025-same-vowel-ends",
+    "exam": "JAN_2025",
+    "section": 1,
+    "problem": 2,
+    "title": "Check if a String Starts and Ends with the Same Vowel (Case Insensitive)",
+    "kind": "FUNCTION",
+    "functionName": "starts_and_ends_with_same_vowel",
+    "statement": "Write a function `starts_and_ends_with_same_vowel` that takes a string and returns `True` if the string starts and ends with the same vowel (case insensitive), otherwise `False`.\n\n**Note:** this is a function-type question. You don't need to read input or print output; just complete the function definition.",
+    "starterCode": "def starts_and_ends_with_same_vowel(s):\n    pass",
+    "examples": [
+      {
+        "input": "starts_and_ends_with_same_vowel(\"Apple\")",
+        "output": "False",
+        "explanation": "Starts with A and ends with e: different vowels."
+      },
+      {
+        "input": "starts_and_ends_with_same_vowel(\"Atta\")",
+        "output": "True",
+        "explanation": "Starts with A and ends with a: the same vowel."
+      },
+      {
+        "input": "starts_and_ends_with_same_vowel(\"Tart\")",
+        "output": "False",
+        "explanation": "Starts and ends with the same letter, but it is not a vowel."
+      },
+      {
+        "input": "starts_and_ends_with_same_vowel(\"umbrella\")",
+        "output": "False",
+        "explanation": "Starts with u and ends with a: different vowels."
+      }
+    ],
+    "testCases": [
+      {
+        "input": "starts_and_ends_with_same_vowel(\"Apple\")",
+        "expected": "False",
+        "hidden": false
+      },
+      {
+        "input": "starts_and_ends_with_same_vowel(\"Atta\")",
+        "expected": "True",
+        "hidden": false
+      },
+      {
+        "input": "starts_and_ends_with_same_vowel(\"Tart\")",
+        "expected": "False",
+        "hidden": false
+      },
+      {
+        "input": "starts_and_ends_with_same_vowel(\"umbrella\")",
+        "expected": "False",
+        "hidden": false
+      },
+      {
+        "input": "starts_and_ends_with_same_vowel(\"a\")",
+        "expected": "True",
+        "hidden": true
+      },
+      {
+        "input": "starts_and_ends_with_same_vowel(\"b\")",
+        "expected": "False",
+        "hidden": true
+      },
+      {
+        "input": "starts_and_ends_with_same_vowel(\"Eagle\")",
+        "expected": "True",
+        "hidden": true
+      },
+      {
+        "input": "starts_and_ends_with_same_vowel(\"oboE\")",
+        "expected": "False",
+        "hidden": true
+      },
+      {
+        "input": "starts_and_ends_with_same_vowel(\"Ink\")",
+        "expected": "False",
+        "hidden": true
+      },
+      {
+        "input": "starts_and_ends_with_same_vowel(\"xerox\")",
+        "expected": "False",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "slug": "jan-2025-middle-to-ends",
+    "exam": "JAN_2025",
+    "section": 1,
+    "problem": 3,
+    "title": "Rearrange an Even Length Tuple by Placing Middle Elements at the Ends",
+    "kind": "FUNCTION",
+    "functionName": "add_middle_elems_to_ends_in_even_length_tuple",
+    "statement": "Write a function `add_middle_elems_to_ends_in_even_length_tuple` that takes a tuple of even length and:\n\n1. Extracts the two middle elements.\n2. Places the first middle element at the beginning and the second middle element at the end.\n3. Returns the newly rearranged tuple.\n\n**Note:** this is a function-type question. You don't need to read input or print output; just complete the function definition.",
+    "starterCode": "def add_middle_elems_to_ends_in_even_length_tuple(t):\n    pass",
+    "examples": [
+      {
+        "input": "add_middle_elems_to_ends_in_even_length_tuple((10, 20, 30, 40))",
+        "output": "(20, 10, 40, 30)"
+      },
+      {
+        "input": "add_middle_elems_to_ends_in_even_length_tuple((\"Lenovo\", \"Dell\", \"HP\", \"Asus\"))",
+        "output": "('Dell', 'Lenovo', 'Asus', 'HP')"
+      }
+    ],
+    "testCases": [
+      {
+        "input": "add_middle_elems_to_ends_in_even_length_tuple((10, 20, 30, 40))",
+        "expected": "(20,10,40,30)",
+        "hidden": false
+      },
+      {
+        "input": "add_middle_elems_to_ends_in_even_length_tuple((\"Lenovo\", \"Dell\", \"HP\", \"Asus\"))",
+        "expected": "('Dell','Lenovo','Asus','HP')",
+        "hidden": false
+      },
+      {
+        "input": "add_middle_elems_to_ends_in_even_length_tuple((1, 2))",
+        "expected": "(1,2)",
+        "hidden": true
+      },
+      {
+        "input": "add_middle_elems_to_ends_in_even_length_tuple((1, 2, 3, 4, 5, 6))",
+        "expected": "(3,1,2,5,6,4)",
+        "hidden": true
+      },
+      {
+        "input": "add_middle_elems_to_ends_in_even_length_tuple((\"a\", \"b\", \"c\", \"d\", \"e\", \"f\", \"g\", \"h\"))",
+        "expected": "('d','a','b','c','f','g','h','e')",
+        "hidden": true
+      },
+      {
+        "input": "add_middle_elems_to_ends_in_even_length_tuple((0, 0, 0, 0))",
+        "expected": "(0,0,0,0)",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "slug": "jan-2025-lengths-divisible-3-or-5",
+    "exam": "JAN_2025",
+    "section": 2,
+    "problem": 1,
+    "title": "Count Strings with Length Divisible by 3 or 5",
+    "kind": "FUNCTION",
+    "functionName": "count_strings_length_divisible_by_3_or_5",
+    "statement": "Write a function `count_strings_length_divisible_by_3_or_5(strings)` that takes a list of strings and returns how many of them have a length divisible by 3 or 5.\n\n**Note:** this is a function-type question. You don't need to read input or print output; just complete the function definition.",
+    "starterCode": "def count_strings_length_divisible_by_3_or_5(strings):\n    pass",
+    "examples": [
+      {
+        "input": "count_strings_length_divisible_by_3_or_5([\"misunderstanding\", \"inconsiderately\", \"characters\", \"computers\"])",
+        "output": "3",
+        "explanation": "\"misunderstanding\" has 16 characters, so it is not counted. \"inconsiderately\" (15), \"characters\" (10) and \"computers\" (9) are counted."
+      }
+    ],
+    "testCases": [
+      {
+        "input": "count_strings_length_divisible_by_3_or_5([\"misunderstanding\", \"inconsiderately\", \"characters\", \"computers\"])",
+        "expected": "3",
+        "hidden": false
+      },
+      {
+        "input": "count_strings_length_divisible_by_3_or_5([])",
+        "expected": "0",
+        "hidden": true
+      },
+      {
+        "input": "count_strings_length_divisible_by_3_or_5([\"a\", \"ab\"])",
+        "expected": "0",
+        "hidden": true
+      },
+      {
+        "input": "count_strings_length_divisible_by_3_or_5([\"abc\", \"abcde\", \"abcdef\"])",
+        "expected": "3",
+        "hidden": true
+      },
+      {
+        "input": "count_strings_length_divisible_by_3_or_5([\"\"])",
+        "expected": "1",
+        "hidden": true
+      },
+      {
+        "input": "count_strings_length_divisible_by_3_or_5([\"a\" * 15, \"a\" * 7])",
+        "expected": "1",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "slug": "jan-2025-threshold-grid",
+    "exam": "JAN_2025",
+    "section": 2,
+    "problem": 2,
+    "title": "Threshold a 2D Array and Print with * and @",
+    "kind": "PROGRAM",
+    "functionName": null,
+    "statement": "Given an `n x n` 2D array of integers (0 to 255) and a threshold `t`, replace each value with `@` if it is greater than or equal to `t`, otherwise with `*`.\n\nThis is known as *thresholding* in image processing, where pixels are usually represented by values from 0 to 255.\n\n### Input format\n\n- The first line contains two integers: `n` (the number of rows) and `t` (the threshold).\n- The next `n` lines each contain `n` integers in the range 0 to 255.\n\n### Output format\n\n- Print the thresholded array over `n` lines, with elements separated by spaces.\n- There should be no space at the beginning or end of any line.",
+    "starterCode": "# Read the input and print the output\n",
+    "examples": [
+      {
+        "input": "3 5\n7 2 8\n4 5 3\n6 0 7",
+        "output": "@ * @\n* @ *\n@ * @"
+      },
+      {
+        "input": "2 50\n10 70\n60 40",
+        "output": "* @\n@ *"
+      }
+    ],
+    "testCases": [
+      {
+        "input": "3 5\n7 2 8\n4 5 3\n6 0 7",
+        "expected": "@ * @\n* @ *\n@ * @",
+        "hidden": false
+      },
+      {
+        "input": "2 50\n10 70\n60 40",
+        "expected": "* @\n@ *",
+        "hidden": false
+      },
+      {
+        "input": "1 0\n0",
+        "expected": "@",
+        "hidden": true
+      },
+      {
+        "input": "1 255\n254",
+        "expected": "*",
+        "hidden": true
+      },
+      {
+        "input": "3 128\n128 127 129\n0 255 100\n200 1 128",
+        "expected": "@ * @\n* @ *\n@ * @",
+        "hidden": true
+      },
+      {
+        "input": "4 10\n9 10 11 12\n1 2 3 4\n50 60 70 80\n10 10 9 9",
+        "expected": "* @ @ @\n* * * *\n@ @ @ @\n@ @ * *",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "slug": "jan-2025-railway-bookings",
+    "exam": "JAN_2025",
+    "section": 3,
+    "problem": 1,
+    "title": "Railway Ticket Booking Analysis",
+    "kind": "FUNCTION",
+    "functionName": "analyze_bookings",
+    "statement": "You are building a railway ticket analysis system that extracts information about ticket bookings.\n\nThe booking data is a dictionary of dictionaries:\n\n- The key is the PNR number (`str`), the unique booking reference.\n- The value is a dictionary containing:\n  - `coach_type` (`str`): `\"1AC\"`, `\"2AC\"`, `\"3AC\"`, `\"SL\"` or `\"1C\"`.\n  - `ticket_rate` (`int`): the price for one person.\n  - `passengers` (list of tuples), each holding:\n    - `passenger_name` (`str`)\n    - `berth_preference`: `\"UB\"`, `\"LB\"`, `\"MB\"`, `\"SU\"`, `\"SL\"` or `None`.\n\nImplement `analyze_bookings(bookings, task)`, where `task` is one of:\n\n| Task | Returns |\n| --- | --- |\n| `ticket_prices` | A dictionary mapping each PNR to its total ticket price. |\n| `total_revenue` | The total revenue from all bookings. |\n| `berth_preference_count` | The number of passengers for each berth preference. Include every possible preference, with 0 if none chose it. |\n| `coach_type_count` | The number of passengers in each coach type. Include only the coach types present in `bookings`. |\n\n**Note:** this is a function-type question. You don't need to read input or print output; just complete the function definition.\n\n### Sample data\n\n```python\nbookings = {\n    \"PNR112\": {\"coach_type\": \"3AC\", \"ticket_rate\": 900,\n               \"passengers\": [(\"Rahul\", \"UB\"), (\"Baskar\", None)]},\n    \"PNR123\": {\"coach_type\": \"2AC\", \"ticket_rate\": 1500,\n               \"passengers\": [(\"Amit\", \"LB\"), (\"Ravi\", \"UB\")]},\n    \"PNR456\": {\"coach_type\": \"3AC\", \"ticket_rate\": 800,\n               \"passengers\": [(\"Priya\", \"MB\"), (\"Neha\", None)]},\n    \"PNR789\": {\"coach_type\": \"SL\", \"ticket_rate\": 500,\n               \"passengers\": [(\"Vikram\", \"UB\"), (\"Kiran\", \"MB\"), (\"Surya\", \"SU\")]},\n}\n```",
+    "starterCode": "def analyze_bookings(bookings, task):\n    pass",
+    "examples": [
+      {
+        "input": "analyze_bookings(bookings, \"ticket_prices\")",
+        "output": "{'PNR112': 1800, 'PNR123': 3000, 'PNR456': 1600, 'PNR789': 1500}"
+      },
+      {
+        "input": "analyze_bookings(bookings, \"total_revenue\")",
+        "output": "7900"
+      },
+      {
+        "input": "analyze_bookings(bookings, \"berth_preference_count\")",
+        "output": "{'LB': 1, 'MB': 2, 'SL': 0, 'SU': 1, 'UB': 3, None: 2}"
+      },
+      {
+        "input": "analyze_bookings(bookings, \"coach_type_count\")",
+        "output": "{'2AC': 2, '3AC': 4, 'SL': 3}"
+      }
+    ],
+    "testCases": [
+      {
+        "setup": "bookings = {\n    \"PNR112\": {\"coach_type\": \"3AC\", \"ticket_rate\": 900,\n               \"passengers\": [(\"Rahul\", \"UB\"), (\"Baskar\", None)]},\n    \"PNR123\": {\"coach_type\": \"2AC\", \"ticket_rate\": 1500,\n               \"passengers\": [(\"Amit\", \"LB\"), (\"Ravi\", \"UB\")]},\n    \"PNR456\": {\"coach_type\": \"3AC\", \"ticket_rate\": 800,\n               \"passengers\": [(\"Priya\", \"MB\"), (\"Neha\", None)]},\n    \"PNR789\": {\"coach_type\": \"SL\", \"ticket_rate\": 500,\n               \"passengers\": [(\"Vikram\", \"UB\"), (\"Kiran\", \"MB\"), (\"Surya\", \"SU\")]},\n}\n",
+        "input": "analyze_bookings(bookings, \"ticket_prices\")",
+        "expected": "{'PNR112':1800,'PNR123':3000,'PNR456':1600,'PNR789':1500}",
+        "hidden": false
+      },
+      {
+        "setup": "bookings = {\n    \"PNR112\": {\"coach_type\": \"3AC\", \"ticket_rate\": 900,\n               \"passengers\": [(\"Rahul\", \"UB\"), (\"Baskar\", None)]},\n    \"PNR123\": {\"coach_type\": \"2AC\", \"ticket_rate\": 1500,\n               \"passengers\": [(\"Amit\", \"LB\"), (\"Ravi\", \"UB\")]},\n    \"PNR456\": {\"coach_type\": \"3AC\", \"ticket_rate\": 800,\n               \"passengers\": [(\"Priya\", \"MB\"), (\"Neha\", None)]},\n    \"PNR789\": {\"coach_type\": \"SL\", \"ticket_rate\": 500,\n               \"passengers\": [(\"Vikram\", \"UB\"), (\"Kiran\", \"MB\"), (\"Surya\", \"SU\")]},\n}\n",
+        "input": "analyze_bookings(bookings, \"total_revenue\")",
+        "expected": "7900",
+        "hidden": false
+      },
+      {
+        "setup": "bookings = {\n    \"PNR112\": {\"coach_type\": \"3AC\", \"ticket_rate\": 900,\n               \"passengers\": [(\"Rahul\", \"UB\"), (\"Baskar\", None)]},\n    \"PNR123\": {\"coach_type\": \"2AC\", \"ticket_rate\": 1500,\n               \"passengers\": [(\"Amit\", \"LB\"), (\"Ravi\", \"UB\")]},\n    \"PNR456\": {\"coach_type\": \"3AC\", \"ticket_rate\": 800,\n               \"passengers\": [(\"Priya\", \"MB\"), (\"Neha\", None)]},\n    \"PNR789\": {\"coach_type\": \"SL\", \"ticket_rate\": 500,\n               \"passengers\": [(\"Vikram\", \"UB\"), (\"Kiran\", \"MB\"), (\"Surya\", \"SU\")]},\n}\n",
+        "input": "analyze_bookings(bookings, \"berth_preference_count\")",
+        "expected": "{'LB':1,'MB':2,'SL':0,'SU':1,'UB':3,None:2}",
+        "hidden": false
+      },
+      {
+        "setup": "bookings = {\n    \"PNR112\": {\"coach_type\": \"3AC\", \"ticket_rate\": 900,\n               \"passengers\": [(\"Rahul\", \"UB\"), (\"Baskar\", None)]},\n    \"PNR123\": {\"coach_type\": \"2AC\", \"ticket_rate\": 1500,\n               \"passengers\": [(\"Amit\", \"LB\"), (\"Ravi\", \"UB\")]},\n    \"PNR456\": {\"coach_type\": \"3AC\", \"ticket_rate\": 800,\n               \"passengers\": [(\"Priya\", \"MB\"), (\"Neha\", None)]},\n    \"PNR789\": {\"coach_type\": \"SL\", \"ticket_rate\": 500,\n               \"passengers\": [(\"Vikram\", \"UB\"), (\"Kiran\", \"MB\"), (\"Surya\", \"SU\")]},\n}\n",
+        "input": "analyze_bookings(bookings, \"coach_type_count\")",
+        "expected": "{'2AC':2,'3AC':4,'SL':3}",
+        "hidden": false
+      },
+      {
+        "input": "analyze_bookings({\"A1\": {\"coach_type\": \"1AC\", \"ticket_rate\": 2500, \"passengers\": [(\"Ira\", None)]}, \"A2\": {\"coach_type\": \"1C\", \"ticket_rate\": 100, \"passengers\": [(\"Om\", \"SL\"), (\"Jai\", \"SL\"), (\"Uma\", \"LB\")]}}, \"ticket_prices\")",
+        "expected": "{'A1':2500,'A2':300}",
+        "hidden": true
+      },
+      {
+        "input": "analyze_bookings({\"A1\": {\"coach_type\": \"1AC\", \"ticket_rate\": 2500, \"passengers\": [(\"Ira\", None)]}, \"A2\": {\"coach_type\": \"1C\", \"ticket_rate\": 100, \"passengers\": [(\"Om\", \"SL\"), (\"Jai\", \"SL\"), (\"Uma\", \"LB\")]}}, \"total_revenue\")",
+        "expected": "2800",
+        "hidden": true
+      },
+      {
+        "input": "analyze_bookings({\"A1\": {\"coach_type\": \"1AC\", \"ticket_rate\": 2500, \"passengers\": [(\"Ira\", None)]}, \"A2\": {\"coach_type\": \"1C\", \"ticket_rate\": 100, \"passengers\": [(\"Om\", \"SL\"), (\"Jai\", \"SL\"), (\"Uma\", \"LB\")]}}, \"berth_preference_count\")",
+        "expected": "{'LB':1,'MB':0,'SL':2,'SU':0,'UB':0,None:1}",
+        "hidden": true
+      },
+      {
+        "input": "analyze_bookings({\"A1\": {\"coach_type\": \"1AC\", \"ticket_rate\": 2500, \"passengers\": [(\"Ira\", None)]}, \"A2\": {\"coach_type\": \"1C\", \"ticket_rate\": 100, \"passengers\": [(\"Om\", \"SL\"), (\"Jai\", \"SL\"), (\"Uma\", \"LB\")]}}, \"coach_type_count\")",
+        "expected": "{'1AC':1,'1C':3}",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "slug": "jan-2025-string-rearrangement",
+    "exam": "JAN_2025",
+    "section": 3,
+    "problem": 2,
+    "title": "String Rearrangement",
+    "kind": "PROGRAM",
+    "functionName": null,
+    "statement": "Write a program that reads a text file with several lines. Each line has a string followed by indices, separated by commas. Rearrange the characters of each string in the order given by its indices and print the result.\n\nEach index is a **1-based** position in the original string.\n\n**Note:** this is a file-in, stdout question in the exam. Here, read the file's contents from standard input (`input()` or `sys.stdin`) and print the result.",
+    "starterCode": "# Read the input and print the output\n",
+    "examples": [
+      {
+        "input": "hello,2,1,3,5,4\nabcdef,3,2,1,6,5,4\nxyz,3,1,2",
+        "output": "ehlol\ncbafed\nzxy"
+      }
+    ],
+    "testCases": [
+      {
+        "input": "hello,2,1,3,5,4\nabcdef,3,2,1,6,5,4\nxyz,3,1,2",
+        "expected": "ehlol\ncbafed\nzxy",
+        "hidden": false
+      },
+      {
+        "input": "a,1",
+        "expected": "a",
+        "hidden": true
+      },
+      {
+        "input": "ab,2,1",
+        "expected": "ba",
+        "hidden": true
+      },
+      {
+        "input": "python,6,5,4,3,2,1",
+        "expected": "nohtyp",
+        "hidden": true
+      },
+      {
+        "input": "a b,3,2,1\nRoman,5,4,3,2,1\n1234,2,4,1,3",
+        "expected": "b a\nnamoR\n2413",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "slug": "may-2025-multiple-of-5-not-3",
+    "exam": "MAY_2025",
+    "section": 1,
+    "problem": 1,
+    "title": "Check if Multiple of 5 but Not 3",
+    "kind": "FUNCTION",
+    "functionName": "is_multiple_of_5_not_3",
+    "statement": "Write a function `is_multiple_of_5_not_3` that checks whether an integer is a multiple of 5 but not a multiple of 3.\n\n**Note:** this is a function-type question. You don't need to read input or print output; just complete the function definition.",
+    "starterCode": "def is_multiple_of_5_not_3(n):\n    pass",
+    "examples": [
+      {
+        "input": "is_multiple_of_5_not_3(10)",
+        "output": "True",
+        "explanation": "A multiple of 5, not of 3."
+      },
+      {
+        "input": "is_multiple_of_5_not_3(25)",
+        "output": "True"
+      },
+      {
+        "input": "is_multiple_of_5_not_3(-50)",
+        "output": "True"
+      },
+      {
+        "input": "is_multiple_of_5_not_3(15)",
+        "output": "False",
+        "explanation": "A multiple of both 5 and 3."
+      },
+      {
+        "input": "is_multiple_of_5_not_3(9)",
+        "output": "False",
+        "explanation": "Not a multiple of 5."
+      },
+      {
+        "input": "is_multiple_of_5_not_3(12)",
+        "output": "False",
+        "explanation": "Not a multiple of 5."
+      }
+    ],
+    "testCases": [
+      {
+        "input": "is_multiple_of_5_not_3(10)",
+        "expected": "True",
+        "hidden": false
+      },
+      {
+        "input": "is_multiple_of_5_not_3(25)",
+        "expected": "True",
+        "hidden": false
+      },
+      {
+        "input": "is_multiple_of_5_not_3(-50)",
+        "expected": "True",
+        "hidden": false
+      },
+      {
+        "input": "is_multiple_of_5_not_3(15)",
+        "expected": "False",
+        "hidden": false
+      },
+      {
+        "input": "is_multiple_of_5_not_3(9)",
+        "expected": "False",
+        "hidden": false
+      },
+      {
+        "input": "is_multiple_of_5_not_3(12)",
+        "expected": "False",
+        "hidden": false
+      },
+      {
+        "input": "is_multiple_of_5_not_3(0)",
+        "expected": "False",
+        "hidden": true
+      },
+      {
+        "input": "is_multiple_of_5_not_3(5)",
+        "expected": "True",
+        "hidden": true
+      },
+      {
+        "input": "is_multiple_of_5_not_3(30)",
+        "expected": "False",
+        "hidden": true
+      },
+      {
+        "input": "is_multiple_of_5_not_3(-45)",
+        "expected": "False",
+        "hidden": true
+      },
+      {
+        "input": "is_multiple_of_5_not_3(1000)",
+        "expected": "True",
+        "hidden": true
+      },
+      {
+        "input": "is_multiple_of_5_not_3(7)",
+        "expected": "False",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "slug": "may-2025-greeting-prefix",
+    "exam": "MAY_2025",
+    "section": 1,
+    "problem": 2,
+    "title": "Check for a Greeting Prefix",
+    "kind": "FUNCTION",
+    "functionName": "starts_with_greeting",
+    "statement": "Write a function `starts_with_greeting(s)` that returns `True` if the string `s` starts with `\"Hello \"` or `\"Hi \"`, otherwise `False`. Note the space after the greeting.\n\n**Note:** this is a function-type question. You don't need to read input or print output; just complete the function definition.",
+    "starterCode": "def starts_with_greeting(s):\n    pass",
+    "examples": [
+      {
+        "input": "starts_with_greeting(\"Hello World\")",
+        "output": "True",
+        "explanation": "Starts with \"Hello \"."
+      },
+      {
+        "input": "starts_with_greeting(\"Hi There\")",
+        "output": "True",
+        "explanation": "Starts with \"Hi \"."
+      },
+      {
+        "input": "starts_with_greeting(\"Greetings Earthling\")",
+        "output": "False",
+        "explanation": "Starts with neither greeting."
+      },
+      {
+        "input": "starts_with_greeting(\"HelloWorld\")",
+        "output": "False",
+        "explanation": "There is no space after \"Hello\"."
+      }
+    ],
+    "testCases": [
+      {
+        "input": "starts_with_greeting(\"Hello World\")",
+        "expected": "True",
+        "hidden": false
+      },
+      {
+        "input": "starts_with_greeting(\"Hi There\")",
+        "expected": "True",
+        "hidden": false
+      },
+      {
+        "input": "starts_with_greeting(\"Greetings Earthling\")",
+        "expected": "False",
+        "hidden": false
+      },
+      {
+        "input": "starts_with_greeting(\"HelloWorld\")",
+        "expected": "False",
+        "hidden": false
+      },
+      {
+        "input": "starts_with_greeting(\"Hi \")",
+        "expected": "True",
+        "hidden": true
+      },
+      {
+        "input": "starts_with_greeting(\"Hi\")",
+        "expected": "False",
+        "hidden": true
+      },
+      {
+        "input": "starts_with_greeting(\"hello there\")",
+        "expected": "False",
+        "hidden": true
+      },
+      {
+        "input": "starts_with_greeting(\" Hello x\")",
+        "expected": "False",
+        "hidden": true
+      },
+      {
+        "input": "starts_with_greeting(\"Hillary\")",
+        "expected": "False",
+        "hidden": true
+      },
+      {
+        "input": "starts_with_greeting(\"Hello \")",
+        "expected": "True",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "slug": "may-2025-first-last-two-chars",
+    "exam": "MAY_2025",
+    "section": 1,
+    "problem": 3,
+    "title": "Combine the First and Last Two Characters of a String",
+    "kind": "FUNCTION",
+    "functionName": "first_and_last_two_chars",
+    "statement": "Write a function `first_and_last_two_chars(s)` that returns a new string made of the first two and last two characters of `s`.\n\nIf the length of `s` is less than four, return an empty string.\n\n**Note:** this is a function-type question. You don't need to read input or print output; just complete the function definition.",
+    "starterCode": "def first_and_last_two_chars(s):\n    pass",
+    "examples": [
+      {
+        "input": "first_and_last_two_chars('Programming')",
+        "output": "'Prng'",
+        "explanation": "The first two characters are 'Pr' and the last two are 'ng'."
+      }
+    ],
+    "testCases": [
+      {
+        "input": "first_and_last_two_chars('Programming')",
+        "expected": "'Prng'",
+        "hidden": false
+      },
+      {
+        "input": "first_and_last_two_chars(\"\")",
+        "expected": "''",
+        "hidden": true
+      },
+      {
+        "input": "first_and_last_two_chars(\"abc\")",
+        "expected": "''",
+        "hidden": true
+      },
+      {
+        "input": "first_and_last_two_chars(\"abcd\")",
+        "expected": "'abcd'",
+        "hidden": true
+      },
+      {
+        "input": "first_and_last_two_chars(\"abcde\")",
+        "expected": "'abde'",
+        "hidden": true
+      },
+      {
+        "input": "first_and_last_two_chars(\"a b c\")",
+        "expected": "'a  c'",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "slug": "may-2025-reversed-squares",
+    "exam": "MAY_2025",
+    "section": 2,
+    "problem": 1,
+    "title": "Reversed Squares of List Elements",
+    "kind": "FUNCTION",
+    "functionName": "reversed_squares",
+    "statement": "Write a function `reversed_squares(l)` that returns a new list containing the squares of the elements of `l` in reverse order.\n\n**Note:** this is a function-type question. You don't need to read input or print output; just complete the function definition.",
+    "starterCode": "def reversed_squares(l):\n    pass",
+    "examples": [
+      {
+        "input": "reversed_squares([1, 2, 3, 4, 5])",
+        "output": "[25, 16, 9, 4, 1]"
+      },
+      {
+        "input": "reversed_squares([10, 2])",
+        "output": "[4, 100]"
+      }
+    ],
+    "testCases": [
+      {
+        "input": "reversed_squares([1, 2, 3, 4, 5])",
+        "expected": "[25,16,9,4,1]",
+        "hidden": false
+      },
+      {
+        "input": "reversed_squares([10, 2])",
+        "expected": "[4,100]",
+        "hidden": false
+      },
+      {
+        "input": "reversed_squares([])",
+        "expected": "[]",
+        "hidden": true
+      },
+      {
+        "input": "reversed_squares([7])",
+        "expected": "[49]",
+        "hidden": true
+      },
+      {
+        "input": "reversed_squares([-3, 0, 3])",
+        "expected": "[9,0,9]",
+        "hidden": true
+      },
+      {
+        "input": "reversed_squares([2, 2, 2])",
+        "expected": "[4,4,4]",
+        "hidden": true
+      },
+      {
+        "input": "reversed_squares([1.5, -2])",
+        "expected": "[4,2.25]",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "slug": "may-2025-word-from-last-characters",
+    "exam": "MAY_2025",
+    "section": 2,
+    "problem": 2,
+    "title": "Make a Word from the Last Characters of Selected Words",
+    "kind": "PROGRAM",
+    "functionName": null,
+    "statement": "Given a minimum length `l` and a character `c`, consider only the words that have at least `l` characters and start with `c` (case-sensitive). Concatenate the last character of each selected word, in input order.\n\n### Input format\n\n- The first line contains the integer `l` and the character `c`, separated by a space.\n- The second line contains an integer `n`, the number of words that follow.\n- Each of the next `n` lines contains one word.\n\n### Output format\n\n- A single line with the concatenated last characters, or an empty line if no word qualifies.",
+    "starterCode": "# Read the input and print the output\n",
+    "examples": [
+      {
+        "input": "3 a\n5\napple\nant\nbanana\nanchor\ncat",
+        "output": "etr",
+        "explanation": "apple, ant and anchor qualify; their last characters are e, t and r."
+      }
+    ],
+    "testCases": [
+      {
+        "input": "3 a\n5\napple\nant\nbanana\nanchor\ncat",
+        "expected": "etr",
+        "hidden": false
+      },
+      {
+        "input": "1 z\n2\napple\nbat",
+        "expected": "",
+        "hidden": true
+      },
+      {
+        "input": "5 B\n4\nBanana\nbanana\nBall\nBridge",
+        "expected": "ae",
+        "hidden": true
+      },
+      {
+        "input": "2 a\n3\na\nab\naxe",
+        "expected": "be",
+        "hidden": true
+      },
+      {
+        "input": "1 a\n0",
+        "expected": "",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "slug": "may-2025-sales-analysis",
+    "exam": "MAY_2025",
+    "section": 3,
+    "problem": 1,
+    "title": "Sales Data Analysis",
+    "kind": "FUNCTION",
+    "functionName": "analyse_sales_data",
+    "statement": "Sales data is a list of dictionaries, each with these keys:\n\n- `product_id` (`str`): the unique identifier of a product.\n- `units_sold` (`int`): the number of units sold in a transaction.\n- `revenue` (`int`): the revenue from that transaction.\n\nThere can be multiple entries for the same `product_id`. Implement `analyse_sales_data(sales_data, task)`, where `task` is one of:\n\n| Task | Returns |\n| --- | --- |\n| `total_revenue` | The total revenue over all transactions. |\n| `product_wise_total_units_and_revenue` | A dictionary mapping each `product_id` to a tuple `(units sold, total revenue)`. |\n| `top_selling_product` | The `product_id` with the most units sold. On a tie, the one with the higher total revenue. |\n| `average_product_price` | A dictionary mapping each `product_id` to total revenue / total units sold, rounded to 2 decimal places. |\n\n**Note:** this is a function-type question. You don't need to read input or print output; just complete the function definition.\n\n### Sample data\n\n```python\nsales_data = [\n    {\"product_id\": \"P101\", \"units_sold\": 50, \"revenue\": 400},\n    {\"product_id\": \"P102\", \"units_sold\": 30, \"revenue\": 900},\n    {\"product_id\": \"P101\", \"units_sold\": 70, \"revenue\": 600},\n    {\"product_id\": \"P103\", \"units_sold\": 120, \"revenue\": 600},\n]\n```",
+    "starterCode": "def analyse_sales_data(sales_data, task):\n    pass",
+    "examples": [
+      {
+        "input": "analyse_sales_data(sales_data, \"total_revenue\")",
+        "output": "2500"
+      },
+      {
+        "input": "analyse_sales_data(sales_data, \"product_wise_total_units_and_revenue\")",
+        "output": "{'P101': (120, 1000), 'P102': (30, 900), 'P103': (120, 600)}"
+      },
+      {
+        "input": "analyse_sales_data(sales_data, \"top_selling_product\")",
+        "output": "'P101'",
+        "explanation": "P101 and P103 are tied on units, but P101 has higher revenue."
+      },
+      {
+        "input": "analyse_sales_data(sales_data, \"average_product_price\")",
+        "output": "{'P101': 8.33, 'P102': 30.0, 'P103': 5.0}",
+        "explanation": "For P101: (400 + 600) / (50 + 70)."
+      }
+    ],
+    "testCases": [
+      {
+        "setup": "sales_data = [\n    {\"product_id\": \"P101\", \"units_sold\": 50, \"revenue\": 400},\n    {\"product_id\": \"P102\", \"units_sold\": 30, \"revenue\": 900},\n    {\"product_id\": \"P101\", \"units_sold\": 70, \"revenue\": 600},\n    {\"product_id\": \"P103\", \"units_sold\": 120, \"revenue\": 600},\n]\n",
+        "input": "analyse_sales_data(sales_data, \"total_revenue\")",
+        "expected": "2500",
+        "hidden": false
+      },
+      {
+        "setup": "sales_data = [\n    {\"product_id\": \"P101\", \"units_sold\": 50, \"revenue\": 400},\n    {\"product_id\": \"P102\", \"units_sold\": 30, \"revenue\": 900},\n    {\"product_id\": \"P101\", \"units_sold\": 70, \"revenue\": 600},\n    {\"product_id\": \"P103\", \"units_sold\": 120, \"revenue\": 600},\n]\n",
+        "input": "analyse_sales_data(sales_data, \"product_wise_total_units_and_revenue\")",
+        "expected": "{'P101':(120,1000),'P102':(30,900),'P103':(120,600)}",
+        "hidden": false
+      },
+      {
+        "setup": "sales_data = [\n    {\"product_id\": \"P101\", \"units_sold\": 50, \"revenue\": 400},\n    {\"product_id\": \"P102\", \"units_sold\": 30, \"revenue\": 900},\n    {\"product_id\": \"P101\", \"units_sold\": 70, \"revenue\": 600},\n    {\"product_id\": \"P103\", \"units_sold\": 120, \"revenue\": 600},\n]\n",
+        "input": "analyse_sales_data(sales_data, \"top_selling_product\")",
+        "expected": "'P101'",
+        "hidden": false
+      },
+      {
+        "setup": "sales_data = [\n    {\"product_id\": \"P101\", \"units_sold\": 50, \"revenue\": 400},\n    {\"product_id\": \"P102\", \"units_sold\": 30, \"revenue\": 900},\n    {\"product_id\": \"P101\", \"units_sold\": 70, \"revenue\": 600},\n    {\"product_id\": \"P103\", \"units_sold\": 120, \"revenue\": 600},\n]\n",
+        "input": "analyse_sales_data(sales_data, \"average_product_price\")",
+        "expected": "{'P101':8.33,'P102':30,'P103':5}",
+        "hidden": false
+      },
+      {
+        "input": "analyse_sales_data([{\"product_id\": \"X\", \"units_sold\": 3, \"revenue\": 10}, {\"product_id\": \"Y\", \"units_sold\": 5, \"revenue\": 7}, {\"product_id\": \"X\", \"units_sold\": 2, \"revenue\": 1}], \"total_revenue\")",
+        "expected": "18",
+        "hidden": true
+      },
+      {
+        "input": "analyse_sales_data([{\"product_id\": \"X\", \"units_sold\": 3, \"revenue\": 10}, {\"product_id\": \"Y\", \"units_sold\": 5, \"revenue\": 7}, {\"product_id\": \"X\", \"units_sold\": 2, \"revenue\": 1}], \"product_wise_total_units_and_revenue\")",
+        "expected": "{'X':(5,11),'Y':(5,7)}",
+        "hidden": true
+      },
+      {
+        "input": "analyse_sales_data([{\"product_id\": \"X\", \"units_sold\": 3, \"revenue\": 10}, {\"product_id\": \"Y\", \"units_sold\": 5, \"revenue\": 7}, {\"product_id\": \"X\", \"units_sold\": 2, \"revenue\": 1}], \"top_selling_product\")",
+        "expected": "'X'",
+        "hidden": true
+      },
+      {
+        "input": "analyse_sales_data([{\"product_id\": \"X\", \"units_sold\": 3, \"revenue\": 10}, {\"product_id\": \"Y\", \"units_sold\": 5, \"revenue\": 7}, {\"product_id\": \"X\", \"units_sold\": 2, \"revenue\": 1}], \"average_product_price\")",
+        "expected": "{'X':2.2,'Y':1.4}",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "slug": "may-2025-every-kth-vowel",
+    "exam": "MAY_2025",
+    "section": 3,
+    "problem": 2,
+    "title": "Uppercase Every k-th Vowel and Lowercase the Other Vowels",
+    "kind": "PROGRAM",
+    "functionName": null,
+    "statement": "Write a program that uppercases every `k`-th vowel in a text file and lowercases all other vowels. The vowels are `a, e, i, o, u`, matched regardless of case. Consonants keep their case.\n\n- `k` is a positive integer, given on the first line of the file.\n- The remaining lines contain the text.\n- The vowel count is cumulative across the whole text. With `k = 3`, the 3rd, 6th, 9th, ... vowels are uppercased, whatever line they are on.\n\n**Note:** this is a file-in, stdout question in the exam. Here, read the file's contents from standard input (`input()` or `sys.stdin`) and print the result.",
+    "starterCode": "# Read the input and print the output\n",
+    "examples": [
+      {
+        "input": "3\nThis is a sample text.\nit has many vowels.\nevery third one becomes uppercase.",
+        "output": "This is A sample tExt.\nit has mAny vowels.\nEvery third One becOmes uppErcase."
+      }
+    ],
+    "testCases": [
+      {
+        "input": "3\nThis is a sample text.\nit has many vowels.\nevery third one becomes uppercase.",
+        "expected": "This is A sample tExt.\nit has mAny vowels.\nEvery third One becOmes uppErcase.",
+        "hidden": false
+      },
+      {
+        "input": "1\nHELLO world",
+        "expected": "HELLO wOrld",
+        "hidden": true
+      },
+      {
+        "input": "2\nAEIOU aeiou",
+        "expected": "aEiOu AeIoU",
+        "hidden": true
+      },
+      {
+        "input": "5\nno\nvowels here today\nrhythm",
+        "expected": "no\nvowels herE today\nrhythm",
+        "hidden": true
+      },
+      {
+        "input": "10\nShort one.",
+        "expected": "Short one.",
+        "hidden": true
+      }
+    ]
+  }
+]

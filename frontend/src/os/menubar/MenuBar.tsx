@@ -29,7 +29,7 @@ function useOnline() {
   );
 }
 
-export function MenuBar({ system, groups, appName, status, hour24, onSignIn, workspace, onOverview, onSearch, focusMode, onExitFocus }: { focusMode: boolean; onExitFocus: () => void; system: MenuGroup; groups: MenuGroup[]; appName: string; status: string; hour24: boolean; onSignIn?: () => void; workspace: string; onOverview: () => void; onSearch: () => void }) {
+export function MenuBar({ system, groups, appName, status, hour24, onSignIn, workspace, onOverview, onSearch, focusMode, onExitFocus, oppeFeatured, onOpenOppe }: { focusMode: boolean; onExitFocus: () => void; system: MenuGroup; groups: MenuGroup[]; appName: string; status: string; hour24: boolean; onSignIn?: () => void; workspace: string; onOverview: () => void; onSearch: () => void; oppeFeatured?: boolean; onOpenOppe: () => void }) {
   const compact = useSyncExternalStore(subscribeNarrow, () => narrow.matches);
   const small = useSyncExternalStore(subscribePhone, () => phone.matches);
   const online = useOnline();
@@ -54,6 +54,7 @@ export function MenuBar({ system, groups, appName, status, hour24, onSignIn, wor
         <ControlCenter />
         <NotificationCenter />
         <Clock hour24={hour24} />
+        {oppeFeatured && <Button variant="quiet" className="os-menubar-oppe" onClick={onOpenOppe}><span className="os-menubar-oppe-label"><span aria-hidden="true">✦</span> Python OPPE</span></Button>}
       </div>
     </header>
   );

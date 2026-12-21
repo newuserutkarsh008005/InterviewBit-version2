@@ -11,7 +11,7 @@ import { fail, guards, isMissingSchema, pageShape, parse, FeatureUnavailableErro
 import { OnlineCompilerProvider, OnlineCompilerProviderError } from "../execution/onlinecompiler.provider.js";
 import { isJudgedLanguage, judge, toStoredVerdict, UnjudgeableQuestionError, type JudgeResult } from "../execution/judge.js";
 import { activeQuestions, findActive, testsFromRecord } from "../questions/bank.js";
-import { publicSubmission } from "../questions/serialize.js";
+import { failedTest, publicSubmission } from "../questions/serialize.js";
 import { recommend } from "../intelligence/recommend.js";
 import { loadAttempts, solveSummary, streaks } from "../analytics/activity.js";
 import { RatingAndMasteryService } from "../intelligence/rating.service.js";
@@ -241,6 +241,8 @@ export function createPracticeRouter(prisma: PrismaClient, env: Environment) {
     res.json({
       data: {
         ...publicPractice(completed),
+        // Practice only: interviews and contests never reveal a hidden test.
+        ...(!run && { failedTest: failedTest(record, tests, result.tests) }),
         tests: result.tests.filter((test) => !test.hidden).map(({ position, verdict: outcome, actual }) => ({ position, verdict: outcome, ...(run && { actual }) }))
       }
     });

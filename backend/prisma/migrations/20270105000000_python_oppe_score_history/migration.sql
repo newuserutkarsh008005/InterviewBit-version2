@@ -1,0 +1,4 @@
+ALTER TABLE "PythonOppeScore"
+  ADD COLUMN "testName" TEXT NOT NULL DEFAULT 'Python OPPE',
+  ADD COLUMN "totalQuestions" INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN "testStartsAt" TIMESTAMPTZ(3);

@@ -30,6 +30,26 @@ export function inputFormat(signature: any, tests: any[] = []): string | null {
   return `The function takes ${names.length} parameter${names.length === 1 ? "" : "s"}, in this order: ${listed.join(", ")}. Each sample gives them as JSON values.${returns}${trees}`;
 }
 
+/**
+ * The first test a graded practice submission failed, hidden or not, so the candidate can debug it. Only that one test is ever returned.
+ * Null when everything passed, or when the program failed as a whole (compile error, time limit) and no single test is to blame.
+ */
+export function failedTest(question: any, tests: any[], outcomes: Array<{ position: number; verdict: string; actual?: unknown; error?: string }>) {
+  const outcome = outcomes.find((item) => item.verdict !== "Accepted");
+  if (!outcome || (outcome.actual === undefined && !outcome.error)) return null;
+  const test = tests.find((item) => item.position === outcome.position);
+  if (!test) return null;
+  const args = positionalArgs(question.signature, test.args ?? test.input);
+  const names = parameterNames(question.signature);
+  return {
+    position: outcome.position, verdict: outcome.verdict,
+    input: names.length === args.length ? Object.fromEntries(names.map((name, i) => [name, args[i]])) : args,
+    expected: test.expected ?? test.expectedOutput ?? null,
+    ...(outcome.actual !== undefined && { actual: outcome.actual }),
+    ...(outcome.error && { error: outcome.error })
+  };
+}
+
 export function visibleTests(question: any) {
   return (question.testCases ?? [])
     .map((test: any, index: number) => ({ test, position: test.position ?? index + 1 }))

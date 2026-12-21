@@ -30,7 +30,7 @@ export type Runner = {
 };
 
 /** The editor, toolbar, panels and status bar. What a run or a submission means is decided by the caller's `runner`. */
-export function Workbench({ draftId, draftLabel, title, starterCode, runner, locked, signedInWhat = "run results", history, extraActions, extraTabs, onDone, readOnlyReason, judgedOnly, inputHint }: {
+export function Workbench({ draftId, draftLabel, title, starterCode, runner, locked, signedInWhat = "run results", history, extraActions, extraTabs, onDone, readOnlyReason, judgedOnly, inputHint, languages }: {
   draftId: string | undefined; draftLabel: string; title: string; starterCode: Record<string, string> | undefined; runner: Runner;
   /** Why running is paused (for example an interview that has not started). Editing stays possible unless `readOnlyReason` is set. */
   locked?: string; signedInWhat?: string; history?: { load: () => Promise<Submission[]>; key: string };
@@ -42,6 +42,8 @@ export function Workbench({ draftId, draftLabel, title, starterCode, runner, loc
   judgedOnly?: boolean;
   /** What the problem's signature says about its input, shown in the Input tab. */
   inputHint?: string;
+  /** Limits the language menu, for example to Python in an OPPE mock. Every language when left out. */
+  languages?: string[];
 }) {
   const { owner, user, mobile, look, updateLook, theme } = useShell();
   const prefs = look.editor;
@@ -51,7 +53,8 @@ export function Workbench({ draftId, draftLabel, title, starterCode, runner, loc
   const provided = starterCode ? Object.keys(starterCode) : [];
   const fallback = !starterCode || starterCode[prefs.language] !== undefined || !provided.length ? prefs.language : (["python", "javascript"].find((l) => provided.includes(l)) ?? provided[0]!);
   const draft = useDraft(draftId, draftLabel, fallback);
-  const { language, stdin } = draft;
+  const { stdin } = draft;
+  const language = languages && !languages.includes(draft.language) ? languages[0]! : draft.language;
   const starter = starterCode?.[language] ?? "";
   const code = draft.codeFor(starter);
   const [result, setResult] = useState<Outcome | null>(null);
@@ -94,7 +97,7 @@ export function Workbench({ draftId, draftLabel, title, starterCode, runner, loc
   updateLookRef.current = updateLook;
   const file = `solution.${EXTENSION[language] ?? "txt"}`;
   const stop = !user || !!busy || !!locked || readOnly || !code.trim();
-  const choices = LANGUAGES;
+  const choices = languages ? LANGUAGES.filter((l) => languages.includes(l.value)) : LANGUAGES;
 
   async function work(label: string, task: () => Promise<void>) {
     setBusy(label); setNote(""); setResult(null); setReview(""); setTab("output"); if (!look.studio.open) updateLook({ studio: { open: true } });
@@ -396,7 +399,20 @@ export function Workbench({ draftId, draftLabel, title, starterCode, runner, loc
 const TONE: Record<string, "ok" | "bad"> = { ACCEPTED: "ok", PASSED: "ok", COMPLETED: "ok", WRONG_ANSWER: "bad", RUNTIME_ERROR: "bad", COMPILATION_ERROR: "bad", TIME_LIMIT_EXCEEDED: "bad", MEMORY_LIMIT_EXCEEDED: "bad", FAILED: "bad", ERROR: "bad" };
 const toneOf = (verdict: string): "ok" | "bad" | "plain" => TONE[verdict.toUpperCase().replaceAll(" ", "_")] ?? "plain";
 
-/** A verdict and exactly what the server chose to return, in labelled blocks. Graded submissions carry counts only, never test data. */
+/** A verdict and exactly what the server chose to return, in labelled blocks. Graded submissions carry counts and, in practice, the first failed test. */
+function failedBlocks(failed: Outcome["failedTest"]) {
+  if (!failed) return [];
+  const input = failed.input && typeof failed.input === "object" && !Array.isArray(failed.input)
+    ? Object.entries(failed.input).map(([name, value]) => `${name} = ${JSON.stringify(value)}`).join("\n")
+    : JSON.stringify(failed.input);
+  return [
+    { label: `Failed test ${failed.position}: input`, text: input, bad: false },
+    ...(failed.error ? [{ label: "Error on this test", text: failed.error, bad: true }] : []),
+    ...(failed.actual !== undefined ? [{ label: "Your output", text: JSON.stringify(failed.actual), bad: true }] : []),
+    { label: "Expected output", text: JSON.stringify(failed.expected), bad: false }
+  ];
+}
+
 export function OutcomeView({ result, jumps, onJump }: { result: Outcome; jumps?: Array<{ line: number; message: string }>; onJump?: (line: number) => void }) {
   const verdict = result.verdict ?? result.status ?? "";
   const tone = toneOf(verdict);
@@ -406,6 +422,7 @@ export function OutcomeView({ result, jumps, onJump }: { result: Outcome; jumps?
     ...(result.compileOutput ? [{ label: "Compiler output", text: result.compileOutput, bad: tone === "bad" && !result.stdout }] : []),
     ...(failureText ? [{ label: "Error", text: failureText, bad: true }] : []),
     ...(result.stdout ? [{ label: "Standard output", text: result.stdout, bad: false }] : []),
+    ...failedBlocks(result.failedTest),
   ];
   return (
     <>

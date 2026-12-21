@@ -11,6 +11,7 @@ const Analytics = lazy(() => import("../../apps/Analytics.tsx"));
 const Explorer = lazy(() => import("../../apps/Explorer.tsx"));
 const Graph = lazy(() => import("../../apps/Graph.tsx"));
 const Practice = lazy(() => import("../../apps/Practice.tsx"));
+const Oppe = lazy(() => import("../../apps/oppe/Oppe.tsx"));
 const StressLab = lazy(() => import("../../apps/StressLab.tsx"));
 const CompanyLab = lazy(() => import("../../apps/CompanyLab.tsx"));
 const SkillDNA = lazy(() => import("../../apps/SkillDNA.tsx"));
@@ -79,6 +80,7 @@ export const AppContent = memo(function AppContent({ path }: { path: string }) {
         <Route path="/company/:slug" element={<CompanyLab />} />
         <Route path="/leaderboard" element={<Suspense fallback={<Loading label="Loading Leaderboard" />}><Leaderboard /></Suspense>} />
         <Route path="/contest" element={<Contest />} />
+        <Route path="/oppe" element={<Oppe />} />
         <Route path="/adaptive" element={<Practice />} />
         <Route path="/adaptive/new/:topic" element={<Practice />} />
         <Route path="/adaptive/session/:id" element={<Practice />} />
