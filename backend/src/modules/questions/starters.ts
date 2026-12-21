@@ -41,6 +41,56 @@ const SCALAR = {
   boolean: { cpp: "bool", java: "boolean", c: "bool" }, string: { cpp: "string", java: "String", c: "char*" }, character: { cpp: "char", java: "char", c: "char" }
 } as const;
 export type Lang = "cpp" | "java" | "c";
+/** A binary tree. Stored tests give it in level order with null for a missing child, for example [1,null,2]. */
+export const TREE = "TreeNode";
+const TREE_TYPE = { cpp: "TreeNode*", java: "TreeNode", c: "struct TreeNode*" } as const;
+
+export const usesTrees = (types: { params: Array<{ type: string }>; returns: string }) => types.returns === TREE || types.params.some((param) => param.type === TREE);
+
+/** The node class every program with a tree in its signature is given, so the candidate never declares it. */
+export const TREE_DEFINITION = {
+  python: `class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+`,
+  javascript: `function TreeNode(val, left, right) {
+  this.val = val === undefined ? 0 : val;
+  this.left = left === undefined ? null : left;
+  this.right = right === undefined ? null : right;
+}
+`,
+  cpp: `struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode() : val(0), left(nullptr), right(nullptr) {}
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+    TreeNode(int x, TreeNode* l, TreeNode* r) : val(x), left(l), right(r) {}
+};
+`,
+  java: `class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) { this.val = val; this.left = left; this.right = right; }
+}
+`,
+  c: `struct TreeNode {
+    int val;
+    struct TreeNode* left;
+    struct TreeNode* right;
+};
+`
+} as const;
+/** The same definition as a comment at the top of a starter, so the candidate can see the fields. */
+export const treeComment = (language: keyof typeof TREE_DEFINITION) => {
+  const mark = language === "python" ? "#" : "//";
+  return `${mark} TreeNode is already defined:\n${TREE_DEFINITION[language].trimEnd().split("\n").map((line) => `${mark} ${line}`).join("\n")}\n\n`;
+};
 const WIDE = { cpp: "long long", java: "long", c: "long long" } as const;
 
 /** True when any stored integer does not fit in 32 bits, so the stubs must use a 64-bit integer. */
@@ -64,6 +114,8 @@ export function resolveTypes(question: { signature?: any; testCases?: any[] }): 
 }
 
 export function render(type: string, lang: Lang, wide = false): string | null {
+  // Only a single tree is supported, not an array of trees.
+  if (type === TREE) return TREE_TYPE[lang];
   const depth = (type.match(/\[\]/g) ?? []).length;
   const name = type.replace(/\[\]/g, "");
   const base = (wide && (name === "integer" || name === "number") ? WIDE[lang] : undefined) ?? SCALAR[name as keyof typeof SCALAR]?.[lang];
@@ -101,5 +153,6 @@ export function generatedStarters(question: { functionName?: string; signature?:
     if (depthOf(returns) === 2) list.push("int** returnColumnSizes");
     out.c = `#include <stdbool.h>\n#include <stdlib.h>\n#include <string.h>\n\n${cRet} ${name}(${list.join(", ")}) {\n    // Write your solution\n}\n`;
   }
+  if (usesTrees(types)) for (const language of Object.keys(out) as Lang[]) out[language] = treeComment(language) + out[language];
   return out;
 }

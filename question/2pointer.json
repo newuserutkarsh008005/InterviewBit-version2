@@ -3,7 +3,7 @@
     "slug": "container-with-most-water",
     "title": "Container With Most Water",
     "sourceUrl": "https://leetcode.com/problems/container-with-most-water/",
-    "statement": "Given non-negative vertical line heights, choose two lines that with the x-axis hold the greatest amount of water. Return the maximum area.\n\nExample 1: height=[1,8,6,2,5,4,8,3,7] -> 49.\nExample 2: height=[1,1] -> 1.",
+    "statement": "You are given an array of non-negative integers, where each value represents the height of a vertical line drawn at that position. Select two lines that, together with the x-axis, form a container capable of holding the greatest amount of water. Return the maximum area the container can hold.\n\nExample 1: height=[1,8,6,2,5,4,8,3,7] -> 49.\nExample 2: height=[1,1] -> 1.",
     "constraints": [
       "Inputs follow the problem definition and standard platform limits.",
       "Array and string indexing follows the statement."
@@ -11,7 +11,7 @@
     "difficulty": "MEDIUM",
     "rating": 1500,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "two-pointers",
@@ -226,7 +226,7 @@
     "slug": "3sum",
     "title": "3Sum",
     "sourceUrl": "https://leetcode.com/problems/3sum/",
-    "statement": "Return all unique triplets whose values sum to zero. Triplet order and result order do not matter.\n\nExample 1: nums=[-1,0,1,2,-1,-4] -> [[-1,-1,2],[-1,0,1]].\nExample 2: nums=[0,1,1] -> [].",
+    "statement": "Given an integer array, find and return all unique triplets of values whose sum is zero. The result must not contain duplicate triplets; the order of values within each triplet and the order of the triplets in the result do not matter.\n\nExample 1: nums=[-1,0,1,2,-1,-4] -> [[-1,-1,2],[-1,0,1]].\nExample 2: nums=[0,1,1] -> [].",
     "constraints": [
       "Inputs follow the problem definition and standard platform limits.",
       "Array and string indexing follows the statement."
@@ -234,7 +234,7 @@
     "difficulty": "MEDIUM",
     "rating": 1700,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "two-pointers",
@@ -598,7 +598,7 @@
     "slug": "3sum-closest",
     "title": "3Sum Closest",
     "sourceUrl": "https://leetcode.com/problems/3sum-closest/",
-    "statement": "Find the sum of three values closest to target. Exactly one closest sum exists.\n\nExample 1: nums=[-1,2,1,-4], target=1 -> 2.\nExample 2: nums=[0,0,0], target=1 -> 0.",
+    "statement": "Given an integer array and a target value, choose three elements whose sum is as close as possible to the target. Return that sum. You may assume there is exactly one sum that is closest to the target.\n\nExample 1: nums=[-1,2,1,-4], target=1 -> 2.\nExample 2: nums=[0,0,0], target=1 -> 0.",
     "constraints": [
       "Inputs follow the problem definition and standard platform limits.",
       "Array and string indexing follows the statement."
@@ -606,7 +606,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "two-pointers",
@@ -833,7 +833,7 @@
     "slug": "4sum",
     "title": "4Sum",
     "sourceUrl": "https://leetcode.com/problems/4sum/",
-    "statement": "Return all unique quadruplets whose values sum to target. Output order does not matter.\n\nExample 1: nums=[1,0,-1,0,-2,2], target=0 -> [[-2,-1,1,2],[-2,0,0,2],[-1,0,0,1]].\nExample 2: nums=[2,2,2,2,2], target=8 -> [[2,2,2,2]].",
+    "statement": "Given an integer array and a target value, find and return all unique quadruplets whose values sum to the target. The result must not contain duplicate quadruplets, and its order does not matter.\n\nExample 1: nums=[1,0,-1,0,-2,2], target=0 -> [[-2,-1,1,2],[-2,0,0,2],[-1,0,0,1]].\nExample 2: nums=[2,2,2,2,2], target=8 -> [[2,2,2,2]].",
     "constraints": [
       "Inputs follow the problem definition and standard platform limits.",
       "Array and string indexing follows the statement."
@@ -841,7 +841,7 @@
     "difficulty": "MEDIUM",
     "rating": 1800,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "two-pointers",
@@ -1157,7 +1157,7 @@
     "slug": "trapping-rain-water",
     "title": "Trapping Rain Water",
     "sourceUrl": "https://leetcode.com/problems/trapping-rain-water/",
-    "statement": "Given non-negative bar heights of width one, compute how much rainwater is trapped after raining.\n\nExample 1: height=[0,1,0,2,1,0,1,3,2,1,2,1] -> 6.\nExample 2: height=[4,2,0,3,2,5] -> 9.",
+    "statement": "You are given an array of non-negative integers representing the heights of bars in an elevation map. Each bar has a width of one unit. After it rains, calculate and return the total volume of water that can be trapped between the bars.\n\nExample 1: height=[0,1,0,2,1,0,1,3,2,1,2,1] -> 6.\nExample 2: height=[4,2,0,3,2,5] -> 9.",
     "constraints": [
       "Inputs follow the problem definition and standard platform limits.",
       "Array and string indexing follows the statement."
@@ -1165,7 +1165,7 @@
     "difficulty": "MEDIUM",
     "rating": 1800,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "two-pointers",
@@ -1383,7 +1383,7 @@
     "slug": "two-sum-ii-input-array-is-sorted",
     "title": "Two Sum II - Input Array Is Sorted",
     "sourceUrl": "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/",
-    "statement": "In a non-decreasing array, find the unique pair summing to target and return its 1-based positions.\n\nExample 1: numbers=[2,7,11,15], target=9 -> [1,2].\nExample 2: numbers=[2,3,4], target=6 -> [1,3].",
+    "statement": "You are given a non-decreasing array of integers and a target value. Find the unique pair of elements whose sum equals the target, and return their positions using 1-based indexing. You may assume exactly one valid pair exists.\n\nExample 1: numbers=[2,7,11,15], target=9 -> [1,2].\nExample 2: numbers=[2,3,4], target=6 -> [1,3].",
     "constraints": [
       "Inputs follow the problem definition and standard platform limits.",
       "Array and string indexing follows the statement."
@@ -1391,7 +1391,7 @@
     "difficulty": "MEDIUM",
     "rating": 1200,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "two-pointers",
@@ -1639,7 +1639,7 @@
     "slug": "remove-element",
     "title": "Remove Element",
     "sourceUrl": "https://leetcode.com/problems/remove-element/",
-    "statement": "Modify nums in place so the first k positions contain all values unequal to val. Return k; the remaining suffix is irrelevant.\n\nExample 1: nums=[3,2,2,3], val=3 -> k=2, prefix=[2,2].\nExample 2: nums=[0,1,2,2,3,0,4,2], val=2 -> k=5, prefix=[0,1,3,0,4].",
+    "statement": "Given an integer array nums and a value val, remove all occurrences of val from nums in place. The relative order of the remaining elements may change. Return the number k of elements that are not equal to val, with those elements stored in the first k positions of nums. The contents of the remaining positions do not matter.\n\nExample 1: nums=[3,2,2,3], val=3 -> k=2, prefix=[2,2].\nExample 2: nums=[0,1,2,2,3,0,4,2], val=2 -> k=5, prefix=[0,1,3,0,4].",
     "constraints": [
       "Inputs follow the problem definition and standard platform limits.",
       "Array and string indexing follows the statement."
@@ -1647,7 +1647,7 @@
     "difficulty": "MEDIUM",
     "rating": 1100,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "two-pointers",
@@ -1965,7 +1965,7 @@
     "slug": "squares-of-a-sorted-array",
     "title": "Squares of a Sorted Array",
     "sourceUrl": "https://leetcode.com/problems/squares-of-a-sorted-array/",
-    "statement": "Return a new array containing the squares of a non-decreasing input array, also in non-decreasing order.\n\nExample 1: nums=[-4,-1,0,3,10] -> [0,1,9,16,100].\nExample 2: nums=[-7,-3,2,3,11] -> [4,9,9,49,121].",
+    "statement": "Given a non-decreasing array of integers, return a new array containing the square of each value. The returned array must also be sorted in non-decreasing order.\n\nExample 1: nums=[-4,-1,0,3,10] -> [0,1,9,16,100].\nExample 2: nums=[-7,-3,2,3,11] -> [4,9,9,49,121].",
     "constraints": [
       "Inputs follow the problem definition and standard platform limits.",
       "Array and string indexing follows the statement."
@@ -1973,7 +1973,7 @@
     "difficulty": "MEDIUM",
     "rating": 1300,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "two-pointers",
@@ -2408,7 +2408,7 @@
     "slug": "reverse-vowels-of-a-string",
     "title": "Reverse Vowels of a String",
     "sourceUrl": "https://leetcode.com/problems/reverse-vowels-of-a-string/",
-    "statement": "Reverse only the vowels in a string; all other characters must remain at their original positions.\n\nExample 1: s=\"hello\" -> \"holle\".\nExample 2: s=\"leetcode\" -> \"leotcede\".",
+    "statement": "Given a string, reverse the order of its vowels while keeping every non-vowel character in its original position. Return the resulting string.\n\nExample 1: s=\"hello\" -> \"holle\".\nExample 2: s=\"leetcode\" -> \"leotcede\".",
     "constraints": [
       "Inputs follow the problem definition and standard platform limits.",
       "Array and string indexing follows the statement."
@@ -2416,7 +2416,7 @@
     "difficulty": "MEDIUM",
     "rating": 1100,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "two-pointers",
@@ -2587,7 +2587,7 @@
     "slug": "is-subsequence",
     "title": "Is Subsequence",
     "sourceUrl": "https://leetcode.com/problems/is-subsequence/",
-    "statement": "Return true if s can be obtained by deleting zero or more characters from t without changing the order of the remaining characters.\n\nExample 1: s=\"abc\", t=\"ahbgdc\" -> true.\nExample 2: s=\"axc\", t=\"ahbgdc\" -> false.",
+    "statement": "Given two strings s and t, determine whether s is a subsequence of t. A string is a subsequence when it can be formed by deleting zero or more characters without changing the order of the remaining characters. Return true if s is a subsequence of t, and false otherwise.\n\nExample 1: s=\"abc\", t=\"ahbgdc\" -> true.\nExample 2: s=\"axc\", t=\"ahbgdc\" -> false.",
     "constraints": [
       "Inputs follow the problem definition and standard platform limits.",
       "Array and string indexing follows the statement."
@@ -2595,7 +2595,7 @@
     "difficulty": "EASY",
     "rating": 900,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "two-pointers",
@@ -2778,7 +2778,7 @@
     "slug": "merge-strings-alternately",
     "title": "Merge Strings Alternately",
     "sourceUrl": "https://leetcode.com/problems/merge-strings-alternately/",
-    "statement": "Create a string by taking one character from word1, then one from word2, continuing while either string has characters.\n\nExample 1: word1=\"abc\", word2=\"pqr\" -> \"apbqcr\".\nExample 2: word1=\"ab\", word2=\"pqrs\" -> \"apbqrs\".",
+    "statement": "Given two strings, construct a new string by alternately taking one character from word1 and one from word2, starting with word1. Continue until both strings have been used; if one string runs out first, append the remaining characters from the other string. Return the resulting string.\n\nExample 1: word1=\"abc\", word2=\"pqr\" -> \"apbqcr\".\nExample 2: word1=\"ab\", word2=\"pqrs\" -> \"apbqrs\".",
     "constraints": [
       "Inputs follow the problem definition and standard platform limits.",
       "Array and string indexing follows the statement."
@@ -2786,7 +2786,7 @@
     "difficulty": "EASY",
     "rating": 900,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "two-pointers",
@@ -2968,7 +2968,7 @@
     "slug": "backspace-string-compare",
     "title": "Backspace String Compare",
     "sourceUrl": "https://leetcode.com/problems/backspace-string-compare/",
-    "statement": "Treat # as deleting the previous character when possible. Compare the final strings without constructing them.\n\nExample 1: s=\"ab#c\", t=\"ad#c\" -> true.\nExample 2: s=\"a#c\", t=\"b\" -> false.",
+    "statement": "Given two strings s and t, where the character # represents a backspace, compare the strings after applying all backspaces. A backspace removes the most recent available character, if any. Return true if the resulting strings are equal, and false otherwise. Compare them without constructing the final strings.\n\nExample 1: s=\"ab#c\", t=\"ad#c\" -> true.\nExample 2: s=\"a#c\", t=\"b\" -> false.",
     "constraints": [
       "Inputs follow the problem definition and standard platform limits.",
       "Array and string indexing follows the statement."
@@ -2976,7 +2976,7 @@
     "difficulty": "MEDIUM",
     "rating": 1400,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "two-pointers",
@@ -3159,7 +3159,7 @@
     "slug": "boats-to-save-people",
     "title": "Boats to Save People",
     "sourceUrl": "https://leetcode.com/problems/boats-to-save-people/",
-    "statement": "Each boat carries at most two people and their combined weight cannot exceed limit. Return the minimum number of boats.\n\nExample 1: people=[1,2], limit=3 -> 1.\nExample 2: people=[3,2,2,1], limit=3 -> 3.",
+    "statement": "Given an array people where each value is a person’s weight, and an integer limit representing the maximum weight a boat can carry, determine the minimum number of boats needed to carry everyone. Each boat can carry at most two people, and the combined weight of its passengers must not exceed limit.\n\nExample 1: people=[1,2], limit=3 -> 1.\nExample 2: people=[3,2,2,1], limit=3 -> 3.",
     "constraints": [
       "Inputs follow the problem definition and standard platform limits.",
       "Array and string indexing follows the statement."
@@ -3167,7 +3167,7 @@
     "difficulty": "MEDIUM",
     "rating": 1500,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "two-pointers",
@@ -3383,7 +3383,7 @@
     "slug": "valid-palindrome-ii",
     "title": "Valid Palindrome II",
     "sourceUrl": "https://leetcode.com/problems/valid-palindrome-ii/",
-    "statement": "Return true if the string can become a palindrome after deleting at most one character.\n\nExample 1: s=\"aba\" -> true.\nExample 2: s=\"abca\" -> true.",
+    "statement": "Given a string s, determine whether it can be made into a palindrome by deleting at most one character. Return true if this is possible, and false otherwise.\n\nExample 1: s=\"aba\" -> true.\nExample 2: s=\"abca\" -> true.",
     "constraints": [
       "Inputs follow the problem definition and standard platform limits.",
       "Array and string indexing follows the statement."
@@ -3391,7 +3391,7 @@
     "difficulty": "MEDIUM",
     "rating": 1200,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "two-pointers",
@@ -3562,7 +3562,7 @@
     "slug": "3sum-smaller",
     "title": "3Sum Smaller",
     "sourceUrl": "https://leetcode.com/problems/3sum-smaller/",
-    "statement": "Count index triplets i<j<k whose values sum to strictly less than target.\n\nExample 1: nums=[-2,0,1,3], target=2 -> 2.\nExample 2: nums=[], target=0 -> 0.",
+    "statement": "Given an integer array nums and a target value, count the index triplets (i, j, k) such that i < j < k and nums[i] + nums[j] + nums[k] is strictly less than the target. Return the total number of such triplets.\n\nExample 1: nums=[-2,0,1,3], target=2 -> 2.\nExample 2: nums=[], target=0 -> 0.",
     "constraints": [
       "Inputs follow the problem definition and standard platform limits.",
       "Array and string indexing follows the statement."
@@ -3570,7 +3570,7 @@
     "difficulty": "MEDIUM",
     "rating": 1500,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "two-pointers",
@@ -3802,7 +3802,7 @@
     "slug": "count-pairs-whose-sum-is-less-than-target",
     "title": "Count Pairs Whose Sum Is Less Than Target",
     "sourceUrl": "https://leetcode.com/problems/count-pairs-whose-sum-is-less-than-target/",
-    "statement": "Count index pairs i<j whose values sum to a value strictly less than target.\n\nExample 1: nums=[-1,1,2,3,1], target=2 -> 3.\nExample 2: nums=[-6,2,5,-2,-7,-1,3], target=-2 -> 10.",
+    "statement": "Given an integer array nums and a target value, count the pairs of indices (i, j) such that i < j and nums[i] + nums[j] is strictly less than the target. Return the total number of such pairs.\n\nExample 1: nums=[-1,1,2,3,1], target=2 -> 3.\nExample 2: nums=[-6,2,5,-2,-7,-1,3], target=-2 -> 10.",
     "constraints": [
       "Inputs follow the problem definition and standard platform limits.",
       "Array and string indexing follows the statement."
@@ -3810,7 +3810,7 @@
     "difficulty": "MEDIUM",
     "rating": 1200,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "two-pointers",
@@ -4123,7 +4123,7 @@
     "slug": "minimum-common-value",
     "title": "Minimum Common Value",
     "sourceUrl": "https://leetcode.com/problems/minimum-common-value/",
-    "statement": "Given two strictly increasing arrays, return their smallest common value, or -1 if they have none.\n\nExample 1: nums1=[1,2,3], nums2=[2,4] -> 2.\nExample 2: nums1=[1,2,3,6], nums2=[2,3,4,5] -> 2.",
+    "statement": "Given two strictly increasing integer arrays, find the smallest value that appears in both arrays. Return -1 if the arrays have no common value.\n\nExample 1: nums1=[1,2,3], nums2=[2,4] -> 2.\nExample 2: nums1=[1,2,3,6], nums2=[2,3,4,5] -> 2.",
     "constraints": [
       "Inputs follow the problem definition and standard platform limits.",
       "Array and string indexing follows the statement."
@@ -4131,7 +4131,7 @@
     "difficulty": "EASY",
     "rating": 1000,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "two-pointers",
@@ -4372,7 +4372,7 @@
     "slug": "sort-array-by-parity",
     "title": "Sort Array By Parity",
     "sourceUrl": "https://leetcode.com/problems/sort-array-by-parity/",
-    "statement": "Rearrange values so every even value appears before every odd value. Any valid ordering is accepted.\n\nExample 1: nums=[3,1,2,4] -> [2,4,3,1] (one valid result).\nExample 2: nums=[0] -> [0].",
+    "statement": "Given an integer array, rearrange its elements so that all even values appear before all odd values. Return the rearranged array; any ordering that satisfies this condition is valid.\n\nExample 1: nums=[3,1,2,4] -> [2,4,3,1] (one valid result).\nExample 2: nums=[0] -> [0].",
     "constraints": [
       "Inputs follow the problem definition and standard platform limits.",
       "Array and string indexing follows the statement."
@@ -4380,7 +4380,7 @@
     "difficulty": "EASY",
     "rating": 900,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "two-pointers",
@@ -4625,7 +4625,7 @@
     "slug": "interval-list-intersections",
     "title": "Interval List Intersections",
     "sourceUrl": "https://leetcode.com/problems/interval-list-intersections/",
-    "statement": "Given two lists of pairwise disjoint, sorted closed intervals, return their intersections in sorted order.\n\nExample 1: firstList=[[0,2],[5,10],[13,23],[24,25]], secondList=[[1,5],[8,12],[15,24],[25,26]] -> [[1,2],[5,5],[8,10],[15,23],[24,24],[25,25]].\nExample 2: firstList=[], secondList=[[1,3]] -> [].",
+    "statement": "Given two lists of pairwise disjoint closed intervals, each sorted by start time, find all intersections between an interval from the first list and an interval from the second list. Return the intersections as closed intervals, sorted by start time.\n\nExample 1: firstList=[[0,2],[5,10],[13,23],[24,25]], secondList=[[1,5],[8,12],[15,24],[25,26]] -> [[1,2],[5,5],[8,10],[15,23],[24,24],[25,25]].\nExample 2: firstList=[], secondList=[[1,3]] -> [].",
     "constraints": [
       "Inputs follow the problem definition and standard platform limits.",
       "Array and string indexing follows the statement."
@@ -4633,7 +4633,7 @@
     "difficulty": "MEDIUM",
     "rating": 1400,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "two-pointers",
@@ -4993,7 +4993,7 @@
     "slug": "apply-operations-to-an-array",
     "title": "Apply Operations to an Array",
     "sourceUrl": "https://leetcode.com/problems/apply-operations-to-an-array/",
-    "statement": "First scan adjacent pairs from left to right: when equal, double the left value and set the right value to zero. Then move all zeros to the end while preserving nonzero order.\n\nExample 1: nums=[1,2,2,1,1,0] -> [1,4,2,0,0,0].\nExample 2: nums=[0,1] -> [1,0].",
+    "statement": "Given an integer array nums, perform the following operations in order: scan adjacent pairs from left to right; whenever a pair contains equal values, double the left value and set the right value to zero. Then move all zeros to the end of the array while preserving the relative order of the non-zero values. Return the resulting array.\n\nExample 1: nums=[1,2,2,1,1,0] -> [1,4,2,0,0,0].\nExample 2: nums=[0,1] -> [1,0].",
     "constraints": [
       "Inputs follow the problem definition and standard platform limits.",
       "Array and string indexing follows the statement."
@@ -5001,7 +5001,7 @@
     "difficulty": "EASY",
     "rating": 1100,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "two-pointers",

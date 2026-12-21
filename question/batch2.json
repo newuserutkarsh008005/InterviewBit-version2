@@ -1,0 +1,3640 @@
+[
+  {
+    "slug": "rearrange-0-and-1",
+    "title": "Rearrange 0 and 1",
+    "sourceUrl": null,
+    "statement": "Move all 0s before all 1s in a binary array and return it.\n\nExample 1: Input [[1,0,1,0,0]]; Output: [0,0,0,1,1].\n\nExample 2: Input [[0,1,0,1]]; Output: [0,0,1,1].",
+    "constraints": [
+      "1 <= nums.length <= 100000",
+      "nums[i] is 0 or 1"
+    ],
+    "difficulty": "EASY",
+    "rating": 1000,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "two-pointers",
+      "name": "Two Pointers"
+    },
+    "subtopic": {
+      "slug": "two-way-partition",
+      "name": "Two Way Partition"
+    },
+    "pattern": {
+      "slug": "two-way-partition",
+      "name": "Two Way Partition"
+    },
+    "subPattern": {
+      "slug": "rearrange-0-and-1",
+      "name": "Rearrange 0 and 1"
+    },
+    "functionName": "segregate",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def segregate(nums):\n    pass",
+      "javascript": "function segregate(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def segregate(nums):\n    return sorted(nums)",
+      "javascript": "function segregate(nums){return [...nums].sort((a,b)=>a-b);}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Two Way Partition",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)"
+      }
+    ],
+    "concepts": [
+      "Two Pointers",
+      "Two Way Partition"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Looping past the meeting point."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply two way partition and justify its complexity.",
+    "skillsEvaluated": [
+      "Two Way Partition",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Looping past the meeting point."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 2
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            0,
+            1,
+            0,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            0,
+            1,
+            0,
+            1
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": [
+          1
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          0
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          1
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            1
+          ]
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "remove-duplicates-from-sorted-array-ii",
+    "title": "Remove Duplicates from Sorted Array II",
+    "sourceUrl": "https://leetcode.com/problems/remove-duplicates-from-sorted-array-ii/",
+    "statement": "Given a sorted array, keep at most two copies of each value and return the resulting array.\n\nExample 1: Input [[1,1,1,2,2,3]]; Output: [1,1,2,2,3].\n\nExample 2: Input [[0,0,1,1,1,1,2,3,3]]; Output: [0,0,1,1,2,3,3].",
+    "constraints": [
+      "1 <= nums.length <= 30000",
+      "nums is sorted"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1300,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "two-pointers",
+      "name": "Two Pointers"
+    },
+    "subtopic": {
+      "slug": "in-place-filtering",
+      "name": "In Place Filtering"
+    },
+    "pattern": {
+      "slug": "in-place-filtering",
+      "name": "In Place Filtering"
+    },
+    "subPattern": {
+      "slug": "remove-duplicates-from-sorted-array-ii",
+      "name": "Remove Duplicates from Sorted Array II"
+    },
+    "functionName": "removeDuplicates",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def removeDuplicates(nums):\n    pass",
+      "javascript": "function removeDuplicates(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def removeDuplicates(nums):\n    r=[]\n    for x in nums:\n        if len(r)<2 or r[-2]!=x: r.append(x)\n    return r",
+      "javascript": "function removeDuplicates(nums){const r=[];for(const x of nums)if(r.length<2||r[r.length-2]!==x)r.push(x);return r;}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "In Place Filtering",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)"
+      }
+    ],
+    "concepts": [
+      "Two Pointers",
+      "In Place Filtering"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Comparing with the previous element instead of two back."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply in place filtering and justify its complexity.",
+    "skillsEvaluated": [
+      "In Place Filtering",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Comparing with the previous element instead of two back."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            1,
+            1,
+            2,
+            2,
+            3
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          2,
+          2,
+          3
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            2,
+            3,
+            3
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          1,
+          1,
+          2,
+          3,
+          3
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": [
+          1
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            2,
+            2,
+            2
+          ]
+        ],
+        "expected": [
+          2,
+          2
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": [
+          1,
+          2
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            -3,
+            -3,
+            -3,
+            0
+          ]
+        ],
+        "expected": [
+          -3,
+          -3,
+          0
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          2,
+          2,
+          3,
+          3
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            6,
+            7
+          ]
+        ],
+        "expected": [
+          5,
+          6,
+          7
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "minimum-window-sort",
+    "title": "Minimum Window Sort",
+    "sourceUrl": "https://leetcode.com/problems/shortest-unsorted-continuous-subarray/",
+    "statement": "Return the length of the shortest subarray which, once sorted, makes the whole array sorted.\n\nExample 1: Input [[2,6,4,8,10,9,15]]; Output: 5.\n\nExample 2: Input [[1,2,3,4]]; Output: 0.",
+    "constraints": [
+      "1 <= nums.length <= 10000"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1400,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "two-pointers",
+      "name": "Two Pointers"
+    },
+    "subtopic": {
+      "slug": "boundary-detection",
+      "name": "Boundary Detection"
+    },
+    "pattern": {
+      "slug": "boundary-detection",
+      "name": "Boundary Detection"
+    },
+    "subPattern": {
+      "slug": "minimum-window-sort",
+      "name": "Minimum Window Sort"
+    },
+    "functionName": "findUnsortedSubarray",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def findUnsortedSubarray(nums):\n    pass",
+      "javascript": "function findUnsortedSubarray(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def findUnsortedSubarray(nums):\n    d=[i for i,(a,b) in enumerate(zip(nums,sorted(nums))) if a!=b]\n    return d[-1]-d[0]+1 if d else 0",
+      "javascript": "function findUnsortedSubarray(nums){let hi=-Infinity,lo=Infinity,r=-1,l=0;const n=nums.length;for(let i=0;i<n;i++){hi=Math.max(hi,nums[i]);if(nums[i]<hi)r=i;const j=n-1-i;lo=Math.min(lo,nums[j]);if(nums[j]>lo)l=j;}return r<0?0:r-l+1;}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Boundary Detection",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)"
+      }
+    ],
+    "concepts": [
+      "Two Pointers",
+      "Boundary Detection"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Missing values outside the window that must move inside it."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply boundary detection and justify its complexity.",
+    "skillsEvaluated": [
+      "Boundary Detection",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Missing values outside the window that must move inside it."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            2,
+            6,
+            4,
+            8,
+            10,
+            9,
+            15
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            2,
+            2
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            4,
+            3,
+            2,
+            1
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            3,
+            2,
+            2,
+            2
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            5,
+            3,
+            7,
+            10,
+            9,
+            12
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            1
+          ]
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  {
+    "slug": "maximum-sum-subarray-of-size-k",
+    "title": "Maximum Sum Subarray of Size K",
+    "sourceUrl": null,
+    "statement": "Return the maximum sum of any contiguous subarray of exactly k elements.\n\nExample 1: Input [[2,1,5,1,3,2],3]; Output: 9.\n\nExample 2: Input [[2,3,4,1,5],2]; Output: 7.",
+    "constraints": [
+      "1 <= k <= nums.length <= 100000"
+    ],
+    "difficulty": "EASY",
+    "rating": 1000,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "sliding-window",
+      "name": "Sliding Window"
+    },
+    "subtopic": {
+      "slug": "fixed-size-window",
+      "name": "Fixed Size Window"
+    },
+    "pattern": {
+      "slug": "fixed-size-window",
+      "name": "Fixed Size Window"
+    },
+    "subPattern": {
+      "slug": "maximum-sum-subarray-of-size-k",
+      "name": "Maximum Sum Subarray of Size K"
+    },
+    "functionName": "maxSumSubarray",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "k",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def maxSumSubarray(nums, k):\n    pass",
+      "javascript": "function maxSumSubarray(nums, k) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def maxSumSubarray(nums,k):\n    return max(sum(nums[i:i+k]) for i in range(len(nums)-k+1))",
+      "javascript": "function maxSumSubarray(nums,k){let s=0,b=-Infinity;for(let i=0;i<nums.length;i++){s+=nums[i];if(i>=k)s-=nums[i-k];if(i>=k-1)b=Math.max(b,s);}return b;}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Fixed Size Window",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)"
+      }
+    ],
+    "concepts": [
+      "Sliding Window",
+      "Fixed Size Window"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Initialising the best to zero when values can be negative."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply fixed size window and justify its complexity.",
+    "skillsEvaluated": [
+      "Fixed Size Window",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Initialising the best to zero when values can be negative."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 2
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            2,
+            1,
+            5,
+            1,
+            3,
+            2
+          ],
+          3
+        ],
+        "expected": 9
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            2,
+            3,
+            4,
+            1,
+            5
+          ],
+          2
+        ],
+        "expected": 7
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            5
+          ],
+          1
+        ],
+        "expected": 5
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            -3,
+            -1,
+            -2
+          ],
+          2
+        ],
+        "expected": -3
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          3
+        ],
+        "expected": 6
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            4,
+            4,
+            4,
+            4
+          ],
+          2
+        ],
+        "expected": 8
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            9,
+            1,
+            9,
+            1,
+            9,
+            1
+          ],
+          4
+        ],
+        "expected": 20
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            -5,
+            10,
+            -5
+          ],
+          1
+        ],
+        "expected": 10
+      }
+    ]
+  },
+  {
+    "slug": "longest-substring-with-k-distinct-characters",
+    "title": "Longest Substring with K Distinct Characters",
+    "sourceUrl": "https://leetcode.com/problems/longest-substring-with-at-most-k-distinct-characters/",
+    "statement": "Return the length of the longest substring containing at most k distinct characters.\n\nExample 1: Input [\"eceba\",2]; Output: 3.\n\nExample 2: Input [\"aa\",1]; Output: 2.",
+    "constraints": [
+      "0 <= s.length <= 50000",
+      "0 <= k <= 50"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1400,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "sliding-window",
+      "name": "Sliding Window"
+    },
+    "subtopic": {
+      "slug": "frequency-window",
+      "name": "Frequency Window"
+    },
+    "pattern": {
+      "slug": "frequency-window",
+      "name": "Frequency Window"
+    },
+    "subPattern": {
+      "slug": "longest-substring-with-k-distinct-characters",
+      "name": "Longest Substring with K Distinct Characters"
+    },
+    "functionName": "longestKDistinct",
+    "signature": {
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "k",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def longestKDistinct(s, k):\n    pass",
+      "javascript": "function longestKDistinct(s, k) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def longestKDistinct(s,k):\n    c={};l=b=0\n    for r,ch in enumerate(s):\n        c[ch]=c.get(ch,0)+1\n        while len(c)>k:\n            c[s[l]]-=1\n            if not c[s[l]]: del c[s[l]]\n            l+=1\n        b=max(b,r-l+1)\n    return b",
+      "javascript": "function longestKDistinct(s,k){const c=new Map();let l=0,b=0;for(let r=0;r<s.length;r++){c.set(s[r],(c.get(s[r])||0)+1);while(c.size>k){c.set(s[l],c.get(s[l])-1);if(!c.get(s[l]))c.delete(s[l]);l++;}b=Math.max(b,r-l+1);}return b;}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(k)",
+    "acceptableApproaches": [
+      {
+        "name": "Frequency Window",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(k)"
+      }
+    ],
+    "concepts": [
+      "Sliding Window",
+      "Frequency Window"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not deleting characters whose count reaches zero."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply frequency window and justify its complexity.",
+    "skillsEvaluated": [
+      "Frequency Window",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not deleting characters whose count reaches zero."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "eceba",
+          2
+        ],
+        "expected": 3
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "aa",
+          1
+        ],
+        "expected": 2
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          "",
+          2
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          "abc",
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          "abc",
+          5
+        ],
+        "expected": 3
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          "aaaaab",
+          1
+        ],
+        "expected": 5
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          "abaccc",
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          "ccaabbb",
+          2
+        ],
+        "expected": 5
+      }
+    ]
+  },
+  {
+    "slug": "substring-with-concatenation-of-all-words",
+    "title": "Substring with Concatenation of All Words",
+    "sourceUrl": "https://leetcode.com/problems/substring-with-concatenation-of-all-words/",
+    "statement": "All words have equal length. Return, in ascending order, every start index of a substring of s that is a concatenation of all words in any order.\n\nExample 1: Input [\"barfoothefoobarman\",[\"foo\",\"bar\"]]; Output: [0,9].\n\nExample 2: Input [\"wordgoodgoodgoodbestword\",[\"word\",\"good\",\"best\",\"word\"]]; Output: [].",
+    "constraints": [
+      "1 <= s.length <= 10000",
+      "1 <= words.length <= 5000"
+    ],
+    "difficulty": "HARD",
+    "rating": 1900,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "sliding-window",
+      "name": "Sliding Window"
+    },
+    "subtopic": {
+      "slug": "word-window",
+      "name": "Word Window"
+    },
+    "pattern": {
+      "slug": "word-window",
+      "name": "Word Window"
+    },
+    "subPattern": {
+      "slug": "substring-with-concatenation-of-all-words",
+      "name": "Substring with Concatenation of All Words"
+    },
+    "functionName": "findSubstring",
+    "signature": {
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "words",
+          "type": "string[]"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def findSubstring(s, words):\n    pass",
+      "javascript": "function findSubstring(s, words) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def findSubstring(s,words):\n    w=len(words[0]);n=len(words);t=sorted(words)\n    return [i for i in range(len(s)-w*n+1) if sorted(s[i+j*w:i+(j+1)*w] for j in range(n))==t]",
+      "javascript": "function findSubstring(s,words){const w=words[0].length,n=words.length,t=[...words].sort().join(),r=[];for(let i=0;i+w*n<=s.length;i++){const p=[];for(let j=0;j<n;j++)p.push(s.slice(i+j*w,i+(j+1)*w));if(p.sort().join()===t)r.push(i);}return r;}"
+    },
+    "expectedTimeComplexity": "O(n*w)",
+    "expectedSpaceComplexity": "O(m)",
+    "acceptableApproaches": [
+      {
+        "name": "Word Window",
+        "timeComplexity": "O(n*w)",
+        "spaceComplexity": "O(m)"
+      }
+    ],
+    "concepts": [
+      "Sliding Window",
+      "Word Window"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Ignoring repeated words."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply word window and justify its complexity.",
+    "skillsEvaluated": [
+      "Word Window",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Ignoring repeated words."
+    ],
+    "difficultyDimensions": {
+      "concept": 4,
+      "implementation": 4,
+      "edgeCases": 3,
+      "optimization": 4
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "barfoothefoobarman",
+          [
+            "foo",
+            "bar"
+          ]
+        ],
+        "expected": [
+          0,
+          9
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "wordgoodgoodgoodbestword",
+          [
+            "word",
+            "good",
+            "best",
+            "word"
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          "a",
+          [
+            "a"
+          ]
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          "aaaa",
+          [
+            "aa",
+            "aa"
+          ]
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          "ab",
+          [
+            "abc"
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          "barfoofoobarthefoobarman",
+          [
+            "bar",
+            "foo",
+            "the"
+          ]
+        ],
+        "expected": [
+          6,
+          9,
+          12
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          "aaaaaa",
+          [
+            "a",
+            "a",
+            "a"
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          "wordgoodgoodgoodbestword",
+          [
+            "word",
+            "good",
+            "best",
+            "good"
+          ]
+        ],
+        "expected": [
+          8
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "minimum-subarray-sum",
+    "title": "Minimum Subarray Sum",
+    "sourceUrl": null,
+    "statement": "Return the smallest sum of any non-empty contiguous subarray.\n\nExample 1: Input [[3,-4,2,-3,-1,7,-5]]; Output: -6.\n\nExample 2: Input [[1,2,3]]; Output: 1.",
+    "constraints": [
+      "1 <= nums.length <= 100000"
+    ],
+    "difficulty": "EASY",
+    "rating": 1100,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "kadane",
+      "name": "Kadane"
+    },
+    "subtopic": {
+      "slug": "minimum-kadane",
+      "name": "Minimum Kadane"
+    },
+    "pattern": {
+      "slug": "minimum-kadane",
+      "name": "Minimum Kadane"
+    },
+    "subPattern": {
+      "slug": "minimum-subarray-sum",
+      "name": "Minimum Subarray Sum"
+    },
+    "functionName": "minSubarraySum",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def minSubarraySum(nums):\n    pass",
+      "javascript": "function minSubarraySum(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def minSubarraySum(nums):\n    b=c=nums[0]\n    for x in nums[1:]:\n        c=min(x,c+x);b=min(b,c)\n    return b",
+      "javascript": "function minSubarraySum(nums){let b=nums[0],c=nums[0];for(const x of nums.slice(1)){c=Math.min(x,c+x);b=Math.min(b,c);}return b;}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Minimum Kadane",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)"
+      }
+    ],
+    "concepts": [
+      "Kadane",
+      "Minimum Kadane"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Returning 0 for all-positive input."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply minimum kadane and justify its complexity.",
+    "skillsEvaluated": [
+      "Minimum Kadane",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Returning 0 for all-positive input."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 2
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            3,
+            -4,
+            2,
+            -3,
+            -1,
+            7,
+            -5
+          ]
+        ],
+        "expected": -6
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            5
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            -1,
+            -2,
+            -3
+          ]
+        ],
+        "expected": -6
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            -8,
+            3,
+            -2,
+            4,
+            -10
+          ]
+        ],
+        "expected": -13
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            -1,
+            100,
+            -1
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            4,
+            -1,
+            -1,
+            4
+          ]
+        ],
+        "expected": -2
+      }
+    ]
+  },
+  {
+    "slug": "maximum-subarray-min-product",
+    "title": "Maximum Subarray Min-Product",
+    "sourceUrl": "https://leetcode.com/problems/maximum-subarray-min-product/",
+    "statement": "The min-product of a subarray is its minimum times its sum. Return the maximum min-product.\n\nExample 1: Input [[1,2,3,2]]; Output: 14.\n\nExample 2: Input [[2,3,3,1,2]]; Output: 18.",
+    "constraints": [
+      "1 <= nums.length <= 10000",
+      "1 <= nums[i] <= 1000"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1800,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "kadane",
+      "name": "Kadane"
+    },
+    "subtopic": {
+      "slug": "monotonic-stack-over-prefix",
+      "name": "Monotonic Stack over Prefix"
+    },
+    "pattern": {
+      "slug": "monotonic-stack-over-prefix",
+      "name": "Monotonic Stack over Prefix"
+    },
+    "subPattern": {
+      "slug": "maximum-subarray-min-product",
+      "name": "Maximum Subarray Min-Product"
+    },
+    "functionName": "maxSumMinProduct",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def maxSumMinProduct(nums):\n    pass",
+      "javascript": "function maxSumMinProduct(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def maxSumMinProduct(nums):\n    b=0\n    for i in range(len(nums)):\n        m=nums[i];s=0\n        for x in nums[i:]:\n            m=min(m,x);s+=x;b=max(b,m*s)\n    return b",
+      "javascript": "function maxSumMinProduct(nums){const p=[0];for(const x of nums)p.push(p[p.length-1]+x);const st=[];let b=0;for(let i=0;i<=nums.length;i++){const c=i<nums.length?nums[i]:0;while(st.length&&nums[st[st.length-1]]>=c){const m=nums[st.pop()],l=st.length?st[st.length-1]+1:0;b=Math.max(b,m*(p[i]-p[l]));}st.push(i);}return b;}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Monotonic Stack over Prefix",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Kadane",
+      "Monotonic Stack over Prefix"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Taking a modulo before comparing."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply monotonic stack over prefix and justify its complexity.",
+    "skillsEvaluated": [
+      "Monotonic Stack over Prefix",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Taking a modulo before comparing."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            2
+          ]
+        ],
+        "expected": 14
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            2,
+            3,
+            3,
+            1,
+            2
+          ]
+        ],
+        "expected": 18
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            5,
+            5
+          ]
+        ],
+        "expected": 75
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1000,
+            1,
+            1000
+          ]
+        ],
+        "expected": 1000000
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            3,
+            1,
+            5,
+            6,
+            4,
+            2
+          ]
+        ],
+        "expected": 60
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        ],
+        "expected": 90
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            10,
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": 100
+      }
+    ]
+  },
+  {
+    "slug": "maximum-subarray-sum-with-one-deletion",
+    "title": "Maximum Subarray Sum with One Deletion",
+    "sourceUrl": "https://leetcode.com/problems/maximum-subarray-sum-with-one-deletion/",
+    "statement": "Return the maximum sum of a non-empty subarray from which at most one element may be deleted (it must stay non-empty).\n\nExample 1: Input [[1,-2,0,3]]; Output: 4.\n\nExample 2: Input [[1,-2,-2,3]]; Output: 3.",
+    "constraints": [
+      "1 <= arr.length <= 100000"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "kadane",
+      "name": "Kadane"
+    },
+    "subtopic": {
+      "slug": "state-kadane",
+      "name": "State Kadane"
+    },
+    "pattern": {
+      "slug": "state-kadane",
+      "name": "State Kadane"
+    },
+    "subPattern": {
+      "slug": "maximum-subarray-sum-with-one-deletion",
+      "name": "Maximum Subarray Sum with One Deletion"
+    },
+    "functionName": "maximumSum",
+    "signature": {
+      "params": [
+        {
+          "name": "arr",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def maximumSum(arr):\n    pass",
+      "javascript": "function maximumSum(arr) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def maximumSum(arr):\n    keep=best=arr[0];drop=float('-inf')\n    for x in arr[1:]:\n        drop=max(drop+x,keep);keep=max(keep+x,x);best=max(best,keep,drop)\n    return best",
+      "javascript": "function maximumSum(arr){let k=arr[0],b=arr[0],d=-Infinity;for(const x of arr.slice(1)){d=Math.max(d+x,k);k=Math.max(k+x,x);b=Math.max(b,k,d);}return b;}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "State Kadane",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)"
+      }
+    ],
+    "concepts": [
+      "Kadane",
+      "State Kadane"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Allowing the deletion to empty the subarray."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply state kadane and justify its complexity.",
+    "skillsEvaluated": [
+      "State Kadane",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Allowing the deletion to empty the subarray."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            -2,
+            0,
+            3
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            -2,
+            -2,
+            3
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            5
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            1,
+            -9,
+            4
+          ]
+        ],
+        "expected": 7
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            8,
+            -19,
+            5,
+            -4,
+            20
+          ]
+        ],
+        "expected": 29
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": 10
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            -7,
+            6,
+            -1,
+            6
+          ]
+        ],
+        "expected": 12
+      }
+    ]
+  },
+  {
+    "slug": "maximum-absolute-sum-of-any-subarray",
+    "title": "Maximum Absolute Sum of Any Subarray",
+    "sourceUrl": "https://leetcode.com/problems/maximum-absolute-sum-of-any-subarray/",
+    "statement": "Return the maximum absolute value of the sum of any subarray (possibly empty).\n\nExample 1: Input [[1,-3,2,3,-4]]; Output: 5.\n\nExample 2: Input [[2,-5,1,-4,3,-2]]; Output: 8.",
+    "constraints": [
+      "1 <= nums.length <= 100000"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1400,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "kadane",
+      "name": "Kadane"
+    },
+    "subtopic": {
+      "slug": "max-and-min-kadane",
+      "name": "Max and Min Kadane"
+    },
+    "pattern": {
+      "slug": "max-and-min-kadane",
+      "name": "Max and Min Kadane"
+    },
+    "subPattern": {
+      "slug": "maximum-absolute-sum-of-any-subarray",
+      "name": "Maximum Absolute Sum of Any Subarray"
+    },
+    "functionName": "maxAbsoluteSum",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def maxAbsoluteSum(nums):\n    pass",
+      "javascript": "function maxAbsoluteSum(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def maxAbsoluteSum(nums):\n    p=[0]\n    for x in nums: p.append(p[-1]+x)\n    return max(p)-min(p)",
+      "javascript": "function maxAbsoluteSum(nums){let p=0,hi=0,lo=0;for(const x of nums){p+=x;hi=Math.max(hi,p);lo=Math.min(lo,p);}return hi-lo;}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Max and Min Kadane",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)"
+      }
+    ],
+    "concepts": [
+      "Kadane",
+      "Max and Min Kadane"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Tracking only the maximum side."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply max and min kadane and justify its complexity.",
+    "skillsEvaluated": [
+      "Max and Min Kadane",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Tracking only the maximum side."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            -3,
+            2,
+            3,
+            -4
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            2,
+            -5,
+            1,
+            -4,
+            3,
+            -2
+          ]
+        ],
+        "expected": 8
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            0
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            -7
+          ]
+        ],
+        "expected": 7
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            -1,
+            -2,
+            -3
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            -5,
+            5,
+            -5
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            -3,
+            8,
+            -2,
+            1
+          ]
+        ],
+        "expected": 8
+      }
+    ]
+  },
+  {
+    "slug": "maximum-sum-circular-subarray",
+    "title": "Maximum Sum Circular Subarray",
+    "sourceUrl": "https://leetcode.com/problems/maximum-sum-circular-subarray/",
+    "statement": "Return the maximum sum of a non-empty subarray of a circular array.\n\nExample 1: Input [[1,-2,3,-2]]; Output: 3.\n\nExample 2: Input [[5,-3,5]]; Output: 10.",
+    "constraints": [
+      "1 <= nums.length <= 30000"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "kadane",
+      "name": "Kadane"
+    },
+    "subtopic": {
+      "slug": "circular-kadane",
+      "name": "Circular Kadane"
+    },
+    "pattern": {
+      "slug": "circular-kadane",
+      "name": "Circular Kadane"
+    },
+    "subPattern": {
+      "slug": "maximum-sum-circular-subarray",
+      "name": "Maximum Sum Circular Subarray"
+    },
+    "functionName": "maxSubarraySumCircular",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def maxSubarraySumCircular(nums):\n    pass",
+      "javascript": "function maxSubarraySumCircular(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def maxSubarraySumCircular(nums):\n    n=len(nums);d=nums*2\n    return max(sum(d[i:i+l]) for i in range(n) for l in range(1,n+1))",
+      "javascript": "function maxSubarraySumCircular(nums){let a=0,b=0,x=-Infinity,y=Infinity,t=0;for(const v of nums){a=Math.max(v,a+v);x=Math.max(x,a);b=Math.min(v,b+v);y=Math.min(y,b);t+=v;}return x<0?x:Math.max(x,t-y);}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Circular Kadane",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)"
+      }
+    ],
+    "concepts": [
+      "Kadane",
+      "Circular Kadane"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Returning 0 when every value is negative."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply circular kadane and justify its complexity.",
+    "skillsEvaluated": [
+      "Circular Kadane",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Returning 0 when every value is negative."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            -2,
+            3,
+            -2
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            5,
+            -3,
+            5
+          ]
+        ],
+        "expected": 10
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            -3,
+            -2,
+            -3
+          ]
+        ],
+        "expected": -2
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            7
+          ]
+        ],
+        "expected": 7
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            3,
+            -1,
+            2,
+            -1
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            10,
+            -12,
+            11,
+            -1,
+            9
+          ]
+        ],
+        "expected": 29
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            -1,
+            0
+          ]
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  {
+    "slug": "subarray-sums-divisible-by-k",
+    "title": "Subarray Sums Divisible by K",
+    "sourceUrl": "https://leetcode.com/problems/subarray-sums-divisible-by-k/",
+    "statement": "Count non-empty subarrays whose sum is divisible by k.\n\nExample 1: Input [[4,5,0,-2,-3,1],5]; Output: 7.\n\nExample 2: Input [[5],9]; Output: 0.",
+    "constraints": [
+      "1 <= nums.length <= 30000",
+      "2 <= k <= 10000"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1500,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "prefix-sum",
+      "name": "Prefix Sum"
+    },
+    "subtopic": {
+      "slug": "remainder-counting",
+      "name": "Remainder Counting"
+    },
+    "pattern": {
+      "slug": "remainder-counting",
+      "name": "Remainder Counting"
+    },
+    "subPattern": {
+      "slug": "subarray-sums-divisible-by-k",
+      "name": "Subarray Sums Divisible by K"
+    },
+    "functionName": "subarraysDivByK",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "k",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def subarraysDivByK(nums, k):\n    pass",
+      "javascript": "function subarraysDivByK(nums, k) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def subarraysDivByK(nums,k):\n    c={0:1};p=r=0\n    for x in nums:\n        p=(p+x)%k;r+=c.get(p,0);c[p]=c.get(p,0)+1\n    return r",
+      "javascript": "function subarraysDivByK(nums,k){const c=new Map([[0,1]]);let p=0,r=0;for(const x of nums){p=((p+x)%k+k)%k;r+=c.get(p)||0;c.set(p,(c.get(p)||0)+1);}return r;}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(k)",
+    "acceptableApproaches": [
+      {
+        "name": "Remainder Counting",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(k)"
+      }
+    ],
+    "concepts": [
+      "Prefix Sum",
+      "Remainder Counting"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Mishandling negative remainders."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply remainder counting and justify its complexity.",
+    "skillsEvaluated": [
+      "Remainder Counting",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Mishandling negative remainders."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            4,
+            5,
+            0,
+            -2,
+            -3,
+            1
+          ],
+          5
+        ],
+        "expected": 7
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            5
+          ],
+          9
+        ],
+        "expected": 0
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            5
+          ],
+          5
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            0
+          ],
+          3
+        ],
+        "expected": 6
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            -1,
+            2,
+            9
+          ],
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            -5,
+            -5
+          ],
+          5
+        ],
+        "expected": 3
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          3
+        ],
+        "expected": 11
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            -2,
+            2,
+            -4
+          ],
+          6
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  {
+    "slug": "contiguous-array",
+    "title": "Contiguous Array",
+    "sourceUrl": "https://leetcode.com/problems/contiguous-array/",
+    "statement": "Return the length of the longest subarray with an equal number of 0s and 1s.\n\nExample 1: Input [[0,1]]; Output: 2.\n\nExample 2: Input [[0,1,0]]; Output: 2.",
+    "constraints": [
+      "1 <= nums.length <= 100000",
+      "nums[i] is 0 or 1"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1500,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "prefix-sum",
+      "name": "Prefix Sum"
+    },
+    "subtopic": {
+      "slug": "first-occurrence-map",
+      "name": "First Occurrence Map"
+    },
+    "pattern": {
+      "slug": "first-occurrence-map",
+      "name": "First Occurrence Map"
+    },
+    "subPattern": {
+      "slug": "contiguous-array",
+      "name": "Contiguous Array"
+    },
+    "functionName": "findMaxLength",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def findMaxLength(nums):\n    pass",
+      "javascript": "function findMaxLength(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def findMaxLength(nums):\n    f={0:-1};b=r=0\n    for i,x in enumerate(nums):\n        b+=1 if x else -1\n        r=max(r,i-f.setdefault(b,i))\n    return r",
+      "javascript": "function findMaxLength(nums){const f=new Map([[0,-1]]);let b=0,r=0;nums.forEach((x,i)=>{b+=x?1:-1;if(f.has(b))r=Math.max(r,i-f.get(b));else f.set(b,i);});return r;}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "First Occurrence Map",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Prefix Sum",
+      "First Occurrence Map"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Overwriting the first occurrence of a balance."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply first occurrence map and justify its complexity.",
+    "skillsEvaluated": [
+      "First Occurrence Map",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Overwriting the first occurrence of a balance."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            0,
+            1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            0
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            1,
+            1
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        ],
+        "expected": 8
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  {
+    "slug": "shortest-subarray-with-sum-at-least-k",
+    "title": "Shortest Subarray With Sum at Least K",
+    "sourceUrl": "https://leetcode.com/problems/shortest-subarray-with-sum-at-least-k/",
+    "statement": "Return the length of the shortest non-empty subarray with sum at least k, or -1. Values may be negative.\n\nExample 1: Input [[2,-1,2],3]; Output: 3.\n\nExample 2: Input [[1],1]; Output: 1.",
+    "constraints": [
+      "1 <= nums.length <= 100000",
+      "1 <= k <= 1000000000"
+    ],
+    "difficulty": "HARD",
+    "rating": 2000,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "prefix-sum",
+      "name": "Prefix Sum"
+    },
+    "subtopic": {
+      "slug": "monotonic-deque",
+      "name": "Monotonic Deque"
+    },
+    "pattern": {
+      "slug": "monotonic-deque",
+      "name": "Monotonic Deque"
+    },
+    "subPattern": {
+      "slug": "shortest-subarray-with-sum-at-least-k",
+      "name": "Shortest Subarray With Sum at Least K"
+    },
+    "functionName": "shortestSubarray",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "k",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def shortestSubarray(nums, k):\n    pass",
+      "javascript": "function shortestSubarray(nums, k) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def shortestSubarray(nums,k):\n    b=len(nums)+1\n    for i in range(len(nums)):\n        s=0\n        for j in range(i,len(nums)):\n            s+=nums[j]\n            if s>=k:\n                b=min(b,j-i+1);break\n    return b if b<=len(nums) else -1",
+      "javascript": "function shortestSubarray(nums,k){const p=[0];for(const x of nums)p.push(p[p.length-1]+x);const d=[];let h=0,b=Infinity;for(let i=0;i<p.length;i++){while(h<d.length&&p[i]-p[d[h]]>=k)b=Math.min(b,i-d[h++]);while(d.length>h&&p[d[d.length-1]]>=p[i])d.pop();d.push(i);}return b===Infinity?-1:b;}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Monotonic Deque",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Prefix Sum",
+      "Monotonic Deque"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Using a plain sliding window with negative values."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply monotonic deque and justify its complexity.",
+    "skillsEvaluated": [
+      "Monotonic Deque",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Using a plain sliding window with negative values."
+    ],
+    "difficultyDimensions": {
+      "concept": 4,
+      "implementation": 4,
+      "edgeCases": 3,
+      "optimization": 4
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            2,
+            -1,
+            2
+          ],
+          3
+        ],
+        "expected": 3
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1
+          ],
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2
+          ],
+          4
+        ],
+        "expected": -1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            -1,
+            -2
+          ],
+          1
+        ],
+        "expected": -1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            84,
+            -37,
+            32,
+            40,
+            95
+          ],
+          167
+        ],
+        "expected": 3
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            -10,
+            5,
+            5
+          ],
+          10
+        ],
+        "expected": 2
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          6
+        ],
+        "expected": 6
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            10,
+            -5,
+            3
+          ],
+          9
+        ],
+        "expected": 1
+      }
+    ]
+  },
+  {
+    "slug": "count-of-range-sum",
+    "title": "Count of Range Sum",
+    "sourceUrl": "https://leetcode.com/problems/count-of-range-sum/",
+    "statement": "Count subarrays whose sum lies in [lower, upper].\n\nExample 1: Input [[-2,5,-1],-2,2]; Output: 3.\n\nExample 2: Input [[0],0,0]; Output: 1.",
+    "constraints": [
+      "1 <= nums.length <= 100000"
+    ],
+    "difficulty": "HARD",
+    "rating": 2100,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "prefix-sum",
+      "name": "Prefix Sum"
+    },
+    "subtopic": {
+      "slug": "merge-sort-on-prefixes",
+      "name": "Merge Sort on Prefixes"
+    },
+    "pattern": {
+      "slug": "merge-sort-on-prefixes",
+      "name": "Merge Sort on Prefixes"
+    },
+    "subPattern": {
+      "slug": "count-of-range-sum",
+      "name": "Count of Range Sum"
+    },
+    "functionName": "countRangeSum",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "lower",
+          "type": "integer"
+        },
+        {
+          "name": "upper",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def countRangeSum(nums, lower, upper):\n    pass",
+      "javascript": "function countRangeSum(nums, lower, upper) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def countRangeSum(nums,lower,upper):\n    return sum(1 for i in range(len(nums)) for j in range(i,len(nums)) if lower<=sum(nums[i:j+1])<=upper)",
+      "javascript": "function countRangeSum(nums,lower,upper){const p=[0];for(const x of nums)p.push(p[p.length-1]+x);let c=0;const sort=a=>{if(a.length<2)return a;const m=a.length>>1,l=sort(a.slice(0,m)),r=sort(a.slice(m));let i=0,j=0;for(const v of l){while(i<r.length&&r[i]-v<lower)i++;while(j<r.length&&r[j]-v<=upper)j++;c+=j-i;}return [...l,...r].sort((x,y)=>x-y);};sort(p);return c;}"
+    },
+    "expectedTimeComplexity": "O(n log n)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Merge Sort on Prefixes",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Prefix Sum",
+      "Merge Sort on Prefixes"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Checking all pairs, which is too slow."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply merge sort on prefixes and justify its complexity.",
+    "skillsEvaluated": [
+      "Merge Sort on Prefixes",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Checking all pairs, which is too slow."
+    ],
+    "difficultyDimensions": {
+      "concept": 4,
+      "implementation": 4,
+      "edgeCases": 3,
+      "optimization": 4
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            -2,
+            5,
+            -1
+          ],
+          -2,
+          2
+        ],
+        "expected": 3
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            0
+          ],
+          0,
+          0
+        ],
+        "expected": 1
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ],
+          2,
+          3
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            0
+          ],
+          0,
+          0
+        ],
+        "expected": 6
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          6,
+          6
+        ],
+        "expected": 1
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            -1,
+            -1,
+            -1
+          ],
+          -2,
+          -1
+        ],
+        "expected": 5
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            -3,
+            2,
+            -4,
+            6
+          ],
+          0,
+          4
+        ],
+        "expected": 7
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            2,
+            2
+          ],
+          4,
+          6
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  {
+    "slug": "range-sum-query-immutable",
+    "title": "Range Sum Query - Immutable",
+    "sourceUrl": "https://leetcode.com/problems/range-sum-query-immutable/",
+    "statement": "For each query [l, r], return the sum of nums[l..r] inclusive.\n\nExample 1: Input [[-2,0,3,-5,2,-1],[[0,2],[2,5],[0,5]]]; Output: [1,-1,-3].\n\nExample 2: Input [[1,2,3],[[1,1]]]; Output: [2].",
+    "constraints": [
+      "1 <= nums.length <= 10000",
+      "1 <= queries.length <= 10000"
+    ],
+    "difficulty": "EASY",
+    "rating": 1000,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "prefix-sum",
+      "name": "Prefix Sum"
+    },
+    "subtopic": {
+      "slug": "prefix-array",
+      "name": "Prefix Array"
+    },
+    "pattern": {
+      "slug": "prefix-array",
+      "name": "Prefix Array"
+    },
+    "subPattern": {
+      "slug": "range-sum-query-immutable",
+      "name": "Range Sum Query - Immutable"
+    },
+    "functionName": "rangeSums",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "queries",
+          "type": "integer[][]"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def rangeSums(nums, queries):\n    pass",
+      "javascript": "function rangeSums(nums, queries) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def rangeSums(nums,queries):\n    return [sum(nums[l:r+1]) for l,r in queries]",
+      "javascript": "function rangeSums(nums,queries){const p=[0];for(const x of nums)p.push(p[p.length-1]+x);return queries.map(([l,r])=>p[r+1]-p[l]);}"
+    },
+    "expectedTimeComplexity": "O(n + q)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Prefix Array",
+        "timeComplexity": "O(n + q)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Prefix Sum",
+      "Prefix Array"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Off-by-one in the prefix array."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply prefix array and justify its complexity.",
+    "skillsEvaluated": [
+      "Prefix Array",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Off-by-one in the prefix array."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 2
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            -2,
+            0,
+            3,
+            -5,
+            2,
+            -1
+          ],
+          [
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              0,
+              5
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          -1,
+          -3
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            [
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          2
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            5
+          ],
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          5
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0
+          ],
+          [
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            -1,
+            -2,
+            -3
+          ],
+          [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          -6,
+          -5
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            4,
+            4,
+            4,
+            4
+          ],
+          [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          8,
+          16
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          [
+            [
+              0,
+              5
+            ],
+            [
+              3,
+              5
+            ]
+          ]
+        ],
+        "expected": [
+          21,
+          15
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            9,
+            -9,
+            9
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "continuous-subarray-sum",
+    "title": "Continuous Subarray Sum",
+    "sourceUrl": "https://leetcode.com/problems/continuous-subarray-sum/",
+    "statement": "Return true if there is a subarray of length at least 2 whose sum is a multiple of k.\n\nExample 1: Input [[23,2,4,6,7],6]; Output: true.\n\nExample 2: Input [[23,2,6,4,7],13]; Output: false.",
+    "constraints": [
+      "1 <= nums.length <= 100000",
+      "1 <= k <= 2147483647"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "prefix-sum",
+      "name": "Prefix Sum"
+    },
+    "subtopic": {
+      "slug": "remainder-index",
+      "name": "Remainder Index"
+    },
+    "pattern": {
+      "slug": "remainder-index",
+      "name": "Remainder Index"
+    },
+    "subPattern": {
+      "slug": "continuous-subarray-sum",
+      "name": "Continuous Subarray Sum"
+    },
+    "functionName": "checkSubarraySum",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "k",
+          "type": "integer"
+        }
+      ],
+      "returns": "boolean"
+    },
+    "starterCode": {
+      "python": "def checkSubarraySum(nums, k):\n    pass",
+      "javascript": "function checkSubarraySum(nums, k) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def checkSubarraySum(nums,k):\n    f={0:-1};p=0\n    for i,x in enumerate(nums):\n        p=(p+x)%k\n        if i-f.setdefault(p,i)>=2: return True\n    return False",
+      "javascript": "function checkSubarraySum(nums,k){const f=new Map([[0,-1]]);let p=0;for(let i=0;i<nums.length;i++){p=(p+nums[i])%k;if(!f.has(p))f.set(p,i);else if(i-f.get(p)>=2)return true;}return false;}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(min(n,k))",
+    "acceptableApproaches": [
+      {
+        "name": "Remainder Index",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(min(n,k))"
+      }
+    ],
+    "concepts": [
+      "Prefix Sum",
+      "Remainder Index"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Accepting a subarray of length 1."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply remainder index and justify its complexity.",
+    "skillsEvaluated": [
+      "Remainder Index",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Accepting a subarray of length 1."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            23,
+            2,
+            4,
+            6,
+            7
+          ],
+          6
+        ],
+        "expected": true
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            23,
+            2,
+            6,
+            4,
+            7
+          ],
+          13
+        ],
+        "expected": false
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            6
+          ],
+          6
+        ],
+        "expected": false
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0
+          ],
+          1
+        ],
+        "expected": true
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            0
+          ],
+          2
+        ],
+        "expected": false
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            0,
+            0
+          ],
+          3
+        ],
+        "expected": true
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          9
+        ],
+        "expected": true
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            23,
+            2,
+            6,
+            4,
+            7
+          ],
+          6
+        ],
+        "expected": true
+      }
+    ]
+  }
+]

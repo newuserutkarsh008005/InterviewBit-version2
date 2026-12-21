@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { matches } from "./compare.js";
 import { UnjudgeableQuestionError } from "./errors.js";
 import { buildNativeProgram, encodeCases, isNativeLanguage, readNativeResults } from "./harness.js";
-import { resolveTypes } from "../questions/starters.js";
+import { resolveTypes, TREE, TREE_DEFINITION } from "../questions/starters.js";
 import type { OnlineCompilerProvider } from "./onlinecompiler.provider.js";
 import type { ExecutionVerdict, OnlineCompilerRunResult } from "./types.js";
 
@@ -45,12 +45,73 @@ export function positionalArgs(signature: unknown, args: unknown): unknown[] {
   throw new UnjudgeableQuestionError("Test arguments do not match the function signature");
 }
 
-export function buildProgram(language: JudgedLanguage, sourceCode: string, functionName: string, marker: string): string {
+/** Which arguments, and whether the result, are binary trees. Only a stored, typed signature can say so. */
+export function treeShape(signature: unknown): { params: number[]; returns: boolean } | null {
+  const { params, returns } = (signature ?? {}) as { params?: Array<{ type?: string }>; returns?: string };
+  const at = Array.isArray(params) ? params.flatMap((param, index) => (param?.type === TREE ? [index] : [])) : [];
+  return at.length || returns === TREE ? { params: at, returns: returns === TREE } : null;
+}
+
+// Level order with null for a missing child, both ways. 100000 entries at most, so a tree with a cycle is reported rather than walked for ever.
+const pythonTrees = `def __ib_build(values):
+    nodes = [None if v is None else TreeNode(v) for v in values]
+    child = 1
+    for node in nodes:
+        if node is None:
+            continue
+        if child < len(nodes):
+            node.left = nodes[child]
+        if child + 1 < len(nodes):
+            node.right = nodes[child + 1]
+        child += 2
+    return nodes[0] if nodes else None
+def __ib_flatten(root):
+    queue, out, i = [root], [], 0
+    while i < len(queue):
+        node = queue[i]
+        i += 1
+        out.append(None if node is None else node.val)
+        if node is not None:
+            queue.append(node.left)
+            queue.append(node.right)
+            if len(queue) > 200001:
+                raise ValueError("Returned a tree that is too large or contains a cycle")
+    while out and out[-1] is None:
+        out.pop()
+    return out
+`;
+const javascriptTrees = `function __ibBuild(values) {
+  const nodes = values.map((v) => (v === null ? null : new TreeNode(v)));
+  let child = 1;
+  for (const node of nodes) {
+    if (node === null) continue;
+    if (child < nodes.length) node.left = nodes[child];
+    if (child + 1 < nodes.length) node.right = nodes[child + 1];
+    child += 2;
+  }
+  return nodes.length ? nodes[0] : null;
+}
+function __ibFlatten(root) {
+  const queue = [root], out = [];
+  for (let i = 0; i < queue.length; i++) {
+    const node = queue[i] || null;
+    out.push(node === null ? null : node.val);
+    if (node !== null) {
+      queue.push(node.left, node.right);
+      if (queue.length > 200001) throw new Error("Returned a tree that is too large or contains a cycle");
+    }
+  }
+  while (out.length && out[out.length - 1] === null) out.pop();
+  return out;
+}
+`;
+
+export function buildProgram(language: JudgedLanguage, sourceCode: string, functionName: string, marker: string, trees: ReturnType<typeof treeShape> = null): string {
   if (!/^[A-Za-z_]\w*$/.test(functionName)) throw new UnjudgeableQuestionError("Invalid function name");
   if (language === "python") {
-    return `${sourceCode}
+    return `${trees ? TREE_DEFINITION.python + "\n" : ""}${sourceCode}
 
-import sys as __ib_sys, json as __ib_json
+${trees ? pythonTrees : ""}import sys as __ib_sys, json as __ib_json
 def __ib_main():
     out = __ib_sys.__stdout__
     cases = __ib_json.loads(__ib_sys.stdin.read())
@@ -61,7 +122,9 @@ def __ib_main():
         try:
             if not callable(function):
                 raise NameError("Function ${functionName} is not defined")
-            text = __ib_json.dumps(function(*args), allow_nan=False)
+${trees ? `            for index in ${JSON.stringify(trees.params)}:
+                args[index] = __ib_build(args[index])
+` : ""}            text = __ib_json.dumps(${trees?.returns ? "__ib_flatten(function(*args))" : "function(*args)"}, allow_nan=False)
             results.append({"ok": True, "value": __ib_json.loads(text)})
         except BaseException as error:
             results.append({"ok": False, "error": (type(error).__name__ + ": " + str(error))[:500]})
@@ -70,9 +133,9 @@ def __ib_main():
 __ib_main()
 `;
   }
-  return `${sourceCode}
+  return `${trees ? TREE_DEFINITION.javascript : ""}${sourceCode}
 
-;(() => {
+${trees ? javascriptTrees : ""};(() => {
   const cases = JSON.parse(require("fs").readFileSync(0, "utf8"));
   const write = process.stdout.write.bind(process.stdout);
   console.log = console.info = console.debug = (...items) => console.error(...items);
@@ -85,7 +148,8 @@ __ib_main()
   const results = cases.map((args) => {
     try {
       if (!target) throw new Error("Function ${functionName} is not defined");
-      const text = JSON.stringify(target(...args), finite);
+${trees ? `      for (const index of ${JSON.stringify(trees.params)}) args[index] = __ibBuild(args[index]);
+` : ""}      const text = JSON.stringify(${trees?.returns ? "__ibFlatten(target(...args))" : "target(...args)"}, finite);
       return { ok: true, value: text === undefined ? null : JSON.parse(text) };
     } catch (error) {
       return { ok: false, error: String((error && error.name ? error.name + ": " + error.message : error)).slice(0, 500) };
@@ -137,7 +201,7 @@ export async function judge(
     language: options.language,
     sourceCode: types && isNativeLanguage(options.language)
       ? buildNativeProgram(options.language, options.sourceCode, question.functionName, types, marker)
-      : buildProgram(options.language as "python" | "javascript", options.sourceCode, question.functionName, marker),
+      : buildProgram(options.language as "python" | "javascript", options.sourceCode, question.functionName, marker, treeShape(question.signature)),
     stdin: types ? encodeCases(types.params, cases as unknown[][]) : JSON.stringify(cases)
   });
 

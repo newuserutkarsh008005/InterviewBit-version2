@@ -25,8 +25,9 @@ export function inputFormat(signature: any, tests: any[] = []): string | null {
   if (!names.length) return null;
   const typed = typedParameters(signature, tests);
   const listed = typed ? typed.map((p) => `${p.name} (${p.type})`) : names;
+  const trees = [signature?.returns, ...(typed ?? []).map((p) => p.type)].includes("TreeNode") ? " A TreeNode is written level by level, with null for a missing child." : "";
   const returns = signature?.returns ? ` The function returns ${signature.returns}.` : "";
-  return `The function takes ${names.length} parameter${names.length === 1 ? "" : "s"}, in this order: ${listed.join(", ")}. Each sample gives them as JSON values.${returns}`;
+  return `The function takes ${names.length} parameter${names.length === 1 ? "" : "s"}, in this order: ${listed.join(", ")}. Each sample gives them as JSON values.${returns}${trees}`;
 }
 
 export function visibleTests(question: any) {

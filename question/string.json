@@ -11,7 +11,7 @@
     "difficulty": "EASY",
     "rating": 950,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "strings",
@@ -209,7 +209,7 @@
     "difficulty": "EASY",
     "rating": 1000,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "strings",
@@ -390,7 +390,7 @@
     "difficulty": "EASY",
     "rating": 950,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "strings",
@@ -604,7 +604,7 @@
     "difficulty": "EASY",
     "rating": 850,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "strings",
@@ -867,7 +867,7 @@
     "difficulty": "EASY",
     "rating": 1000,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "strings",
@@ -1048,7 +1048,7 @@
     "difficulty": "EASY",
     "rating": 1100,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "strings",
@@ -1240,7 +1240,7 @@
     "difficulty": "EASY",
     "rating": 900,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "strings",
@@ -1432,7 +1432,7 @@
     "difficulty": "EASY",
     "rating": 1000,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "strings",
@@ -1613,7 +1613,7 @@
     "difficulty": "EASY",
     "rating": 1100,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "strings",
@@ -1793,7 +1793,7 @@
     "difficulty": "EASY",
     "rating": 1050,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "strings",
@@ -1991,7 +1991,7 @@
     "difficulty": "MEDIUM",
     "rating": 1450,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "strings",
@@ -2171,7 +2171,7 @@
     "difficulty": "MEDIUM",
     "rating": 1450,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "strings",
@@ -2357,7 +2357,7 @@
     "difficulty": "MEDIUM",
     "rating": 1400,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "strings",
@@ -2538,7 +2538,7 @@
     "difficulty": "EASY",
     "rating": 1100,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "strings",
@@ -2730,7 +2730,7 @@
     "difficulty": "MEDIUM",
     "rating": 1500,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "strings",
@@ -2912,7 +2912,7 @@
     "difficulty": "MEDIUM",
     "rating": 1400,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "strings",
@@ -3188,7 +3188,7 @@
     "difficulty": "MEDIUM",
     "rating": 1350,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "strings",
@@ -3382,7 +3382,7 @@
     "difficulty": "MEDIUM",
     "rating": 1550,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "strings",
@@ -3563,7 +3563,7 @@
     "difficulty": "MEDIUM",
     "rating": 1550,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "strings",
@@ -3755,7 +3755,7 @@
     "difficulty": "MEDIUM",
     "rating": 1500,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "strings",

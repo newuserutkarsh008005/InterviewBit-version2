@@ -1,0 +1,2168 @@
+[
+  {
+    "slug": "kth-largest-element-in-an-array",
+    "title": "Kth Largest Element in an Array",
+    "sourceUrl": "https://leetcode.com/problems/kth-largest-element-in-an-array/",
+    "statement": "Given an integer array nums and an integer k, return the kth largest element in sorted order (duplicates count separately).\n\nExample 1: Input [[3,2,1,5,6,4],2]; Output: 5.\n\nExample 2: Input [[3,2,3,1,2,4,5,5,6],4]; Output: 4.",
+    "constraints": [
+      "1 <= k <= nums.length <= 100000",
+      "-10000 <= nums[i] <= 10000"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1400,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "heap",
+      "name": "Heap"
+    },
+    "subtopic": {
+      "slug": "top-k-elements",
+      "name": "Top K Elements"
+    },
+    "pattern": {
+      "slug": "min-heap-of-size-k",
+      "name": "Min Heap of Size K"
+    },
+    "subPattern": {
+      "slug": "kth-largest-element-in-an-array",
+      "name": "Kth Largest Element in an Array"
+    },
+    "functionName": "findKthLargest",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "k",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def findKthLargest(nums, k):\n    pass",
+      "javascript": "function findKthLargest(nums, k) {\n}"
+    },
+    "referenceSolution": {
+      "python": "import heapq\ndef findKthLargest(nums, k):\n    return heapq.nlargest(k, nums)[-1]",
+      "javascript": "function findKthLargest(nums, k) {\n  return [...nums].sort((a, b) => b - a)[k - 1];\n}"
+    },
+    "expectedTimeComplexity": "O(n log k)",
+    "expectedSpaceComplexity": "O(k)",
+    "acceptableApproaches": [
+      {
+        "name": "Min heap of size k",
+        "timeComplexity": "O(n log k)",
+        "spaceComplexity": "O(k)"
+      }
+    ],
+    "concepts": [
+      "Heap",
+      "Min Heap of Size K"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Returning the kth smallest instead."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply min heap of size k and justify its complexity.",
+    "skillsEvaluated": [
+      "Min Heap of Size K",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Returning the kth smallest instead."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            3,
+            2,
+            1,
+            5,
+            6,
+            4
+          ],
+          2
+        ],
+        "expected": 5
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            3,
+            2,
+            3,
+            1,
+            2,
+            4,
+            5,
+            5,
+            6
+          ],
+          4
+        ],
+        "expected": 4
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ],
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            2,
+            2
+          ],
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            7,
+            10,
+            4
+          ],
+          3
+        ],
+        "expected": 4
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            -1,
+            -5,
+            -3
+          ],
+          1
+        ],
+        "expected": -1
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            9,
+            8,
+            7,
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          5
+        ],
+        "expected": 5
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            -10000,
+            10000,
+            0
+          ],
+          2
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  {
+    "slug": "last-stone-weight",
+    "title": "Last Stone Weight",
+    "sourceUrl": "https://leetcode.com/problems/last-stone-weight/",
+    "statement": "Repeatedly smash the two heaviest stones. Equal stones are both destroyed; otherwise the difference remains. Return the last remaining weight, or 0.\n\nExample 1: Input [[2,7,4,1,8,1]]; Output: 1.\n\nExample 2: Input [[1]]; Output: 1.",
+    "constraints": [
+      "1 <= stones.length <= 30",
+      "1 <= stones[i] <= 1000"
+    ],
+    "difficulty": "EASY",
+    "rating": 1100,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "heap",
+      "name": "Heap"
+    },
+    "subtopic": {
+      "slug": "max-heap-simulation",
+      "name": "Max Heap Simulation"
+    },
+    "pattern": {
+      "slug": "repeated-extraction",
+      "name": "Repeated Extraction"
+    },
+    "subPattern": {
+      "slug": "last-stone-weight",
+      "name": "Last Stone Weight"
+    },
+    "functionName": "lastStoneWeight",
+    "signature": {
+      "params": [
+        {
+          "name": "stones",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def lastStoneWeight(stones):\n    pass",
+      "javascript": "function lastStoneWeight(stones) {\n}"
+    },
+    "referenceSolution": {
+      "python": "import heapq\ndef lastStoneWeight(stones):\n    h = [-x for x in stones]\n    heapq.heapify(h)\n    while len(h) > 1:\n        a, b = -heapq.heappop(h), -heapq.heappop(h)\n        if a != b:\n            heapq.heappush(h, -(a - b))\n    return -h[0] if h else 0",
+      "javascript": "function lastStoneWeight(stones) {\n  const s = [...stones];\n  while (s.length > 1) {\n    s.sort((a, b) => a - b);\n    const d = s.pop() - s.pop();\n    if (d) s.push(d);\n  }\n  return s.length ? s[0] : 0;\n}"
+    },
+    "expectedTimeComplexity": "O(n log n)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Max heap",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Heap",
+      "Repeated Extraction"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not handling the case where no stone remains."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply repeated extraction and justify its complexity.",
+    "skillsEvaluated": [
+      "Repeated Extraction",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not handling the case where no stone remains."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 2
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            2,
+            7,
+            4,
+            1,
+            8,
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            2
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            3,
+            3,
+            3
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1000,
+            1
+          ]
+        ],
+        "expected": 999
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            10,
+            4,
+            2,
+            10
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            9,
+            3,
+            2,
+            10
+          ]
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  {
+    "slug": "find-k-closest-elements",
+    "title": "Find K Closest Elements",
+    "sourceUrl": "https://leetcode.com/problems/find-k-closest-elements/",
+    "statement": "Given a sorted array arr, return the k integers closest to x, in ascending order. When two are equally close, prefer the smaller.\n\nExample 1: Input [[1,2,3,4,5],4,3]; Output: [1,2,3,4].\n\nExample 2: Input [[1,2,3,4,5],4,-1]; Output: [1,2,3,4].",
+    "constraints": [
+      "1 <= k <= arr.length <= 10000",
+      "-10000 <= arr[i], x <= 10000"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1500,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "heap",
+      "name": "Heap"
+    },
+    "subtopic": {
+      "slug": "top-k-elements",
+      "name": "Top K Elements"
+    },
+    "pattern": {
+      "slug": "distance-ordering",
+      "name": "Distance Ordering"
+    },
+    "subPattern": {
+      "slug": "find-k-closest-elements",
+      "name": "Find K Closest Elements"
+    },
+    "functionName": "findClosestElements",
+    "signature": {
+      "params": [
+        {
+          "name": "arr",
+          "type": "integer[]"
+        },
+        {
+          "name": "k",
+          "type": "integer"
+        },
+        {
+          "name": "x",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def findClosestElements(arr, k, x):\n    pass",
+      "javascript": "function findClosestElements(arr, k, x) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def findClosestElements(arr, k, x):\n    return sorted(sorted(arr, key=lambda v: (abs(v - x), v))[:k])",
+      "javascript": "function findClosestElements(arr, k, x) {\n  return [...arr].sort((a, b) => Math.abs(a - x) - Math.abs(b - x) || a - b).slice(0, k).sort((a, b) => a - b);\n}"
+    },
+    "expectedTimeComplexity": "O(n log n)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Sort by distance, or binary search for the window",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Heap",
+      "Distance Ordering"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Preferring the larger value on a tie."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply distance ordering and justify its complexity.",
+    "skillsEvaluated": [
+      "Distance Ordering",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Preferring the larger value on a tie."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          4,
+          3
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          4,
+          -1
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            5
+          ],
+          1,
+          100
+        ],
+        "expected": [
+          5
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          2,
+          1
+        ],
+        "expected": [
+          1,
+          1
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          2,
+          10
+        ],
+        "expected": [
+          4,
+          5
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            3,
+            5,
+            7
+          ],
+          1,
+          4
+        ],
+        "expected": [
+          3
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          3,
+          5
+        ],
+        "expected": [
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            -5,
+            -2,
+            0,
+            8,
+            9
+          ],
+          3,
+          1
+        ],
+        "expected": [
+          -5,
+          -2,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "the-k-weakest-rows-in-a-matrix",
+    "title": "The K Weakest Rows in a Matrix",
+    "sourceUrl": "https://leetcode.com/problems/the-k-weakest-rows-in-a-matrix/",
+    "statement": "Each row of mat has its soldiers (1s) before its civilians (0s). Return the indices of the k weakest rows, ordered by soldier count and then by index.\n\nExample 1: Input [[[1,1,0,0,0],[1,1,1,1,0],[1,0,0,0,0],[1,1,0,0,0],[1,1,1,1,1]],3]; Output: [2,0,3].\n\nExample 2: Input [[[1,0,0,0],[1,1,1,1],[1,0,0,0],[1,0,0,0]],2]; Output: [0,2].",
+    "constraints": [
+      "2 <= rows, columns <= 100",
+      "1 <= k <= rows",
+      "mat[i][j] is 0 or 1"
+    ],
+    "difficulty": "EASY",
+    "rating": 1200,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "heap",
+      "name": "Heap"
+    },
+    "subtopic": {
+      "slug": "top-k-elements",
+      "name": "Top K Elements"
+    },
+    "pattern": {
+      "slug": "ranking-by-key",
+      "name": "Ranking by Key"
+    },
+    "subPattern": {
+      "slug": "the-k-weakest-rows-in-a-matrix",
+      "name": "The K Weakest Rows in a Matrix"
+    },
+    "functionName": "kWeakestRows",
+    "signature": {
+      "params": [
+        {
+          "name": "mat",
+          "type": "integer[][]"
+        },
+        {
+          "name": "k",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def kWeakestRows(mat, k):\n    pass",
+      "javascript": "function kWeakestRows(mat, k) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def kWeakestRows(mat, k):\n    return sorted(range(len(mat)), key=lambda i: (sum(mat[i]), i))[:k]",
+      "javascript": "function kWeakestRows(mat, k) {\n  return mat.map((r, i) => [r.reduce((a, b) => a + b, 0), i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, k).map((p) => p[1]);\n}"
+    },
+    "expectedTimeComplexity": "O(m n + m log m)",
+    "expectedSpaceComplexity": "O(m)",
+    "acceptableApproaches": [
+      {
+        "name": "Sort or heap by (count, index)",
+        "timeComplexity": "O(m n + m log m)",
+        "spaceComplexity": "O(m)"
+      }
+    ],
+    "concepts": [
+      "Heap",
+      "Ranking by Key"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Ignoring the index when counts tie."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply ranking by key and justify its complexity.",
+    "skillsEvaluated": [
+      "Ranking by Key",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Ignoring the index when counts tie."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 2
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          ],
+          3
+        ],
+        "expected": [
+          2,
+          0,
+          3
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          2
+        ],
+        "expected": [
+          0,
+          2
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          1
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          2
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          2
+        ],
+        "expected": [
+          1,
+          0
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          3
+        ],
+        "expected": [
+          1,
+          0,
+          2
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          4
+        ],
+        "expected": [
+          3,
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          2
+        ],
+        "expected": [
+          0,
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "find-smallest-letter-greater-than-target",
+    "title": "Find Smallest Letter Greater Than Target",
+    "sourceUrl": "https://leetcode.com/problems/find-smallest-letter-greater-than-target/",
+    "statement": "Given sorted lowercase letters and a target letter, return the smallest letter strictly greater than target, wrapping to the first letter if none exists.\n\nExample 1: Input [[\"c\",\"f\",\"j\"],\"a\"]; Output: \"c\".\n\nExample 2: Input [[\"c\",\"f\",\"j\"],\"c\"]; Output: \"f\".",
+    "constraints": [
+      "2 <= letters.length <= 10000",
+      "letters is sorted and has at least two different letters"
+    ],
+    "difficulty": "EASY",
+    "rating": 1100,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "binary-search",
+      "name": "Binary Search"
+    },
+    "subtopic": {
+      "slug": "search-space-reduction",
+      "name": "Search Space Reduction"
+    },
+    "pattern": {
+      "slug": "upper-bound",
+      "name": "Upper Bound"
+    },
+    "subPattern": {
+      "slug": "find-smallest-letter-greater-than-target",
+      "name": "Find Smallest Letter Greater Than Target"
+    },
+    "functionName": "nextGreatestLetter",
+    "signature": {
+      "params": [
+        {
+          "name": "letters",
+          "type": "character[]"
+        },
+        {
+          "name": "target",
+          "type": "character"
+        }
+      ],
+      "returns": "character"
+    },
+    "starterCode": {
+      "python": "def nextGreatestLetter(letters, target):\n    pass",
+      "javascript": "function nextGreatestLetter(letters, target) {\n}"
+    },
+    "referenceSolution": {
+      "python": "import bisect\ndef nextGreatestLetter(letters, target):\n    return letters[bisect.bisect_right(letters, target) % len(letters)]",
+      "javascript": "function nextGreatestLetter(letters, target) {\n  let lo = 0, hi = letters.length;\n  while (lo < hi) {\n    const m = (lo + hi) >> 1;\n    if (letters[m] > target) hi = m; else lo = m + 1;\n  }\n  return letters[lo % letters.length];\n}"
+    },
+    "expectedTimeComplexity": "O(log n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Upper-bound binary search",
+        "timeComplexity": "O(log n)",
+        "spaceComplexity": "O(1)"
+      }
+    ],
+    "concepts": [
+      "Binary Search",
+      "Upper Bound"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Returning a letter equal to target."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply upper bound and justify its complexity.",
+    "skillsEvaluated": [
+      "Upper Bound",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Returning a letter equal to target."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 2
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            "c",
+            "f",
+            "j"
+          ],
+          "a"
+        ],
+        "expected": "c"
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            "c",
+            "f",
+            "j"
+          ],
+          "c"
+        ],
+        "expected": "f"
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            "a",
+            "b"
+          ],
+          "z"
+        ],
+        "expected": "a"
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            "x",
+            "x",
+            "y",
+            "y"
+          ],
+          "z"
+        ],
+        "expected": "x"
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            "c",
+            "f",
+            "j"
+          ],
+          "j"
+        ],
+        "expected": "c"
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            "a",
+            "c",
+            "e",
+            "g"
+          ],
+          "d"
+        ],
+        "expected": "e"
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            "a",
+            "a",
+            "a",
+            "b"
+          ],
+          "a"
+        ],
+        "expected": "b"
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            "e",
+            "e",
+            "g",
+            "g"
+          ],
+          "g"
+        ],
+        "expected": "e"
+      }
+    ]
+  },
+  {
+    "slug": "peak-index-in-a-mountain-array",
+    "title": "Peak Index in a Mountain Array",
+    "sourceUrl": "https://leetcode.com/problems/peak-index-in-a-mountain-array/",
+    "statement": "Arr strictly increases to a single peak and then strictly decreases. Return the index of the peak in logarithmic time.\n\nExample 1: Input [[0,1,0]]; Output: 1.\n\nExample 2: Input [[0,2,1,0]]; Output: 1.",
+    "constraints": [
+      "3 <= arr.length <= 100000",
+      "arr is a mountain array"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1200,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "binary-search",
+      "name": "Binary Search"
+    },
+    "subtopic": {
+      "slug": "search-space-reduction",
+      "name": "Search Space Reduction"
+    },
+    "pattern": {
+      "slug": "slope-binary-search",
+      "name": "Slope Binary Search"
+    },
+    "subPattern": {
+      "slug": "peak-index-in-a-mountain-array",
+      "name": "Peak Index in a Mountain Array"
+    },
+    "functionName": "peakIndexInMountainArray",
+    "signature": {
+      "params": [
+        {
+          "name": "arr",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def peakIndexInMountainArray(arr):\n    pass",
+      "javascript": "function peakIndexInMountainArray(arr) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def peakIndexInMountainArray(arr):\n    lo, hi = 0, len(arr) - 1\n    while lo < hi:\n        m = (lo + hi) // 2\n        if arr[m] < arr[m + 1]:\n            lo = m + 1\n        else:\n            hi = m\n    return lo",
+      "javascript": "function peakIndexInMountainArray(arr) {\n  let lo = 0, hi = arr.length - 1;\n  while (lo < hi) {\n    const m = (lo + hi) >> 1;\n    if (arr[m] < arr[m + 1]) lo = m + 1; else hi = m;\n  }\n  return lo;\n}"
+    },
+    "expectedTimeComplexity": "O(log n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Binary search on slope",
+        "timeComplexity": "O(log n)",
+        "spaceComplexity": "O(1)"
+      }
+    ],
+    "concepts": [
+      "Binary Search",
+      "Slope Binary Search"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Using a linear scan."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply slope binary search and justify its complexity.",
+    "skillsEvaluated": [
+      "Slope Binary Search",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Using a linear scan."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            0,
+            2,
+            1,
+            0
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            10,
+            5,
+            2
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            3,
+            4,
+            5,
+            1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            0
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            9,
+            4,
+            3,
+            2,
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            2
+          ]
+        ],
+        "expected": 7
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            -5,
+            -1,
+            3,
+            0,
+            -2
+          ]
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  {
+    "slug": "h-index-ii",
+    "title": "H-Index II",
+    "sourceUrl": "https://leetcode.com/problems/h-index-ii/",
+    "statement": "Citations is sorted in ascending order. Return the largest h such that at least h papers have at least h citations each.\n\nExample 1: Input [[0,1,3,5,6]]; Output: 3.\n\nExample 2: Input [[1,2,100]]; Output: 2.",
+    "constraints": [
+      "1 <= citations.length <= 100000",
+      "0 <= citations[i] <= 1000"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1400,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "binary-search",
+      "name": "Binary Search"
+    },
+    "subtopic": {
+      "slug": "search-space-reduction",
+      "name": "Search Space Reduction"
+    },
+    "pattern": {
+      "slug": "answer-by-index",
+      "name": "Answer by Index"
+    },
+    "subPattern": {
+      "slug": "h-index-ii",
+      "name": "H-Index II"
+    },
+    "functionName": "hIndex",
+    "signature": {
+      "params": [
+        {
+          "name": "citations",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def hIndex(citations):\n    pass",
+      "javascript": "function hIndex(citations) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def hIndex(citations):\n    n = len(citations)\n    lo, hi = 0, n\n    while lo < hi:\n        m = (lo + hi) // 2\n        if citations[m] >= n - m:\n            hi = m\n        else:\n            lo = m + 1\n    return n - lo",
+      "javascript": "function hIndex(citations) {\n  const n = citations.length;\n  let lo = 0, hi = n;\n  while (lo < hi) {\n    const m = (lo + hi) >> 1;\n    if (citations[m] >= n - m) hi = m; else lo = m + 1;\n  }\n  return n - lo;\n}"
+    },
+    "expectedTimeComplexity": "O(log n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Binary search",
+        "timeComplexity": "O(log n)",
+        "spaceComplexity": "O(1)"
+      }
+    ],
+    "concepts": [
+      "Binary Search",
+      "Answer by Index"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Returning the index instead of the paper count."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply answer by index and justify its complexity.",
+    "skillsEvaluated": [
+      "Answer by Index",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Returning the index instead of the paper count."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            0,
+            1,
+            3,
+            5,
+            6
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            100
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            0
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            100
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            4,
+            4,
+            4,
+            4
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10
+          ]
+        ],
+        "expected": 4
+      }
+    ]
+  },
+  {
+    "slug": "word-search",
+    "title": "Word Search",
+    "sourceUrl": "https://leetcode.com/problems/word-search/",
+    "statement": "Return true if word can be built from horizontally or vertically adjacent cells of board, using each cell at most once.\n\nExample 1: Input [[[\"A\",\"B\",\"C\",\"E\"],[\"S\",\"F\",\"C\",\"S\"],[\"A\",\"D\",\"E\",\"E\"]],\"ABCCED\"]; Output: true.\n\nExample 2: Input [[[\"A\",\"B\",\"C\",\"E\"],[\"S\",\"F\",\"C\",\"S\"],[\"A\",\"D\",\"E\",\"E\"]],\"SEE\"]; Output: true.",
+    "constraints": [
+      "1 <= rows, columns <= 6",
+      "1 <= word.length <= 15"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1500,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "recursion-backtracking",
+      "name": "Recursion & Backtracking"
+    },
+    "subtopic": {
+      "slug": "grid-backtracking",
+      "name": "Grid Backtracking"
+    },
+    "pattern": {
+      "slug": "dfs-with-visited-marking",
+      "name": "DFS with Visited Marking"
+    },
+    "subPattern": {
+      "slug": "word-search",
+      "name": "Word Search"
+    },
+    "functionName": "exist",
+    "signature": {
+      "params": [
+        {
+          "name": "board",
+          "type": "character[][]"
+        },
+        {
+          "name": "word",
+          "type": "string"
+        }
+      ],
+      "returns": "boolean"
+    },
+    "starterCode": {
+      "python": "def exist(board, word):\n    pass",
+      "javascript": "function exist(board, word) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def exist(board, word):\n    R, C = len(board), len(board[0])\n    seen = set()\n    def go(r, c, i):\n        if not (0 <= r < R and 0 <= c < C) or (r, c) in seen or board[r][c] != word[i]:\n            return False\n        if i == len(word) - 1:\n            return True\n        seen.add((r, c))\n        found = any(go(r + a, c + b, i + 1) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))\n        seen.remove((r, c))\n        return found\n    return any(go(r, c, 0) for r in range(R) for c in range(C))",
+      "javascript": "function exist(board, word) {\n  const seen = new Set();\n  const go = (r, c, i) => {\n    const key = r + \",\" + c;\n    if (board[r]?.[c] !== word[i] || seen.has(key)) return false;\n    if (i === word.length - 1) return true;\n    seen.add(key);\n    const found = go(r + 1, c, i + 1) || go(r - 1, c, i + 1) || go(r, c + 1, i + 1) || go(r, c - 1, i + 1);\n    seen.delete(key);\n    return found;\n  };\n  return board.some((row, r) => row.some((_, c) => go(r, c, 0)));\n}"
+    },
+    "expectedTimeComplexity": "O(m n 3^L)",
+    "expectedSpaceComplexity": "O(L)",
+    "acceptableApproaches": [
+      {
+        "name": "Backtracking DFS",
+        "timeComplexity": "O(m n 3^L)",
+        "spaceComplexity": "O(L)"
+      }
+    ],
+    "concepts": [
+      "Recursion & Backtracking",
+      "DFS with Visited Marking"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not unmarking a cell after exploring it."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply dfs with visited marking and justify its complexity.",
+    "skillsEvaluated": [
+      "DFS with Visited Marking",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not unmarking a cell after exploring it."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              "A",
+              "B",
+              "C",
+              "E"
+            ],
+            [
+              "S",
+              "F",
+              "C",
+              "S"
+            ],
+            [
+              "A",
+              "D",
+              "E",
+              "E"
+            ]
+          ],
+          "ABCCED"
+        ],
+        "expected": true
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              "A",
+              "B",
+              "C",
+              "E"
+            ],
+            [
+              "S",
+              "F",
+              "C",
+              "S"
+            ],
+            [
+              "A",
+              "D",
+              "E",
+              "E"
+            ]
+          ],
+          "SEE"
+        ],
+        "expected": true
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              "A"
+            ]
+          ],
+          "A"
+        ],
+        "expected": true
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              "A",
+              "B",
+              "C",
+              "E"
+            ],
+            [
+              "S",
+              "F",
+              "C",
+              "S"
+            ],
+            [
+              "A",
+              "D",
+              "E",
+              "E"
+            ]
+          ],
+          "ABCB"
+        ],
+        "expected": false
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              "a",
+              "a"
+            ]
+          ],
+          "aaa"
+        ],
+        "expected": false
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              "A",
+              "B",
+              "C",
+              "E"
+            ],
+            [
+              "S",
+              "F",
+              "C",
+              "S"
+            ],
+            [
+              "A",
+              "D",
+              "E",
+              "E"
+            ]
+          ],
+          "ASADEE"
+        ],
+        "expected": true
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              "A",
+              "B",
+              "C",
+              "E"
+            ],
+            [
+              "S",
+              "F",
+              "C",
+              "S"
+            ],
+            [
+              "A",
+              "D",
+              "E",
+              "E"
+            ]
+          ],
+          "ABCESEEEFS"
+        ],
+        "expected": false
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              "a",
+              "b"
+            ],
+            [
+              "c",
+              "d"
+            ]
+          ],
+          "acdb"
+        ],
+        "expected": true
+      }
+    ]
+  },
+  {
+    "slug": "partition-to-k-equal-sum-subsets",
+    "title": "Partition to K Equal Sum Subsets",
+    "sourceUrl": "https://leetcode.com/problems/partition-to-k-equal-sum-subsets/",
+    "statement": "Return true if nums can be split into k non-empty subsets that all have the same sum.\n\nExample 1: Input [[4,3,2,3,5,2,1],4]; Output: true.\n\nExample 2: Input [[1,2,3,4],3]; Output: false.",
+    "constraints": [
+      "1 <= k <= nums.length <= 16",
+      "1 <= nums[i] <= 10000"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1700,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "recursion-backtracking",
+      "name": "Recursion & Backtracking"
+    },
+    "subtopic": {
+      "slug": "subset-backtracking",
+      "name": "Subset Backtracking"
+    },
+    "pattern": {
+      "slug": "bucket-filling",
+      "name": "Bucket Filling"
+    },
+    "subPattern": {
+      "slug": "partition-to-k-equal-sum-subsets",
+      "name": "Partition to K Equal Sum Subsets"
+    },
+    "functionName": "canPartitionKSubsets",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "k",
+          "type": "integer"
+        }
+      ],
+      "returns": "boolean"
+    },
+    "starterCode": {
+      "python": "def canPartitionKSubsets(nums, k):\n    pass",
+      "javascript": "function canPartitionKSubsets(nums, k) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def canPartitionKSubsets(nums, k):\n    total = sum(nums)\n    if total % k:\n        return False\n    side = total // k\n    nums = sorted(nums, reverse=True)\n    b = [0] * k\n    def go(i):\n        if i == len(nums):\n            return True\n        tried = set()\n        for j in range(k):\n            if b[j] + nums[i] <= side and b[j] not in tried:\n                tried.add(b[j])\n                b[j] += nums[i]\n                if go(i + 1):\n                    return True\n                b[j] -= nums[i]\n        return False\n    return go(0)",
+      "javascript": "function canPartitionKSubsets(nums, k) {\n  const total = nums.reduce((a, b) => a + b, 0);\n  if (total % k) return false;\n  const side = total / k;\n  const items = [...nums].sort((a, b) => b - a);\n  const buckets = new Array(k).fill(0);\n  const go = (i) => {\n    if (i === items.length) return true;\n    const tried = new Set();\n    for (let j = 0; j < k; j++) {\n      if (buckets[j] + items[i] <= side && !tried.has(buckets[j])) {\n        tried.add(buckets[j]);\n        buckets[j] += items[i];\n        if (go(i + 1)) return true;\n        buckets[j] -= items[i];\n      }\n    }\n    return false;\n  };\n  return go(0);\n}"
+    },
+    "expectedTimeComplexity": "O(k^n)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Backtracking with pruning",
+        "timeComplexity": "O(k^n)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Recursion & Backtracking",
+      "Bucket Filling"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Checking only that the total is divisible by k."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply bucket filling and justify its complexity.",
+    "skillsEvaluated": [
+      "Bucket Filling",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Checking only that the total is divisible by k."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            4,
+            3,
+            2,
+            3,
+            5,
+            2,
+            1
+          ],
+          4
+        ],
+        "expected": true
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          3
+        ],
+        "expected": false
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            5
+          ],
+          1
+        ],
+        "expected": true
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            2,
+            2,
+            2
+          ],
+          4
+        ],
+        "expected": true
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            1,
+            1,
+            7
+          ],
+          2
+        ],
+        "expected": false
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            10,
+            10,
+            10,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            6,
+            6,
+            6
+          ],
+          3
+        ],
+        "expected": true
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          4
+        ],
+        "expected": true
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            2,
+            2,
+            2,
+            3,
+            4,
+            5
+          ],
+          4
+        ],
+        "expected": false
+      }
+    ]
+  }
+]

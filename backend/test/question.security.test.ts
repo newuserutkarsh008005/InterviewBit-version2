@@ -14,7 +14,7 @@ function keys(value: unknown, found = new Set<string>()): Set<string> {
   else if (value && typeof value === "object") for (const [key, item] of Object.entries(value)) { found.add(key); keys(item, found); }
   return found;
 }
-const active = bank.filter((record) => record.status === "active");
+const active = bank.filter((record) => String(record.status).toUpperCase() === "ACTIVE");
 const visibleCount = (record: any) => record.testCases.filter((item: any) => item.isHidden === false).length;
 
 describe("public question API", () => {
@@ -22,7 +22,8 @@ describe("public question API", () => {
     const listed = await request(app).get("/questions?limit=100");
     const responses = [...listed.body.data];
     for (const record of active) responses.push((await request(app).get(`/questions/${record.slug}`)).body.data);
-    expect(responses.length).toBe(active.length * 2);
+    // The list is one page of at most 100; every published question is also fetched on its own.
+    expect(responses.length).toBe(Math.min(active.length, 100) + active.length);
     for (const item of responses) {
       expect(PRIVATE.filter((key) => keys(item).has(key))).toEqual([]);
       expect(item.visibleTests).toHaveLength(visibleCount(active.find((record) => record.slug === item.slug)));

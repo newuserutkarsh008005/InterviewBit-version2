@@ -12,7 +12,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "sliding-window",
@@ -249,7 +249,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "sliding-window",
@@ -490,7 +490,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "sliding-window",
@@ -706,7 +706,7 @@
     "difficulty": "HARD",
     "rating": 2200,
     "rarity": "UNCOMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "sliding-window",
@@ -901,7 +901,7 @@
     "difficulty": "HARD",
     "rating": 2200,
     "rarity": "UNCOMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "sliding-window",
@@ -1164,7 +1164,7 @@
     "difficulty": "EASY",
     "rating": 1100,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "sliding-window",
@@ -1280,7 +1280,7 @@
           ],
           1
         ],
-        "expected": 5.0
+        "expected": 5
       },
       {
         "position": 3,
@@ -1311,7 +1311,7 @@
           ],
           1
         ],
-        "expected": 4.0
+        "expected": 4
       },
       {
         "position": 5,
@@ -1327,7 +1327,7 @@
           ],
           3
         ],
-        "expected": 4.0
+        "expected": 4
       },
       {
         "position": 6,
@@ -1340,7 +1340,7 @@
           ],
           2
         ],
-        "expected": 0.0
+        "expected": 0
       },
       {
         "position": 7,
@@ -1355,7 +1355,7 @@
           ],
           2
         ],
-        "expected": 7.0
+        "expected": 7
       },
       {
         "position": 8,
@@ -1370,7 +1370,7 @@
           ],
           2
         ],
-        "expected": 0.0
+        "expected": 0
       }
     ],
     "resources": {
@@ -1397,7 +1397,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "sliding-window",
@@ -1619,7 +1619,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "sliding-window",
@@ -1847,7 +1847,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "sliding-window",
@@ -2079,7 +2079,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "sliding-window",
@@ -2308,7 +2308,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "sliding-window",
@@ -2587,7 +2587,7 @@
     "difficulty": "EASY",
     "rating": 1100,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "sliding-window",
@@ -2813,7 +2813,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "sliding-window",
@@ -3040,7 +3040,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "sliding-window",
@@ -3281,7 +3281,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "sliding-window",
@@ -3488,7 +3488,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "sliding-window",
@@ -3719,7 +3719,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "sliding-window",
@@ -3954,7 +3954,7 @@
     "difficulty": "HARD",
     "rating": 2200,
     "rarity": "UNCOMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "sliding-window",
@@ -4183,7 +4183,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "sliding-window",
@@ -4416,7 +4416,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "sliding-window",

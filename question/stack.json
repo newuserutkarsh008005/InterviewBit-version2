@@ -11,7 +11,7 @@
     "difficulty": "EASY",
     "rating": 1100,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "stack-queue",
@@ -197,7 +197,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "stack-queue",
@@ -515,7 +515,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "stack-queue",
@@ -823,7 +823,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "stack-queue",
@@ -1131,7 +1131,7 @@
     "difficulty": "EASY",
     "rating": 1100,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "stack-queue",
@@ -1397,7 +1397,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "stack-queue",
@@ -1643,7 +1643,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "stack-queue",
@@ -1895,7 +1895,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "stack-queue",
@@ -2127,7 +2127,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "stack-queue",
@@ -2313,7 +2313,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "stack-queue",
@@ -2543,7 +2543,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "stack-queue",
@@ -2741,7 +2741,7 @@
     "difficulty": "HARD",
     "rating": 2200,
     "rarity": "UNCOMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "stack-queue",
@@ -2957,7 +2957,7 @@
     "difficulty": "HARD",
     "rating": 2200,
     "rarity": "UNCOMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "stack-queue",
@@ -3222,7 +3222,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "stack-queue",
@@ -3480,7 +3480,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "stack-queue",
@@ -3701,7 +3701,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "stack-queue",
@@ -3929,7 +3929,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "stack-queue",
@@ -4115,7 +4115,7 @@
     "difficulty": "EASY",
     "rating": 1100,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "stack-queue",
@@ -4301,7 +4301,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "stack-queue",
@@ -4487,7 +4487,7 @@
     "difficulty": "MEDIUM",
     "rating": 1600,
     "rarity": "COMMON",
-    "adaptiveWeight": 1.0,
+    "adaptiveWeight": 1,
     "status": "DRAFT",
     "topic": {
       "slug": "stack-queue",

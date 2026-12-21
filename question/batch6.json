@@ -1,0 +1,8629 @@
+[
+  {
+    "slug": "detect-cycle-in-undirected-graph",
+    "title": "Detect Cycle in Undirected Graph",
+    "sourceUrl": null,
+    "statement": "Return true if the undirected graph (no duplicate edges or self loops) contains a cycle.\n\nExample 1: Input [5,[[0,1],[1,2],[2,3],[3,4]]]; Output: false.\n\nExample 2: Input [5,[[0,1],[1,2],[2,0],[3,4]]]; Output: true.",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1400,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "union-find-cycle-check",
+      "name": "Union Find Cycle Check"
+    },
+    "pattern": {
+      "slug": "union-find-cycle-check",
+      "name": "Union Find Cycle Check"
+    },
+    "subPattern": {
+      "slug": "detect-cycle-in-undirected-graph",
+      "name": "Detect Cycle in Undirected Graph"
+    },
+    "functionName": "hasCycle",
+    "signature": {
+      "params": [
+        {
+          "name": "n",
+          "type": "integer"
+        },
+        {
+          "name": "edges",
+          "type": "integer[][]"
+        }
+      ],
+      "returns": "boolean"
+    },
+    "starterCode": {
+      "python": "def hasCycle(n, edges):\n    pass",
+      "javascript": "function hasCycle(n, edges) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def hasCycle(n,edges):\n    p=list(range(n))\n    def f(x):\n        while p[x]!=x: x=p[x]\n        return x\n    for a,b in edges:\n        x,y=f(a),f(b)\n        if x==y: return True\n        p[x]=y\n    return False",
+      "javascript": "function hasCycle(n,edges){const p=[...Array(n).keys()],f=x=>p[x]===x?x:(p[x]=f(p[x]));for(const [a,b] of edges){const x=f(a),y=f(b);if(x===y)return true;p[x]=y;}return false;}"
+    },
+    "expectedTimeComplexity": "O(V+E)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "Union Find Cycle Check",
+        "timeComplexity": "O(V+E)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "Union Find Cycle Check"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not marking nodes as visited."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply union find cycle check and justify its complexity.",
+    "skillsEvaluated": [
+      "Union Find Cycle Check",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not marking nodes as visited."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          1,
+          []
+        ],
+        "expected": false
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          2,
+          [
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          6,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              2
+            ]
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          7,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              6,
+              3
+            ]
+          ]
+        ],
+        "expected": false
+      }
+    ]
+  },
+  {
+    "slug": "detect-cycle-in-directed-graph",
+    "title": "Detect Cycle in Directed Graph",
+    "sourceUrl": null,
+    "statement": "Return true if the directed graph contains a cycle.\n\nExample 1: Input [4,[[0,1],[1,2],[2,3],[3,1]]]; Output: true.\n\nExample 2: Input [4,[[0,1],[0,2],[1,3],[2,3]]]; Output: false.",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1500,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "topological-sort",
+      "name": "Topological Sort"
+    },
+    "pattern": {
+      "slug": "topological-sort",
+      "name": "Topological Sort"
+    },
+    "subPattern": {
+      "slug": "detect-cycle-in-directed-graph",
+      "name": "Detect Cycle in Directed Graph"
+    },
+    "functionName": "hasDirectedCycle",
+    "signature": {
+      "params": [
+        {
+          "name": "n",
+          "type": "integer"
+        },
+        {
+          "name": "edges",
+          "type": "integer[][]"
+        }
+      ],
+      "returns": "boolean"
+    },
+    "starterCode": {
+      "python": "def hasDirectedCycle(n, edges):\n    pass",
+      "javascript": "function hasDirectedCycle(n, edges) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def hasDirectedCycle(n,edges):\n    done=[];left=set(range(n))\n    while left:\n        a=[x for x in sorted(left) if all(u not in left for u,v in edges if v==x)]\n        if not a: break\n        done.append(a[0]);left.remove(a[0])\n    return len(done)<n",
+      "javascript": "function hasDirectedCycle(n,edges){const g=[...Array(n)].map(()=>[]),d=Array(n).fill(0);for(const [a,b] of edges){g[a].push(b);d[b]++;}const q=[],r=[];d.forEach((v,i)=>{if(!v)q.push(i);});while(q.length){q.sort((a,b)=>a-b);const x=q.shift();r.push(x);for(const y of g[x])if(--d[y]===0)q.push(y);}return r.length<n;}"
+    },
+    "expectedTimeComplexity": "O(V+E)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "Topological Sort",
+        "timeComplexity": "O(V+E)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "Topological Sort"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not marking nodes as visited."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply topological sort and justify its complexity.",
+    "skillsEvaluated": [
+      "Topological Sort",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not marking nodes as visited."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              1
+            ]
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          1,
+          []
+        ],
+        "expected": false
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          1,
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          2,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          6,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          5,
+          [
+            [
+              4,
+              3
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        ],
+        "expected": false
+      }
+    ]
+  },
+  {
+    "slug": "topological-sort",
+    "title": "Topological Sort",
+    "sourceUrl": null,
+    "statement": "Each edge [a, b] means a comes before b. Return the lexicographically smallest topological order, or [] if there is a cycle.\n\nExample 1: Input [6,[[5,2],[5,0],[4,0],[4,1],[2,3],[3,1]]]; Output: [4,5,0,2,3,1].\n\nExample 2: Input [4,[[0,1],[0,2],[1,3],[2,3]]]; Output: [0,1,2,3].",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1400,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "topological-sort",
+      "name": "Topological Sort"
+    },
+    "pattern": {
+      "slug": "topological-sort",
+      "name": "Topological Sort"
+    },
+    "subPattern": {
+      "slug": "topological-sort",
+      "name": "Topological Sort"
+    },
+    "functionName": "topologicalSort",
+    "signature": {
+      "params": [
+        {
+          "name": "n",
+          "type": "integer"
+        },
+        {
+          "name": "edges",
+          "type": "integer[][]"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def topologicalSort(n, edges):\n    pass",
+      "javascript": "function topologicalSort(n, edges) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def topologicalSort(n,edges):\n    done=[];left=set(range(n))\n    while left:\n        a=[x for x in sorted(left) if all(u not in left for u,v in edges if v==x)]\n        if not a: break\n        done.append(a[0]);left.remove(a[0])\n    return done if len(done)==n else []",
+      "javascript": "function topologicalSort(n,edges){const g=[...Array(n)].map(()=>[]),d=Array(n).fill(0);for(const [a,b] of edges){g[a].push(b);d[b]++;}const q=[],r=[];d.forEach((v,i)=>{if(!v)q.push(i);});while(q.length){q.sort((a,b)=>a-b);const x=q.shift();r.push(x);for(const y of g[x])if(--d[y]===0)q.push(y);}return r.length===n?r:[];}"
+    },
+    "expectedTimeComplexity": "O(V+E)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "Topological Sort",
+        "timeComplexity": "O(V+E)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "Topological Sort"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not marking nodes as visited."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply topological sort and justify its complexity.",
+    "skillsEvaluated": [
+      "Topological Sort",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not marking nodes as visited."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          6,
+          [
+            [
+              5,
+              2
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          4,
+          5,
+          0,
+          2,
+          3,
+          1
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          1,
+          []
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          3,
+          []
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          2,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          3,
+          [
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          5,
+          [
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          4,
+          [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "graph-bfs",
+    "title": "Graph BFS",
+    "sourceUrl": null,
+    "statement": "Return the BFS visiting order of the undirected graph from node 0, visiting neighbours in ascending order.\n\nExample 1: Input [5,[[0,1],[1,2],[2,3],[3,4]]]; Output: [0,1,2,3,4].\n\nExample 2: Input [5,[[0,1],[1,2],[2,0],[3,4]]]; Output: [0,1,2].",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "EASY",
+    "rating": 1100,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "breadth-first-search",
+      "name": "Breadth First Search"
+    },
+    "pattern": {
+      "slug": "breadth-first-search",
+      "name": "Breadth First Search"
+    },
+    "subPattern": {
+      "slug": "graph-bfs",
+      "name": "Graph BFS"
+    },
+    "functionName": "graphBfs",
+    "signature": {
+      "params": [
+        {
+          "name": "n",
+          "type": "integer"
+        },
+        {
+          "name": "edges",
+          "type": "integer[][]"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def graphBfs(n, edges):\n    pass",
+      "javascript": "function graphBfs(n, edges) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def graphBfs(n,edges):\n    g=[[] for _ in range(n)]\n    for a,b in edges: g[a].append(b); g[b].append(a)\n    r=[0];seen={0}\n    for u in r:\n        for v in sorted(g[u]):\n            if v not in seen: seen.add(v);r.append(v)\n    return r",
+      "javascript": "function graphBfs(n,edges){const g=[...Array(n)].map(()=>[]);for(const [a,b] of edges){g[a].push(b);g[b].push(a);}g.forEach(x=>x.sort((a,b)=>a-b));const r=[0],s=new Set([0]);for(let i=0;i<r.length;i++)for(const v of g[r[i]])if(!s.has(v)){s.add(v);r.push(v);}return r;}"
+    },
+    "expectedTimeComplexity": "O(V+E)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "Breadth First Search",
+        "timeComplexity": "O(V+E)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "Breadth First Search"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not marking nodes as visited."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply breadth first search and justify its complexity.",
+    "skillsEvaluated": [
+      "Breadth First Search",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not marking nodes as visited."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 2
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          1,
+          []
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          2,
+          [
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          6,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          7,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              6,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "graph-dfs",
+    "title": "Graph DFS",
+    "sourceUrl": null,
+    "statement": "Return the preorder DFS visiting order of the undirected graph from node 0, visiting neighbours in ascending order.\n\nExample 1: Input [5,[[0,1],[1,2],[2,3],[3,4]]]; Output: [0,1,2,3,4].\n\nExample 2: Input [5,[[0,1],[1,2],[2,0],[3,4]]]; Output: [0,1,2].",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "EASY",
+    "rating": 1100,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "depth-first-search",
+      "name": "Depth First Search"
+    },
+    "pattern": {
+      "slug": "depth-first-search",
+      "name": "Depth First Search"
+    },
+    "subPattern": {
+      "slug": "graph-dfs",
+      "name": "Graph DFS"
+    },
+    "functionName": "graphDfs",
+    "signature": {
+      "params": [
+        {
+          "name": "n",
+          "type": "integer"
+        },
+        {
+          "name": "edges",
+          "type": "integer[][]"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def graphDfs(n, edges):\n    pass",
+      "javascript": "function graphDfs(n, edges) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def graphDfs(n,edges):\n    g=[[] for _ in range(n)]\n    for a,b in edges: g[a].append(b); g[b].append(a)\n    r=[];seen=set()\n    def go(u):\n        seen.add(u);r.append(u)\n        for v in sorted(g[u]):\n            if v not in seen: go(v)\n    go(0)\n    return r",
+      "javascript": "function graphDfs(n,edges){const g=[...Array(n)].map(()=>[]);for(const [a,b] of edges){g[a].push(b);g[b].push(a);}g.forEach(x=>x.sort((a,b)=>a-b));const r=[],s=new Set();const go=u=>{s.add(u);r.push(u);for(const v of g[u])if(!s.has(v))go(v);};go(0);return r;}"
+    },
+    "expectedTimeComplexity": "O(V+E)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "Depth First Search",
+        "timeComplexity": "O(V+E)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "Depth First Search"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not marking nodes as visited."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply depth first search and justify its complexity.",
+    "skillsEvaluated": [
+      "Depth First Search",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not marking nodes as visited."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 2
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          1,
+          []
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          2,
+          [
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          6,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          7,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              6,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "construct-adjacency-list",
+    "title": "Construct Adjacency List",
+    "sourceUrl": null,
+    "statement": "Return the adjacency list of the undirected graph, with each neighbour list in ascending order.\n\nExample 1: Input [5,[[0,1],[1,2],[2,3],[3,4]]]; Output: [[1],[0,2],[1,3],[2,4],[3]].\n\nExample 2: Input [5,[[0,1],[1,2],[2,0],[3,4]]]; Output: [[1,2],[0,2],[0,1],[4],[3]].",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "EASY",
+    "rating": 800,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "graph-representation",
+      "name": "Graph Representation"
+    },
+    "pattern": {
+      "slug": "graph-representation",
+      "name": "Graph Representation"
+    },
+    "subPattern": {
+      "slug": "construct-adjacency-list",
+      "name": "Construct Adjacency List"
+    },
+    "functionName": "buildAdjacencyList",
+    "signature": {
+      "params": [
+        {
+          "name": "n",
+          "type": "integer"
+        },
+        {
+          "name": "edges",
+          "type": "integer[][]"
+        }
+      ],
+      "returns": "integer[][]"
+    },
+    "starterCode": {
+      "python": "def buildAdjacencyList(n, edges):\n    pass",
+      "javascript": "function buildAdjacencyList(n, edges) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def buildAdjacencyList(n,edges):\n    g=[[] for _ in range(n)]\n    for a,b in edges: g[a].append(b); g[b].append(a)\n    return [sorted(x) for x in g]",
+      "javascript": "function buildAdjacencyList(n,edges){const g=[...Array(n)].map(()=>[]);for(const [a,b] of edges){g[a].push(b);g[b].push(a);}g.forEach(x=>x.sort((a,b)=>a-b));return g;}"
+    },
+    "expectedTimeComplexity": "O(V+E)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "Graph Representation",
+        "timeComplexity": "O(V+E)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "Graph Representation"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not marking nodes as visited."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply graph representation and justify its complexity.",
+    "skillsEvaluated": [
+      "Graph Representation",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not marking nodes as visited."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 2
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3
+          ]
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            4
+          ],
+          [
+            3
+          ]
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          1,
+          []
+        ],
+        "expected": [
+          []
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          2,
+          [
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          6,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            2,
+            4
+          ]
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          7,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              6,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            3
+          ],
+          [
+            6
+          ],
+          [
+            3,
+            5
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "is-graph-bipartite",
+    "title": "Is Graph Bipartite",
+    "sourceUrl": "https://leetcode.com/problems/is-graph-bipartite/",
+    "statement": "Graph[u] lists the neighbours of u in an undirected graph. Return true if the nodes can be split into two sets with every edge between them.\n\nExample 1: Input [[[1,2,3],[0,2],[0,1,3],[0,2]]]; Output: false.\n\nExample 2: Input [[[1,3],[0,2],[1,3],[0,2]]]; Output: true.",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1500,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "two-colouring",
+      "name": "Two Colouring"
+    },
+    "pattern": {
+      "slug": "two-colouring",
+      "name": "Two Colouring"
+    },
+    "subPattern": {
+      "slug": "is-graph-bipartite",
+      "name": "Is Graph Bipartite"
+    },
+    "functionName": "isBipartite",
+    "signature": {
+      "params": [
+        {
+          "name": "graph",
+          "type": "integer[][]"
+        }
+      ],
+      "returns": "boolean"
+    },
+    "starterCode": {
+      "python": "def isBipartite(graph):\n    pass",
+      "javascript": "function isBipartite(graph) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def isBipartite(graph):\n    n=len(graph)\n    return any(all((m>>u&1)!=(m>>v&1) for u in range(n) for v in graph[u]) for m in range(1<<n))",
+      "javascript": "function isBipartite(g){const c=Array(g.length).fill(0);const go=(u,x)=>{if(c[u])return c[u]===x;c[u]=x;return g[u].every(v=>go(v,-x));};return g.every((_,u)=>c[u]||go(u,1));}"
+    },
+    "expectedTimeComplexity": "O(V+E)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "Two Colouring",
+        "timeComplexity": "O(V+E)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "Two Colouring"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not marking nodes as visited."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply two colouring and justify its complexity.",
+    "skillsEvaluated": [
+      "Two Colouring",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not marking nodes as visited."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              1,
+              3
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              1,
+              3
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            []
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1
+            ],
+            [
+              0
+            ]
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            [],
+            [
+              2
+            ],
+            [
+              1
+            ]
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              4
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              0,
+              1,
+              2
+            ]
+          ]
+        ],
+        "expected": true
+      }
+    ]
+  },
+  {
+    "slug": "rotting-oranges",
+    "title": "Rotting Oranges",
+    "sourceUrl": "https://leetcode.com/problems/rotting-oranges/",
+    "statement": "0 is empty, 1 fresh, 2 rotten. Each minute rot spreads to adjacent fresh oranges. Return the minutes until none are fresh, or -1.\n\nExample 1: Input [[[2,1,1],[1,1,0],[0,1,1]]]; Output: 4.\n\nExample 2: Input [[[2,1,1],[0,1,1],[1,0,1]]]; Output: -1.",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1500,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "multi-source-bfs",
+      "name": "Multi Source BFS"
+    },
+    "pattern": {
+      "slug": "multi-source-bfs",
+      "name": "Multi Source BFS"
+    },
+    "subPattern": {
+      "slug": "rotting-oranges",
+      "name": "Rotting Oranges"
+    },
+    "functionName": "orangesRotting",
+    "signature": {
+      "params": [
+        {
+          "name": "grid",
+          "type": "integer[][]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def orangesRotting(grid):\n    pass",
+      "javascript": "function orangesRotting(grid) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def orangesRotting(grid):\n    cells={(r,c):v for r,row in enumerate(grid) for c,v in enumerate(row) if v}\n    rot={p for p,v in cells.items() if v==2};fresh=set(cells)-rot;t=0\n    while fresh:\n        new={p for p in fresh if any((p[0]+a,p[1]+b) in rot for a,b in ((1,0),(-1,0),(0,1),(0,-1)))}\n        if not new: return -1\n        rot|=new;fresh-=new;t+=1\n    return t",
+      "javascript": "function orangesRotting(grid){const g=grid.map(r=>[...r]);let q=[],f=0,t=0;g.forEach((row,r)=>row.forEach((v,c)=>{if(v===2)q.push([r,c]);if(v===1)f++;}));while(f&&q.length){const nx=[];for(const [r,c] of q)for(const [a,b] of [[r+1,c],[r-1,c],[r,c+1],[r,c-1]])if(g[a]?.[b]===1){g[a][b]=2;f--;nx.push([a,b]);}q=nx;t++;}return f?-1:t;}"
+    },
+    "expectedTimeComplexity": "O(V+E)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "Multi Source BFS",
+        "timeComplexity": "O(V+E)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "Multi Source BFS"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not marking nodes as visited."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply multi source bfs and justify its complexity.",
+    "skillsEvaluated": [
+      "Multi Source BFS",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not marking nodes as visited."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              2,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              2,
+              1,
+              1
+            ],
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              0,
+              2
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              0
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1
+            ]
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              2,
+              1,
+              1,
+              1,
+              2
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              2
+            ]
+          ]
+        ],
+        "expected": 4
+      }
+    ]
+  },
+  {
+    "slug": "number-of-islands",
+    "title": "Number of Islands",
+    "sourceUrl": "https://leetcode.com/problems/number-of-islands/",
+    "statement": "Grid holds \"1\" (land) and \"0\" (water). Count the islands of horizontally or vertically connected land.\n\nExample 1: Input [[[\"1\",\"1\",\"1\",\"1\",\"0\"],[\"1\",\"1\",\"0\",\"1\",\"0\"],[\"1\",\"1\",\"0\",\"0\",\"0\"],[\"0\",\"0\",\"0\",\"0\",\"0\"]]]; Output: 1.\n\nExample 2: Input [[[\"1\",\"1\",\"0\",\"0\",\"0\"],[\"1\",\"1\",\"0\",\"0\",\"0\"],[\"0\",\"0\",\"1\",\"0\",\"0\"],[\"0\",\"0\",\"0\",\"1\",\"1\"]]]; Output: 3.",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1400,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "grid-dfs",
+      "name": "Grid DFS"
+    },
+    "pattern": {
+      "slug": "grid-dfs",
+      "name": "Grid DFS"
+    },
+    "subPattern": {
+      "slug": "number-of-islands",
+      "name": "Number of Islands"
+    },
+    "functionName": "numIslands",
+    "signature": {
+      "params": [
+        {
+          "name": "grid",
+          "type": "string[][]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def numIslands(grid):\n    pass",
+      "javascript": "function numIslands(grid) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def numIslands(grid):\n    land={(r,c) for r,row in enumerate(grid) for c,v in enumerate(row) if v=='1'};n=0\n    while land:\n        n+=1;st=[land.pop()]\n        while st:\n            r,c=st.pop()\n            for p in ((r+1,c),(r-1,c),(r,c+1),(r,c-1)):\n                if p in land: land.remove(p);st.append(p)\n    return n",
+      "javascript": "function numIslands(grid){const g=grid.map(r=>[...r]);const sink=(r,c)=>{if(g[r]?.[c]!==\"1\")return;g[r][c]=\"0\";sink(r+1,c);sink(r-1,c);sink(r,c+1);sink(r,c-1);};let n=0;g.forEach((row,r)=>row.forEach((v,c)=>{if(g[r][c]===\"1\"){n++;sink(r,c);}}));return n;}"
+    },
+    "expectedTimeComplexity": "O(V+E)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "Grid DFS",
+        "timeComplexity": "O(V+E)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "Grid DFS"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not marking nodes as visited."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply grid dfs and justify its complexity.",
+    "skillsEvaluated": [
+      "Grid DFS",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not marking nodes as visited."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              "1",
+              "1",
+              "1",
+              "1",
+              "0"
+            ],
+            [
+              "1",
+              "1",
+              "0",
+              "1",
+              "0"
+            ],
+            [
+              "1",
+              "1",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              "1",
+              "1",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "1",
+              "1",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "1",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "1",
+              "1"
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              "1"
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              "0"
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              "1",
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "1",
+              "0"
+            ],
+            [
+              "1",
+              "0",
+              "1"
+            ]
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              "1",
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "1",
+              "1"
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              "1",
+              "0",
+              "1",
+              "0",
+              "1"
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              "1",
+              "1",
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "1",
+              "0"
+            ],
+            [
+              "1",
+              "1",
+              "1",
+              "0"
+            ]
+          ]
+        ],
+        "expected": 1
+      }
+    ]
+  },
+  {
+    "slug": "number-of-islands-ii",
+    "title": "Number of Islands II",
+    "sourceUrl": "https://leetcode.com/problems/number-of-islands-ii/",
+    "statement": "Land is added to an m by n grid of water one position at a time. Return the number of islands after each addition.\n\nExample 1: Input [3,3,[[0,0],[0,1],[1,2],[2,1]]]; Output: [1,1,2,3].\n\nExample 2: Input [1,1,[[0,0]]]; Output: [1].",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "HARD",
+    "rating": 2000,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "union-find-on-grid",
+      "name": "Union Find on Grid"
+    },
+    "pattern": {
+      "slug": "union-find-on-grid",
+      "name": "Union Find on Grid"
+    },
+    "subPattern": {
+      "slug": "number-of-islands-ii",
+      "name": "Number of Islands II"
+    },
+    "functionName": "numIslands2",
+    "signature": {
+      "params": [
+        {
+          "name": "m",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "integer"
+        },
+        {
+          "name": "positions",
+          "type": "integer[][]"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def numIslands2(m, n, positions):\n    pass",
+      "javascript": "function numIslands2(m, n, positions) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def numIslands2(m,n,positions):\n    land=set();r=[]\n    for a,b in positions:\n        land.add((a,b));left=set(land);k=0\n        while left:\n            k+=1;st=[left.pop()]\n            while st:\n                x,y=st.pop()\n                for p in ((x+1,y),(x-1,y),(x,y+1),(x,y-1)):\n                    if p in left: left.remove(p);st.append(p)\n        r.append(k)\n    return r",
+      "javascript": "function numIslands2(m,n,pos){const p=new Map(),f=x=>p.get(x)===x?x:(p.set(x,f(p.get(x))),p.get(x));let k=0;return pos.map(([r,c])=>{const id=r*n+c;if(!p.has(id)){p.set(id,id);k++;for(const [a,b] of [[r+1,c],[r-1,c],[r,c+1],[r,c-1]]){const j=a*n+b;if(a>=0&&a<m&&b>=0&&b<n&&p.has(j)&&f(j)!==f(id)){p.set(f(j),f(id));k--;}}}return k;});}"
+    },
+    "expectedTimeComplexity": "O(V+E)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "Union Find on Grid",
+        "timeComplexity": "O(V+E)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "Union Find on Grid"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not marking nodes as visited."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply union find on grid and justify its complexity.",
+    "skillsEvaluated": [
+      "Union Find on Grid",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not marking nodes as visited."
+    ],
+    "difficultyDimensions": {
+      "concept": 4,
+      "implementation": 4,
+      "edgeCases": 3,
+      "optimization": 4
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          3,
+          3,
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          1,
+          1,
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          1
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          2,
+          2,
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          1
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          1,
+          3,
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          1
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          2,
+          2,
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          1
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          3,
+          3,
+          [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          1
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          4,
+          4,
+          [
+            [
+              0,
+              0
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          1,
+          5,
+          [
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "surrounded-regions",
+    "title": "Surrounded Regions",
+    "sourceUrl": "https://leetcode.com/problems/surrounded-regions/",
+    "statement": "Capture every region of \"O\" that does not touch the border by turning it into \"X\", and return the board.\n\nExample 1: Input [[[\"X\",\"X\",\"X\",\"X\"],[\"X\",\"O\",\"O\",\"X\"],[\"X\",\"X\",\"O\",\"X\"],[\"X\",\"O\",\"X\",\"X\"]]]; Output: [[\"X\",\"X\",\"X\",\"X\"],[\"X\",\"X\",\"X\",\"X\"],[\"X\",\"X\",\"X\",\"X\"],[\"X\",\"O\",\"X\",\"X\"]].\n\nExample 2: Input [[[\"X\",\"X\",\"X\"],[\"X\",\"O\",\"X\"],[\"X\",\"X\",\"X\"]]]; Output: [[\"X\",\"X\",\"X\"],[\"X\",\"X\",\"X\"],[\"X\",\"X\",\"X\"]].",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "border-dfs",
+      "name": "Border DFS"
+    },
+    "pattern": {
+      "slug": "border-dfs",
+      "name": "Border DFS"
+    },
+    "subPattern": {
+      "slug": "surrounded-regions",
+      "name": "Surrounded Regions"
+    },
+    "functionName": "solve",
+    "signature": {
+      "params": [
+        {
+          "name": "board",
+          "type": "string[][]"
+        }
+      ],
+      "returns": "string[][]"
+    },
+    "starterCode": {
+      "python": "def solve(board):\n    pass",
+      "javascript": "function solve(board) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def solve(board):\n    R,C=len(board),len(board[0]);safe=set()\n    st=[(r,c) for r in range(R) for c in range(C) if (r in (0,R-1) or c in (0,C-1)) and board[r][c]=='O']\n    while st:\n        r,c=st.pop()\n        if 0<=r<R and 0<=c<C and board[r][c]=='O' and (r,c) not in safe:\n            safe.add((r,c));st+=[(r+1,c),(r-1,c),(r,c+1),(r,c-1)]\n    return [['O' if (r,c) in safe else 'X' for c in range(C)] for r in range(R)]",
+      "javascript": "function solve(board){const g=board.map(r=>[...r]);const mark=(r,c)=>{if(g[r]?.[c]!==\"O\")return;g[r][c]=\"S\";mark(r+1,c);mark(r-1,c);mark(r,c+1);mark(r,c-1);};g.forEach((row,r)=>row.forEach((_,c)=>{if(!r||!c||r===g.length-1||c===row.length-1)mark(r,c);}));return g.map(row=>row.map(v=>v===\"S\"?\"O\":\"X\"));}"
+    },
+    "expectedTimeComplexity": "O(V+E)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "Border DFS",
+        "timeComplexity": "O(V+E)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "Border DFS"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not marking nodes as visited."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply border dfs and justify its complexity.",
+    "skillsEvaluated": [
+      "Border DFS",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not marking nodes as visited."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              "X",
+              "X",
+              "X",
+              "X"
+            ],
+            [
+              "X",
+              "O",
+              "O",
+              "X"
+            ],
+            [
+              "X",
+              "X",
+              "O",
+              "X"
+            ],
+            [
+              "X",
+              "O",
+              "X",
+              "X"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "X",
+            "X",
+            "X",
+            "X"
+          ],
+          [
+            "X",
+            "X",
+            "X",
+            "X"
+          ],
+          [
+            "X",
+            "X",
+            "X",
+            "X"
+          ],
+          [
+            "X",
+            "O",
+            "X",
+            "X"
+          ]
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              "X",
+              "X",
+              "X"
+            ],
+            [
+              "X",
+              "O",
+              "X"
+            ],
+            [
+              "X",
+              "X",
+              "X"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "X",
+            "X",
+            "X"
+          ],
+          [
+            "X",
+            "X",
+            "X"
+          ],
+          [
+            "X",
+            "X",
+            "X"
+          ]
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              "X"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "X"
+          ]
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              "O"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "O"
+          ]
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              "O",
+              "O"
+            ],
+            [
+              "O",
+              "O"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "O",
+            "O"
+          ],
+          [
+            "O",
+            "O"
+          ]
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              "X",
+              "X",
+              "X",
+              "X",
+              "X"
+            ],
+            [
+              "X",
+              "O",
+              "O",
+              "O",
+              "X"
+            ],
+            [
+              "X",
+              "X",
+              "X",
+              "O",
+              "X"
+            ],
+            [
+              "X",
+              "X",
+              "X",
+              "O",
+              "X"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "X",
+            "X",
+            "X",
+            "X",
+            "X"
+          ],
+          [
+            "X",
+            "O",
+            "O",
+            "O",
+            "X"
+          ],
+          [
+            "X",
+            "X",
+            "X",
+            "O",
+            "X"
+          ],
+          [
+            "X",
+            "X",
+            "X",
+            "O",
+            "X"
+          ]
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              "X",
+              "O",
+              "X"
+            ],
+            [
+              "O",
+              "X",
+              "O"
+            ],
+            [
+              "X",
+              "O",
+              "X"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "X",
+            "O",
+            "X"
+          ],
+          [
+            "O",
+            "X",
+            "O"
+          ],
+          [
+            "X",
+            "O",
+            "X"
+          ]
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              "O",
+              "X",
+              "X",
+              "X"
+            ],
+            [
+              "X",
+              "O",
+              "X",
+              "X"
+            ],
+            [
+              "X",
+              "X",
+              "O",
+              "X"
+            ],
+            [
+              "X",
+              "X",
+              "X",
+              "O"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "O",
+            "X",
+            "X",
+            "X"
+          ],
+          [
+            "X",
+            "X",
+            "X",
+            "X"
+          ],
+          [
+            "X",
+            "X",
+            "X",
+            "X"
+          ],
+          [
+            "X",
+            "X",
+            "X",
+            "O"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "pacific-atlantic-water-flow",
+    "title": "Pacific Atlantic Water Flow",
+    "sourceUrl": "https://leetcode.com/problems/pacific-atlantic-water-flow/",
+    "statement": "Water flows to adjacent cells of equal or lower height. The Pacific touches the top and left, the Atlantic the bottom and right. Return, sorted, the cells that can reach both.\n\nExample 1: Input [[[1,2,2,3,5],[3,2,3,4,4],[2,4,5,3,1],[6,7,1,4,5],[5,1,1,2,4]]]; Output: [[0,4],[1,3],[1,4],[2,2],[3,0],[3,1],[4,0]].\n\nExample 2: Input [[[1]]]; Output: [[0,0]].",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1700,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "reverse-bfs-from-borders",
+      "name": "Reverse BFS from Borders"
+    },
+    "pattern": {
+      "slug": "reverse-bfs-from-borders",
+      "name": "Reverse BFS from Borders"
+    },
+    "subPattern": {
+      "slug": "pacific-atlantic-water-flow",
+      "name": "Pacific Atlantic Water Flow"
+    },
+    "functionName": "pacificAtlantic",
+    "signature": {
+      "params": [
+        {
+          "name": "heights",
+          "type": "integer[][]"
+        }
+      ],
+      "returns": "integer[][]"
+    },
+    "starterCode": {
+      "python": "def pacificAtlantic(heights):\n    pass",
+      "javascript": "function pacificAtlantic(heights) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def pacificAtlantic(h):\n    R,C=len(h),len(h[0])\n    def reach(start):\n        st=list(start);seen=set(st)\n        while st:\n            r,c=st.pop()\n            for a,b in ((r+1,c),(r-1,c),(r,c+1),(r,c-1)):\n                if 0<=a<R and 0<=b<C and (a,b) not in seen and h[a][b]>=h[r][c]: seen.add((a,b));st.append((a,b))\n        return seen\n    p=reach([(r,0) for r in range(R)]+[(0,c) for c in range(C)])\n    a=reach([(r,C-1) for r in range(R)]+[(R-1,c) for c in range(C)])\n    return [list(x) for x in sorted(p&a)]",
+      "javascript": "function pacificAtlantic(h){const R=h.length,C=h[0].length;const go=(r,c,s)=>{if(s.has(r*C+c))return;s.add(r*C+c);for(const [a,b] of [[r+1,c],[r-1,c],[r,c+1],[r,c-1]])if(h[a]?.[b]!==undefined&&h[a][b]>=h[r][c])go(a,b,s);};const p=new Set(),q=new Set();for(let r=0;r<R;r++){go(r,0,p);go(r,C-1,q);}for(let c=0;c<C;c++){go(0,c,p);go(R-1,c,q);}return [...p].filter(x=>q.has(x)).sort((a,b)=>a-b).map(x=>[Math.floor(x/C),x%C]);}"
+    },
+    "expectedTimeComplexity": "O(V+E)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "Reverse BFS from Borders",
+        "timeComplexity": "O(V+E)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "Reverse BFS from Borders"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not marking nodes as visited."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply reverse bfs from borders and justify its complexity.",
+    "skillsEvaluated": [
+      "Reverse BFS from Borders",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not marking nodes as visited."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              1,
+              2,
+              2,
+              3,
+              5
+            ],
+            [
+              3,
+              2,
+              3,
+              4,
+              4
+            ],
+            [
+              2,
+              4,
+              5,
+              3,
+              1
+            ],
+            [
+              6,
+              7,
+              1,
+              4,
+              5
+            ],
+            [
+              5,
+              1,
+              1,
+              2,
+              4
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            0
+          ]
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              3
+            ],
+            [
+              2
+            ],
+            [
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              10,
+              10,
+              10
+            ],
+            [
+              10,
+              1,
+              10
+            ],
+            [
+              10,
+              10,
+              10
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              8,
+              9,
+              4
+            ],
+            [
+              7,
+              6,
+              5
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              5,
+              1
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "word-ladder",
+    "title": "Word Ladder",
+    "sourceUrl": "https://leetcode.com/problems/word-ladder/",
+    "statement": "Change one letter at a time, each step being a word in wordList. Return the number of words in the shortest transformation, or 0.\n\nExample 1: Input [\"hit\",\"cog\",[\"hot\",\"dot\",\"dog\",\"lot\",\"log\",\"cog\"]]; Output: 5.\n\nExample 2: Input [\"hit\",\"cog\",[\"hot\",\"dot\",\"dog\",\"lot\",\"log\"]]; Output: 0.",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "HARD",
+    "rating": 1900,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "bfs-on-words",
+      "name": "BFS on Words"
+    },
+    "pattern": {
+      "slug": "bfs-on-words",
+      "name": "BFS on Words"
+    },
+    "subPattern": {
+      "slug": "word-ladder",
+      "name": "Word Ladder"
+    },
+    "functionName": "ladderLength",
+    "signature": {
+      "params": [
+        {
+          "name": "beginWord",
+          "type": "string"
+        },
+        {
+          "name": "endWord",
+          "type": "string"
+        },
+        {
+          "name": "wordList",
+          "type": "string[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def ladderLength(beginWord, endWord, wordList):\n    pass",
+      "javascript": "function ladderLength(beginWord, endWord, wordList) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def ladderLength(beginWord,endWord,wordList):\n    left=set(wordList);front=[beginWord];d=1\n    while front:\n        if endWord in front: return d\n        nxt=[w for w in left if any(sum(a!=b for a,b in zip(w,x))==1 for x in front)]\n        left-=set(nxt);front=nxt;d+=1\n    return 0",
+      "javascript": "function ladderLength(b,e,list){const s=new Set(list);let f=[b],d=1;while(f.length){if(f.includes(e))return d;const nx=[];for(const w of f)for(let i=0;i<w.length;i++)for(let c=97;c<123;c++){const t=w.slice(0,i)+String.fromCharCode(c)+w.slice(i+1);if(s.delete(t))nx.push(t);}f=nx;d++;}return 0;}"
+    },
+    "expectedTimeComplexity": "O(V+E)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "BFS on Words",
+        "timeComplexity": "O(V+E)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "BFS on Words"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not marking nodes as visited."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply bfs on words and justify its complexity.",
+    "skillsEvaluated": [
+      "BFS on Words",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not marking nodes as visited."
+    ],
+    "difficultyDimensions": {
+      "concept": 4,
+      "implementation": 4,
+      "edgeCases": 3,
+      "optimization": 4
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "hit",
+          "cog",
+          [
+            "hot",
+            "dot",
+            "dog",
+            "lot",
+            "log",
+            "cog"
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "hit",
+          "cog",
+          [
+            "hot",
+            "dot",
+            "dog",
+            "lot",
+            "log"
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          "a",
+          "c",
+          [
+            "a",
+            "b",
+            "c"
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          "hot",
+          "dog",
+          [
+            "hot",
+            "dog"
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          "ab",
+          "ab",
+          [
+            "ab"
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          "hot",
+          "dot",
+          [
+            "dot"
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          "red",
+          "tax",
+          [
+            "ted",
+            "tex",
+            "red",
+            "tax",
+            "tad",
+            "den",
+            "rex",
+            "pee"
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          "abc",
+          "xyz",
+          [
+            "xbc",
+            "xyc",
+            "xyz"
+          ]
+        ],
+        "expected": 4
+      }
+    ]
+  },
+  {
+    "slug": "redundant-connection",
+    "title": "Redundant Connection",
+    "sourceUrl": "https://leetcode.com/problems/redundant-connection/",
+    "statement": "A tree of nodes 1..n had one extra edge added. Return the last edge in the list whose removal leaves a tree.\n\nExample 1: Input [[[1,2],[1,3],[2,3]]]; Output: [2,3].\n\nExample 2: Input [[[1,2],[2,3],[3,4],[1,4],[1,5]]]; Output: [1,4].",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1400,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "union-find-cycle-check",
+      "name": "Union Find Cycle Check"
+    },
+    "pattern": {
+      "slug": "union-find-cycle-check",
+      "name": "Union Find Cycle Check"
+    },
+    "subPattern": {
+      "slug": "redundant-connection",
+      "name": "Redundant Connection"
+    },
+    "functionName": "findRedundantConnection",
+    "signature": {
+      "params": [
+        {
+          "name": "edges",
+          "type": "integer[][]"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def findRedundantConnection(edges):\n    pass",
+      "javascript": "function findRedundantConnection(edges) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def findRedundantConnection(edges):\n    p={}\n    def f(x):\n        while p.setdefault(x,x)!=x: x=p[x]\n        return x\n    for a,b in edges:\n        x,y=f(a),f(b)\n        if x==y: return [a,b]\n        p[x]=y",
+      "javascript": "function findRedundantConnection(edges){const p={},f=x=>(p[x]??=x)===x?x:(p[x]=f(p[x]));for(const [a,b] of edges){const x=f(a),y=f(b);if(x===y)return [a,b];p[x]=y;}return [];}"
+    },
+    "expectedTimeComplexity": "O(V+E)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "Union Find Cycle Check",
+        "timeComplexity": "O(V+E)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "Union Find Cycle Check"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not marking nodes as visited."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply union find cycle check and justify its complexity.",
+    "skillsEvaluated": [
+      "Union Find Cycle Check",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not marking nodes as visited."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          3
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          4
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          1
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          3,
+          5
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          3
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          3
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              3,
+              4
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              2,
+              5
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          5
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          4,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "accounts-merge",
+    "title": "Accounts Merge",
+    "sourceUrl": "https://leetcode.com/problems/accounts-merge/",
+    "statement": "Each account is [name, email, ...]. Accounts sharing an email belong to one person. Return merged accounts with emails sorted, and the list sorted by name then first email.\n\nExample 1: Input [[[\"John\",\"js@x.com\",\"nyc@x.com\"],[\"John\",\"js@x.com\",\"j00@x.com\"],[\"Mary\",\"mary@x.com\"],[\"John\",\"jb@x.com\"]]]; Output: [[\"John\",\"j00@x.com\",\"js@x.com\",\"nyc@x.com\"],[\"John\",\"jb@x.com\"],[\"Mary\",\"mary@x.com\"]].\n\nExample 2: Input [[[\"A\",\"a@x.com\"]]]; Output: [[\"A\",\"a@x.com\"]].",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1700,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "union-find-on-emails",
+      "name": "Union Find on Emails"
+    },
+    "pattern": {
+      "slug": "union-find-on-emails",
+      "name": "Union Find on Emails"
+    },
+    "subPattern": {
+      "slug": "accounts-merge",
+      "name": "Accounts Merge"
+    },
+    "functionName": "accountsMerge",
+    "signature": {
+      "params": [
+        {
+          "name": "accounts",
+          "type": "string[][]"
+        }
+      ],
+      "returns": "string[][]"
+    },
+    "starterCode": {
+      "python": "def accountsMerge(accounts):\n    pass",
+      "javascript": "function accountsMerge(accounts) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def accountsMerge(accounts):\n    groups=[(a[0],set(a[1:])) for a in accounts];out=[]\n    while groups:\n        name,s=groups.pop()\n        while True:\n            m=[x for x in groups if x[1]&s]\n            if not m: break\n            for x in m: s|=x[1];groups.remove(x)\n        out.append([name]+sorted(s))\n    return sorted(out,key=lambda a:(a[0],a[1]))",
+      "javascript": "function accountsMerge(acc){const p={},f=x=>p[x]===x?x:(p[x]=f(p[x])),name={};for(const [n,...es] of acc)for(const e of es){p[e]??=e;name[e]=n;p[f(e)]=f(es[0]);}const g={};for(const e in p)(g[f(e)]??=[]).push(e);const c=(a,b)=>a<b?-1:a>b?1:0;return Object.values(g).map(es=>[name[es[0]],...es.sort()]).sort((a,b)=>c(a[0],b[0])||c(a[1],b[1]));}"
+    },
+    "expectedTimeComplexity": "O(V+E)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "Union Find on Emails",
+        "timeComplexity": "O(V+E)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "Union Find on Emails"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not marking nodes as visited."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply union find on emails and justify its complexity.",
+    "skillsEvaluated": [
+      "Union Find on Emails",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not marking nodes as visited."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              "John",
+              "js@x.com",
+              "nyc@x.com"
+            ],
+            [
+              "John",
+              "js@x.com",
+              "j00@x.com"
+            ],
+            [
+              "Mary",
+              "mary@x.com"
+            ],
+            [
+              "John",
+              "jb@x.com"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "John",
+            "j00@x.com",
+            "js@x.com",
+            "nyc@x.com"
+          ],
+          [
+            "John",
+            "jb@x.com"
+          ],
+          [
+            "Mary",
+            "mary@x.com"
+          ]
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              "A",
+              "a@x.com"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "A",
+            "a@x.com"
+          ]
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              "A",
+              "a@x.com"
+            ],
+            [
+              "A",
+              "b@x.com"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "A",
+            "a@x.com"
+          ],
+          [
+            "A",
+            "b@x.com"
+          ]
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              "A",
+              "a@x.com",
+              "b@x.com"
+            ],
+            [
+              "A",
+              "b@x.com",
+              "c@x.com"
+            ],
+            [
+              "A",
+              "c@x.com",
+              "d@x.com"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "A",
+            "a@x.com",
+            "b@x.com",
+            "c@x.com",
+            "d@x.com"
+          ]
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              "B",
+              "b@x.com"
+            ],
+            [
+              "A",
+              "a@x.com"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "A",
+            "a@x.com"
+          ],
+          [
+            "B",
+            "b@x.com"
+          ]
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              "A",
+              "a@x.com",
+              "a@x.com"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "A",
+            "a@x.com"
+          ]
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              "K",
+              "k1@x.com",
+              "k2@x.com"
+            ],
+            [
+              "K",
+              "k3@x.com"
+            ],
+            [
+              "K",
+              "k3@x.com",
+              "k1@x.com"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "K",
+            "k1@x.com",
+            "k2@x.com",
+            "k3@x.com"
+          ]
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              "Z",
+              "z@x.com",
+              "y@x.com"
+            ],
+            [
+              "Y",
+              "q@x.com"
+            ],
+            [
+              "Y",
+              "r@x.com",
+              "q@x.com"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "Y",
+            "q@x.com",
+            "r@x.com"
+          ],
+          [
+            "Z",
+            "y@x.com",
+            "z@x.com"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "number-of-operations-to-make-network-connected",
+    "title": "Number of Operations to Make Network Connected",
+    "sourceUrl": "https://leetcode.com/problems/number-of-operations-to-make-network-connected/",
+    "statement": "You may move a cable to connect two other computers. Return the fewest moves to connect all computers, or -1.\n\nExample 1: Input [4,[[0,1],[0,2],[1,2]]]; Output: 1.\n\nExample 2: Input [6,[[0,1],[0,2],[0,3],[1,2],[1,3]]]; Output: 2.",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1500,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "component-counting",
+      "name": "Component Counting"
+    },
+    "pattern": {
+      "slug": "component-counting",
+      "name": "Component Counting"
+    },
+    "subPattern": {
+      "slug": "number-of-operations-to-make-network-connected",
+      "name": "Number of Operations to Make Network Connected"
+    },
+    "functionName": "makeConnected",
+    "signature": {
+      "params": [
+        {
+          "name": "n",
+          "type": "integer"
+        },
+        {
+          "name": "connections",
+          "type": "integer[][]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def makeConnected(n, connections):\n    pass",
+      "javascript": "function makeConnected(n, connections) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def makeConnected(n,connections):\n    if len(connections)<n-1: return -1\n    g=list(range(n))\n    for a,b in connections:\n        x,y=g[a],g[b];g=[y if v==x else v for v in g]\n    return len(set(g))-1",
+      "javascript": "function makeConnected(n,c){if(c.length<n-1)return -1;const p=[...Array(n).keys()],f=x=>p[x]===x?x:(p[x]=f(p[x]));let k=n;for(const [a,b] of c)if(f(a)!==f(b)){p[f(a)]=f(b);k--;}return k-1;}"
+    },
+    "expectedTimeComplexity": "O(V+E)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "Component Counting",
+        "timeComplexity": "O(V+E)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "Component Counting"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not marking nodes as visited."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply component counting and justify its complexity.",
+    "skillsEvaluated": [
+      "Component Counting",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not marking nodes as visited."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          6,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          6,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          1,
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          2,
+          []
+        ],
+        "expected": -1
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          8,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              3
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  {
+    "slug": "course-schedule",
+    "title": "Course Schedule",
+    "sourceUrl": "https://leetcode.com/problems/course-schedule/",
+    "statement": "[a, b] means b must be taken before a. Return true if all courses can be finished.\n\nExample 1: Input [2,[[1,0]]]; Output: true.\n\nExample 2: Input [2,[[1,0],[0,1]]]; Output: false.",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1400,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "topological-sort",
+      "name": "Topological Sort"
+    },
+    "pattern": {
+      "slug": "topological-sort",
+      "name": "Topological Sort"
+    },
+    "subPattern": {
+      "slug": "course-schedule",
+      "name": "Course Schedule"
+    },
+    "functionName": "canFinish",
+    "signature": {
+      "params": [
+        {
+          "name": "numCourses",
+          "type": "integer"
+        },
+        {
+          "name": "prerequisites",
+          "type": "integer[][]"
+        }
+      ],
+      "returns": "boolean"
+    },
+    "starterCode": {
+      "python": "def canFinish(numCourses, prerequisites):\n    pass",
+      "javascript": "function canFinish(numCourses, prerequisites) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def canFinish(numCourses,prerequisites):\n    left=set(range(numCourses))\n    while left:\n        a=[x for x in left if all(b not in left for c,b in prerequisites if c==x)]\n        if not a: return False\n        left-=set(a)\n    return True",
+      "javascript": "function canFinish(n,p){const s=Array(n).fill(0),g=[...Array(n)].map(()=>[]);for(const [a,b] of p)g[b].push(a);const go=u=>{if(s[u])return s[u]===2;s[u]=1;if(!g[u].every(go))return false;s[u]=2;return true;};return g.every((_,u)=>go(u));}"
+    },
+    "expectedTimeComplexity": "O(V+E)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "Topological Sort",
+        "timeComplexity": "O(V+E)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "Topological Sort"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not marking nodes as visited."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply topological sort and justify its complexity.",
+    "skillsEvaluated": [
+      "Topological Sort",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not marking nodes as visited."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          2,
+          [
+            [
+              1,
+              0
+            ]
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          2,
+          [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          1,
+          []
+        ],
+        "expected": true
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          1,
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          5,
+          []
+        ],
+        "expected": true
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          4,
+          [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              2
+            ]
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          4,
+          [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          6,
+          [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              5,
+              4
+            ]
+          ]
+        ],
+        "expected": true
+      }
+    ]
+  },
+  {
+    "slug": "dijkstra-s-algorithm",
+    "title": "Dijkstra's Algorithm",
+    "sourceUrl": null,
+    "statement": "Edges [u, v, w] are undirected with non-negative weight. Return the shortest distance from source to every node, -1 if unreachable.\n\nExample 1: Input [5,[[0,1,4],[0,2,1],[2,1,2],[1,3,1],[2,3,5]],0]; Output: [0,3,1,4,-1].\n\nExample 2: Input [3,[[0,1,5]],0]; Output: [0,5,-1].",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "shortest-path-with-heap",
+      "name": "Shortest Path with Heap"
+    },
+    "pattern": {
+      "slug": "shortest-path-with-heap",
+      "name": "Shortest Path with Heap"
+    },
+    "subPattern": {
+      "slug": "dijkstra-s-algorithm",
+      "name": "Dijkstra's Algorithm"
+    },
+    "functionName": "dijkstra",
+    "signature": {
+      "params": [
+        {
+          "name": "n",
+          "type": "integer"
+        },
+        {
+          "name": "edges",
+          "type": "integer[][]"
+        },
+        {
+          "name": "source",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def dijkstra(n, edges, source):\n    pass",
+      "javascript": "function dijkstra(n, edges, source) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def dijkstra(n,edges,source):\n    INF=10**18;d=[INF]*n;d[source]=0\n    for _ in range(n-1):\n        for a,b,w in edges:\n            if d[a]+w<d[b]: d[b]=d[a]+w\n            if d[b]+w<d[a]: d[a]=d[b]+w\n    return [-1 if x==INF else x for x in d]",
+      "javascript": "function dijkstra(n,edges,source){const d=Array(n).fill(Infinity);d[source]=0;for(let i=1;i<n;i++)for(const [a,b,w] of edges){if(d[a]+w<d[b])d[b]=d[a]+w;if(d[b]+w<d[a])d[a]=d[b]+w;}return d.map(x=>x===Infinity?-1:x);}"
+    },
+    "expectedTimeComplexity": "O((V+E) log V)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "Shortest Path with Heap",
+        "timeComplexity": "O((V+E) log V)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "Shortest Path with Heap"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not marking nodes as visited."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply shortest path with heap and justify its complexity.",
+    "skillsEvaluated": [
+      "Shortest Path with Heap",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not marking nodes as visited."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          5,
+          [
+            [
+              0,
+              1,
+              4
+            ],
+            [
+              0,
+              2,
+              1
+            ],
+            [
+              2,
+              1,
+              2
+            ],
+            [
+              1,
+              3,
+              1
+            ],
+            [
+              2,
+              3,
+              5
+            ]
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          3,
+          1,
+          4,
+          -1
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          3,
+          [
+            [
+              0,
+              1,
+              5
+            ]
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          5,
+          -1
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          1,
+          [],
+          0
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          2,
+          [
+            [
+              0,
+              1,
+              7
+            ]
+          ],
+          1
+        ],
+        "expected": [
+          7,
+          0
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          4,
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              2,
+              3,
+              1
+            ],
+            [
+              0,
+              3,
+              10
+            ]
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          4,
+          [
+            [
+              1,
+              0,
+              3
+            ],
+            [
+              2,
+              1,
+              3
+            ]
+          ],
+          2
+        ],
+        "expected": [
+          6,
+          3,
+          0,
+          -1
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          5,
+          [
+            [
+              0,
+              4,
+              100
+            ],
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              2,
+              3,
+              1
+            ],
+            [
+              3,
+              4,
+              1
+            ]
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          3,
+          [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              2,
+              0
+            ]
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "bellman-ford",
+    "title": "Bellman-Ford",
+    "sourceUrl": null,
+    "statement": "Edges [u, v, w] are directed and may be negative, with no negative cycle. Return the shortest distance from source to every node; use 100000000 for unreachable nodes.\n\nExample 1: Input [3,[[0,1,4],[0,2,5],[1,2,-3]],0]; Output: [0,4,1].\n\nExample 2: Input [3,[[0,1,5]],0]; Output: [0,5,100000000].",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "edge-relaxation",
+      "name": "Edge Relaxation"
+    },
+    "pattern": {
+      "slug": "edge-relaxation",
+      "name": "Edge Relaxation"
+    },
+    "subPattern": {
+      "slug": "bellman-ford",
+      "name": "Bellman-Ford"
+    },
+    "functionName": "bellmanFord",
+    "signature": {
+      "params": [
+        {
+          "name": "n",
+          "type": "integer"
+        },
+        {
+          "name": "edges",
+          "type": "integer[][]"
+        },
+        {
+          "name": "source",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def bellmanFord(n, edges, source):\n    pass",
+      "javascript": "function bellmanFord(n, edges, source) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def bellmanFord(n,edges,source):\n    INF=10**18;d=[INF]*n;d[source]=0\n    for _ in range(n-1):\n        for a,b,w in edges:\n            if d[a]<INF and d[a]+w<d[b]: d[b]=d[a]+w\n    return [100000000 if x==INF else x for x in d]",
+      "javascript": "function bellmanFord(n,edges,source){const d=Array(n).fill(Infinity);d[source]=0;for(let i=1;i<n;i++)for(const [a,b,w] of edges){if(d[a]+w<d[b])d[b]=d[a]+w;}return d.map(x=>x===Infinity?100000000:x);}"
+    },
+    "expectedTimeComplexity": "O(VE)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "Edge Relaxation",
+        "timeComplexity": "O(VE)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "Edge Relaxation"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Relaxing fewer than n-1 times."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply edge relaxation and justify its complexity.",
+    "skillsEvaluated": [
+      "Edge Relaxation",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Relaxing fewer than n-1 times."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          3,
+          [
+            [
+              0,
+              1,
+              4
+            ],
+            [
+              0,
+              2,
+              5
+            ],
+            [
+              1,
+              2,
+              -3
+            ]
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          4,
+          1
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          3,
+          [
+            [
+              0,
+              1,
+              5
+            ]
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          5,
+          100000000
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          1,
+          [],
+          0
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          2,
+          [
+            [
+              0,
+              1,
+              -7
+            ]
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          -7
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          4,
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              2,
+              -1
+            ],
+            [
+              2,
+              3,
+              -1
+            ]
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          1,
+          0,
+          -1
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          4,
+          [
+            [
+              1,
+              0,
+              3
+            ],
+            [
+              2,
+              1,
+              3
+            ]
+          ],
+          2
+        ],
+        "expected": [
+          6,
+          3,
+          0,
+          100000000
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          3,
+          [
+            [
+              1,
+              2,
+              4
+            ]
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          100000000,
+          100000000
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          5,
+          [
+            [
+              0,
+              1,
+              6
+            ],
+            [
+              0,
+              2,
+              7
+            ],
+            [
+              1,
+              3,
+              5
+            ],
+            [
+              2,
+              3,
+              -3
+            ],
+            [
+              3,
+              4,
+              2
+            ]
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          6,
+          7,
+          4,
+          6
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "network-delay-time",
+    "title": "Network Delay Time",
+    "sourceUrl": "https://leetcode.com/problems/network-delay-time/",
+    "statement": "Nodes are 1..n and times are directed [u, v, w]. A signal starts at k. Return when all nodes receive it, or -1.\n\nExample 1: Input [[[2,1,1],[2,3,1],[3,4,1]],4,2]; Output: 2.\n\nExample 2: Input [[[1,2,1]],2,1]; Output: 1.",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1500,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "shortest-path-with-heap",
+      "name": "Shortest Path with Heap"
+    },
+    "pattern": {
+      "slug": "shortest-path-with-heap",
+      "name": "Shortest Path with Heap"
+    },
+    "subPattern": {
+      "slug": "network-delay-time",
+      "name": "Network Delay Time"
+    },
+    "functionName": "networkDelayTime",
+    "signature": {
+      "params": [
+        {
+          "name": "times",
+          "type": "integer[][]"
+        },
+        {
+          "name": "n",
+          "type": "integer"
+        },
+        {
+          "name": "k",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def networkDelayTime(times, n, k):\n    pass",
+      "javascript": "function networkDelayTime(times, n, k) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def networkDelayTime(times,n,k):\n    INF=10**18;d={i:INF for i in range(1,n+1)};d[k]=0\n    for _ in range(n-1):\n        for a,b,w in times: d[b]=min(d[b],d[a]+w)\n    m=max(d.values())\n    return -1 if m>=INF else m",
+      "javascript": "function networkDelayTime(times,n,k){const d=Array(n+1).fill(Infinity);d[k]=0;for(let i=1;i<n;i++)for(const [a,b,w] of times)d[b]=Math.min(d[b],d[a]+w);const m=Math.max(...d.slice(1));return m===Infinity?-1:m;}"
+    },
+    "expectedTimeComplexity": "O(V+E)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "Shortest Path with Heap",
+        "timeComplexity": "O(V+E)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "Shortest Path with Heap"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not marking nodes as visited."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply shortest path with heap and justify its complexity.",
+    "skillsEvaluated": [
+      "Shortest Path with Heap",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not marking nodes as visited."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              2,
+              1,
+              1
+            ],
+            [
+              2,
+              3,
+              1
+            ],
+            [
+              3,
+              4,
+              1
+            ]
+          ],
+          4,
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              1,
+              2,
+              1
+            ]
+          ],
+          2,
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              2,
+              1
+            ]
+          ],
+          2,
+          2
+        ],
+        "expected": -1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [],
+          1,
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              2,
+              3,
+              2
+            ],
+            [
+              1,
+              3,
+              4
+            ]
+          ],
+          3,
+          1
+        ],
+        "expected": 3
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              2,
+              5
+            ]
+          ],
+          3,
+          1
+        ],
+        "expected": -1
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              2,
+              1,
+              3
+            ]
+          ],
+          2,
+          2
+        ],
+        "expected": 3
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              2,
+              10
+            ],
+            [
+              1,
+              3,
+              1
+            ],
+            [
+              3,
+              2,
+              1
+            ]
+          ],
+          3,
+          1
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  {
+    "slug": "shortest-path-in-dag",
+    "title": "Shortest Path in DAG",
+    "sourceUrl": null,
+    "statement": "The graph is a directed acyclic graph with edges [u, v, w]. Return shortest distances from node 0, -1 if unreachable (weights are non-negative).\n\nExample 1: Input [6,[[0,1,2],[0,4,1],[4,5,4],[4,2,2],[1,2,3],[2,3,6],[5,3,1]]]; Output: [0,2,3,6,1,5].\n\nExample 2: Input [2,[]]; Output: [0,-1].",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1500,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "topological-order-relaxation",
+      "name": "Topological Order Relaxation"
+    },
+    "pattern": {
+      "slug": "topological-order-relaxation",
+      "name": "Topological Order Relaxation"
+    },
+    "subPattern": {
+      "slug": "shortest-path-in-dag",
+      "name": "Shortest Path in DAG"
+    },
+    "functionName": "shortestPathDag",
+    "signature": {
+      "params": [
+        {
+          "name": "n",
+          "type": "integer"
+        },
+        {
+          "name": "edges",
+          "type": "integer[][]"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def shortestPathDag(n, edges):\n    pass",
+      "javascript": "function shortestPathDag(n, edges) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def shortestPathDag(n,edges):\n    INF=10**18;d=[INF]*n;d[0]=0\n    for _ in range(n-1):\n        for a,b,w in edges:\n            if d[a]<INF and d[a]+w<d[b]: d[b]=d[a]+w\n    return [-1 if x==INF else x for x in d]",
+      "javascript": "function shortestPathDag(n,edges){const d=Array(n).fill(Infinity);d[0]=0;for(let i=1;i<n;i++)for(const [a,b,w] of edges){if(d[a]+w<d[b])d[b]=d[a]+w;}return d.map(x=>x===Infinity?-1:x);}"
+    },
+    "expectedTimeComplexity": "O(V+E)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "Topological Order Relaxation",
+        "timeComplexity": "O(V+E)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "Topological Order Relaxation"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not marking nodes as visited."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply topological order relaxation and justify its complexity.",
+    "skillsEvaluated": [
+      "Topological Order Relaxation",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not marking nodes as visited."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          6,
+          [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              0,
+              4,
+              1
+            ],
+            [
+              4,
+              5,
+              4
+            ],
+            [
+              4,
+              2,
+              2
+            ],
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              2,
+              3,
+              6
+            ],
+            [
+              5,
+              3,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          2,
+          3,
+          6,
+          1,
+          5
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          2,
+          []
+        ],
+        "expected": [
+          0,
+          -1
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          1,
+          []
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          2,
+          [
+            [
+              0,
+              1,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          0
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          3,
+          [
+            [
+              1,
+              2,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          -1,
+          -1
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          4,
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              0,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              2,
+              3,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          4,
+          [
+            [
+              2,
+              3,
+              1
+            ],
+            [
+              0,
+              2,
+              9
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          -1,
+          9,
+          10
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          5,
+          [
+            [
+              0,
+              1,
+              5
+            ],
+            [
+              0,
+              2,
+              3
+            ],
+            [
+              2,
+              1,
+              1
+            ],
+            [
+              1,
+              3,
+              2
+            ],
+            [
+              3,
+              4,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          4,
+          3,
+          6,
+          7
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "shortest-path-in-unweighted-graph",
+    "title": "Shortest Path in Unweighted Graph",
+    "sourceUrl": null,
+    "statement": "Return the fewest edges from source to every node of the undirected graph, -1 if unreachable.\n\nExample 1: Input [5,[[0,1],[1,2],[2,3],[3,4]],0]; Output: [0,1,2,3,4].\n\nExample 2: Input [5,[[0,1],[1,2],[2,0],[3,4]],0]; Output: [0,1,1,-1,-1].",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "EASY",
+    "rating": 1200,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "breadth-first-search",
+      "name": "Breadth First Search"
+    },
+    "pattern": {
+      "slug": "breadth-first-search",
+      "name": "Breadth First Search"
+    },
+    "subPattern": {
+      "slug": "shortest-path-in-unweighted-graph",
+      "name": "Shortest Path in Unweighted Graph"
+    },
+    "functionName": "shortestPath",
+    "signature": {
+      "params": [
+        {
+          "name": "n",
+          "type": "integer"
+        },
+        {
+          "name": "edges",
+          "type": "integer[][]"
+        },
+        {
+          "name": "source",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def shortestPath(n, edges, source):\n    pass",
+      "javascript": "function shortestPath(n, edges, source) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def shortestPath(n,edges,source):\n    d=[-1]*n;front={source};k=0\n    while front:\n        for u in front: d[u]=k\n        k+=1\n        front={v for a,b in edges for u,v in ((a,b),(b,a)) if u in front and d[v]<0}\n    return d",
+      "javascript": "function shortestPath(n,edges,source){const g=[...Array(n)].map(()=>[]);for(const [a,b] of edges){g[a].push(b);g[b].push(a);}const d=Array(n).fill(-1),q=[source];d[source]=0;for(const u of q)for(const v of g[u])if(d[v]<0){d[v]=d[u]+1;q.push(v);}return d;}"
+    },
+    "expectedTimeComplexity": "O(V+E)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "Breadth First Search",
+        "timeComplexity": "O(V+E)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "Breadth First Search"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not marking nodes as visited."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply breadth first search and justify its complexity.",
+    "skillsEvaluated": [
+      "Breadth First Search",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not marking nodes as visited."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 2
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          1,
+          1,
+          -1,
+          -1
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          1,
+          [],
+          0
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          2,
+          [
+            [
+              0,
+              1
+            ]
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ]
+          ],
+          2
+        ],
+        "expected": [
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          6,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              2
+            ]
+          ],
+          2
+        ],
+        "expected": [
+          -1,
+          -1,
+          0,
+          1,
+          2,
+          1
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          1
+        ],
+        "expected": [
+          1,
+          0,
+          2,
+          2
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          7,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              6,
+              3
+            ]
+          ],
+          3
+        ],
+        "expected": [
+          -1,
+          -1,
+          -1,
+          0,
+          1,
+          2,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "floyd-warshall",
+    "title": "Floyd-Warshall",
+    "sourceUrl": null,
+    "statement": "Matrix[i][j] is the weight of edge i to j, or -1 if absent. Return all shortest distances, -1 where unreachable.\n\nExample 1: Input [[[0,4,-1],[-1,0,1],[2,-1,0]]]; Output: [[0,4,5],[3,0,1],[2,6,0]].\n\nExample 2: Input [[[0,-1],[-1,0]]]; Output: [[0,-1],[-1,0]].",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "all-pairs-shortest-path",
+      "name": "All Pairs Shortest Path"
+    },
+    "pattern": {
+      "slug": "all-pairs-shortest-path",
+      "name": "All Pairs Shortest Path"
+    },
+    "subPattern": {
+      "slug": "floyd-warshall",
+      "name": "Floyd-Warshall"
+    },
+    "functionName": "floydWarshall",
+    "signature": {
+      "params": [
+        {
+          "name": "matrix",
+          "type": "integer[][]"
+        }
+      ],
+      "returns": "integer[][]"
+    },
+    "starterCode": {
+      "python": "def floydWarshall(matrix):\n    pass",
+      "javascript": "function floydWarshall(matrix) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def floydWarshall(matrix):\n    n=len(matrix);INF=10**18\n    d=[[INF if x<0 else x for x in r] for r in matrix]\n    for i in range(n): d[i][i]=0\n    for _ in range(n):\n        d=[[min(d[i][k]+d[k][j] for k in range(n)) for j in range(n)] for i in range(n)]\n    return [[-1 if x>=INF else x for x in r] for r in d]",
+      "javascript": "function floydWarshall(m){const n=m.length,d=m.map((r,i)=>r.map((x,j)=>i===j?0:x<0?Infinity:x));for(let k=0;k<n;k++)for(let i=0;i<n;i++)for(let j=0;j<n;j++)d[i][j]=Math.min(d[i][j],d[i][k]+d[k][j]);return d.map(r=>r.map(x=>x===Infinity?-1:x));}"
+    },
+    "expectedTimeComplexity": "O(V^3)",
+    "expectedSpaceComplexity": "O(V^2)",
+    "acceptableApproaches": [
+      {
+        "name": "All Pairs Shortest Path",
+        "timeComplexity": "O(V^3)",
+        "spaceComplexity": "O(V^2)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "All Pairs Shortest Path"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Looping the intermediate node on the inside."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply all pairs shortest path and justify its complexity.",
+    "skillsEvaluated": [
+      "All Pairs Shortest Path",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Looping the intermediate node on the inside."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              0,
+              4,
+              -1
+            ],
+            [
+              -1,
+              0,
+              1
+            ],
+            [
+              2,
+              -1,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            4,
+            5
+          ],
+          [
+            3,
+            0,
+            1
+          ],
+          [
+            2,
+            6,
+            0
+          ]
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              0,
+              -1
+            ],
+            [
+              -1,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            -1
+          ],
+          [
+            -1,
+            0
+          ]
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0
+          ]
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              0,
+              5
+            ],
+            [
+              5,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            5
+          ],
+          [
+            5,
+            0
+          ]
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              0,
+              10,
+              1
+            ],
+            [
+              -1,
+              0,
+              -1
+            ],
+            [
+              -1,
+              2,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            3,
+            1
+          ],
+          [
+            -1,
+            0,
+            -1
+          ],
+          [
+            -1,
+            2,
+            0
+          ]
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              0,
+              1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              0,
+              1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              0,
+              1
+            ],
+            [
+              -1,
+              -1,
+              -1,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            -1,
+            0,
+            1,
+            2
+          ],
+          [
+            -1,
+            -1,
+            0,
+            1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            0
+          ]
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              0,
+              3,
+              8
+            ],
+            [
+              3,
+              0,
+              2
+            ],
+            [
+              8,
+              2,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            3,
+            5
+          ],
+          [
+            3,
+            0,
+            2
+          ],
+          [
+            5,
+            2,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "prim-s-mst",
+    "title": "Prim's MST",
+    "sourceUrl": null,
+    "statement": "Using Prim's algorithm, return the total weight of a minimum spanning tree of the undirected graph, or -1 if it is disconnected.\n\nExample 1: Input [4,[[0,1,10],[0,2,6],[0,3,5],[1,3,15],[2,3,4]]]; Output: 19.\n\nExample 2: Input [3,[[0,1,1]]]; Output: -1.",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "prim-minimum-spanning-tree",
+      "name": "Prim Minimum Spanning Tree"
+    },
+    "pattern": {
+      "slug": "prim-minimum-spanning-tree",
+      "name": "Prim Minimum Spanning Tree"
+    },
+    "subPattern": {
+      "slug": "prim-s-mst",
+      "name": "Prim's MST"
+    },
+    "functionName": "primMst",
+    "signature": {
+      "params": [
+        {
+          "name": "n",
+          "type": "integer"
+        },
+        {
+          "name": "edges",
+          "type": "integer[][]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def primMst(n, edges):\n    pass",
+      "javascript": "function primMst(n, edges) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def primMst(n,edges):\n    seen={0};t=0\n    while len(seen)<n:\n        c=[(w,a,b) for a,b,w in edges if (a in seen)!=(b in seen)]\n        if not c: return -1\n        w,a,b=min(c);seen|={a,b};t+=w\n    return t",
+      "javascript": "function primMst(n,edges){const g=[...Array(n)].map(()=>[]);for(const [a,b,w] of edges){g[a].push([b,w]);g[b].push([a,w]);}const d=Array(n).fill(Infinity),s=Array(n).fill(false);d[0]=0;let t=0;for(let k=0;k<n;k++){let u=-1;for(let i=0;i<n;i++)if(!s[i]&&(u<0||d[i]<d[u]))u=i;if(d[u]===Infinity)return -1;s[u]=true;t+=d[u];for(const [v,w] of g[u])if(!s[v])d[v]=Math.min(d[v],w);}return t;}"
+    },
+    "expectedTimeComplexity": "O(E log V)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "Prim Minimum Spanning Tree",
+        "timeComplexity": "O(E log V)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "Prim Minimum Spanning Tree"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not marking nodes as visited."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply prim minimum spanning tree and justify its complexity.",
+    "skillsEvaluated": [
+      "Prim Minimum Spanning Tree",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not marking nodes as visited."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          4,
+          [
+            [
+              0,
+              1,
+              10
+            ],
+            [
+              0,
+              2,
+              6
+            ],
+            [
+              0,
+              3,
+              5
+            ],
+            [
+              1,
+              3,
+              15
+            ],
+            [
+              2,
+              3,
+              4
+            ]
+          ]
+        ],
+        "expected": 19
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          3,
+          [
+            [
+              0,
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          1,
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          2,
+          [
+            [
+              0,
+              1,
+              7
+            ]
+          ]
+        ],
+        "expected": 7
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          3,
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              0,
+              2,
+              1
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          4,
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              2,
+              3,
+              1
+            ]
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          5,
+          [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              0,
+              3,
+              6
+            ],
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              3,
+              8
+            ],
+            [
+              1,
+              4,
+              5
+            ],
+            [
+              2,
+              4,
+              7
+            ],
+            [
+              3,
+              4,
+              9
+            ]
+          ]
+        ],
+        "expected": 16
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          2,
+          [
+            [
+              0,
+              1,
+              9
+            ],
+            [
+              0,
+              1,
+              3
+            ]
+          ]
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  {
+    "slug": "kruskal-s-algorithm",
+    "title": "Kruskal's Algorithm",
+    "sourceUrl": null,
+    "statement": "Using Kruskal's algorithm, return the total weight of a minimum spanning tree of the undirected graph, or -1 if it is disconnected.\n\nExample 1: Input [4,[[0,1,10],[0,2,6],[0,3,5],[1,3,15],[2,3,4]]]; Output: 19.\n\nExample 2: Input [3,[[0,1,1]]]; Output: -1.",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "kruskal-minimum-spanning-tree",
+      "name": "Kruskal Minimum Spanning Tree"
+    },
+    "pattern": {
+      "slug": "kruskal-minimum-spanning-tree",
+      "name": "Kruskal Minimum Spanning Tree"
+    },
+    "subPattern": {
+      "slug": "kruskal-s-algorithm",
+      "name": "Kruskal's Algorithm"
+    },
+    "functionName": "kruskalMst",
+    "signature": {
+      "params": [
+        {
+          "name": "n",
+          "type": "integer"
+        },
+        {
+          "name": "edges",
+          "type": "integer[][]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def kruskalMst(n, edges):\n    pass",
+      "javascript": "function kruskalMst(n, edges) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def kruskalMst(n,edges):\n    seen={0};t=0\n    while len(seen)<n:\n        c=[(w,a,b) for a,b,w in edges if (a in seen)!=(b in seen)]\n        if not c: return -1\n        w,a,b=min(c);seen|={a,b};t+=w\n    return t",
+      "javascript": "function kruskalMst(n,edges){const p=[...Array(n).keys()],f=x=>p[x]===x?x:(p[x]=f(p[x]));let t=0,k=n;for(const [a,b,w] of [...edges].sort((x,y)=>x[2]-y[2]))if(f(a)!==f(b)){p[f(a)]=f(b);t+=w;k--;}return k===1?t:-1;}"
+    },
+    "expectedTimeComplexity": "O(E log E)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "Kruskal Minimum Spanning Tree",
+        "timeComplexity": "O(E log E)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "Kruskal Minimum Spanning Tree"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not marking nodes as visited."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply kruskal minimum spanning tree and justify its complexity.",
+    "skillsEvaluated": [
+      "Kruskal Minimum Spanning Tree",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not marking nodes as visited."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          4,
+          [
+            [
+              0,
+              1,
+              10
+            ],
+            [
+              0,
+              2,
+              6
+            ],
+            [
+              0,
+              3,
+              5
+            ],
+            [
+              1,
+              3,
+              15
+            ],
+            [
+              2,
+              3,
+              4
+            ]
+          ]
+        ],
+        "expected": 19
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          3,
+          [
+            [
+              0,
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          1,
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          2,
+          [
+            [
+              0,
+              1,
+              7
+            ]
+          ]
+        ],
+        "expected": 7
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          3,
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              0,
+              2,
+              1
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          4,
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              2,
+              3,
+              1
+            ]
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          5,
+          [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              0,
+              3,
+              6
+            ],
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              3,
+              8
+            ],
+            [
+              1,
+              4,
+              5
+            ],
+            [
+              2,
+              4,
+              7
+            ],
+            [
+              3,
+              4,
+              9
+            ]
+          ]
+        ],
+        "expected": 16
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          2,
+          [
+            [
+              0,
+              1,
+              9
+            ],
+            [
+              0,
+              1,
+              3
+            ]
+          ]
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  {
+    "slug": "cheapest-flights-within-k-stops",
+    "title": "Cheapest Flights Within K Stops",
+    "sourceUrl": "https://leetcode.com/problems/cheapest-flights-within-k-stops/",
+    "statement": "Flights are [from, to, price]. Return the cheapest price from src to dst with at most k stops, or -1.\n\nExample 1: Input [4,[[0,1,100],[1,2,100],[2,0,100],[1,3,600],[2,3,200]],0,3,1]; Output: 700.\n\nExample 2: Input [3,[[0,1,100],[1,2,100],[0,2,500]],0,2,1]; Output: 200.",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1700,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "bounded-bellman-ford",
+      "name": "Bounded Bellman Ford"
+    },
+    "pattern": {
+      "slug": "bounded-bellman-ford",
+      "name": "Bounded Bellman Ford"
+    },
+    "subPattern": {
+      "slug": "cheapest-flights-within-k-stops",
+      "name": "Cheapest Flights Within K Stops"
+    },
+    "functionName": "findCheapestPrice",
+    "signature": {
+      "params": [
+        {
+          "name": "n",
+          "type": "integer"
+        },
+        {
+          "name": "flights",
+          "type": "integer[][]"
+        },
+        {
+          "name": "src",
+          "type": "integer"
+        },
+        {
+          "name": "dst",
+          "type": "integer"
+        },
+        {
+          "name": "k",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def findCheapestPrice(n, flights, src, dst, k):\n    pass",
+      "javascript": "function findCheapestPrice(n, flights, src, dst, k) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def findCheapestPrice(n,flights,src,dst,k):\n    INF=10**18;d=[INF]*n;d[src]=0\n    for _ in range(k+1):\n        nd=d[:]\n        for a,b,w in flights: nd[b]=min(nd[b],d[a]+w)\n        d=nd\n    return -1 if d[dst]>=INF else d[dst]",
+      "javascript": "function findCheapestPrice(n,fl,src,dst,k){let d=Array(n).fill(Infinity);d[src]=0;for(let i=0;i<=k;i++){const x=[...d];for(const [a,b,w] of fl)x[b]=Math.min(x[b],d[a]+w);d=x;}return d[dst]===Infinity?-1:d[dst];}"
+    },
+    "expectedTimeComplexity": "O(V+E)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "Bounded Bellman Ford",
+        "timeComplexity": "O(V+E)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "Bounded Bellman Ford"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not marking nodes as visited."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply bounded bellman ford and justify its complexity.",
+    "skillsEvaluated": [
+      "Bounded Bellman Ford",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not marking nodes as visited."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          4,
+          [
+            [
+              0,
+              1,
+              100
+            ],
+            [
+              1,
+              2,
+              100
+            ],
+            [
+              2,
+              0,
+              100
+            ],
+            [
+              1,
+              3,
+              600
+            ],
+            [
+              2,
+              3,
+              200
+            ]
+          ],
+          0,
+          3,
+          1
+        ],
+        "expected": 700
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          3,
+          [
+            [
+              0,
+              1,
+              100
+            ],
+            [
+              1,
+              2,
+              100
+            ],
+            [
+              0,
+              2,
+              500
+            ]
+          ],
+          0,
+          2,
+          1
+        ],
+        "expected": 200
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          3,
+          [
+            [
+              0,
+              1,
+              100
+            ],
+            [
+              1,
+              2,
+              100
+            ],
+            [
+              0,
+              2,
+              500
+            ]
+          ],
+          0,
+          2,
+          0
+        ],
+        "expected": 500
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          2,
+          [],
+          0,
+          1,
+          0
+        ],
+        "expected": -1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          2,
+          [
+            [
+              0,
+              1,
+              5
+            ]
+          ],
+          1,
+          0,
+          3
+        ],
+        "expected": -1
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          4,
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              2,
+              3,
+              1
+            ]
+          ],
+          0,
+          3,
+          2
+        ],
+        "expected": 3
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          4,
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              2,
+              3,
+              1
+            ]
+          ],
+          0,
+          3,
+          1
+        ],
+        "expected": -1
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          5,
+          [
+            [
+              0,
+              1,
+              5
+            ],
+            [
+              1,
+              2,
+              5
+            ],
+            [
+              0,
+              3,
+              2
+            ],
+            [
+              3,
+              1,
+              2
+            ],
+            [
+              1,
+              4,
+              1
+            ],
+            [
+              4,
+              2,
+              1
+            ]
+          ],
+          0,
+          2,
+          2
+        ],
+        "expected": 7
+      }
+    ]
+  },
+  {
+    "slug": "swim-in-rising-water",
+    "title": "Swim in Rising Water",
+    "sourceUrl": "https://leetcode.com/problems/swim-in-rising-water/",
+    "statement": "At time t you may swim between adjacent cells with elevation at most t. Return the earliest time to get from the top-left to the bottom-right.\n\nExample 1: Input [[[0,2],[1,3]]]; Output: 3.\n\nExample 2: Input [[[0,1,2,3,4],[24,23,22,21,5],[12,13,14,15,16],[11,17,18,19,20],[10,9,8,7,6]]]; Output: 16.",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "HARD",
+    "rating": 1900,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "minimax-path",
+      "name": "Minimax Path"
+    },
+    "pattern": {
+      "slug": "minimax-path",
+      "name": "Minimax Path"
+    },
+    "subPattern": {
+      "slug": "swim-in-rising-water",
+      "name": "Swim in Rising Water"
+    },
+    "functionName": "swimInWater",
+    "signature": {
+      "params": [
+        {
+          "name": "grid",
+          "type": "integer[][]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def swimInWater(grid):\n    pass",
+      "javascript": "function swimInWater(grid) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def swimInWater(grid):\n    n=len(grid)\n    for t in range(max(map(max,grid))+1):\n        if grid[0][0]>t: continue\n        st=[(0,0)];seen={(0,0)}\n        while st:\n            r,c=st.pop()\n            for a,b in ((r+1,c),(r-1,c),(r,c+1),(r,c-1)):\n                if 0<=a<n and 0<=b<n and (a,b) not in seen and grid[a][b]<=t: seen.add((a,b));st.append((a,b))\n        if (n-1,n-1) in seen: return t",
+      "javascript": "function swimInWater(g){const n=g.length,best=g.map(r=>r.map(()=>Infinity));const q=[[g[0][0],0,0]];best[0][0]=g[0][0];while(q.length){q.sort((a,b)=>b[0]-a[0]);const [t,r,c]=q.pop();if(r===n-1&&c===n-1)return t;for(const [a,b] of [[r+1,c],[r-1,c],[r,c+1],[r,c-1]])if(g[a]?.[b]!==undefined){const v=Math.max(t,g[a][b]);if(v<best[a][b]){best[a][b]=v;q.push([v,a,b]);}}}return -1;}"
+    },
+    "expectedTimeComplexity": "O(n^2 log n)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "Minimax Path",
+        "timeComplexity": "O(n^2 log n)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "Minimax Path"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not marking nodes as visited."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply minimax path and justify its complexity.",
+    "skillsEvaluated": [
+      "Minimax Path",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not marking nodes as visited."
+    ],
+    "difficultyDimensions": {
+      "concept": 4,
+      "implementation": 4,
+      "edgeCases": 3,
+      "optimization": 4
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            [
+              24,
+              23,
+              22,
+              21,
+              5
+            ],
+            [
+              12,
+              13,
+              14,
+              15,
+              16
+            ],
+            [
+              11,
+              17,
+              18,
+              19,
+              20
+            ],
+            [
+              10,
+              9,
+              8,
+              7,
+              6
+            ]
+          ]
+        ],
+        "expected": 16
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              0
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              3,
+              2
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              7,
+              0,
+              1
+            ],
+            [
+              2,
+              3,
+              4
+            ],
+            [
+              5,
+              6,
+              8
+            ]
+          ]
+        ],
+        "expected": 8
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              0,
+              3,
+              6
+            ],
+            [
+              1,
+              4,
+              7
+            ],
+            [
+              2,
+              5,
+              8
+            ]
+          ]
+        ],
+        "expected": 8
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              10,
+              12,
+              4
+            ],
+            [
+              14,
+              9,
+              3
+            ],
+            [
+              13,
+              6,
+              8
+            ]
+          ]
+        ],
+        "expected": 12
+      }
+    ]
+  },
+  {
+    "slug": "strongly-connected-components-kosaraju",
+    "title": "Strongly Connected Components (Kosaraju)",
+    "sourceUrl": null,
+    "statement": "Using Kosaraju's algorithm, return the number of strongly connected components of the directed graph.\n\nExample 1: Input [5,[[1,0],[0,2],[2,1],[0,3],[3,4]]]; Output: 3.\n\nExample 2: Input [2,[[0,1]]]; Output: 2.",
+    "constraints": [
+      "graph nodes are numbered from 0 unless stated",
+      "input is valid"
+    ],
+    "difficulty": "HARD",
+    "rating": 2000,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "kosaraju-two-pass-dfs",
+      "name": "Kosaraju Two Pass DFS"
+    },
+    "pattern": {
+      "slug": "kosaraju-two-pass-dfs",
+      "name": "Kosaraju Two Pass DFS"
+    },
+    "subPattern": {
+      "slug": "strongly-connected-components-kosaraju",
+      "name": "Strongly Connected Components (Kosaraju)"
+    },
+    "functionName": "kosaraju",
+    "signature": {
+      "params": [
+        {
+          "name": "n",
+          "type": "integer"
+        },
+        {
+          "name": "edges",
+          "type": "integer[][]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def kosaraju(n, edges):\n    pass",
+      "javascript": "function kosaraju(n, edges) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def kosaraju(n,edges):\n    def reach(s):\n        seen={s};st=[s]\n        while st:\n            u=st.pop()\n            for a,b in edges:\n                if a==u and b not in seen: seen.add(b);st.append(b)\n        return seen\n    R=[reach(i) for i in range(n)]\n    return len({tuple(j for j in range(n) if j in R[i] and i in R[j]) for i in range(n)})",
+      "javascript": "function kosaraju(n,edges){const g=[...Array(n)].map(()=>[]),h=[...Array(n)].map(()=>[]);for(const [a,b] of edges){g[a].push(b);h[b].push(a);}const order=[],s=new Set();const a1=u=>{s.add(u);g[u].forEach(v=>s.has(v)||a1(v));order.push(u);};for(let i=0;i<n;i++)if(!s.has(i))a1(i);const t=new Set();const a2=u=>{t.add(u);h[u].forEach(v=>t.has(v)||a2(v));};let c=0;for(const u of order.reverse())if(!t.has(u)){c++;a2(u);}return c;}"
+    },
+    "expectedTimeComplexity": "O(V+E)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "Kosaraju Two Pass DFS",
+        "timeComplexity": "O(V+E)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "Kosaraju Two Pass DFS"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Not marking nodes as visited."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply kosaraju two pass dfs and justify its complexity.",
+    "skillsEvaluated": [
+      "Kosaraju Two Pass DFS",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Not marking nodes as visited."
+    ],
+    "difficultyDimensions": {
+      "concept": 4,
+      "implementation": 4,
+      "edgeCases": 3,
+      "optimization": 4
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          5,
+          [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          2,
+          [
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          1,
+          []
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          2,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          3,
+          []
+        ],
+        "expected": 3
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          6,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          4,
+          [
+            [
+              3,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        ],
+        "expected": 4
+      }
+    ]
+  }
+]

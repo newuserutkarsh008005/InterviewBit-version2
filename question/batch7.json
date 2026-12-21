@@ -1,0 +1,6790 @@
+[
+  {
+    "slug": "0-1-bfs",
+    "title": "0-1 BFS",
+    "sourceUrl": null,
+    "statement": "Edges [u, v, w] are undirected with w equal to 0 or 1. Return the shortest distance from source to every node, -1 if unreachable.\n\nExample 1: Input [4,[[0,1,0],[0,2,1],[2,1,1],[2,3,0]],0]; Output: [0,0,1,1].\n\nExample 2: Input [3,[[0,1,1]],0]; Output: [0,1,-1].",
+    "constraints": [
+      "1 <= n <= 100000",
+      "w is 0 or 1"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "graphs",
+      "name": "Graphs"
+    },
+    "subtopic": {
+      "slug": "deque-shortest-path",
+      "name": "Deque Shortest Path"
+    },
+    "pattern": {
+      "slug": "deque-shortest-path",
+      "name": "Deque Shortest Path"
+    },
+    "subPattern": {
+      "slug": "0-1-bfs",
+      "name": "0-1 BFS"
+    },
+    "functionName": "zeroOneBfs",
+    "signature": {
+      "params": [
+        {
+          "name": "n",
+          "type": "integer"
+        },
+        {
+          "name": "edges",
+          "type": "integer[][]"
+        },
+        {
+          "name": "source",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer[]"
+    },
+    "starterCode": {
+      "python": "def zeroOneBfs(n, edges, source):\n    pass",
+      "javascript": "function zeroOneBfs(n, edges, source) {\n}"
+    },
+    "referenceSolution": {
+      "python": "def zeroOneBfs(n,edges,source):\n    INF=10**18;d=[INF]*n;d[source]=0\n    for _ in range(n-1):\n        for a,b,w in edges:\n            d[b]=min(d[b],d[a]+w);d[a]=min(d[a],d[b]+w)\n    return [-1 if x==INF else x for x in d]",
+      "javascript": "function zeroOneBfs(n,edges,source){const g=[...Array(n)].map(()=>[]);for(const [a,b,w] of edges){g[a].push([b,w]);g[b].push([a,w]);}const d=Array(n).fill(Infinity),q=[source];d[source]=0;while(q.length){const u=q.shift();for(const [v,w] of g[u])if(d[u]+w<d[v]){d[v]=d[u]+w;if(w)q.push(v);else q.unshift(v);}}return d.map(x=>x===Infinity?-1:x);}"
+    },
+    "expectedTimeComplexity": "O(V+E)",
+    "expectedSpaceComplexity": "O(V+E)",
+    "acceptableApproaches": [
+      {
+        "name": "Deque Shortest Path",
+        "timeComplexity": "O(V+E)",
+        "spaceComplexity": "O(V+E)"
+      }
+    ],
+    "concepts": [
+      "Graphs",
+      "Deque Shortest Path"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Appending zero weight edges to the back of the deque."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply deque shortest path and justify its complexity.",
+    "skillsEvaluated": [
+      "Deque Shortest Path",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Appending zero weight edges to the back of the deque."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          4,
+          [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              1
+            ],
+            [
+              2,
+              1,
+              1
+            ],
+            [
+              2,
+              3,
+              0
+            ]
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          3,
+          [
+            [
+              0,
+              1,
+              1
+            ]
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          1,
+          -1
+        ]
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          1,
+          [],
+          0
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          2,
+          [
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          1
+        ],
+        "expected": [
+          0,
+          0
+        ]
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          4,
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              2,
+              3,
+              1
+            ],
+            [
+              0,
+              3,
+              0
+            ]
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          5,
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              2,
+              1,
+              0
+            ],
+            [
+              1,
+              3,
+              1
+            ],
+            [
+              3,
+              4,
+              0
+            ]
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          3,
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              2,
+              1
+            ]
+          ],
+          2
+        ],
+        "expected": [
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          4,
+          [
+            [
+              2,
+              3,
+              0
+            ]
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          -1,
+          -1,
+          -1
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "fibonacci-number",
+    "title": "Fibonacci Number",
+    "sourceUrl": "https://leetcode.com/problems/fibonacci-number/",
+    "statement": "Return the nth Fibonacci number, where F(0)=0 and F(1)=1.\n\nExample 1: Input [2]; Output: 1.\n\nExample 2: Input [10]; Output: 55.",
+    "constraints": [
+      "0 <= n <= 30"
+    ],
+    "difficulty": "EASY",
+    "rating": 700,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "recursion-backtracking",
+      "name": "Recursion & Backtracking"
+    },
+    "subtopic": {
+      "slug": "linear-recursion",
+      "name": "Linear Recursion"
+    },
+    "pattern": {
+      "slug": "linear-recursion",
+      "name": "Linear Recursion"
+    },
+    "subPattern": {
+      "slug": "fibonacci-number",
+      "name": "Fibonacci Number"
+    },
+    "functionName": "fib",
+    "signature": {
+      "params": [
+        {
+          "name": "n",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def fib(n):\n    pass",
+      "javascript": "function fib(n) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef fib(n):\n    a,b=0,1\n    for _ in range(n): a,b=b,a+b\n    return a",
+      "javascript": "function fib(n){return n<2?n:fib(n-1)+fib(n-2);}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Linear Recursion",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)"
+      }
+    ],
+    "concepts": [
+      "Recursion & Backtracking",
+      "Linear Recursion"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Wrong base case."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply linear recursion and justify its complexity.",
+    "skillsEvaluated": [
+      "Linear Recursion",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Wrong base case."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 2
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          2
+        ],
+        "expected": 1
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          10
+        ],
+        "expected": 55
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          3
+        ],
+        "expected": 2
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          15
+        ],
+        "expected": 610
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          30
+        ],
+        "expected": 832040
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          20
+        ],
+        "expected": 6765
+      }
+    ]
+  },
+  {
+    "slug": "climbing-stairs",
+    "title": "Climbing Stairs",
+    "sourceUrl": "https://leetcode.com/problems/climbing-stairs/",
+    "statement": "You climb 1 or 2 steps at a time. Return the number of ways to reach step n.\n\nExample 1: Input [2]; Output: 2.\n\nExample 2: Input [3]; Output: 3.",
+    "constraints": [
+      "1 <= n <= 45"
+    ],
+    "difficulty": "EASY",
+    "rating": 800,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "linear-dp",
+      "name": "Linear DP"
+    },
+    "pattern": {
+      "slug": "linear-dp",
+      "name": "Linear DP"
+    },
+    "subPattern": {
+      "slug": "climbing-stairs",
+      "name": "Climbing Stairs"
+    },
+    "functionName": "climbStairs",
+    "signature": {
+      "params": [
+        {
+          "name": "n",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def climbStairs(n):\n    pass",
+      "javascript": "function climbStairs(n) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef climbStairs(n):\n    a,b=1,1\n    for _ in range(n-1): a,b=b,a+b\n    return b",
+      "javascript": "function climbStairs(n){let a=1,b=1;for(let i=1;i<n;i++)[a,b]=[b,a+b];return b;}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Linear DP",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "Linear DP"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Wrong base case."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply linear dp and justify its complexity.",
+    "skillsEvaluated": [
+      "Linear DP",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Wrong base case."
+    ],
+    "difficultyDimensions": {
+      "concept": 2,
+      "implementation": 2,
+      "edgeCases": 3,
+      "optimization": 2
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          3
+        ],
+        "expected": 3
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          4
+        ],
+        "expected": 5
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          45
+        ],
+        "expected": 1836311903
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          10
+        ],
+        "expected": 89
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          20
+        ],
+        "expected": 10946
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          30
+        ],
+        "expected": 1346269
+      }
+    ]
+  },
+  {
+    "slug": "house-robber",
+    "title": "House Robber",
+    "sourceUrl": "https://leetcode.com/problems/house-robber/",
+    "statement": "Return the largest sum of values with no two adjacent.\n\nExample 1: Input [[1,2,3,1]]; Output: 4.\n\nExample 2: Input [[2,7,9,3,1]]; Output: 12.",
+    "constraints": [
+      "1 <= nums.length <= 100",
+      "values are non-negative"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1200,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "take-or-skip",
+      "name": "Take or Skip"
+    },
+    "pattern": {
+      "slug": "take-or-skip",
+      "name": "Take or Skip"
+    },
+    "subPattern": {
+      "slug": "house-robber",
+      "name": "House Robber"
+    },
+    "functionName": "rob",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def rob(nums):\n    pass",
+      "javascript": "function rob(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef rob(nums):\n    n=len(nums);best=0\n    for m in range(1<<n):\n        s=[i for i in range(n) if m>>i&1]\n        if all(b-a>1 for a,b in zip(s,s[1:])): best=max(best,sum(nums[i] for i in s))\n    return best",
+      "javascript": "function rob(nums){const line=a=>{let p=0,c=0;for(const x of a)[p,c]=[c,Math.max(c,p+x)];return c;};return line(nums);}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Take or Skip",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "Take or Skip"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Taking every other house only."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply take or skip and justify its complexity.",
+    "skillsEvaluated": [
+      "Take or Skip",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Taking every other house only."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            1
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            2,
+            7,
+            9,
+            3,
+            1
+          ]
+        ],
+        "expected": 12
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            5
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            1,
+            1,
+            2
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        ],
+        "expected": 16
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            100,
+            1,
+            1,
+            100
+          ]
+        ],
+        "expected": 200
+      }
+    ]
+  },
+  {
+    "slug": "house-robber-ii",
+    "title": "House Robber II",
+    "sourceUrl": "https://leetcode.com/problems/house-robber-ii/",
+    "statement": "Houses form a circle. Return the largest sum with no two adjacent houses.\n\nExample 1: Input [[2,3,2]]; Output: 3.\n\nExample 2: Input [[1,2,3,1]]; Output: 4.",
+    "constraints": [
+      "1 <= nums.length <= 100",
+      "values are non-negative"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1500,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "take-or-skip-on-circle",
+      "name": "Take or Skip on Circle"
+    },
+    "pattern": {
+      "slug": "take-or-skip-on-circle",
+      "name": "Take or Skip on Circle"
+    },
+    "subPattern": {
+      "slug": "house-robber-ii",
+      "name": "House Robber II"
+    },
+    "functionName": "rob",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def rob(nums):\n    pass",
+      "javascript": "function rob(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef rob(nums):\n    n=len(nums);best=0\n    for m in range(1<<n):\n        s=[i for i in range(n) if m>>i&1]\n        if all(b-a>1 for a,b in zip(s,s[1:])) and not (n>1 and 0 in s and n-1 in s): best=max(best,sum(nums[i] for i in s))\n    return best",
+      "javascript": "function rob(nums){const line=a=>{let p=0,c=0;for(const x of a)[p,c]=[c,Math.max(c,p+x)];return c;};return nums.length===1?nums[0]:Math.max(line(nums.slice(1)),line(nums.slice(0,-1)));}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Take or Skip on Circle",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "Take or Skip on Circle"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Taking both the first and last house."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply take or skip on circle and justify its complexity.",
+    "skillsEvaluated": [
+      "Take or Skip on Circle",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Taking both the first and last house."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            2,
+            3,
+            2
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            1
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            5
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            1,
+            1,
+            2
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        ],
+        "expected": 15
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            100,
+            1,
+            1,
+            100
+          ]
+        ],
+        "expected": 101
+      }
+    ]
+  },
+  {
+    "slug": "coin-change",
+    "title": "Coin Change",
+    "sourceUrl": "https://leetcode.com/problems/coin-change/",
+    "statement": "Return the fewest coins (unlimited supply) summing to amount, or -1.\n\nExample 1: Input [[1,2,5],11]; Output: 3.\n\nExample 2: Input [[2],3]; Output: -1.",
+    "constraints": [
+      "1 <= coins.length <= 12",
+      "0 <= amount <= 10000"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1400,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "unbounded-knapsack-dp",
+      "name": "Unbounded Knapsack DP"
+    },
+    "pattern": {
+      "slug": "unbounded-knapsack-dp",
+      "name": "Unbounded Knapsack DP"
+    },
+    "subPattern": {
+      "slug": "coin-change",
+      "name": "Coin Change"
+    },
+    "functionName": "coinChange",
+    "signature": {
+      "params": [
+        {
+          "name": "coins",
+          "type": "integer[]"
+        },
+        {
+          "name": "amount",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def coinChange(coins, amount):\n    pass",
+      "javascript": "function coinChange(coins, amount) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef coinChange(coins,amount):\n    d=[0]+[10**9]*amount\n    for c in coins:\n        for a in range(c,amount+1): d[a]=min(d[a],d[a-c]+1)\n    return d[amount] if d[amount]<10**9 else -1",
+      "javascript": "function coinChange(coins,amount){const d=[0];for(let a=1;a<=amount;a++){d[a]=Infinity;for(const c of coins)if(c<=a)d[a]=Math.min(d[a],d[a-c]+1);}return d[amount]===Infinity?-1:d[amount];}"
+    },
+    "expectedTimeComplexity": "O(n*amount)",
+    "expectedSpaceComplexity": "O(amount)",
+    "acceptableApproaches": [
+      {
+        "name": "Unbounded Knapsack DP",
+        "timeComplexity": "O(n*amount)",
+        "spaceComplexity": "O(amount)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "Unbounded Knapsack DP"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Greedily taking the largest coin."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply unbounded knapsack dp and justify its complexity.",
+    "skillsEvaluated": [
+      "Unbounded Knapsack DP",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Greedily taking the largest coin."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            5
+          ],
+          11
+        ],
+        "expected": 3
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            2
+          ],
+          3
+        ],
+        "expected": -1
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            2
+          ],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ],
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            186,
+            419,
+            83,
+            408
+          ],
+          6249
+        ],
+        "expected": 20
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            5,
+            10,
+            1
+          ],
+          27
+        ],
+        "expected": 4
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            3,
+            7
+          ],
+          5
+        ],
+        "expected": -1
+      }
+    ]
+  },
+  {
+    "slug": "coin-change-ii",
+    "title": "Coin Change II",
+    "sourceUrl": "https://leetcode.com/problems/coin-change-ii/",
+    "statement": "Return the number of coin combinations (order ignored) summing to amount.\n\nExample 1: Input [5,[1,2,5]]; Output: 4.\n\nExample 2: Input [3,[2]]; Output: 0.",
+    "constraints": [
+      "0 <= amount <= 5000",
+      "coins are distinct"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1500,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "counting-combinations",
+      "name": "Counting Combinations"
+    },
+    "pattern": {
+      "slug": "counting-combinations",
+      "name": "Counting Combinations"
+    },
+    "subPattern": {
+      "slug": "coin-change-ii",
+      "name": "Coin Change II"
+    },
+    "functionName": "change",
+    "signature": {
+      "params": [
+        {
+          "name": "amount",
+          "type": "integer"
+        },
+        {
+          "name": "coins",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def change(amount, coins):\n    pass",
+      "javascript": "function change(amount, coins) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef change(amount,coins):\n    @lru_cache(None)\n    def go(i,a):\n        if a==0: return 1\n        if i==len(coins): return 0\n        return sum(go(i+1,a-k*coins[i]) for k in range(a//coins[i]+1))\n    return go(0,amount)",
+      "javascript": "function change(amount,coins){const d=[1,...Array(amount).fill(0)];for(const c of coins)for(let a=c;a<=amount;a++)d[a]+=d[a-c];return d[amount];}"
+    },
+    "expectedTimeComplexity": "O(n*amount)",
+    "expectedSpaceComplexity": "O(amount)",
+    "acceptableApproaches": [
+      {
+        "name": "Counting Combinations",
+        "timeComplexity": "O(n*amount)",
+        "spaceComplexity": "O(amount)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "Counting Combinations"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Counting different orders separately."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply counting combinations and justify its complexity.",
+    "skillsEvaluated": [
+      "Counting Combinations",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Counting different orders separately."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          5,
+          [
+            1,
+            2,
+            5
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          3,
+          [
+            2
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          10,
+          [
+            10
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          0,
+          [
+            7
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          1,
+          [
+            2
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          10,
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 14
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          100,
+          [
+            1,
+            5,
+            10,
+            25
+          ]
+        ],
+        "expected": 242
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          8,
+          [
+            3,
+            5
+          ]
+        ],
+        "expected": 1
+      }
+    ]
+  },
+  {
+    "slug": "unique-paths",
+    "title": "Unique Paths",
+    "sourceUrl": "https://leetcode.com/problems/unique-paths/",
+    "statement": "Count paths from the top-left to the bottom-right of an m by n grid moving only right or down.\n\nExample 1: Input [3,7]; Output: 28.\n\nExample 2: Input [3,2]; Output: 3.",
+    "constraints": [
+      "1 <= m, n <= 15"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1100,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "grid-dp",
+      "name": "Grid DP"
+    },
+    "pattern": {
+      "slug": "grid-dp",
+      "name": "Grid DP"
+    },
+    "subPattern": {
+      "slug": "unique-paths",
+      "name": "Unique Paths"
+    },
+    "functionName": "uniquePaths",
+    "signature": {
+      "params": [
+        {
+          "name": "m",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def uniquePaths(m, n):\n    pass",
+      "javascript": "function uniquePaths(m, n) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\nfrom math import comb\ndef uniquePaths(m,n):\n    return comb(m+n-2,m-1)",
+      "javascript": "function uniquePaths(m,n){const d=Array(n).fill(1);for(let i=1;i<m;i++)for(let j=1;j<n;j++)d[j]+=d[j-1];return d[n-1];}"
+    },
+    "expectedTimeComplexity": "O(mn)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Grid DP",
+        "timeComplexity": "O(mn)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "Grid DP"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Wrong base case."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply grid dp and justify its complexity.",
+    "skillsEvaluated": [
+      "Grid DP",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Wrong base case."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          3,
+          7
+        ],
+        "expected": 28
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          3,
+          2
+        ],
+        "expected": 3
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          1,
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          1,
+          10
+        ],
+        "expected": 1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          10,
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          3,
+          3
+        ],
+        "expected": 6
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          15,
+          15
+        ],
+        "expected": 40116600
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          7,
+          3
+        ],
+        "expected": 28
+      }
+    ]
+  },
+  {
+    "slug": "unique-paths-ii",
+    "title": "Unique Paths II",
+    "sourceUrl": "https://leetcode.com/problems/unique-paths-ii/",
+    "statement": "Count right/down paths from top-left to bottom-right avoiding cells marked 1.\n\nExample 1: Input [[[0,0,0],[0,1,0],[0,0,0]]]; Output: 2.\n\nExample 2: Input [[[0,1],[0,0]]]; Output: 1.",
+    "constraints": [
+      "1 <= rows, columns <= 15"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1300,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "grid-dp-with-obstacles",
+      "name": "Grid DP with Obstacles"
+    },
+    "pattern": {
+      "slug": "grid-dp-with-obstacles",
+      "name": "Grid DP with Obstacles"
+    },
+    "subPattern": {
+      "slug": "unique-paths-ii",
+      "name": "Unique Paths II"
+    },
+    "functionName": "uniquePathsWithObstacles",
+    "signature": {
+      "params": [
+        {
+          "name": "obstacleGrid",
+          "type": "integer[][]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def uniquePathsWithObstacles(obstacleGrid):\n    pass",
+      "javascript": "function uniquePathsWithObstacles(obstacleGrid) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef uniquePathsWithObstacles(obstacleGrid):\n    @lru_cache(None)\n    def go(r,c):\n        if r<0 or c<0 or obstacleGrid[r][c]: return 0\n        return 1 if r==0 and c==0 else go(r-1,c)+go(r,c-1)\n    return go(len(obstacleGrid)-1,len(obstacleGrid[0])-1)",
+      "javascript": "function uniquePathsWithObstacles(g){const d=Array(g[0].length).fill(0);d[0]=1;for(const row of g)row.forEach((v,j)=>{if(v)d[j]=0;else if(j)d[j]+=d[j-1];});return d[d.length-1];}"
+    },
+    "expectedTimeComplexity": "O(mn)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Grid DP with Obstacles",
+        "timeComplexity": "O(mn)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "Grid DP with Obstacles"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Wrong base case."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply grid dp with obstacles and justify its complexity.",
+    "skillsEvaluated": [
+      "Grid DP with Obstacles",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Wrong base case."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              0
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  {
+    "slug": "minimum-path-sum",
+    "title": "Minimum Path Sum",
+    "sourceUrl": "https://leetcode.com/problems/minimum-path-sum/",
+    "statement": "Return the smallest sum along a right/down path from top-left to bottom-right.\n\nExample 1: Input [[[1,3,1],[1,5,1],[4,2,1]]]; Output: 7.\n\nExample 2: Input [[[1,2,3],[4,5,6]]]; Output: 12.",
+    "constraints": [
+      "1 <= rows, columns <= 200",
+      "values are non-negative"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1300,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "grid-dp",
+      "name": "Grid DP"
+    },
+    "pattern": {
+      "slug": "grid-dp",
+      "name": "Grid DP"
+    },
+    "subPattern": {
+      "slug": "minimum-path-sum",
+      "name": "Minimum Path Sum"
+    },
+    "functionName": "minPathSum",
+    "signature": {
+      "params": [
+        {
+          "name": "grid",
+          "type": "integer[][]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def minPathSum(grid):\n    pass",
+      "javascript": "function minPathSum(grid) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef minPathSum(grid):\n    @lru_cache(None)\n    def go(r,c):\n        if r<0 or c<0: return 10**9\n        if r==0 and c==0: return grid[0][0]\n        return grid[r][c]+min(go(r-1,c),go(r,c-1))\n    return go(len(grid)-1,len(grid[0])-1)",
+      "javascript": "function minPathSum(g){const d=Array(g[0].length).fill(Infinity);d[0]=0;for(const row of g)row.forEach((v,j)=>d[j]=v+Math.min(d[j],j?d[j-1]:Infinity));return d[d.length-1];}"
+    },
+    "expectedTimeComplexity": "O(mn)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Grid DP",
+        "timeComplexity": "O(mn)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "Grid DP"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Wrong base case."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply grid dp and justify its complexity.",
+    "skillsEvaluated": [
+      "Grid DP",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Wrong base case."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              1,
+              3,
+              1
+            ],
+            [
+              1,
+              5,
+              1
+            ],
+            [
+              4,
+              2,
+              1
+            ]
+          ]
+        ],
+        "expected": 7
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        ],
+        "expected": 12
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              5
+            ]
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ]
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              9,
+              1,
+              4
+            ],
+            [
+              6,
+              8,
+              2
+            ],
+            [
+              3,
+              7,
+              5
+            ]
+          ]
+        ],
+        "expected": 21
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              100,
+              1
+            ],
+            [
+              1,
+              100,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": 5
+      }
+    ]
+  },
+  {
+    "slug": "triangle",
+    "title": "Triangle",
+    "sourceUrl": "https://leetcode.com/problems/triangle/",
+    "statement": "From the top, move to an adjacent number on the row below. Return the minimum path sum.\n\nExample 1: Input [[[2],[3,4],[6,5,7],[4,1,8,3]]]; Output: 11.\n\nExample 2: Input [[[-10]]]; Output: -10.",
+    "constraints": [
+      "1 <= rows <= 200"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1300,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "bottom-up-dp",
+      "name": "Bottom Up DP"
+    },
+    "pattern": {
+      "slug": "bottom-up-dp",
+      "name": "Bottom Up DP"
+    },
+    "subPattern": {
+      "slug": "triangle",
+      "name": "Triangle"
+    },
+    "functionName": "minimumTotal",
+    "signature": {
+      "params": [
+        {
+          "name": "triangle",
+          "type": "integer[][]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def minimumTotal(triangle):\n    pass",
+      "javascript": "function minimumTotal(triangle) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef minimumTotal(triangle):\n    @lru_cache(None)\n    def go(r,c):\n        if r==len(triangle): return 0\n        return triangle[r][c]+min(go(r+1,c),go(r+1,c+1))\n    return go(0,0)",
+      "javascript": "function minimumTotal(t){const d=[...t[t.length-1]];for(let r=t.length-2;r>=0;r--)for(let c=0;c<=r;c++)d[c]=t[r][c]+Math.min(d[c],d[c+1]);return d[0];}"
+    },
+    "expectedTimeComplexity": "O(n^2)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Bottom Up DP",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "Bottom Up DP"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Wrong base case."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply bottom up dp and justify its complexity.",
+    "skillsEvaluated": [
+      "Bottom Up DP",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Wrong base case."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              6,
+              5,
+              7
+            ],
+            [
+              4,
+              1,
+              8,
+              3
+            ]
+          ]
+        ],
+        "expected": 11
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              -10
+            ]
+          ]
+        ],
+        "expected": -10
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              -1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              -1,
+              -3
+            ]
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              5
+            ],
+            [
+              1,
+              9
+            ],
+            [
+              9,
+              9,
+              1
+            ]
+          ]
+        ],
+        "expected": 15
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              7
+            ],
+            [
+              3,
+              8
+            ],
+            [
+              8,
+              1,
+              0
+            ],
+            [
+              2,
+              7,
+              4,
+              4
+            ]
+          ]
+        ],
+        "expected": 15
+      }
+    ]
+  },
+  {
+    "slug": "subset-sum",
+    "title": "Subset Sum",
+    "sourceUrl": null,
+    "statement": "Return true if some subset of the non-negative numbers sums to target.\n\nExample 1: Input [[3,34,4,12,5,2],9]; Output: true.\n\nExample 2: Input [[3,34,4,12,5,2],30]; Output: false.",
+    "constraints": [
+      "1 <= nums.length <= 100",
+      "0 <= target <= 10000"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1300,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "0-1-knapsack-dp",
+      "name": "0/1 Knapsack DP"
+    },
+    "pattern": {
+      "slug": "0-1-knapsack-dp",
+      "name": "0/1 Knapsack DP"
+    },
+    "subPattern": {
+      "slug": "subset-sum",
+      "name": "Subset Sum"
+    },
+    "functionName": "subsetSum",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "target",
+          "type": "integer"
+        }
+      ],
+      "returns": "boolean"
+    },
+    "starterCode": {
+      "python": "def subsetSum(nums, target):\n    pass",
+      "javascript": "function subsetSum(nums, target) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef subsetSum(nums,target):\n    sums={0}\n    for x in nums: sums|={s+x for s in sums}\n    return target in sums",
+      "javascript": "function subsetSum(nums,t){const d=[true,...Array(t).fill(false)];for(const x of nums)for(let s=t;s>=x;s--)d[s]=d[s]||d[s-x];return d[t];}"
+    },
+    "expectedTimeComplexity": "O(n*target)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "0/1 Knapsack DP",
+        "timeComplexity": "O(n*target)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "0/1 Knapsack DP"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Wrong base case."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply 0/1 knapsack dp and justify its complexity.",
+    "skillsEvaluated": [
+      "0/1 Knapsack DP",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Wrong base case."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            3,
+            34,
+            4,
+            12,
+            5,
+            2
+          ],
+          9
+        ],
+        "expected": true
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            3,
+            34,
+            4,
+            12,
+            5,
+            2
+          ],
+          30
+        ],
+        "expected": false
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ],
+          0
+        ],
+        "expected": true
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ],
+          2
+        ],
+        "expected": false
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            5
+          ],
+          10
+        ],
+        "expected": true
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            4,
+            6
+          ],
+          5
+        ],
+        "expected": false
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          15
+        ],
+        "expected": true
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            7,
+            3
+          ],
+          4
+        ],
+        "expected": false
+      }
+    ]
+  },
+  {
+    "slug": "partition-equal-subset-sum",
+    "title": "Partition Equal Subset Sum",
+    "sourceUrl": "https://leetcode.com/problems/partition-equal-subset-sum/",
+    "statement": "Return true if the positive numbers can be split into two subsets with equal sum.\n\nExample 1: Input [[1,5,11,5]]; Output: true.\n\nExample 2: Input [[1,2,3,5]]; Output: false.",
+    "constraints": [
+      "1 <= nums.length <= 200",
+      "1 <= nums[i] <= 100"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1500,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "0-1-knapsack-dp",
+      "name": "0/1 Knapsack DP"
+    },
+    "pattern": {
+      "slug": "0-1-knapsack-dp",
+      "name": "0/1 Knapsack DP"
+    },
+    "subPattern": {
+      "slug": "partition-equal-subset-sum",
+      "name": "Partition Equal Subset Sum"
+    },
+    "functionName": "canPartition",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "boolean"
+    },
+    "starterCode": {
+      "python": "def canPartition(nums):\n    pass",
+      "javascript": "function canPartition(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef canPartition(nums):\n    sums={0}\n    for x in nums: sums|={s+x for s in sums}\n    return sum(nums)%2==0 and sum(nums)//2 in sums",
+      "javascript": "function canPartition(nums){const t=nums.reduce((a,b)=>a+b,0);if(t%2)return false;const s=new Set([0]);for(const x of nums)for(const v of [...s])s.add(v+x);return s.has(t/2);}"
+    },
+    "expectedTimeComplexity": "O(n*sum)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "0/1 Knapsack DP",
+        "timeComplexity": "O(n*sum)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "0/1 Knapsack DP"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Wrong base case."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply 0/1 knapsack dp and justify its complexity.",
+    "skillsEvaluated": [
+      "0/1 Knapsack DP",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Wrong base case."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            5,
+            11,
+            5
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            5
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            2
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            100,
+            100,
+            100
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            3,
+            3,
+            3,
+            4,
+            5
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            5
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            14,
+            9,
+            8,
+            4,
+            3,
+            2
+          ]
+        ],
+        "expected": true
+      }
+    ]
+  },
+  {
+    "slug": "last-stone-weight-ii",
+    "title": "Last Stone Weight II",
+    "sourceUrl": "https://leetcode.com/problems/last-stone-weight-ii/",
+    "statement": "Smash any two stones repeatedly. Return the smallest possible final weight.\n\nExample 1: Input [[2,7,4,1,8,1]]; Output: 1.\n\nExample 2: Input [[31,26,33,21,40]]; Output: 5.",
+    "constraints": [
+      "1 <= stones.length <= 30",
+      "1 <= stones[i] <= 100"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1700,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "0-1-knapsack-dp",
+      "name": "0/1 Knapsack DP"
+    },
+    "pattern": {
+      "slug": "0-1-knapsack-dp",
+      "name": "0/1 Knapsack DP"
+    },
+    "subPattern": {
+      "slug": "last-stone-weight-ii",
+      "name": "Last Stone Weight II"
+    },
+    "functionName": "lastStoneWeightII",
+    "signature": {
+      "params": [
+        {
+          "name": "stones",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def lastStoneWeightII(stones):\n    pass",
+      "javascript": "function lastStoneWeightII(stones) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef lastStoneWeightII(stones):\n    sums={0}\n    for x in stones: sums|={s+x for s in sums}\n    return min(abs(sum(stones)-2*s) for s in sums)",
+      "javascript": "function lastStoneWeightII(stones){let s=new Set([0]);for(const x of stones){const n=new Set();for(const v of s){n.add(v+x);n.add(Math.abs(v-x));}s=n;}return Math.min(...s);}"
+    },
+    "expectedTimeComplexity": "O(n*sum)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "0/1 Knapsack DP",
+        "timeComplexity": "O(n*sum)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "0/1 Knapsack DP"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Wrong base case."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply 0/1 knapsack dp and justify its complexity.",
+    "skillsEvaluated": [
+      "0/1 Knapsack DP",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Wrong base case."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            2,
+            7,
+            4,
+            1,
+            8,
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            31,
+            26,
+            33,
+            21,
+            40
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            2
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            100,
+            1
+          ]
+        ],
+        "expected": 99
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            3,
+            3,
+            3
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            10,
+            20,
+            30
+          ]
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  {
+    "slug": "target-sum",
+    "title": "Target Sum",
+    "sourceUrl": "https://leetcode.com/problems/target-sum/",
+    "statement": "Put + or - before each number. Return how many assignments evaluate to target.\n\nExample 1: Input [[1,1,1,1,1],3]; Output: 5.\n\nExample 2: Input [[1],1]; Output: 1.",
+    "constraints": [
+      "1 <= nums.length <= 20",
+      "0 <= nums[i] <= 1000"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "signed-subset-dp",
+      "name": "Signed Subset DP"
+    },
+    "pattern": {
+      "slug": "signed-subset-dp",
+      "name": "Signed Subset DP"
+    },
+    "subPattern": {
+      "slug": "target-sum",
+      "name": "Target Sum"
+    },
+    "functionName": "findTargetSumWays",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        },
+        {
+          "name": "target",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def findTargetSumWays(nums, target):\n    pass",
+      "javascript": "function findTargetSumWays(nums, target) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\nfrom itertools import product\ndef findTargetSumWays(nums,target):\n    return sum(1 for s in product((1,-1),repeat=len(nums)) if sum(a*b for a,b in zip(s,nums))==target)",
+      "javascript": "function findTargetSumWays(nums,t){let m=new Map([[0,1]]);for(const x of nums){const n=new Map();for(const [s,c] of m)for(const v of [s+x,s-x])n.set(v,(n.get(v)||0)+c);m=n;}return m.get(t)||0;}"
+    },
+    "expectedTimeComplexity": "O(n*sum)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Signed Subset DP",
+        "timeComplexity": "O(n*sum)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "Signed Subset DP"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Wrong base case."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply signed subset dp and justify its complexity.",
+    "skillsEvaluated": [
+      "Signed Subset DP",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Wrong base case."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          3
+        ],
+        "expected": 5
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1
+          ],
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ],
+          2
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            0
+          ],
+          0
+        ],
+        "expected": 2
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            0,
+            0,
+            1
+          ],
+          1
+        ],
+        "expected": 4
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          0
+        ],
+        "expected": 2
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            5,
+            5,
+            5
+          ],
+          -10
+        ],
+        "expected": 4
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            2,
+            3,
+            5,
+            7
+          ],
+          7
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  {
+    "slug": "0-1-knapsack",
+    "title": "0/1 Knapsack",
+    "sourceUrl": null,
+    "statement": "Each item may be taken at most once. Return the maximum value within capacity.\n\nExample 1: Input [[60,100,120],[10,20,30],50]; Output: 220.\n\nExample 2: Input [[10,40,30,50],[5,4,6,3],10]; Output: 90.",
+    "constraints": [
+      "1 <= n <= 100",
+      "weights are positive"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1400,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "0-1-knapsack-dp",
+      "name": "0/1 Knapsack DP"
+    },
+    "pattern": {
+      "slug": "0-1-knapsack-dp",
+      "name": "0/1 Knapsack DP"
+    },
+    "subPattern": {
+      "slug": "0-1-knapsack",
+      "name": "0/1 Knapsack"
+    },
+    "functionName": "knapsack",
+    "signature": {
+      "params": [
+        {
+          "name": "values",
+          "type": "integer[]"
+        },
+        {
+          "name": "weights",
+          "type": "integer[]"
+        },
+        {
+          "name": "capacity",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def knapsack(values, weights, capacity):\n    pass",
+      "javascript": "function knapsack(values, weights, capacity) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef knapsack(values,weights,capacity):\n    n=len(values);best=0\n    for k in range(n+1):\n        for s in combinations(range(n),k):\n            if sum(weights[i] for i in s)<=capacity: best=max(best,sum(values[i] for i in s))\n    return best",
+      "javascript": "function knapsack(v,w,c){const d=Array(c+1).fill(0);v.forEach((x,i)=>{for(let j=c;j>=w[i];j--)d[j]=Math.max(d[j],d[j-w[i]]+x);});return d[c];}"
+    },
+    "expectedTimeComplexity": "O(n*capacity)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "0/1 Knapsack DP",
+        "timeComplexity": "O(n*capacity)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "0/1 Knapsack DP"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Wrong base case."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply 0/1 knapsack dp and justify its complexity.",
+    "skillsEvaluated": [
+      "0/1 Knapsack DP",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Wrong base case."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            60,
+            100,
+            120
+          ],
+          [
+            10,
+            20,
+            30
+          ],
+          50
+        ],
+        "expected": 220
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            10,
+            40,
+            30,
+            50
+          ],
+          [
+            5,
+            4,
+            6,
+            3
+          ],
+          10
+        ],
+        "expected": 90
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            10
+          ],
+          [
+            5
+          ],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            10
+          ],
+          [
+            5
+          ],
+          4
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            10
+          ],
+          [
+            5
+          ],
+          5
+        ],
+        "expected": 10
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            4,
+            5,
+            7
+          ],
+          [
+            1,
+            3,
+            4,
+            5
+          ],
+          7
+        ],
+        "expected": 9
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            6,
+            10,
+            12
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          5
+        ],
+        "expected": 22
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            5,
+            5
+          ],
+          [
+            2,
+            2,
+            2
+          ],
+          6
+        ],
+        "expected": 15
+      }
+    ]
+  },
+  {
+    "slug": "unbounded-knapsack",
+    "title": "Unbounded Knapsack",
+    "sourceUrl": null,
+    "statement": "Each item may be taken any number of times. Return the maximum value within capacity.\n\nExample 1: Input [[60,100,120],[10,20,30],50]; Output: 300.\n\nExample 2: Input [[10,40,30,50],[5,4,6,3],10]; Output: 150.",
+    "constraints": [
+      "1 <= n <= 100",
+      "weights are positive"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1500,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "unbounded-knapsack-dp",
+      "name": "Unbounded Knapsack DP"
+    },
+    "pattern": {
+      "slug": "unbounded-knapsack-dp",
+      "name": "Unbounded Knapsack DP"
+    },
+    "subPattern": {
+      "slug": "unbounded-knapsack",
+      "name": "Unbounded Knapsack"
+    },
+    "functionName": "unboundedKnapsack",
+    "signature": {
+      "params": [
+        {
+          "name": "values",
+          "type": "integer[]"
+        },
+        {
+          "name": "weights",
+          "type": "integer[]"
+        },
+        {
+          "name": "capacity",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def unboundedKnapsack(values, weights, capacity):\n    pass",
+      "javascript": "function unboundedKnapsack(values, weights, capacity) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef unboundedKnapsack(values,weights,capacity):\n    @lru_cache(None)\n    def go(c):\n        return max((v+go(c-w) for v,w in zip(values,weights) if w<=c),default=0)\n    return go(capacity)",
+      "javascript": "function unboundedKnapsack(v,w,c){const d=Array(c+1).fill(0);v.forEach((x,i)=>{for(let j=w[i];j<=c;j++)d[j]=Math.max(d[j],d[j-w[i]]+x);});return d[c];}"
+    },
+    "expectedTimeComplexity": "O(n*capacity)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Unbounded Knapsack DP",
+        "timeComplexity": "O(n*capacity)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "Unbounded Knapsack DP"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Wrong base case."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply unbounded knapsack dp and justify its complexity.",
+    "skillsEvaluated": [
+      "Unbounded Knapsack DP",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Wrong base case."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            60,
+            100,
+            120
+          ],
+          [
+            10,
+            20,
+            30
+          ],
+          50
+        ],
+        "expected": 300
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            10,
+            40,
+            30,
+            50
+          ],
+          [
+            5,
+            4,
+            6,
+            3
+          ],
+          10
+        ],
+        "expected": 150
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            10
+          ],
+          [
+            5
+          ],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            10
+          ],
+          [
+            5
+          ],
+          4
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            10
+          ],
+          [
+            5
+          ],
+          5
+        ],
+        "expected": 10
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            4,
+            5,
+            7
+          ],
+          [
+            1,
+            3,
+            4,
+            5
+          ],
+          7
+        ],
+        "expected": 9
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            6,
+            10,
+            12
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          5
+        ],
+        "expected": 30
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            5,
+            5
+          ],
+          [
+            2,
+            2,
+            2
+          ],
+          6
+        ],
+        "expected": 15
+      }
+    ]
+  },
+  {
+    "slug": "perfect-squares",
+    "title": "Perfect Squares",
+    "sourceUrl": "https://leetcode.com/problems/perfect-squares/",
+    "statement": "Return the fewest perfect squares that sum to n.\n\nExample 1: Input [12]; Output: 3.\n\nExample 2: Input [13]; Output: 2.",
+    "constraints": [
+      "1 <= n <= 10000"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1400,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "unbounded-knapsack-dp",
+      "name": "Unbounded Knapsack DP"
+    },
+    "pattern": {
+      "slug": "unbounded-knapsack-dp",
+      "name": "Unbounded Knapsack DP"
+    },
+    "subPattern": {
+      "slug": "perfect-squares",
+      "name": "Perfect Squares"
+    },
+    "functionName": "numSquares",
+    "signature": {
+      "params": [
+        {
+          "name": "n",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def numSquares(n):\n    pass",
+      "javascript": "function numSquares(n) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef numSquares(n):\n    d=[0]*(n+1)\n    for i in range(1,n+1): d[i]=1+min(d[i-j*j] for j in range(1,int(i**0.5)+1))\n    return d[n]",
+      "javascript": "function numSquares(n){let f=new Set([n]),k=0;while(!f.has(0)){const x=new Set();for(const v of f)for(let j=1;j*j<=v;j++)x.add(v-j*j);f=x;k++;}return k;}"
+    },
+    "expectedTimeComplexity": "O(n sqrt n)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Unbounded Knapsack DP",
+        "timeComplexity": "O(n sqrt n)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "Unbounded Knapsack DP"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Wrong base case."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply unbounded knapsack dp and justify its complexity.",
+    "skillsEvaluated": [
+      "Unbounded Knapsack DP",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Wrong base case."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          12
+        ],
+        "expected": 3
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          13
+        ],
+        "expected": 2
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          4
+        ],
+        "expected": 1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          43
+        ],
+        "expected": 3
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          100
+        ],
+        "expected": 1
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          9999
+        ],
+        "expected": 4
+      }
+    ]
+  },
+  {
+    "slug": "longest-increasing-subsequence",
+    "title": "Longest Increasing Subsequence",
+    "sourceUrl": "https://leetcode.com/problems/longest-increasing-subsequence/",
+    "statement": "Return the length of the longest strictly increasing subsequence.\n\nExample 1: Input [[10,9,2,5,3,7,101,18]]; Output: 4.\n\nExample 2: Input [[0,1,0,3,2,3]]; Output: 4.",
+    "constraints": [
+      "1 <= nums.length <= 2500"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1400,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "lis",
+      "name": "LIS"
+    },
+    "pattern": {
+      "slug": "lis",
+      "name": "LIS"
+    },
+    "subPattern": {
+      "slug": "longest-increasing-subsequence",
+      "name": "Longest Increasing Subsequence"
+    },
+    "functionName": "lengthOfLIS",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def lengthOfLIS(nums):\n    pass",
+      "javascript": "function lengthOfLIS(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef lengthOfLIS(nums):\n    d=[]\n    for i,x in enumerate(nums): d.append(1+max((d[j] for j in range(i) if nums[j]<x),default=0))\n    return max(d)",
+      "javascript": "function lengthOfLIS(nums){const t=[];for(const x of nums){let i=t.findIndex(v=>v>=x);if(i<0)t.push(x);else t[i]=x;}return t.length;}"
+    },
+    "expectedTimeComplexity": "O(n^2)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "LIS",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "LIS"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Wrong base case."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply lis and justify its complexity.",
+    "skillsEvaluated": [
+      "LIS",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Wrong base case."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            10,
+            9,
+            2,
+            5,
+            3,
+            7,
+            101,
+            18
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            0,
+            1,
+            0,
+            3,
+            2,
+            3
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            7,
+            7,
+            7,
+            7
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            4,
+            3,
+            2,
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            4,
+            10,
+            4,
+            3,
+            8,
+            9
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            -2,
+            -1,
+            -3,
+            0
+          ]
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  {
+    "slug": "longest-bitonic-subsequence",
+    "title": "Longest Bitonic Subsequence",
+    "sourceUrl": null,
+    "statement": "Return the length of the longest subsequence that strictly increases and then strictly decreases (either part may be empty).\n\nExample 1: Input [[1,11,2,10,4,5,2,1]]; Output: 6.\n\nExample 2: Input [[0,1,0,3,2,3]]; Output: 4.",
+    "constraints": [
+      "1 <= nums.length <= 1000"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1600,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "lis-from-both-sides",
+      "name": "LIS from Both Sides"
+    },
+    "pattern": {
+      "slug": "lis-from-both-sides",
+      "name": "LIS from Both Sides"
+    },
+    "subPattern": {
+      "slug": "longest-bitonic-subsequence",
+      "name": "Longest Bitonic Subsequence"
+    },
+    "functionName": "longestBitonic",
+    "signature": {
+      "params": [
+        {
+          "name": "nums",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def longestBitonic(nums):\n    pass",
+      "javascript": "function longestBitonic(nums) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef longestBitonic(nums):\n    def up(a):\n        d=[]\n        for i,x in enumerate(a): d.append(1+max((d[j] for j in range(i) if a[j]<x),default=0))\n        return d\n    return max(a+b-1 for a,b in zip(up(nums),up(nums[::-1])[::-1]))",
+      "javascript": "function longestBitonic(a){const up=x=>{const d=[];x.forEach((v,i)=>{d[i]=1;for(let j=0;j<i;j++)if(x[j]<v)d[i]=Math.max(d[i],d[j]+1);});return d;};const l=up(a),r=up([...a].reverse()).reverse();return Math.max(...a.map((_,i)=>l[i]+r[i]-1));}"
+    },
+    "expectedTimeComplexity": "O(n^2)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "LIS from Both Sides",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "LIS from Both Sides"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Wrong base case."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply lis from both sides and justify its complexity.",
+    "skillsEvaluated": [
+      "LIS from Both Sides",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Wrong base case."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            11,
+            2,
+            10,
+            4,
+            5,
+            2,
+            1
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            0,
+            1,
+            0,
+            3,
+            2,
+            3
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            7,
+            7,
+            7,
+            7
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            5,
+            4,
+            3,
+            2,
+            1
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            4,
+            10,
+            4,
+            3,
+            8,
+            9
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            -2,
+            -1,
+            -3,
+            0
+          ]
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  {
+    "slug": "russian-doll-envelopes",
+    "title": "Russian Doll Envelopes",
+    "sourceUrl": "https://leetcode.com/problems/russian-doll-envelopes/",
+    "statement": "One envelope fits in another if both width and height are strictly smaller. Return the deepest nesting.\n\nExample 1: Input [[[5,4],[6,4],[6,7],[2,3]]]; Output: 3.\n\nExample 2: Input [[[1,1],[1,1],[1,1]]]; Output: 1.",
+    "constraints": [
+      "1 <= envelopes.length <= 100000"
+    ],
+    "difficulty": "HARD",
+    "rating": 1900,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "lis-on-pairs",
+      "name": "LIS on Pairs"
+    },
+    "pattern": {
+      "slug": "lis-on-pairs",
+      "name": "LIS on Pairs"
+    },
+    "subPattern": {
+      "slug": "russian-doll-envelopes",
+      "name": "Russian Doll Envelopes"
+    },
+    "functionName": "maxEnvelopes",
+    "signature": {
+      "params": [
+        {
+          "name": "envelopes",
+          "type": "integer[][]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def maxEnvelopes(envelopes):\n    pass",
+      "javascript": "function maxEnvelopes(envelopes) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef maxEnvelopes(envelopes):\n    d=[]\n    a=sorted(envelopes)\n    for i,(w,h) in enumerate(a): d.append(1+max((d[j] for j in range(i) if a[j][0]<w and a[j][1]<h),default=0))\n    return max(d)",
+      "javascript": "function maxEnvelopes(e){const t=[];for(const [,h] of [...e].sort((a,b)=>a[0]-b[0]||b[1]-a[1])){let l=0,r=t.length;while(l<r){const m=(l+r)>>1;if(t[m]<h)l=m+1;else r=m;}t[l]=h;}return t.length;}"
+    },
+    "expectedTimeComplexity": "O(n log n)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "LIS on Pairs",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "LIS on Pairs"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Wrong base case."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply lis on pairs and justify its complexity.",
+    "skillsEvaluated": [
+      "LIS on Pairs",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Wrong base case."
+    ],
+    "difficultyDimensions": {
+      "concept": 4,
+      "implementation": 4,
+      "edgeCases": 3,
+      "optimization": 4
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              6,
+              7
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              4,
+              5
+            ],
+            [
+              4,
+              6
+            ],
+            [
+              6,
+              7
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              3,
+              3
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              5
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              3
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              4
+            ]
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            [
+              2,
+              100
+            ],
+            [
+              3,
+              200
+            ],
+            [
+              4,
+              300
+            ],
+            [
+              5,
+              500
+            ],
+            [
+              5,
+              400
+            ],
+            [
+              5,
+              250
+            ],
+            [
+              6,
+              370
+            ],
+            [
+              6,
+              360
+            ],
+            [
+              7,
+              380
+            ]
+          ]
+        ],
+        "expected": 5
+      }
+    ]
+  },
+  {
+    "slug": "longest-common-subsequence",
+    "title": "Longest Common Subsequence",
+    "sourceUrl": "https://leetcode.com/problems/longest-common-subsequence/",
+    "statement": "Return the length of the longest common subsequence of the two strings.\n\nExample 1: Input [\"abcde\",\"ace\"]; Output: 3.\n\nExample 2: Input [\"abc\",\"abc\"]; Output: 3.",
+    "constraints": [
+      "1 <= length <= 1000",
+      "lowercase letters"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1400,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "two-string-dp",
+      "name": "Two String DP"
+    },
+    "pattern": {
+      "slug": "two-string-dp",
+      "name": "Two String DP"
+    },
+    "subPattern": {
+      "slug": "longest-common-subsequence",
+      "name": "Longest Common Subsequence"
+    },
+    "functionName": "longestCommonSubsequence",
+    "signature": {
+      "params": [
+        {
+          "name": "text1",
+          "type": "string"
+        },
+        {
+          "name": "text2",
+          "type": "string"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def longestCommonSubsequence(text1, text2):\n    pass",
+      "javascript": "function longestCommonSubsequence(text1, text2) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef lcs(a,b):\n    @lru_cache(None)\n    def go(i,j):\n        if i==len(a) or j==len(b): return 0\n        return 1+go(i+1,j+1) if a[i]==b[j] else max(go(i+1,j),go(i,j+1))\n    return go(0,0)\ndef longestCommonSubsequence(text1,text2):\n    return lcs(text1,text2)",
+      "javascript": "function longestCommonSubsequence(a,b){const lcs=(a,b)=>{const d=Array(b.length+1).fill(0);for(const x of a){let p=0;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=x===b[j-1]?p+1:Math.max(d[j],d[j-1]);p=t;}}return d[b.length];};return lcs(a,b);}"
+    },
+    "expectedTimeComplexity": "O(mn)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Two String DP",
+        "timeComplexity": "O(mn)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "Two String DP"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Wrong base case."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply two string dp and justify its complexity.",
+    "skillsEvaluated": [
+      "Two String DP",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Wrong base case."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "abcde",
+          "ace"
+        ],
+        "expected": 3
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "abc",
+          "abc"
+        ],
+        "expected": 3
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          "abc",
+          "def"
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          "a",
+          "a"
+        ],
+        "expected": 1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          "a",
+          "b"
+        ],
+        "expected": 0
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          "bsbininm",
+          "jmjkbkjkv"
+        ],
+        "expected": 1
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          "oxcpqrsvwf",
+          "shmtulqrypy"
+        ],
+        "expected": 2
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          "abac",
+          "cab"
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  {
+    "slug": "longest-palindromic-subsequence",
+    "title": "Longest Palindromic Subsequence",
+    "sourceUrl": "https://leetcode.com/problems/longest-palindromic-subsequence/",
+    "statement": "Return the length of the longest palindromic subsequence.\n\nExample 1: Input [\"bbbab\"]; Output: 4.\n\nExample 2: Input [\"cbbd\"]; Output: 2.",
+    "constraints": [
+      "1 <= s.length <= 1000"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1500,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "interval-dp",
+      "name": "Interval DP"
+    },
+    "pattern": {
+      "slug": "interval-dp",
+      "name": "Interval DP"
+    },
+    "subPattern": {
+      "slug": "longest-palindromic-subsequence",
+      "name": "Longest Palindromic Subsequence"
+    },
+    "functionName": "longestPalindromeSubseq",
+    "signature": {
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def longestPalindromeSubseq(s):\n    pass",
+      "javascript": "function longestPalindromeSubseq(s) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef lcs(a,b):\n    @lru_cache(None)\n    def go(i,j):\n        if i==len(a) or j==len(b): return 0\n        return 1+go(i+1,j+1) if a[i]==b[j] else max(go(i+1,j),go(i,j+1))\n    return go(0,0)\ndef longestPalindromeSubseq(s):\n    return lcs(s,s[::-1])",
+      "javascript": "function longestPalindromeSubseq(s){const lcs=(a,b)=>{const d=Array(b.length+1).fill(0);for(const x of a){let p=0;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=x===b[j-1]?p+1:Math.max(d[j],d[j-1]);p=t;}}return d[b.length];};return lcs(s,[...s].reverse().join(\"\"));}"
+    },
+    "expectedTimeComplexity": "O(n^2)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Interval DP",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "Interval DP"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Wrong base case."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply interval dp and justify its complexity.",
+    "skillsEvaluated": [
+      "Interval DP",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Wrong base case."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "bbbab"
+        ],
+        "expected": 4
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "cbbd"
+        ],
+        "expected": 2
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          "a"
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          "ab"
+        ],
+        "expected": 1
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          "aaaa"
+        ],
+        "expected": 4
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          "agbdba"
+        ],
+        "expected": 5
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          "abcdef"
+        ],
+        "expected": 1
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          "character"
+        ],
+        "expected": 5
+      }
+    ]
+  },
+  {
+    "slug": "shortest-common-supersequence",
+    "title": "Shortest Common Supersequence",
+    "sourceUrl": "https://leetcode.com/problems/shortest-common-supersequence/",
+    "statement": "Return the shortest string containing both strings as subsequences. If several exist, return the lexicographically smallest.\n\nExample 1: Input [\"abac\",\"cab\"]; Output: \"cabac\".\n\nExample 2: Input [\"abcde\",\"ace\"]; Output: \"abcde\".",
+    "constraints": [
+      "1 <= length <= 1000",
+      "lowercase letters"
+    ],
+    "difficulty": "HARD",
+    "rating": 1900,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "two-string-dp",
+      "name": "Two String DP"
+    },
+    "pattern": {
+      "slug": "two-string-dp",
+      "name": "Two String DP"
+    },
+    "subPattern": {
+      "slug": "shortest-common-supersequence",
+      "name": "Shortest Common Supersequence"
+    },
+    "functionName": "shortestCommonSupersequence",
+    "signature": {
+      "params": [
+        {
+          "name": "str1",
+          "type": "string"
+        },
+        {
+          "name": "str2",
+          "type": "string"
+        }
+      ],
+      "returns": "string"
+    },
+    "starterCode": {
+      "python": "def shortestCommonSupersequence(str1, str2):\n    pass",
+      "javascript": "function shortestCommonSupersequence(str1, str2) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef shortestCommonSupersequence(str1,str2):\n    @lru_cache(None)\n    def go(i,j):\n        if i==len(str1): return str2[j:]\n        if j==len(str2): return str1[i:]\n        if str1[i]==str2[j]: return str1[i]+go(i+1,j+1)\n        return min(str1[i]+go(i+1,j),str2[j]+go(i,j+1),key=lambda t:(len(t),t))\n    return go(0,0)",
+      "javascript": "function shortestCommonSupersequence(a,b){const d=[...Array(a.length+1)].map(()=>Array(b.length+1));for(let i=a.length;i>=0;i--)for(let j=b.length;j>=0;j--){if(i===a.length)d[i][j]=b.slice(j);else if(j===b.length)d[i][j]=a.slice(i);else if(a[i]===b[j])d[i][j]=a[i]+d[i+1][j+1];else{const x=a[i]+d[i+1][j],y=b[j]+d[i][j+1];d[i][j]=x.length<y.length||(x.length===y.length&&x<y)?x:y;}}return d[0][0];}"
+    },
+    "expectedTimeComplexity": "O(mn(m+n))",
+    "expectedSpaceComplexity": "O(mn(m+n))",
+    "acceptableApproaches": [
+      {
+        "name": "Two String DP",
+        "timeComplexity": "O(mn(m+n))",
+        "spaceComplexity": "O(mn(m+n))"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "Two String DP"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Wrong base case."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply two string dp and justify its complexity.",
+    "skillsEvaluated": [
+      "Two String DP",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Wrong base case."
+    ],
+    "difficultyDimensions": {
+      "concept": 4,
+      "implementation": 4,
+      "edgeCases": 3,
+      "optimization": 4
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "abac",
+          "cab"
+        ],
+        "expected": "cabac"
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "abcde",
+          "ace"
+        ],
+        "expected": "abcde"
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          "abc",
+          "abc"
+        ],
+        "expected": "abc"
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          "abc",
+          "def"
+        ],
+        "expected": "abcdef"
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          "a",
+          "a"
+        ],
+        "expected": "a"
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          "a",
+          "b"
+        ],
+        "expected": "ab"
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          "bsbininm",
+          "jmjkbkjkv"
+        ],
+        "expected": "bjmjksbikjkninmv"
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          "oxcpqrsvwf",
+          "shmtulqrypy"
+        ],
+        "expected": "oshmtulxcpqrsvwfypy"
+      }
+    ]
+  },
+  {
+    "slug": "distinct-subsequences",
+    "title": "Distinct Subsequences",
+    "sourceUrl": "https://leetcode.com/problems/distinct-subsequences/",
+    "statement": "Count the subsequences of s equal to t.\n\nExample 1: Input [\"rabbbit\",\"rabbit\"]; Output: 3.\n\nExample 2: Input [\"babgbag\",\"bag\"]; Output: 5.",
+    "constraints": [
+      "1 <= length <= 1000",
+      "the answer fits in 32 bits"
+    ],
+    "difficulty": "HARD",
+    "rating": 1800,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "two-string-dp",
+      "name": "Two String DP"
+    },
+    "pattern": {
+      "slug": "two-string-dp",
+      "name": "Two String DP"
+    },
+    "subPattern": {
+      "slug": "distinct-subsequences",
+      "name": "Distinct Subsequences"
+    },
+    "functionName": "numDistinct",
+    "signature": {
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "t",
+          "type": "string"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def numDistinct(s, t):\n    pass",
+      "javascript": "function numDistinct(s, t) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef numDistinct(s,t):\n    @lru_cache(None)\n    def go(i,j):\n        if j==len(t): return 1\n        if i==len(s): return 0\n        return go(i+1,j)+(go(i+1,j+1) if s[i]==t[j] else 0)\n    return go(0,0)",
+      "javascript": "function numDistinct(s,t){const d=[1,...Array(t.length).fill(0)];for(const c of s)for(let j=t.length;j>0;j--)if(t[j-1]===c)d[j]+=d[j-1];return d[t.length];}"
+    },
+    "expectedTimeComplexity": "O(mn)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Two String DP",
+        "timeComplexity": "O(mn)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "Two String DP"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Wrong base case."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply two string dp and justify its complexity.",
+    "skillsEvaluated": [
+      "Two String DP",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Wrong base case."
+    ],
+    "difficultyDimensions": {
+      "concept": 4,
+      "implementation": 4,
+      "edgeCases": 3,
+      "optimization": 4
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "rabbbit",
+          "rabbit"
+        ],
+        "expected": 3
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "babgbag",
+          "bag"
+        ],
+        "expected": 5
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          "a",
+          "a"
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          "a",
+          "b"
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          "ab",
+          "abc"
+        ],
+        "expected": 0
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          "aaaaa",
+          "aa"
+        ],
+        "expected": 10
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          "abcabc",
+          "abc"
+        ],
+        "expected": 4
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          "xyz",
+          "y"
+        ],
+        "expected": 1
+      }
+    ]
+  },
+  {
+    "slug": "edit-distance",
+    "title": "Edit Distance",
+    "sourceUrl": "https://leetcode.com/problems/edit-distance/",
+    "statement": "Return the fewest insertions, deletions and replacements turning word1 into word2.\n\nExample 1: Input [\"horse\",\"ros\"]; Output: 3.\n\nExample 2: Input [\"intention\",\"execution\"]; Output: 5.",
+    "constraints": [
+      "0 <= length <= 500"
+    ],
+    "difficulty": "HARD",
+    "rating": 1700,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "two-string-dp",
+      "name": "Two String DP"
+    },
+    "pattern": {
+      "slug": "two-string-dp",
+      "name": "Two String DP"
+    },
+    "subPattern": {
+      "slug": "edit-distance",
+      "name": "Edit Distance"
+    },
+    "functionName": "minDistance",
+    "signature": {
+      "params": [
+        {
+          "name": "word1",
+          "type": "string"
+        },
+        {
+          "name": "word2",
+          "type": "string"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def minDistance(word1, word2):\n    pass",
+      "javascript": "function minDistance(word1, word2) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef minDistance(word1,word2):\n    @lru_cache(None)\n    def go(i,j):\n        if i==len(word1) or j==len(word2): return len(word1)-i+len(word2)-j\n        if word1[i]==word2[j]: return go(i+1,j+1)\n        return 1+min(go(i+1,j),go(i,j+1),go(i+1,j+1))\n    return go(0,0)",
+      "javascript": "function minDistance(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c;}return p[b.length];}"
+    },
+    "expectedTimeComplexity": "O(mn)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Two String DP",
+        "timeComplexity": "O(mn)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "Two String DP"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Wrong base case."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply two string dp and justify its complexity.",
+    "skillsEvaluated": [
+      "Two String DP",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Wrong base case."
+    ],
+    "difficultyDimensions": {
+      "concept": 4,
+      "implementation": 4,
+      "edgeCases": 3,
+      "optimization": 4
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "horse",
+          "ros"
+        ],
+        "expected": 3
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "intention",
+          "execution"
+        ],
+        "expected": 5
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          "",
+          ""
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          "",
+          "abc"
+        ],
+        "expected": 3
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          "abc",
+          ""
+        ],
+        "expected": 3
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          "abc",
+          "abc"
+        ],
+        "expected": 0
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          "kitten",
+          "sitting"
+        ],
+        "expected": 3
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          "a",
+          "b"
+        ],
+        "expected": 1
+      }
+    ]
+  },
+  {
+    "slug": "word-break",
+    "title": "Word Break",
+    "sourceUrl": "https://leetcode.com/problems/word-break/",
+    "statement": "Return true if s can be split into dictionary words (words may be reused).\n\nExample 1: Input [\"leetcode\",[\"leet\",\"code\"]]; Output: true.\n\nExample 2: Input [\"catsandog\",[\"cats\",\"dog\",\"sand\",\"and\",\"cat\"]]; Output: false.",
+    "constraints": [
+      "1 <= s.length <= 300"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1400,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "prefix-dp",
+      "name": "Prefix DP"
+    },
+    "pattern": {
+      "slug": "prefix-dp",
+      "name": "Prefix DP"
+    },
+    "subPattern": {
+      "slug": "word-break",
+      "name": "Word Break"
+    },
+    "functionName": "wordBreak",
+    "signature": {
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "wordDict",
+          "type": "string[]"
+        }
+      ],
+      "returns": "boolean"
+    },
+    "starterCode": {
+      "python": "def wordBreak(s, wordDict):\n    pass",
+      "javascript": "function wordBreak(s, wordDict) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef wordBreak(s,wordDict):\n    @lru_cache(None)\n    def go(i):\n        return i==len(s) or any(s.startswith(w,i) and go(i+len(w)) for w in wordDict)\n    return go(0)",
+      "javascript": "function wordBreak(s,w){const d=[true];for(let i=1;i<=s.length;i++)d[i]=w.some(x=>x.length<=i&&d[i-x.length]&&s.slice(i-x.length,i)===x);return d[s.length];}"
+    },
+    "expectedTimeComplexity": "O(n^2)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Prefix DP",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "Prefix DP"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Wrong base case."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply prefix dp and justify its complexity.",
+    "skillsEvaluated": [
+      "Prefix DP",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Wrong base case."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "leetcode",
+          [
+            "leet",
+            "code"
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "catsandog",
+          [
+            "cats",
+            "dog",
+            "sand",
+            "and",
+            "cat"
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          "a",
+          [
+            "a"
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          "a",
+          [
+            "b"
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          "applepenapple",
+          [
+            "apple",
+            "pen"
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          "aaaaaaa",
+          [
+            "aaaa",
+            "aaa"
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          "cars",
+          [
+            "car",
+            "ca",
+            "rs"
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          "goalspecial",
+          [
+            "go",
+            "goal",
+            "goals",
+            "special"
+          ]
+        ],
+        "expected": true
+      }
+    ]
+  },
+  {
+    "slug": "decode-ways",
+    "title": "Decode Ways",
+    "sourceUrl": "https://leetcode.com/problems/decode-ways/",
+    "statement": "Letters map A=1 to Z=26. Return how many ways the digit string can be decoded.\n\nExample 1: Input [\"12\"]; Output: 2.\n\nExample 2: Input [\"226\"]; Output: 3.",
+    "constraints": [
+      "1 <= s.length <= 100",
+      "digits only"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1500,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "linear-dp",
+      "name": "Linear DP"
+    },
+    "pattern": {
+      "slug": "linear-dp",
+      "name": "Linear DP"
+    },
+    "subPattern": {
+      "slug": "decode-ways",
+      "name": "Decode Ways"
+    },
+    "functionName": "numDecodings",
+    "signature": {
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def numDecodings(s):\n    pass",
+      "javascript": "function numDecodings(s) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef numDecodings(s):\n    @lru_cache(None)\n    def go(i):\n        if i==len(s): return 1\n        if s[i]=='0': return 0\n        return go(i+1)+(go(i+2) if i+1<len(s) and int(s[i:i+2])<=26 else 0)\n    return go(0)",
+      "javascript": "function numDecodings(s){let a=1,b=s[0]===\"0\"?0:1;for(let i=1;i<s.length;i++){let c=0;if(s[i]!==\"0\")c+=b;const t=Number(s.slice(i-1,i+1));if(t>=10&&t<=26)c+=a;a=b;b=c;}return b;}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Linear DP",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "Linear DP"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Treating a leading zero as valid."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply linear dp and justify its complexity.",
+    "skillsEvaluated": [
+      "Linear DP",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Treating a leading zero as valid."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "12"
+        ],
+        "expected": 2
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "226"
+        ],
+        "expected": 3
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          "06"
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          "0"
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          "10"
+        ],
+        "expected": 1
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          "27"
+        ],
+        "expected": 1
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          "11106"
+        ],
+        "expected": 2
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          "111111111"
+        ],
+        "expected": 55
+      }
+    ]
+  },
+  {
+    "slug": "palindrome-partitioning-ii",
+    "title": "Palindrome Partitioning II",
+    "sourceUrl": "https://leetcode.com/problems/palindrome-partitioning-ii/",
+    "statement": "Return the fewest cuts so that every piece of s is a palindrome.\n\nExample 1: Input [\"aab\"]; Output: 1.\n\nExample 2: Input [\"a\"]; Output: 0.",
+    "constraints": [
+      "1 <= s.length <= 2000"
+    ],
+    "difficulty": "HARD",
+    "rating": 1800,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "partition-dp",
+      "name": "Partition DP"
+    },
+    "pattern": {
+      "slug": "partition-dp",
+      "name": "Partition DP"
+    },
+    "subPattern": {
+      "slug": "palindrome-partitioning-ii",
+      "name": "Palindrome Partitioning II"
+    },
+    "functionName": "minCut",
+    "signature": {
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def minCut(s):\n    pass",
+      "javascript": "function minCut(s) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef minCut(s):\n    @lru_cache(None)\n    def go(i):\n        if i==len(s): return -1\n        return min(1+go(j) for j in range(i+1,len(s)+1) if s[i:j]==s[i:j][::-1])\n    return go(0)",
+      "javascript": "function minCut(s){const n=s.length,d=[...Array(n+1).keys()].map(i=>i-1);for(let c=0;c<n;c++)for(const [l0,r0] of [[c,c],[c,c+1]])for(let l=l0,r=r0;l>=0&&r<n&&s[l]===s[r];l--,r++)d[r+1]=Math.min(d[r+1],d[l]+1);return d[n];}"
+    },
+    "expectedTimeComplexity": "O(n^2)",
+    "expectedSpaceComplexity": "O(n)",
+    "acceptableApproaches": [
+      {
+        "name": "Partition DP",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(n)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "Partition DP"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Wrong base case."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply partition dp and justify its complexity.",
+    "skillsEvaluated": [
+      "Partition DP",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Wrong base case."
+    ],
+    "difficultyDimensions": {
+      "concept": 4,
+      "implementation": 4,
+      "edgeCases": 3,
+      "optimization": 4
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "aab"
+        ],
+        "expected": 1
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          "a"
+        ],
+        "expected": 0
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          "ab"
+        ],
+        "expected": 1
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          "aaaa"
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          "abcba"
+        ],
+        "expected": 0
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          "abcde"
+        ],
+        "expected": 4
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          "ababbbabbababa"
+        ],
+        "expected": 3
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          "racecarx"
+        ],
+        "expected": 1
+      }
+    ]
+  },
+  {
+    "slug": "minimum-cost-to-cut-a-stick",
+    "title": "Minimum Cost to Cut a Stick",
+    "sourceUrl": "https://leetcode.com/problems/minimum-cost-to-cut-a-stick/",
+    "statement": "Cutting a stick costs its current length. Return the minimum total cost to make all cuts.\n\nExample 1: Input [7,[1,3,4,5]]; Output: 16.\n\nExample 2: Input [9,[5,6,1,4,2]]; Output: 22.",
+    "constraints": [
+      "2 <= n <= 1000000",
+      "cut positions are distinct"
+    ],
+    "difficulty": "HARD",
+    "rating": 1900,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "interval-dp",
+      "name": "Interval DP"
+    },
+    "pattern": {
+      "slug": "interval-dp",
+      "name": "Interval DP"
+    },
+    "subPattern": {
+      "slug": "minimum-cost-to-cut-a-stick",
+      "name": "Minimum Cost to Cut a Stick"
+    },
+    "functionName": "minCost",
+    "signature": {
+      "params": [
+        {
+          "name": "n",
+          "type": "integer"
+        },
+        {
+          "name": "cuts",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def minCost(n, cuts):\n    pass",
+      "javascript": "function minCost(n, cuts) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef minCost(n,cuts):\n    c=[0]+sorted(cuts)+[n]\n    @lru_cache(None)\n    def go(l,r):\n        return min((c[r]-c[l]+go(l,m)+go(m,r) for m in range(l+1,r)),default=0)\n    return go(0,len(c)-1)",
+      "javascript": "function minCost(n,cuts){const c=[0,...[...cuts].sort((a,b)=>a-b),n],m=c.length,d=c.map(()=>Array(m).fill(0));for(let w=2;w<m;w++)for(let l=0;l+w<m;l++){const r=l+w;let b=Infinity;for(let k=l+1;k<r;k++)b=Math.min(b,d[l][k]+d[k][r]);d[l][r]=b+c[r]-c[l];}return d[0][m-1];}"
+    },
+    "expectedTimeComplexity": "O(m^3)",
+    "expectedSpaceComplexity": "O(m^2)",
+    "acceptableApproaches": [
+      {
+        "name": "Interval DP",
+        "timeComplexity": "O(m^3)",
+        "spaceComplexity": "O(m^2)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "Interval DP"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Wrong base case."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply interval dp and justify its complexity.",
+    "skillsEvaluated": [
+      "Interval DP",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Wrong base case."
+    ],
+    "difficultyDimensions": {
+      "concept": 4,
+      "implementation": 4,
+      "edgeCases": 3,
+      "optimization": 4
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          7,
+          [
+            1,
+            3,
+            4,
+            5
+          ]
+        ],
+        "expected": 16
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          9,
+          [
+            5,
+            6,
+            1,
+            4,
+            2
+          ]
+        ],
+        "expected": 22
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          2,
+          [
+            1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          10,
+          [
+            5
+          ]
+        ],
+        "expected": 10
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          10,
+          [
+            1,
+            9
+          ]
+        ],
+        "expected": 19
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          30,
+          [
+            13,
+            25,
+            16,
+            20,
+            26,
+            5,
+            27,
+            8,
+            23,
+            14
+          ]
+        ],
+        "expected": 99
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          5,
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": 12
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          100,
+          [
+            50,
+            25,
+            75
+          ]
+        ],
+        "expected": 200
+      }
+    ]
+  },
+  {
+    "slug": "best-time-to-buy-and-sell-stock-ii",
+    "title": "Best Time to Buy and Sell Stock II",
+    "sourceUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/",
+    "statement": "You may hold one share at a time and trade any number of times. Return the maximum profit.\n\nExample 1: Input [[7,1,5,3,6,4]]; Output: 7.\n\nExample 2: Input [[1,2,3,4,5]]; Output: 4.",
+    "constraints": [
+      "1 <= prices.length <= 30000"
+    ],
+    "difficulty": "MEDIUM",
+    "rating": 1200,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "greedy-profit",
+      "name": "Greedy Profit"
+    },
+    "pattern": {
+      "slug": "greedy-profit",
+      "name": "Greedy Profit"
+    },
+    "subPattern": {
+      "slug": "best-time-to-buy-and-sell-stock-ii",
+      "name": "Best Time to Buy and Sell Stock II"
+    },
+    "functionName": "maxProfit",
+    "signature": {
+      "params": [
+        {
+          "name": "prices",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def maxProfit(prices):\n    pass",
+      "javascript": "function maxProfit(prices) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef maxProfit(prices):\n    return sum(max(0,b-a) for a,b in zip(prices,prices[1:]))",
+      "javascript": "function maxProfit(p){let c=0,h=-p[0];for(const x of p){c=Math.max(c,h+x);h=Math.max(h,c-x);}return c;}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "Greedy Profit",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "Greedy Profit"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Wrong base case."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply greedy profit and justify its complexity.",
+    "skillsEvaluated": [
+      "Greedy Profit",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Wrong base case."
+    ],
+    "difficultyDimensions": {
+      "concept": 3,
+      "implementation": 3,
+      "edgeCases": 3,
+      "optimization": 3
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            7,
+            1,
+            5,
+            3,
+            6,
+            4
+          ]
+        ],
+        "expected": 7
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            7,
+            6,
+            4,
+            3,
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            3,
+            3,
+            5,
+            0,
+            0,
+            3,
+            1,
+            4
+          ]
+        ],
+        "expected": 8
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            4,
+            2,
+            5,
+            7,
+            2,
+            4,
+            9,
+            0
+          ]
+        ],
+        "expected": 15
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            6,
+            1,
+            3,
+            2,
+            4,
+            7
+          ]
+        ],
+        "expected": 7
+      }
+    ]
+  },
+  {
+    "slug": "best-time-to-buy-and-sell-stock-iii",
+    "title": "Best Time to Buy and Sell Stock III",
+    "sourceUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iii/",
+    "statement": "With at most two transactions, one share at a time, return the maximum profit.\n\nExample 1: Input [[3,3,5,0,0,3,1,4]]; Output: 6.\n\nExample 2: Input [[7,1,5,3,6,4]]; Output: 7.",
+    "constraints": [
+      "1 <= prices.length <= 100000"
+    ],
+    "difficulty": "HARD",
+    "rating": 1900,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "state-machine-dp",
+      "name": "State Machine DP"
+    },
+    "pattern": {
+      "slug": "state-machine-dp",
+      "name": "State Machine DP"
+    },
+    "subPattern": {
+      "slug": "best-time-to-buy-and-sell-stock-iii",
+      "name": "Best Time to Buy and Sell Stock III"
+    },
+    "functionName": "maxProfit",
+    "signature": {
+      "params": [
+        {
+          "name": "prices",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def maxProfit(prices):\n    pass",
+      "javascript": "function maxProfit(prices) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef maxProfit(prices):\n    @lru_cache(None)\n    def go(i,t,h):\n        if i==len(prices): return 0\n        b=go(i+1,t,h)\n        if h: b=max(b,prices[i]+go(i+1,t,False))\n        elif t: b=max(b,-prices[i]+go(i+1,t-1,True))\n        return b\n    return go(0,2,False)",
+      "javascript": "function maxProfit(prices){const b=Array(2+1).fill(-Infinity),s=Array(2+1).fill(0);for(const x of prices)for(let t=1;t<=2;t++){b[t]=Math.max(b[t],s[t-1]-x);s[t]=Math.max(s[t],b[t]+x);}return s[2];}"
+    },
+    "expectedTimeComplexity": "O(n)",
+    "expectedSpaceComplexity": "O(1)",
+    "acceptableApproaches": [
+      {
+        "name": "State Machine DP",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "State Machine DP"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Wrong base case."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply state machine dp and justify its complexity.",
+    "skillsEvaluated": [
+      "State Machine DP",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Wrong base case."
+    ],
+    "difficultyDimensions": {
+      "concept": 4,
+      "implementation": 4,
+      "edgeCases": 3,
+      "optimization": 4
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            3,
+            3,
+            5,
+            0,
+            0,
+            3,
+            1,
+            4
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          [
+            7,
+            1,
+            5,
+            3,
+            6,
+            4
+          ]
+        ],
+        "expected": 7
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          [
+            7,
+            6,
+            4,
+            3,
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          [
+            1,
+            2,
+            4,
+            2,
+            5,
+            7,
+            2,
+            4,
+            9,
+            0
+          ]
+        ],
+        "expected": 13
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          [
+            6,
+            1,
+            3,
+            2,
+            4,
+            7
+          ]
+        ],
+        "expected": 7
+      }
+    ]
+  },
+  {
+    "slug": "best-time-to-buy-and-sell-stock-iv",
+    "title": "Best Time to Buy and Sell Stock IV",
+    "sourceUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iv/",
+    "statement": "With at most k transactions, one share at a time, return the maximum profit.\n\nExample 1: Input [2,[2,4,1]]; Output: 2.\n\nExample 2: Input [2,[3,2,6,5,0,3]]; Output: 7.",
+    "constraints": [
+      "1 <= k <= 100",
+      "1 <= prices.length <= 1000"
+    ],
+    "difficulty": "HARD",
+    "rating": 2000,
+    "rarity": "COMMON",
+    "adaptiveWeight": 1,
+    "status": "ACTIVE",
+    "topic": {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
+    "subtopic": {
+      "slug": "state-machine-dp",
+      "name": "State Machine DP"
+    },
+    "pattern": {
+      "slug": "state-machine-dp",
+      "name": "State Machine DP"
+    },
+    "subPattern": {
+      "slug": "best-time-to-buy-and-sell-stock-iv",
+      "name": "Best Time to Buy and Sell Stock IV"
+    },
+    "functionName": "maxProfit",
+    "signature": {
+      "params": [
+        {
+          "name": "k",
+          "type": "integer"
+        },
+        {
+          "name": "prices",
+          "type": "integer[]"
+        }
+      ],
+      "returns": "integer"
+    },
+    "starterCode": {
+      "python": "def maxProfit(k, prices):\n    pass",
+      "javascript": "function maxProfit(k, prices) {\n}"
+    },
+    "referenceSolution": {
+      "python": "from functools import lru_cache\nfrom itertools import combinations\ndef maxProfit(k,prices):\n    @lru_cache(None)\n    def go(i,t,h):\n        if i==len(prices): return 0\n        b=go(i+1,t,h)\n        if h: b=max(b,prices[i]+go(i+1,t,False))\n        elif t: b=max(b,-prices[i]+go(i+1,t-1,True))\n        return b\n    return go(0,k,False)",
+      "javascript": "function maxProfit(k,prices){const b=Array(k+1).fill(-Infinity),s=Array(k+1).fill(0);for(const x of prices)for(let t=1;t<=k;t++){b[t]=Math.max(b[t],s[t-1]-x);s[t]=Math.max(s[t],b[t]+x);}return s[k];}"
+    },
+    "expectedTimeComplexity": "O(nk)",
+    "expectedSpaceComplexity": "O(k)",
+    "acceptableApproaches": [
+      {
+        "name": "State Machine DP",
+        "timeComplexity": "O(nk)",
+        "spaceComplexity": "O(k)"
+      }
+    ],
+    "concepts": [
+      "Dynamic Programming",
+      "State Machine DP"
+    ],
+    "prerequisites": [
+      "Arrays"
+    ],
+    "commonMistakes": [
+      "Wrong base case."
+    ],
+    "edgeCaseConcepts": [
+      "Smallest allowed input",
+      "Repeated values",
+      "Boundary positions"
+    ],
+    "interviewerIntent": "Tests whether the candidate can apply state machine dp and justify its complexity.",
+    "skillsEvaluated": [
+      "State Machine DP",
+      "Boundary handling",
+      "Complexity analysis"
+    ],
+    "failureModes": [
+      "Wrong base case."
+    ],
+    "difficultyDimensions": {
+      "concept": 4,
+      "implementation": 4,
+      "edgeCases": 3,
+      "optimization": 4
+    },
+    "resources": null,
+    "testCases": [
+      {
+        "position": 1,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          2,
+          [
+            2,
+            4,
+            1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "position": 2,
+        "category": "NORMAL",
+        "isHidden": false,
+        "args": [
+          2,
+          [
+            3,
+            2,
+            6,
+            5,
+            0,
+            3
+          ]
+        ],
+        "expected": 7
+      },
+      {
+        "position": 3,
+        "category": "EDGE",
+        "isHidden": true,
+        "args": [
+          1,
+          [
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 4,
+        "category": "CORNER",
+        "isHidden": true,
+        "args": [
+          1,
+          [
+            7,
+            6,
+            4
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "position": 5,
+        "category": "BOUNDARY",
+        "isHidden": true,
+        "args": [
+          1,
+          [
+            7,
+            1,
+            5,
+            3,
+            6,
+            4
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "position": 6,
+        "category": "NORMAL",
+        "isHidden": true,
+        "args": [
+          100,
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "position": 7,
+        "category": "STRESS",
+        "isHidden": true,
+        "args": [
+          3,
+          [
+            1,
+            2,
+            4,
+            2,
+            5,
+            7,
+            2,
+            4,
+            9,
+            0
+          ]
+        ],
+        "expected": 15
+      },
+      {
+        "position": 8,
+        "category": "RANDOM",
+        "isHidden": true,
+        "args": [
+          2,
+          [
+            3,
+            3,
+            5,
+            0,
+            0,
+            3,
+            1,
+            4
+          ]
+        ],
+        "expected": 6
+      }
+    ]
+  }
+]

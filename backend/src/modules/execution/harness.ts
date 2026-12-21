@@ -1,12 +1,12 @@
 /*
  * Judging for C, C++ and Java. The candidate's function is followed by a generated main() that reads every test's arguments from stdin,
  * calls the function once per test and prints each result. Both sides use one plain token format, so no JSON library is needed in the
- * candidate's language: integers and floats as text, booleans as 0/1, strings as hex of their UTF-8 bytes ("-" when empty), and arrays as
- * a count followed by their elements. Types come from the stored signature (see questions/starters.ts). Expected answers never leave
+ * candidate's language: integers and floats as text, booleans as 0/1, strings as hex of their UTF-8 bytes ("-" when empty), arrays as
+ * a count followed by their elements, and binary trees as a count followed by their level-order values with "N" for a missing child. Types come from the stored signature (see questions/starters.ts). Expected answers never leave
  * this server: the results are decoded here and compared by compare.ts exactly as for Python and JavaScript.
  */
 import { UnjudgeableQuestionError } from "./errors.js";
-import { render, type Lang } from "../questions/starters.js";
+import { render, TREE, TREE_DEFINITION, usesTrees, type Lang } from "../questions/starters.js";
 
 type Param = { name: string; type: string };
 export type NativeTypes = { params: Param[]; returns: string; wide: boolean };
@@ -17,6 +17,9 @@ const split = (type: string) => ({ base: type.replace(/\[\]/g, ""), depth: (type
 const unjudgeable = (message: string) => new UnjudgeableQuestionError(message);
 const hex = (text: string) => Buffer.from(text, "utf8").toString("hex") || "-";
 const unhex = (token: string) => (token === "-" ? "" : Buffer.from(token, "hex").toString("utf8"));
+/** The most entries a returned tree may have; a tree with a cycle stops here. */
+export const MAX_TREE_ENTRIES = 100_000;
+const TREE_TOO_LARGE = "Returned a tree that is too large or contains a cycle";
 
 /* ---------- arguments: server -> program ---------- */
 
@@ -29,6 +32,10 @@ function encode(value: unknown, type: string, out: string[]) {
   }
   const bad = () => unjudgeable(`A test argument does not match the type ${type}`);
   switch (type) {
+    case TREE:
+      if (!Array.isArray(value) || !value.every((v) => v === null || Number.isInteger(v))) throw bad();
+      out.push(String(value.length), ...value.map((v) => (v === null ? "N" : String(v))));
+      return;
     case "integer": case "number": if (typeof value !== "number" || !Number.isInteger(value)) throw bad(); out.push(String(value)); return;
     case "float": if (typeof value !== "number" || !Number.isFinite(value)) throw bad(); out.push(String(value)); return;
     case "boolean": if (typeof value !== "boolean") throw bad(); out.push(value ? "1" : "0"); return;
@@ -57,6 +64,12 @@ function decode(tokens: string[], at: { i: number }, type: string): unknown {
     return Array.from({ length: count }, () => decode(tokens, at, type.slice(0, -2)));
   }
   switch (type) {
+    case TREE: {
+      const count = Number(token());
+      if (!Number.isInteger(count) || count < 0) throw new Error("count");
+      if (count > MAX_TREE_ENTRIES) throw new Error(TREE_TOO_LARGE);
+      return Array.from({ length: count }, () => { const t = token(); if (t === "N") return null; const n = Number(t); if (!Number.isInteger(n)) throw new Error("int"); return n; });
+    }
     case "integer": case "number": { const n = Number(token()); if (!Number.isInteger(n)) throw new Error("int"); return n; }
     case "float": { const n = Number(token()); if (!Number.isFinite(n)) throw new Error("Returned a non-finite number"); return n; }
     case "boolean": return token() === "1";
@@ -92,10 +105,16 @@ const typeOf = (type: string, lang: Lang, wide: boolean) => {
   return rendered;
 };
 
+// Trees are read and written level by level; trailing missing children are not written, matching how tests store them.
+const cppTree = () => `static void rd(TreeNode*& root) { size_t n; std::cin >> n; std::vector<TreeNode*> a(n, nullptr); for (size_t i = 0; i < n; i++) { std::string t; std::cin >> t; if (t != "N") a[i] = new TreeNode(std::stoi(t)); } size_t c = 1; for (size_t i = 0; i < n && c < n; i++) { if (!a[i]) continue; a[i]->left = a[c++]; if (c < n) a[i]->right = a[c++]; } root = n ? a[0] : nullptr; }
+static void wr(std::ostringstream& o, TreeNode* root) { std::vector<TreeNode*> q{root}; size_t last = 0; for (size_t i = 0; i < q.size() && q.size() <= ${2 * MAX_TREE_ENTRIES + 1}; i++) if (q[i]) { last = i + 1; q.push_back(q[i]->left); q.push_back(q[i]->right); } if (q.size() > ${2 * MAX_TREE_ENTRIES + 1}) { o << ${MAX_TREE_ENTRIES + 1}; return; } o << last; for (size_t i = 0; i < last; i++) { if (q[i]) o << ' ' << q[i]->val; else o << " N"; } }
+`;
+
 function cppProgram(user: string, name: string, types: NativeTypes, marker: string) {
   const decls = types.params.map((p, i) => `${typeOf(p.type, "cpp", types.wide)} a${i}; ibh::rd(a${i});`).join("\n    ");
   const call = types.params.map((_, i) => `a${i}`).join(", ");
-  return `${user}
+  const trees = usesTrees(types);
+  return `${trees ? TREE_DEFINITION.cpp : ""}${user}
 
 #include <iostream>
 #include <sstream>
@@ -112,7 +131,7 @@ template <class T> void rd(std::vector<T>& v) { size_t n; std::cin >> n; v.assig
 template <class T> void wr(std::ostringstream& o, const T& v) { if constexpr (std::is_same_v<T, bool>) o << (v ? 1 : 0); else if constexpr (std::is_same_v<T, char>) o << (int)v; else if constexpr (std::is_floating_point_v<T>) { o.precision(17); o << v; } else o << v; }
 inline void wr(std::ostringstream& o, const std::string& v) { o << enc(v); }
 template <class T> void wr(std::ostringstream& o, const std::vector<T>& v) { o << v.size(); for (const auto& e : v) { o << ' '; wr(o, e); } }
-}
+${trees ? cppTree() : ""}}
 int main() {
   int n; std::cin >> n;
   std::ostringstream o;
@@ -139,7 +158,10 @@ function javaMethods(types: NativeTypes) {
   for (const type of wanted) {
     const { base, depth } = split(type);
     const name = id(type);
-    if (depth === 0) {
+    if (type === TREE) {
+      code += `  static TreeNode r_${name}() { int n = Integer.parseInt(next()); TreeNode[] a = new TreeNode[n]; for (int i = 0; i < n; i++) { String t = next(); if (!t.equals("N")) a[i] = new TreeNode(Integer.parseInt(t)); } for (int i = 0, c = 1; i < n && c < n; i++) { if (a[i] == null) continue; a[i].left = a[c++]; if (c < n) a[i].right = a[c++]; } return n == 0 ? null : a[0]; }\n`;
+      code += `  static void w_${name}(StringBuilder sb, TreeNode root) { ArrayList<TreeNode> q = new ArrayList<>(); q.add(root); int last = 0; for (int i = 0; i < q.size() && q.size() <= ${2 * MAX_TREE_ENTRIES + 1}; i++) { TreeNode x = q.get(i); if (x != null) { last = i + 1; q.add(x.left); q.add(x.right); } } if (q.size() > ${2 * MAX_TREE_ENTRIES + 1}) { sb.append(${MAX_TREE_ENTRIES + 1}); return; } sb.append(last); for (int i = 0; i < last; i++) { sb.append(' '); if (q.get(i) == null) sb.append('N'); else sb.append(q.get(i).val); } }\n`;
+    } else if (depth === 0) {
       const read = { integer: types.wide ? "Long.parseLong(next())" : "(int) Long.parseLong(next())", number: types.wide ? "Long.parseLong(next())" : "(int) Long.parseLong(next())", float: "Double.parseDouble(next())", boolean: 'next().equals("1")', string: "dec(next())", character: "(char) Integer.parseInt(next())" }[base];
       const write = { integer: "sb.append(v)", number: "sb.append(v)", float: "sb.append(v)", boolean: 'sb.append(v ? "1" : "0")', string: "sb.append(enc(v))", character: "sb.append((int) v)" }[base];
       if (!read || !write) throw unjudgeable(`${type} cannot be used in java`);
@@ -160,7 +182,7 @@ function javaProgram(user: string, name: string, types: NativeTypes, marker: str
   return `import java.util.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
-${user}
+${usesTrees(types) ? TREE_DEFINITION.java : ""}${user}
 
 public class Main {
   static String[] T; static int P = 0;
@@ -185,6 +207,10 @@ ${code}  public static void main(String[] args) throws Exception {
 `;
 }
 
+const cTree = () => `static struct TreeNode* ib_tree(void) { int n = (int) ib_ll(); struct TreeNode** a = (struct TreeNode**) calloc((size_t) n + 1, sizeof(struct TreeNode*)); for (int i = 0; i < n; i++) { char* t = ib_tok(); if (strcmp(t, "N")) { a[i] = (struct TreeNode*) calloc(1, sizeof(struct TreeNode)); a[i]->val = atoi(t); } free(t); } for (int i = 0, c = 1; i < n && c < n; i++) { if (!a[i]) continue; a[i]->left = a[c++]; if (c < n) a[i]->right = a[c++]; } struct TreeNode* root = n ? a[0] : NULL; free(a); return root; }
+static void ib_put_tree(struct TreeNode* root) { size_t max = ${2 * MAX_TREE_ENTRIES + 3}, len = 1, last = 0; struct TreeNode** q = (struct TreeNode**) malloc(max * sizeof(struct TreeNode*)); q[0] = root; for (size_t i = 0; i < len && len + 2 <= max; i++) if (q[i]) { last = i + 1; q[len++] = q[i]->left; q[len++] = q[i]->right; } if (len + 2 > max) { ib_put("%d", ${MAX_TREE_ENTRIES + 1}); free(q); return; } ib_put("%zu", last); for (size_t i = 0; i < last; i++) { if (q[i]) ib_put(" %d", q[i]->val); else ib_put(" N"); } free(q); }
+`;
+
 function cProgram(user: string, name: string, types: NativeTypes, marker: string) {
   const scalar = (type: string) => typeOf(type, "c", types.wide);
   const read = (base: string) => base === "string" ? "ib_str()" : base === "float" ? "ib_dbl()" : base === "boolean" ? "(ib_ll() != 0)" : `(${scalar(base)}) ib_ll()`;
@@ -194,6 +220,7 @@ function cProgram(user: string, name: string, types: NativeTypes, marker: string
     const { base, depth } = split(p.type);
     if (depth > 2) throw unjudgeable(`${p.type} cannot be used in c`);
     const t = scalar(base);
+    if (base === TREE) return `${t} a${i} = ib_tree();`;
     if (depth === 0) return `${t} a${i} = ${read(base)};`;
     const size = `int a${i}Size = (int) ib_ll();`;
     if (depth === 1) return `${size} ${alloc(`${t}* a${i}`, t, `a${i}Size`)} for (int k = 0; k < a${i}Size; k++) a${i}[k] = ${read(base)};`;
@@ -204,12 +231,15 @@ function cProgram(user: string, name: string, types: NativeTypes, marker: string
   if (ret.depth > 2) throw unjudgeable(`${types.returns} cannot be used in c`);
   const put = (value: string) => ret.base === "string" ? `ib_hex(${value});` : ret.base === "float" ? `ib_put("%.17g", (double) ${value});` : ret.base === "boolean" || ret.base === "character" ? `ib_put("%d", (int) ${value});` : `ib_put("%lld", (long long) ${value});`;
   const t = scalar(ret.base);
-  const call = ret.depth === 0
+  const call = types.returns === TREE
+    ? `${t} r = ${name}(${args.join(", ")}); ib_put("OK "); ib_put_tree(r);`
+    : ret.depth === 0
     ? `${t} r = ${name}(${args.join(", ")}); ib_put("OK "); ${put("r")}`
     : ret.depth === 1
       ? `int rs = 0; ${t}* r = ${name}(${[...args, "&rs"].join(", ")}); ib_put("OK %d", rs); for (int k = 0; k < rs; k++) { ib_put(" "); ${put("r[k]")} }`
       : `int rs = 0; int* rc = NULL; ${t}** r = ${name}(${[...args, "&rs", "&rc"].join(", ")}); ib_put("OK %d", rs); for (int k = 0; k < rs; k++) { ib_put(" %d", rc[k]); for (int j = 0; j < rc[k]; j++) { ib_put(" "); ${put("r[k][j]")} } }`;
-  return `${user}
+  const trees = usesTrees(types);
+  return `${trees ? TREE_DEFINITION.c : ""}${user}
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -224,7 +254,7 @@ static char* ib_str(void) { char* t = ib_tok(); size_t n = strlen(t); char* o; i
 static char* ib_buf; static size_t ib_len, ib_cap;
 static void ib_put(const char* f, ...) { char tmp[512]; va_list a; va_start(a, f); int n = vsnprintf(tmp, sizeof tmp, f, a); va_end(a); if (n < 0) return; if (ib_len + (size_t) n + 1 > ib_cap) { ib_cap = (ib_len + (size_t) n + 1) * 2; ib_buf = (char*) realloc(ib_buf, ib_cap); } memcpy(ib_buf + ib_len, tmp, (size_t) n); ib_len += (size_t) n; ib_buf[ib_len] = 0; }
 static void ib_hex(const char* s) { size_t n = strlen(s); if (!n) { ib_put("-"); return; } for (size_t i = 0; i < n; i++) ib_put("%02x", (unsigned char) s[i]); }
-int main(void) {
+${trees ? cTree() : ""}int main(void) {
   int n = (int) ib_ll();
   for (int i = 0; i < n; i++) {
     ${decls}
