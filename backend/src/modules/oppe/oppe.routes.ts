@@ -97,7 +97,7 @@ export function createOppeRouter(prisma: PrismaClient, env: Environment) {
       const job = buildJob(sourceCode, question.kind, tests);
       const raw = await provider.run({ language: "python", sourceCode: PYTHON_RUNNER, stdin: job.stdin });
       const result = grade(String(raw.output ?? ""), job.marker, question.kind, tests, raw.exit_code);
-      if (mode === "submit" && !admin && test && test.slugs.includes(question.slug)) {
+      if (mode === "submit" && test && test.slugs.includes(question.slug)) {
         const points = result.total ? Math.round((100 * result.passed) / result.total) : 0;
         const where = { testId_userId_questionSlug: { testId: test.id, userId: req.user!.id, questionSlug: question.slug } };
         const previous = await prisma.pythonOppeScore.findUnique({ where });
